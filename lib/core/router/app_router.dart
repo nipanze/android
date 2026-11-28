@@ -355,7 +355,13 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.accountServices,
         name: 'accountServices',
-        pageBuilder: (_, state) => _slide(state, const ProviderServicesPage()),
+        pageBuilder: (_, state) => _slide(
+          state,
+          ProviderServicesPage(
+            openAddServiceOnLoad:
+                (state.extra as Map?)?['openAddService'] == true,
+          ),
+        ),
       ),
       GoRoute(
         path: AppRoutes.accountPlans,

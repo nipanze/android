@@ -28,7 +28,9 @@ import 'add_service_sheet.dart';
 import 'capability_detail_sheet.dart';
 
 class ProviderServicesPage extends StatelessWidget {
-  const ProviderServicesPage({super.key});
+  const ProviderServicesPage({super.key, this.openAddServiceOnLoad = false});
+
+  final bool openAddServiceOnLoad;
 
   @override
   Widget build(BuildContext context) {
@@ -39,13 +41,17 @@ class ProviderServicesPage extends StatelessWidget {
         ),
         BlocProvider(create: (_) => getIt<ProfileCubit>()..load()),
       ],
-      child: const _ProviderServicesView(),
+      child: _ProviderServicesView(
+        openAddServiceOnLoad: openAddServiceOnLoad,
+      ),
     );
   }
 }
 
 class _ProviderServicesView extends StatefulWidget {
-  const _ProviderServicesView();
+  const _ProviderServicesView({required this.openAddServiceOnLoad});
+
+  final bool openAddServiceOnLoad;
 
   @override
   State<_ProviderServicesView> createState() => _ProviderServicesViewState();
@@ -57,6 +63,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
   StreamSubscription<List<Map<String, dynamic>>>? _notifSub;
   String? _lastNotifId;
   bool _notifBaselineLoaded = false;
+  bool _initialAddServiceOpened = false;
 
   @override
   void initState() {
@@ -208,6 +215,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
         }
 
         final loaded = state as CapabilitiesLoaded;
+        if (widget.openAddServiceOnLoad && !_initialAddServiceOpened) {
+          _initialAddServiceOpened = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _showAddSheet(context);
+          });
+        }
         final caps = loaded.capabilities;
         final opps = loaded.opportunities;
         final needsRepo = getIt<NeedsRepository>();
@@ -1156,7 +1169,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       if (!_belongsToSelectedFinancialIdentity(capability)) return false;
       return !capability.isWork ||
           capability.metadata['is_role_active'] != false;
-    }).toList();
+    }).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     switch (_filter) {
       case _CapFilter.services:
         return activeCapabilities.where((c) => !c.isWork).toList();
@@ -1173,7 +1187,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       if (!_belongsToSelectedFinancialIdentity(capability)) return false;
       return !capability.isWork ||
           capability.metadata['is_role_active'] != false;
-    }).toList();
+    }).toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     int cardCount(Iterable<ProviderCapability> capabilities) {
       final keys = <String>{};
       var ungrouped = 0;
@@ -1209,6 +1224,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       }
     }
     displayItems.addAll(workGroups.values);
+    displayItems.sort(
+      (a, b) => b.first.createdAt.compareTo(a.first.createdAt),
+    );
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -1287,10 +1305,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final providerType =
                     ProviderCategoryType.fromValue(cap.identityType) ??
                         widget.categoryTypes[cap.categorySlug];
+                final isNewestCategory = i == 0;
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
                     providerType: providerType,
+                    isNew: isNewestCategory,
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
@@ -1305,6 +1325,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 }
                 return CapabilityBadge(
                   capability: cap,
+                  isNew: isNewestCategory,
                   hiddenForCompanyOnly: !cap.isWork &&
                       cap.identityType == null &&
                       widget.categoryTypes[cap.categorySlug] ==

@@ -483,6 +483,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   int _step = 0;
   NeedCategory? _selectedCategory;
   List<NeedCategory> _categories = [];
+  String? _mostRecentCategorySlug;
   List<NeedCapability> _categoryCapabilities = [];
   String? _selectedServiceGroupSlug;
   String? _selectedFinanceUiGroupSlug;
@@ -881,8 +882,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       if (bCatalogOrder != null) return 1;
       return a.sortOrder.compareTo(b.sortOrder);
     });
+    final newestCategory = mostRecentByCategory.entries
+        .toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     setState(() {
       _categories = cats;
+      _mostRecentCategorySlug = newestCategory.firstOrNull?.key;
       _loading = false;
     });
 
@@ -1906,6 +1911,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                   categories: _categories,
                                   existingCapabilities:
                                       widget.existingCapabilities,
+                                  newCategorySlug: _mostRecentCategorySlug,
                                   scrollController: scrollController,
                                   onSelect: _selectCategory,
                                   onSearch: (query) => widget.needsRepository
@@ -3661,6 +3667,7 @@ class _CategoryList extends StatefulWidget {
   const _CategoryList({
     required this.categories,
     required this.existingCapabilities,
+    required this.newCategorySlug,
     required this.scrollController,
     required this.onSelect,
     required this.onSearch,
@@ -3670,6 +3677,7 @@ class _CategoryList extends StatefulWidget {
 
   final List<NeedCategory> categories;
   final List<ProviderCapability> existingCapabilities;
+  final String? newCategorySlug;
   final ScrollController scrollController;
   final void Function(NeedCategory) onSelect;
   final Future<List<Map<String, dynamic>>> Function(String) onSearch;
@@ -3870,6 +3878,24 @@ class _CategoryListState extends State<_CategoryList> {
                       trailing: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          if (cat.slug == widget.newCategorySlug)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 6, vertical: 2),
+                              margin: const EdgeInsets.only(right: 6),
+                              decoration: BoxDecoration(
+                                color: AppColors.accent.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(5),
+                              ),
+                              child: const Text(
+                                'New',
+                                style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
                           if (count > 0)
                             Container(
                               padding: const EdgeInsets.symmetric(

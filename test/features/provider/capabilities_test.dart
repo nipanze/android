@@ -97,7 +97,7 @@ void main() {
           .expand((role) => role.qualifications)
           .where((qualification) => qualification.isEvidence)
           .length,
-      65,
+      63,
     );
   });
 
@@ -115,6 +115,19 @@ void main() {
     when(() => mockRepo.getMyCategoryIdentityUpdatedAt())
         .thenAnswer((_) async => {});
   });
+
+  void setupMockNeedsRepo(MockNeedsRepository repo) {
+    when(() => repo.getProviderCategories(
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) => repo.getCategories());
+    when(repo.getCategories).thenAnswer((_) async => const []);
+    when(() => repo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices:
+              any(named: 'includeFinancialServices'),
+        ))
+        .thenAnswer((_) async => const []);
+  }
 
   testWidgets(
       'provider type card announces its selected state and responds to tap',
@@ -155,6 +168,7 @@ void main() {
   testWidgets('Individual category sheet hides saved services and shows roles',
       (tester) async {
     final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
     when(needsRepo.getCategories).thenAnswer((_) async => const [
           NeedCategory(
             slug: 'machinery_equipment',
@@ -163,7 +177,11 @@ void main() {
           ),
         ]);
     when(() =>
-            needsRepo.getCapabilities(categorySlug: any(named: 'categorySlug')))
+            needsRepo.getCapabilities(
+              categorySlug: any(named: 'categorySlug'),
+              includeFinancialServices:
+                  any(named: 'includeFinancialServices'),
+            ))
         .thenAnswer((_) async => const [
               NeedCapability(
                 slug: 'excavator_hire',
@@ -216,6 +234,7 @@ void main() {
       'Company category sheet selects multiple services without proof prompts',
       (tester) async {
     final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
     when(needsRepo.getCategories).thenAnswer((_) async => const [
           NeedCategory(
             slug: 'machinery_equipment',
@@ -225,6 +244,8 @@ void main() {
         ]);
     when(() => needsRepo.getCapabilities(
           categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices:
+              any(named: 'includeFinancialServices'),
         )).thenAnswer((_) async => const [
           NeedCapability(
             slug: 'excavator_hire',
@@ -694,6 +715,7 @@ void main() {
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
+      setupMockNeedsRepo(mockNeedsRepo);
       final mockProfileRepo = MockProfileRepository();
 
       getIt.registerSingleton<IProviderRepository>(mockProviderRepo);
@@ -752,6 +774,7 @@ void main() {
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
+      setupMockNeedsRepo(mockNeedsRepo);
       final mockProfileRepo = MockProfileRepository();
 
       getIt.registerSingleton<IProviderRepository>(mockProviderRepo);
@@ -852,6 +875,7 @@ void main() {
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
+      setupMockNeedsRepo(mockNeedsRepo);
       final mockProfileRepo = MockProfileRepository();
 
       getIt.registerSingleton<IProviderRepository>(mockProviderRepo);
@@ -1306,6 +1330,7 @@ void main() {
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
+      setupMockNeedsRepo(mockNeedsRepo);
       final mockProfileRepo = MockProfileRepository();
 
       getIt.registerSingleton<IProviderRepository>(mockProviderRepo);

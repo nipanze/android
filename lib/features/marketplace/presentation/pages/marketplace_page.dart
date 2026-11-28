@@ -766,11 +766,11 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
           if (mounted) setState(_loadPrompt);
         }
       case _DiscoveryPromptKind.opportunities:
-        await context
-            .read<MarketplaceCubit>()
-            .setMatchingNeedsCategories(
-              prompt.categories.map((category) => category.slug).toSet(),
-            );
+        await context.push<void>(
+          AppRoutes.accountServices,
+          extra: const {'openAddService': true},
+        );
+        if (mounted) setState(_loadPrompt);
     }
   }
 
