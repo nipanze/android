@@ -1305,12 +1305,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final providerType =
                     ProviderCategoryType.fromValue(cap.identityType) ??
                         widget.categoryTypes[cap.categorySlug];
-                final isNewestCategory = i == 0;
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
                     providerType: providerType,
-                    isNew: isNewestCategory,
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
@@ -1325,7 +1323,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 }
                 return CapabilityBadge(
                   capability: cap,
-                  isNew: isNewestCategory,
                   hiddenForCompanyOnly: !cap.isWork &&
                       cap.identityType == null &&
                       widget.categoryTypes[cap.categorySlug] ==

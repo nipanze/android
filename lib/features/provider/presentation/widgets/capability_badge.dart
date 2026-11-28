@@ -11,27 +11,6 @@ import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import 'provider_verification_chip.dart';
 
-class _NewCategoryBadge extends StatelessWidget {
-  const _NewCategoryBadge();
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: AppColors.accent.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(5),
-        ),
-        child: const Text(
-          'New',
-          style: TextStyle(
-            color: AppColors.accent,
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      );
-}
-
 class CapabilityBadge extends StatelessWidget {
   const CapabilityBadge({
     super.key,
@@ -44,7 +23,6 @@ class CapabilityBadge extends StatelessWidget {
     this.onTogglePause,
     this.onRemove,
     this.hiddenForCompanyOnly = false,
-    this.isNew = false,
     this.providerType,
     this.onEditCompanyDetails,
   });
@@ -58,7 +36,6 @@ class CapabilityBadge extends StatelessWidget {
   final ValueChanged<bool>? onTogglePause;
   final VoidCallback? onRemove;
   final bool hiddenForCompanyOnly;
-  final bool isNew;
   final ProviderCategoryType? providerType;
   final VoidCallback? onEditCompanyDetails;
 
@@ -222,10 +199,6 @@ class CapabilityBadge extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                          ],
-                          if (isNew) ...[
-                            const SizedBox(width: 6),
-                            const _NewCategoryBadge(),
                           ],
                         ],
                       ),
@@ -458,7 +431,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     required this.capabilities,
     required this.providerType,
     this.showFinancialParents = false,
-    this.isNew = false,
     required this.opportunityCount,
     required this.onTap,
     required this.onEdit,
@@ -469,7 +441,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final List<ProviderCapability> capabilities;
   final ProviderCategoryType providerType;
   final bool showFinancialParents;
-  final bool isNew;
   final int opportunityCount;
   final ValueChanged<ProviderCapability> onTap;
   final ValueChanged<ProviderCapability> onEdit;
@@ -540,7 +511,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: text2))),
-            if (isNew) const _NewCategoryBadge(),
           ]),
           if (showFinancialParents)
             for (final groupName in [
