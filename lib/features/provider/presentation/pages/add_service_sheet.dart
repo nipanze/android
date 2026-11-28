@@ -483,7 +483,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   int _step = 0;
   NeedCategory? _selectedCategory;
   List<NeedCategory> _categories = [];
-  String? _mostRecentCategorySlug;
   List<NeedCapability> _categoryCapabilities = [];
   String? _selectedServiceGroupSlug;
   String? _selectedFinanceUiGroupSlug;
@@ -882,12 +881,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       if (bCatalogOrder != null) return 1;
       return a.sortOrder.compareTo(b.sortOrder);
     });
-    final newestCategory = mostRecentByCategory.entries
-        .toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
     setState(() {
       _categories = cats;
-      _mostRecentCategorySlug = newestCategory.firstOrNull?.key;
       _loading = false;
     });
 
@@ -1911,7 +1906,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                   categories: _categories,
                                   existingCapabilities:
                                       widget.existingCapabilities,
-                                  newCategorySlug: _mostRecentCategorySlug,
+                                  newCategorySlug: 'pets_animal_services',
                                   scrollController: scrollController,
                                   onSelect: _selectCategory,
                                   onSearch: (query) => widget.needsRepository
