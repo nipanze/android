@@ -165,6 +165,7 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
               if (!widget.compact) ...[
                 const SizedBox(height: 4),
                 Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Flexible(
                       child: TextButton.icon(
@@ -175,26 +176,31 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                         onPressed: () => _explore(template),
                         icon: const Icon(Icons.search_rounded, size: 16),
                         label: Flexible(
-                          child: _ScrollingButtonLabel(
-                            text: _localizedCta(l10n, template),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: Text(
+                              _localizedCta(l10n, template),
+                              maxLines: 1,
+                              softWrap: false,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                    const Spacer(),
-                    Flexible(
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                          minimumSize: const Size(48, 48),
-                        ),
-                        onPressed: () => _postRequest(template),
-                        icon: const Icon(Icons.add_rounded, size: 16),
-                        label: Flexible(
-                          child: _ScrollingButtonLabel(
-                            text: l10n.discoveryPostRequest,
-                          ),
-                        ),
+                    const SizedBox(width: 8),
+                    FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        minimumSize: const Size(48, 48),
+                        textStyle: Theme.of(context).textTheme.labelMedium,
+                      ),
+                      onPressed: () => _postRequest(template),
+                      icon: const Icon(Icons.add_rounded, size: 16),
+                      label: Text(
+                        l10n.discoveryPostRequest,
+                        maxLines: 1,
+                        softWrap: false,
                       ),
                     ),
                   ],
@@ -326,60 +332,6 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
         'financial_interest_basic' => l10n.discoveryFinancialCta,
         _ => template.ctaLabel ?? l10n.discoveryExploreOpportunities,
       };
-}
-
-class _ScrollingButtonLabel extends StatefulWidget {
-  const _ScrollingButtonLabel({required this.text});
-
-  final String text;
-
-  @override
-  State<_ScrollingButtonLabel> createState() => _ScrollingButtonLabelState();
-}
-
-class _ScrollingButtonLabelState extends State<_ScrollingButtonLabel>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: Duration(milliseconds: widget.text.length * 180),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final painter = TextPainter(
-        text: TextSpan(text: widget.text, style: DefaultTextStyle.of(context).style),
-        maxLines: 1,
-        textDirection: Directionality.of(context),
-      )..layout();
-      final overflows = painter.width > constraints.maxWidth;
-      if (!overflows) return Text(widget.text, maxLines: 1, softWrap: false);
-      return ClipRect(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) => Transform.translate(
-            offset: Offset(-(_controller.value * (painter.width - constraints.maxWidth)), 0),
-            child: SizedBox(
-              width: painter.width,
-              child: Text(widget.text, maxLines: 1, softWrap: false),
-            ),
-          ),
-        ),
-      );
-    });
-  }
 }
 
 class _PlanDetailsSheet extends StatefulWidget {
