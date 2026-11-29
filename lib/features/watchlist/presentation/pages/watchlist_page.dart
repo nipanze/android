@@ -83,21 +83,6 @@ class _WatchlistView extends StatelessWidget {
                 ],
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.accent.withOpacity(0.06),
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.accent.withOpacity(0.2)),
-              ),
-              child: Text(
-                isSubscribed
-                    ? AppLocalizations.of(context)!.watchlistInfoSubscribed
-                    : AppLocalizations.of(context)!.watchlistInfoFree,
-                style: const TextStyle(fontSize: 11),
-              ),
-            ),
             Expanded(
               child: BlocBuilder<WatchlistCubit, WatchlistState>(
                 builder: (context, state) {

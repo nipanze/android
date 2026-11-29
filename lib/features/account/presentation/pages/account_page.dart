@@ -179,10 +179,6 @@ class _AccountView extends StatelessWidget {
                         ),
                       ),
                       if (profile != null) _TrustPanel(profile: profile),
-                      const SizedBox(height: 8),
-                      _PublicTrustInfoCard(
-                          onTap: () => _showTrustExplainer(context)),
-                      const SizedBox(height: 4),
 
                       const SectionHeader('Plans & interests'),
                       Card(
@@ -234,18 +230,6 @@ class _AccountView extends StatelessWidget {
                         ),
                       ),
 
-                      SectionHeader(
-                          AppLocalizations.of(context)?.privacyAndVisibility ??
-                              'Privacy & Visibility'),
-                      Card(
-                        child: _ActionRow(
-                          icon: Icons.visibility_off_outlined,
-                          label: AppLocalizations.of(context)?.blockedUsers ??
-                              'Blocked Users',
-                          onTap: () => context.push(AppRoutes.blockedUsers),
-                        ),
-                      ),
-
                       if (context.read<AuthBloc>().state is AuthAuthenticated &&
                           (context.read<AuthBloc>().state as AuthAuthenticated)
                               .user
@@ -280,27 +264,6 @@ class _AccountView extends StatelessWidget {
             },
           ),
         ),
-      ),
-    );
-  }
-
-  void _showTrustExplainer(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-        child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(l10n.howTrustWorks,
-                  style: const TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.w700)),
-              const SizedBox(height: 10),
-              Text(l10n.trustExplanation),
-            ]),
       ),
     );
   }
@@ -1251,43 +1214,6 @@ class _TrustBadgeItem extends StatelessWidget {
           ),
         ],
       );
-}
-
-// ── Public Trust Info Card ────────────────────────────────────────────────────
-
-class _PublicTrustInfoCard extends StatelessWidget {
-  const _PublicTrustInfoCard({required this.onTap});
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Material(
-      color: AppColors.accent.withValues(alpha: 0.07),
-      borderRadius: BorderRadius.circular(8),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(8),
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(children: [
-            const Icon(Icons.shield_outlined,
-                size: 18, color: AppColors.accent),
-            const SizedBox(width: 10),
-            Expanded(
-                child: Text(l10n.publicTrustSignals,
-                    style: const TextStyle(fontSize: 10, height: 1.3))),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 18,
-              color: isDark ? AppColors.text3Dark : AppColors.text3Light,
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
 }
 
 // ── Subscription Card ─────────────────────────────────────────────────────────

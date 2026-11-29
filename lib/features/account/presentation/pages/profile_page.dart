@@ -16,7 +16,6 @@ import '../../../account/presentation/cubit/profile_cubit.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../kyc/presentation/cubit/kyc_cubit.dart';
 import '../../../kyc/presentation/widgets/kyc_required_documents_section.dart';
-import '../../../provider/presentation/widgets/additional_verification_section.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -42,10 +41,10 @@ class _ProfileView extends StatefulWidget {
 class _ProfileViewState extends State<_ProfileView> {
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _districtController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
   CountryInfo _selectedCountry = EastAfricaCountries.defaultCountry;
-  String? _district;
   bool _populated = false;
   bool _hasChanges = false;
 
@@ -63,6 +62,7 @@ class _ProfileViewState extends State<_ProfileView> {
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _districtController.dispose();
     super.dispose();
   }
 
@@ -88,15 +88,7 @@ class _ProfileViewState extends State<_ProfileView> {
       _phoneController.text = rawPhone;
     }
 
-    // Validate district against selected country's regions
-    if (p.district != null && matchedCountry.regions.contains(p.district)) {
-      _district = p.district;
-    } else if (p.district != null &&
-        EastAfricaCountries.uganda.regions.contains(p.district)) {
-      _district = p.district;
-    } else {
-      _district = null;
-    }
+    _districtController.text = p.district ?? '';
 
     _populated = true;
     _hasChanges = false;
@@ -415,7 +407,7 @@ class _ProfileViewState extends State<_ProfileView> {
       phone: fullPhone.isEmpty ? null : fullPhone,
       country: _selectedCountry.code,
       incomeCurrency: _selectedCountry.currency,
-      district: _district ?? '',
+      district: _districtController.text.trim(),
     );
   }
 
@@ -675,32 +667,19 @@ class _ProfileViewState extends State<_ProfileView> {
                   ),
                   const SizedBox(height: 14),
 
-                  // ── Regional / District Dropdown ──────────────────────────
-                  DropdownButtonFormField<String>(
-                    key: ValueKey('district_${_selectedCountry.code}'),
-                    initialValue: _district,
+                  // ── Regional / District ──────────────────────────────────
+                  TextFormField(
+                    controller: _districtController,
                     decoration: InputDecoration(
                       labelText: _selectedCountry.regionsLabel,
                       prefixIcon:
                           const Icon(Icons.location_on_outlined, size: 20),
+                      hintText:
+                          'Enter ${_selectedCountry.regionsLabel.toLowerCase()}',
                     ),
-                    hint: Text(
-                      l10n?.selectRegionLabel(
-                            _selectedCountry.regionsLabel.toLowerCase(),
-                          ) ??
-                          'Select ${_selectedCountry.regionsLabel.toLowerCase()}',
-                    ),
-                    items: _selectedCountry.regions
-                        .map((d) => DropdownMenuItem(value: d, child: Text(d)))
-                        .toList(),
-                    onChanged: (v) {
-                      setState(() => _district = v);
-                      _markChanged();
-                    },
+                    textCapitalization: TextCapitalization.words,
+                    onChanged: (_) => _markChanged(),
                   ),
-                  const SizedBox(height: 24),
-
-                  const AdditionalVerificationSection(),
                 ],
               ),
             ),

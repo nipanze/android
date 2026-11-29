@@ -48,6 +48,13 @@ class _AdditionalVerificationSectionState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final servicesRequiringProof = _capabilities
+        .where((capability) =>
+            capability.isActive &&
+            capability.isService &&
+            capability.verificationPolicy ==
+                ProviderVerificationPolicy.requiredProof)
+        .toList();
 
     return Container(
       padding: const EdgeInsets.all(16),
@@ -96,8 +103,8 @@ class _AdditionalVerificationSectionState
                 ),
               ),
             )
-          else if (_capabilities.isNotEmpty) ...[
-            ..._capabilities.map((cap) {
+          else if (servicesRequiringProof.isNotEmpty) ...[
+            ...servicesRequiringProof.map((cap) {
               final isVerified = cap.verificationLevel ==
                   ProviderVerificationLevel.providerVerified;
               return Container(
