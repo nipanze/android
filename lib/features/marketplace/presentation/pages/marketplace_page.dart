@@ -72,10 +72,12 @@ class MarketplacePage extends StatelessWidget {
                 ]);
                 final excluded = <String>{...results[0] as Set<String>};
                 excluded.addAll((results[1] as List<ProviderCapability>)
-                    .where((capability) => capability.isActive && !capability.isPaused)
+                    .where((capability) =>
+                        capability.isActive && !capability.isPaused)
                     .map((capability) => capability.categorySlug)
                     .whereType<String>());
-                await cubit.loadCard(country: userCountry, excludedCategorySlugs: excluded);
+                await cubit.loadCard(
+                    country: userCountry, excludedCategorySlugs: excluded);
               } catch (_) {
                 await cubit.loadCard(country: userCountry);
               }
@@ -142,7 +144,10 @@ class MarketplacePage extends StatelessWidget {
 }
 
 class _MarketplaceView extends StatelessWidget {
-  const _MarketplaceView({required this.country, this.temporaryTabLabel, this.temporaryCategorySlugs = const {}});
+  const _MarketplaceView(
+      {required this.country,
+      this.temporaryTabLabel,
+      this.temporaryCategorySlugs = const {}});
 
   final String country;
   final String? temporaryTabLabel;
@@ -482,16 +487,20 @@ class _MarketplaceView extends StatelessWidget {
                                     marketplaceCubit.forYouReason(listing);
                                 final providerIdentityType = marketplaceCubit
                                     .forYouProviderIdentityType(listing);
-                                final categoryBadgeColor =
-                                    switch (providerIdentityType) {
-                                  'individual' => AppColors.proPurple,
-                                  'company' => AppColors.accent,
-                                  _ => isForYou
-                                      ? (reason == null
-                                          ? AppColors.accent
-                                          : AppColors.warning)
-                                      : null,
-                                };
+                                final matchesInterest = listing.needs != null &&
+                                    state.interestCategorySlugs
+                                        .contains(listing.needs!.categorySlug);
+                                final categoryBadgeColor = matchesInterest
+                                    ? AppColors.warning
+                                    : switch (providerIdentityType) {
+                                        'individual' => AppColors.proPurple,
+                                        'company' => AppColors.accent,
+                                        _ => isForYou
+                                            ? (reason == null
+                                                ? AppColors.accent
+                                                : AppColors.warning)
+                                            : null,
+                                      };
                                 return ListingCard(
                                   listing: listing,
                                   onTap: () => context.push(
@@ -766,9 +775,7 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
           if (mounted) setState(_loadPrompt);
         }
       case _DiscoveryPromptKind.opportunities:
-        await context
-            .read<MarketplaceCubit>()
-            .setMatchingNeedsCategories(
+        await context.read<MarketplaceCubit>().setMatchingNeedsCategories(
               prompt.categories.map((category) => category.slug).toSet(),
             );
     }
@@ -906,7 +913,10 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
 }
 
 class _ModuleFilterRow extends StatefulWidget {
-  const _ModuleFilterRow({required this.onProFilterTap, this.temporaryTabLabel, this.temporaryCategorySlugs = const {}});
+  const _ModuleFilterRow(
+      {required this.onProFilterTap,
+      this.temporaryTabLabel,
+      this.temporaryCategorySlugs = const {}});
   final VoidCallback onProFilterTap;
   final String? temporaryTabLabel;
   final Set<String> temporaryCategorySlugs;
@@ -950,8 +960,14 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
       selected: selected,
       accentColor: isIndividual ? AppColors.proPurple : AppColors.accent,
       colorWhenUnselected: true,
-      icon:
-          isIndividual ? Icons.person_outline_rounded : Icons.business_outlined,
+      icon: service.categorySlug == null
+          ? (isIndividual
+              ? Icons.person_outline_rounded
+              : Icons.business_outlined)
+          : null,
+      emoji: service.categorySlug == null
+          ? null
+          : NeedCategory.findBySlug(service.categorySlug!).icon,
       semanticsLabel: '$categoryLabel, $identityLabel provider service',
       onTap: () {
         setState(() => _selectedProviderCapabilityId = service.id);
@@ -1101,8 +1117,26 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                           onTap: () => _selectForYou(context),
                                         ),
                                         const SizedBox(width: 6),
-                                        if (widget.temporaryTabLabel != null) ...[
-                                          _FilterPill(label: widget.temporaryTabLabel!, selected: selected == MarketplaceModule.needs, accentColor: const Color(0xFFFF8A00), icon: Icons.school_outlined, onTap: () => context.read<MarketplaceCubit>().setMatchingNeedsCategories(widget.temporaryCategorySlugs)),
+                                        if (widget.temporaryTabLabel !=
+                                            null) ...[
+                                          _FilterPill(
+                                              label: widget.temporaryTabLabel!,
+                                              selected: selected ==
+                                                  MarketplaceModule.needs,
+                                              accentColor:
+                                                  const Color(0xFFFF8A00),
+                                              emoji: widget
+                                                      .temporaryCategorySlugs
+                                                      .isEmpty
+                                                  ? null
+                                                  : NeedCategory.findBySlug(widget
+                                                          .temporaryCategorySlugs
+                                                          .first)
+                                                      .icon,
+                                              onTap: () => context
+                                                  .read<MarketplaceCubit>()
+                                                  .setMatchingNeedsCategories(widget
+                                                      .temporaryCategorySlugs)),
                                           const SizedBox(width: 6),
                                         ],
                                         for (var i = 0;
@@ -1114,7 +1148,10 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                             uniqueServices[i],
                                             identityType:
                                                 identityFor(uniqueServices[i]),
-                                            selected: widget.temporaryTabLabel == null && selected ==
+                                            selected: widget
+                                                        .temporaryTabLabel ==
+                                                    null &&
+                                                selected ==
                                                     _moduleForProviderService(
                                                         uniqueServices[i]) &&
                                                 selectedProviderService?.id ==
@@ -1294,6 +1331,7 @@ class _FilterPill extends StatelessWidget {
     required this.accentColor,
     required this.onTap,
     this.icon,
+    this.emoji,
     this.colorWhenUnselected = false,
     this.semanticsLabel,
   });
@@ -1303,6 +1341,7 @@ class _FilterPill extends StatelessWidget {
   final Color accentColor;
   final VoidCallback onTap;
   final IconData? icon;
+  final String? emoji;
   final bool colorWhenUnselected;
   final String? semanticsLabel;
 
@@ -1346,7 +1385,10 @@ class _FilterPill extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              if (icon != null) ...[
+              if (emoji != null) ...[
+                Text(emoji!, style: const TextStyle(fontSize: 12, height: 1)),
+                const SizedBox(width: 4),
+              ] else if (icon != null) ...[
                 Icon(
                   icon,
                   size: 13,
