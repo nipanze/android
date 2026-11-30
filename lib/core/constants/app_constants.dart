@@ -109,34 +109,18 @@ class RpcNames {
   static const String saveProviderCompanyLogo = 'save_provider_company_logo';
   static const String deleteProviderCompanyDocument =
       'delete_provider_company_document';
-  static const String adminReviewProviderCompanyVerification =
-      'admin_review_provider_company_verification';
-  static const String adminReviewProviderCompanyDocument =
-      'admin_review_provider_company_document';
   static const String removeProviderRoleQualificationEvidence =
       'remove_provider_role_qualification_evidence';
-  static const String adminReviewProviderRoleQualification =
-      'admin_review_provider_role_qualification';
   static const String getMyProviderCategoryTypes =
       'get_my_provider_category_types';
   static const String getMyProviderIdentity = 'get_my_provider_identity';
   static const String saveProviderIdentityPresentation =
       'save_provider_identity_presentation';
   static const String switchProviderIdentity = 'switch_provider_identity';
-  static const String adminGetVerificationRequirements =
-      'admin_get_verification_requirements';
-  static const String adminUpdateVerificationRequirement =
-      'admin_update_verification_requirement';
-  static const String adminGetProviderCapabilities =
-      'admin_get_provider_capabilities';
-  static const String adminReviewProviderCapability =
-      'admin_review_provider_capability';
   static const String submitProviderCapabilityEvidence =
       'submit_provider_capability_evidence';
   static const String submitProviderRoleQualificationEvidence =
       'submit_provider_role_qualification_evidence';
-  static const String adminReviewProviderCapabilityEvidence =
-      'admin_review_provider_capability_evidence';
   // Pro Advanced Filters (schema v4.2)
   static const String getMarketplaceProFiltered =
       'get_marketplace_pro_filtered';

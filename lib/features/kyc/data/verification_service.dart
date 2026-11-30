@@ -131,53 +131,6 @@ class VerificationService {
     );
   }
 
-  /// Admin: Fetch all requirements (including inactive)
-  Future<List<VerificationRequirement>> adminGetRequirements() async {
-    try {
-      final data = await _client.rpc(RpcNames.adminGetVerificationRequirements);
-      return (data as List)
-          .map((row) => VerificationRequirement.fromMap(row as Map<String, dynamic>))
-          .toList();
-    } catch (e) {
-      // Fallback query
-      final data = await _client
-          .from(TableNames.verificationRequirements)
-          .select()
-          .order('scope_type');
-      return (data as List)
-          .map((row) => VerificationRequirement.fromMap(row as Map<String, dynamic>))
-          .toList();
-    }
-  }
-
-  /// Admin: Update requirement
-  Future<bool> adminUpdateRequirement({
-    required String id,
-    required bool identityRequired,
-    required bool phoneRequired,
-    required bool providerVerificationRequired,
-    List<String> evidenceRequirements = const [],
-    bool isActive = true,
-  }) async {
-    try {
-      await _client.rpc(
-        RpcNames.adminUpdateVerificationRequirement,
-        params: {
-          'p_id': id,
-          'p_identity_required': identityRequired,
-          'p_phone_required': phoneRequired,
-          'p_provider_verification_required': providerVerificationRequired,
-          'p_evidence_requirements': evidenceRequirements,
-          'p_is_active': isActive,
-        },
-      );
-      _cachedRequirements = null; // Invalidate cache
-      return true;
-    } catch (e) {
-      throw parseSupabaseError(e);
-    }
-  }
-
   NipanzeUser? _getCurrentUser() {
     final user = _client.auth.currentUser;
     if (user == null) return null;

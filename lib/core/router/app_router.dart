@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../features/account/presentation/pages/account_page.dart';
 import '../../features/account/presentation/pages/blocked_users_page.dart';
 import '../../features/account/presentation/pages/profile_page.dart';
-import '../../features/admin/presentation/pages/admin_dashboard_page.dart';
 import '../../features/auth/presentation/bloc/auth_bloc.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/register_page.dart';
@@ -78,7 +77,6 @@ class AppRoutes {
   static const String accountServices = '/account/services';
   static const String accountPlans = '/account/plans';
   static const String blockedUsers = '/account/blocked-users';
-  static const String admin = '/admin';
   static const String pricing = '/pricing';
   static const String referrals = '/referrals';
 }
@@ -380,11 +378,6 @@ class AppRouter {
         pageBuilder: (_, state) => _slide(state, const BlockedUsersPage()),
       ),
       GoRoute(
-        path: AppRoutes.admin,
-        name: 'admin',
-        pageBuilder: (_, state) => _slide(state, const AdminDashboardPage()),
-      ),
-      GoRoute(
         path: AppRoutes.pricing,
         name: 'pricing',
         pageBuilder: (_, state) => _slide(state, const PricingPage()),
@@ -411,9 +404,6 @@ class AppRouter {
     if (authState is AuthAuthenticated) {
       if (onAuth || onReferralSignup) return AppRoutes.home;
       if (authState.needsEmailVerification) return AppRoutes.verifyEmail;
-      if (state.matchedLocation == AppRoutes.admin && !authState.user.isAdmin) {
-        return AppRoutes.marketplace;
-      }
     }
 
     return null;

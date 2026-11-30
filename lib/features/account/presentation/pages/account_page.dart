@@ -230,19 +230,6 @@ class _AccountView extends StatelessWidget {
                         ),
                       ),
 
-                      if (context.read<AuthBloc>().state is AuthAuthenticated &&
-                          (context.read<AuthBloc>().state as AuthAuthenticated)
-                              .user
-                              .isAdmin) ...[
-                        const SectionHeader('Admin'),
-                        Card(
-                            child: _ActionRow(
-                          icon: Icons.admin_panel_settings_outlined,
-                          label: AppLocalizations.of(context)?.adminDashboard ??
-                              'Admin Dashboard',
-                          onTap: () => context.push(AppRoutes.admin),
-                        )),
-                      ],
                       const SizedBox(height: 20),
 
                       Text(
