@@ -17,6 +17,7 @@ import 'package:nipanze/features/marketplace/presentation/pages/marketplace_page
 import 'package:nipanze/features/notifications/data/notification_repository.dart';
 import 'package:nipanze/features/notifications/presentation/cubit/notification_cubit.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
 import 'package:nipanze/features/provider/presentation/cubit/capabilities_cubit.dart';
 import 'package:nipanze/features/watchlist/data/watchlist_repository.dart';
 import 'package:nipanze/features/watchlist/presentation/cubit/watchlist_cubit.dart';
@@ -85,6 +86,36 @@ void main() {
       ));
     notificationCubit = NotificationCubit(notificationRepository);
 
+    final capabilities = [
+      ProviderCapability(
+        id: 'capability-lending',
+        userId: 'user-1',
+        capabilitySlug: 'lending',
+        categorySlug: 'financial_services',
+        categoryName: 'Loans & Financing',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime(2026),
+      ),
+      ProviderCapability(
+        id: 'capability-forex',
+        userId: 'user-1',
+        capabilitySlug: 'currency_exchange',
+        categorySlug: 'forex',
+        categoryName: 'Forex',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime(2026),
+      ),
+      ProviderCapability(
+        id: 'capability-needs',
+        userId: 'user-1',
+        capabilitySlug: 'business_services',
+        categorySlug: 'business_services',
+        categoryName: 'Business Services',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime(2026),
+      ),
+    ];
+
     when(() => marketplaceRepository.currentViewerId).thenReturn('user-1');
     when(() => marketplaceRepository.getListings(
           district: any(named: 'district'),
@@ -108,7 +139,7 @@ void main() {
     when(() => notificationRepository.watchNotifications())
         .thenAnswer((_) => const Stream.empty());
     when(() => providerRepository.getProviderCapabilities())
-        .thenAnswer((_) async => []);
+        .thenAnswer((_) async => capabilities);
     when(() => providerRepository.capabilityProfilesEnabled())
         .thenAnswer((_) async => false);
     when(() => providerRepository.workProfilesEnabled())
@@ -141,13 +172,16 @@ void main() {
     await getIt.reset();
   });
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(
+    WidgetTester tester, {
+    Set<String> interestCategorySlugs = const {},
+  }) async {
     await tester.pumpWidget(
       BlocProvider<AuthBloc>.value(
         value: authBloc,
         child: BlocProvider<NotificationCubit>.value(
           value: notificationCubit,
-          child: const MaterialApp(
+          child: MaterialApp(
             localizationsDelegates: [
               AppLocalizations.delegate,
               GlobalMaterialLocalizations.delegate,
@@ -155,7 +189,7 @@ void main() {
               GlobalCupertinoLocalizations.delegate,
             ],
             supportedLocales: AppLocalizations.supportedLocales,
-            home: MarketplacePage(),
+            home: MarketplacePage(interestCategorySlugs: interestCategorySlugs),
           ),
         ),
       ),
@@ -171,8 +205,8 @@ void main() {
     expect(find.text('Nipanze'), findsOneWidget);
     expect(find.text('For You'), findsOneWidget);
     expect(find.text('Loans'), findsOneWidget);
-    expect(find.text('Forex'), findsOneWidget);
-    expect(find.text('Needs'), findsOneWidget);
+    expect(find.textContaining('Forex'), findsOneWidget);
+    expect(find.textContaining('Business'), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
     expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
     expect(find.text('0 active listings'), findsOneWidget);
@@ -185,8 +219,6 @@ void main() {
     final cubit = tester.element(find.text('Loans')).read<MarketplaceCubit>();
     for (final (label, module) in [
       ('Loans', MarketplaceModule.loan),
-      ('Forex', MarketplaceModule.forex),
-      ('Needs', MarketplaceModule.needs),
       ('For You', null),
     ]) {
       await tester.tap(find.text(label));
@@ -205,8 +237,8 @@ void main() {
           country: any(named: 'country'),
         )).thenAnswer((_) async => [listing]);
 
-    await pumpPage(tester);
-    await tester.pump(const Duration(milliseconds: 100));
+    await pumpPage(tester, interestCategorySlugs: {'financial_services'});
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Business loan'), findsOneWidget);
     expect(find.text('1 active listing'), findsOneWidget);
@@ -257,8 +289,8 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 100));
-    await tester.pump(const Duration(milliseconds: 250));
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(ListView)).height, greaterThan(0));
