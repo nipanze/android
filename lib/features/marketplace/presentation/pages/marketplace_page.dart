@@ -209,46 +209,66 @@ class _MarketplaceView extends StatelessWidget {
                                 : 0;
                             final proActive = state is MarketplaceLoaded &&
                                 state.proFilterCriteria.isActive;
-                            return Row(
-                              children: [
-                                const LiveDot(),
-                                const SizedBox(width: 5),
-                                Text(
-                                  AppLocalizations.of(context)!
-                                      .listingsLive(count),
-                                  style: const TextStyle(
-                                    color: AppColors.success,
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                                if (proActive) ...[
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.accent
-                                          .withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(4),
-                                      border: Border.all(
-                                        color: AppColors.accent
-                                            .withValues(alpha: 0.30),
-                                        width: 0.8,
-                                      ),
-                                    ),
-                                    child: Text(
-                                      AppLocalizations.of(context)!.filtered,
+                            return BlocBuilder<CapabilitiesCubit,
+                                CapabilitiesState>(
+                              builder: (context, capabilitiesState) {
+                                final hasProviderFeeds =
+                                    capabilitiesState is CapabilitiesLoaded &&
+                                        capabilitiesState.capabilities.any(
+                                            (capability) =>
+                                                capability.isActive &&
+                                                !capability.isPaused &&
+                                                (!capability.isWork ||
+                                                    capability.metadata[
+                                                            'is_role_active'] !=
+                                                        false));
+                                if (count == 0 && !hasProviderFeeds) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Row(
+                                  children: [
+                                    const LiveDot(),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      AppLocalizations.of(context)!
+                                          .listingsLive(count),
                                       style: const TextStyle(
-                                        color: AppColors.accent,
-                                        fontSize: 9.5,
-                                        fontWeight: FontWeight.w600,
-                                        letterSpacing: 0.3,
+                                        color: AppColors.success,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ],
+                                    if (proActive) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 6, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.accent
+                                              .withValues(alpha: 0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(4),
+                                          border: Border.all(
+                                            color: AppColors.accent
+                                                .withValues(alpha: 0.30),
+                                            width: 0.8,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          AppLocalizations.of(context)!
+                                              .filtered,
+                                          style: const TextStyle(
+                                            color: AppColors.accent,
+                                            fontSize: 9.5,
+                                            fontWeight: FontWeight.w600,
+                                            letterSpacing: 0.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
+                                );
+                              },
                             );
                           },
                         ),
@@ -379,29 +399,144 @@ class _MarketplaceView extends StatelessWidget {
                             padding: const EdgeInsets.fromLTRB(13, 6, 13, 14),
                             children: [
                               if (state.moduleFilter == null) ...[
-                                DiscoveryCard(
-                                  country: country,
-                                  spacingAfter: true,
-                                  cubit: discoveryCubit,
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: _EmptyFeedActionCard(
+                                        icon: Icons.add_rounded,
+                                        title: 'Ask for help',
+                                        subtitle:
+                                            'Post a request and compare offers from providers.',
+                                        iconColor:
+                                            Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? const Color(0xFF4ADE80)
+                                                : const Color(0xFF059669),
+                                        iconBackground:
+                                            Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? const Color(0xFF063A2A)
+                                                : const Color(0xFFD1FAE5),
+                                        onTap: () =>
+                                            context.push(AppRoutes.needsCreate),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: _EmptyFeedActionCard(
+                                        icon: Icons.check_rounded,
+                                        title: 'Offer a service',
+                                        subtitle:
+                                            'Tell us what you do and get matched with people.',
+                                        iconColor:
+                                            Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? const Color(0xFF93C5FD)
+                                                : const Color(0xFF2563EB),
+                                        iconBackground:
+                                            Theme.of(context).brightness ==
+                                                    Brightness.dark
+                                                ? const Color(0xFF1B2D4B)
+                                                : const Color(0xFFDBEAFE),
+                                        onTap: () => context.push<void>(
+                                          AppRoutes.accountServices,
+                                          extra: {'openAddService': true},
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                if (shouldShowMarketDiscoveryPrompt)
-                                  _MarketplaceDiscoveryCard(
-                                    country: country,
-                                    hideOpportunities: state.moduleFilter ==
-                                        MarketplaceModule.needs,
+                                const SizedBox(height: 50),
+                                Center(
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 76,
+                                        height: 76,
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? const Color(0xFF111C31)
+                                              : AppColors.bg2Light,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color:
+                                                Theme.of(context).brightness ==
+                                                        Brightness.dark
+                                                    ? const Color(0xFF24314B)
+                                                    : AppColors.borderLight,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.trending_up_rounded,
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? const Color(0xFF60A5FA)
+                                              : AppColors.accent,
+                                          size: 30,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 18),
+                                      Text(
+                                        'Your feed is getting ready',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: -0.3,
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 5),
+                                      Text(
+                                        'Choose a few interests and we will show listings\nthat match you.',
+                                        textAlign: TextAlign.center,
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          height: 1.5,
+                                          color: Theme.of(context).brightness ==
+                                                  Brightness.dark
+                                              ? AppColors.text3Dark
+                                              : AppColors.text2Light,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 18),
+                                      SizedBox(
+                                        width: 251,
+                                        height: 48,
+                                        child: FilledButton(
+                                          onPressed: () => context
+                                              .push(AppRoutes.accountPlans),
+                                          style: FilledButton.styleFrom(
+                                            backgroundColor: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
+                                            foregroundColor: Colors.white,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                          ),
+                                          child: const Text('Choose interests'),
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                              ],
-                              EmptyState(
-                                icon: Icons.show_chart_rounded,
-                                title: AppLocalizations.of(context)!
-                                    .noListingsFound,
-                                subtitle: state.moduleFilter ==
-                                            MarketplaceModule.needs &&
-                                        state.interestCategorySlugs.isNotEmpty
-                                    ? 'Your interests are saved for future recommendations.'
-                                    : AppLocalizations.of(context)!
-                                        .noListingsSubtitle,
-                              ),
+                                ),
+                              ] else
+                                EmptyState(
+                                  icon: Icons.show_chart_rounded,
+                                  title: AppLocalizations.of(context)!
+                                      .noListingsFound,
+                                  subtitle: state.moduleFilter ==
+                                              MarketplaceModule.needs &&
+                                          state.interestCategorySlugs.isNotEmpty
+                                      ? 'Your interests are saved for future recommendations.'
+                                      : AppLocalizations.of(context)!
+                                          .noListingsSubtitle,
+                                ),
                               if (state.moduleFilter ==
                                       MarketplaceModule.needs &&
                                   state.interestCategorySlugs.isNotEmpty) ...[
@@ -644,6 +779,79 @@ class _DiscoveryPrompt {
   final _DiscoveryPromptKind kind;
   final List<NeedCategory> categories;
   final int matchingRequestCount;
+}
+
+class _EmptyFeedActionCard extends StatelessWidget {
+  const _EmptyFeedActionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.iconColor,
+    required this.iconBackground,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color iconColor;
+  final Color iconBackground;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: isDark ? const Color(0xFF121D32) : AppColors.bg2Light,
+      borderRadius: BorderRadius.circular(17),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(17),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 157),
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            border: Border.all(
+              color: isDark ? const Color(0xFF24314B) : AppColors.borderLight,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: iconBackground,
+                  borderRadius: BorderRadius.circular(13),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.35,
+                  color: isDark ? AppColors.text3Dark : AppColors.text2Light,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _MarketplaceDiscoveryCard extends StatefulWidget {
@@ -1023,6 +1231,11 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
             final isLoading = capabilitiesState is CapabilitiesInitial ||
                 capabilitiesState is CapabilitiesLoading;
             final loadFailed = capabilitiesState is CapabilitiesError;
+            final hasListings =
+                state is MarketplaceLoaded && state.listings.isNotEmpty;
+            if (!hasListings && services.isEmpty) {
+              return const SizedBox.shrink();
+            }
             ProviderCapability? selectedProviderService;
             if (selected != null) {
               for (final service in services) {
@@ -1101,11 +1314,6 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                           accentColor: AppColors.accent,
                                           onTap: () => _selectForYou(context),
                                         ),
-                                        const SizedBox(width: 6),
-                                        _DottedAddServiceChip(
-                                          onTap: () => context
-                                              .push(AppRoutes.accountServices),
-                                        ),
                                       ]
                                     : [
                                         _FilterPill(
@@ -1162,8 +1370,10 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  _ProFilterButton(onTap: widget.onProFilterTap),
+                  if (hasListings) ...[
+                    const SizedBox(width: 8),
+                    _ProFilterButton(onTap: widget.onProFilterTap),
+                  ],
                 ],
               ),
             );
@@ -1172,102 +1382,6 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
       },
     );
   }
-}
-
-class _DottedAddServiceChip extends StatelessWidget {
-  const _DottedAddServiceChip({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    const addServicePurple = Color(0xFF6D4AFF);
-
-    return Semantics(
-      button: true,
-      label: l10n.addService,
-      onTap: onTap,
-      child: ExcludeSemantics(
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(13),
-            child: SizedBox(
-              height: 28,
-              child: Center(
-                child: CustomPaint(
-                  foregroundPainter: const _DottedRoundedBorderPainter(
-                    color: addServicePurple,
-                  ),
-                  child: Container(
-                    height: 28,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.surface,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.add_rounded,
-                            size: 17, color: addServicePurple),
-                        const SizedBox(width: 5),
-                        Text(
-                          l10n.addService,
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: addServicePurple,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DottedRoundedBorderPainter extends CustomPainter {
-  const _DottedRoundedBorderPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final border = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          Offset.zero & size,
-          const Radius.circular(12),
-        ).deflate(0.75),
-      );
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-
-    for (final metric in border.computeMetrics()) {
-      for (var start = 0.0; start < metric.length; start += 7) {
-        final end = (start + 3.5).clamp(0.0, metric.length);
-        canvas.drawPath(metric.extractPath(start, end), paint);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DottedRoundedBorderPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 String _providerServiceLabel(

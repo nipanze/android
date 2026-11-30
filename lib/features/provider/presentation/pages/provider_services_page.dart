@@ -83,10 +83,11 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           .eq('user_id', uid)
           .skip(1)
           .listen((_) {
-        if (mounted) {
-          unawaited(context.read<CapabilitiesCubit>().loadWithOpportunities());
-        }
-      }, onError: (_) {});
+            if (mounted) {
+              unawaited(
+                  context.read<CapabilitiesCubit>().loadWithOpportunities());
+            }
+          }, onError: (_) {});
 
       _companyDocSub = client
           .from(TableNames.providerCompanyVerificationSubmissions)
@@ -94,11 +95,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           .eq('user_id', uid)
           .skip(1)
           .listen((_) {
-        if (mounted) {
-          setState(() {});
-          unawaited(context.read<CapabilitiesCubit>().loadWithOpportunities());
-        }
-      }, onError: (_) {});
+            if (mounted) {
+              setState(() {});
+              unawaited(
+                  context.read<CapabilitiesCubit>().loadWithOpportunities());
+            }
+          }, onError: (_) {});
 
       _notifSub = client
           .from(TableNames.notifications)
@@ -106,64 +108,65 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           .eq('user_id', uid)
           .order('created_at', ascending: false)
           .listen((rows) {
-        if (!mounted || rows.isEmpty) return;
-        final latest = rows.first;
-        final id = latest['id']?.toString();
-        final isRead = latest['is_read'] == true;
-        final data = latest['data'] is Map
-            ? (latest['data'] as Map).cast<String, dynamic>()
-            : const <String, dynamic>{};
-        final kind = data['kind']?.toString();
-        const providerKinds = {
-          'provider_capability_approved',
-          'provider_capability_rejected',
-          'provider_company_document_approved',
-          'provider_company_document_rejected',
-          'provider_role_qualification_approved',
-          'provider_role_qualification_rejected',
-        };
-        if (!_notifBaselineLoaded) {
-          _notifBaselineLoaded = true;
-          _lastNotifId = id;
-          return;
-        }
-        if (id != null &&
-            id != _lastNotifId &&
-            !isRead &&
-            providerKinds.contains(kind)) {
-          _lastNotifId = id;
-          unawaited(context.read<CapabilitiesCubit>().loadWithOpportunities());
-          final title = latest['title']?.toString() ?? '';
-          final body = latest['body']?.toString() ?? '';
-          final messenger = ScaffoldMessenger.maybeOf(context);
-          if (messenger != null && title.isNotEmpty) {
-            messenger.hideCurrentSnackBar();
-            messenger.showSnackBar(
-              SnackBar(
-                behavior: SnackBarBehavior.floating,
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(fontWeight: FontWeight.w700),
+            if (!mounted || rows.isEmpty) return;
+            final latest = rows.first;
+            final id = latest['id']?.toString();
+            final isRead = latest['is_read'] == true;
+            final data = latest['data'] is Map
+                ? (latest['data'] as Map).cast<String, dynamic>()
+                : const <String, dynamic>{};
+            final kind = data['kind']?.toString();
+            const providerKinds = {
+              'provider_capability_approved',
+              'provider_capability_rejected',
+              'provider_company_document_approved',
+              'provider_company_document_rejected',
+              'provider_role_qualification_approved',
+              'provider_role_qualification_rejected',
+            };
+            if (!_notifBaselineLoaded) {
+              _notifBaselineLoaded = true;
+              _lastNotifId = id;
+              return;
+            }
+            if (id != null &&
+                id != _lastNotifId &&
+                !isRead &&
+                providerKinds.contains(kind)) {
+              _lastNotifId = id;
+              unawaited(
+                  context.read<CapabilitiesCubit>().loadWithOpportunities());
+              final title = latest['title']?.toString() ?? '';
+              final body = latest['body']?.toString() ?? '';
+              final messenger = ScaffoldMessenger.maybeOf(context);
+              if (messenger != null && title.isNotEmpty) {
+                messenger.hideCurrentSnackBar();
+                messenger.showSnackBar(
+                  SnackBar(
+                    behavior: SnackBarBehavior.floating,
+                    content: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        if (body.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            body,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ],
                     ),
-                    if (body.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        body,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            );
-          }
-        }
-      }, onError: (_) {});
+                  ),
+                );
+              }
+            }
+          }, onError: (_) {});
     } catch (_) {
       // Ignore when Supabase is not initialized (e.g. unit/widget tests).
     }
@@ -1244,20 +1247,19 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     onTap: () => setState(() => _filter = _CapFilter.all),
                   ),
                   const SizedBox(width: 8),
-                  if (servicesCount > 0) ...[
-                    _FilterChip(
-                      label: widget.l10n.providerSummaryServices(servicesCount),
-                      selected: _filter == _CapFilter.services,
-                      color: AppColors.accent,
-                      onTap: () =>
-                          setState(() => _filter = _CapFilter.services),
-                    ),
-                    const SizedBox(width: 8),
-                  ],
+                  _FilterChip(
+                    label: widget.l10n.providerSummaryServices(servicesCount),
+                    selected: _filter == _CapFilter.services,
+                    color: AppColors.accent,
+                    enabled: servicesCount > 0,
+                    onTap: () => setState(() => _filter = _CapFilter.services),
+                  ),
+                  const SizedBox(width: 8),
                   _FilterChip(
                     label: widget.l10n.providerSummaryJobs(jobsCount),
                     selected: _filter == _CapFilter.jobs,
                     color: AppColors.proPurple,
+                    enabled: jobsCount > 0,
                     onTap: () => setState(() => _filter = _CapFilter.jobs),
                   ),
                 ],
@@ -1466,21 +1468,24 @@ class _FilterChip extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.color,
+    this.enabled = true,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
   final Color? color;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor = color ?? AppColors.accent;
+    final activeColor =
+        (color ?? AppColors.accent).withValues(alpha: enabled ? 1 : 0.4);
     final bg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     return GestureDetector(
-      onTap: onTap,
+      onTap: enabled ? onTap : null,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
@@ -1488,7 +1493,9 @@ class _FilterChip extends StatelessWidget {
           color: selected ? activeColor.withValues(alpha: 0.12) : bg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? activeColor : border,
+            color: selected
+                ? activeColor
+                : border.withValues(alpha: enabled ? 1 : 0.45),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -1497,7 +1504,11 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 13,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected ? activeColor : null,
+            color: selected
+                ? activeColor
+                : enabled
+                    ? null
+                    : (isDark ? AppColors.text3Dark : AppColors.text3Light),
           ),
         ),
       ),
