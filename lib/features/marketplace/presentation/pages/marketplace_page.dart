@@ -1135,6 +1135,7 @@ class _ModuleFilterRow extends StatefulWidget {
 
 class _ModuleFilterRowState extends State<_ModuleFilterRow> {
   String? _selectedProviderCapabilityId;
+  bool _temporaryCategorySelected = true;
 
   void _selectForYou(BuildContext context) {
     setState(() => _selectedProviderCapabilityId = null);
@@ -1178,7 +1179,10 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
           : NeedCategory.findBySlug(service.categorySlug!).icon,
       semanticsLabel: '$categoryLabel, $identityLabel provider service',
       onTap: () {
-        setState(() => _selectedProviderCapabilityId = service.id);
+        setState(() {
+          _selectedProviderCapabilityId = service.id;
+          _temporaryCategorySelected = false;
+        });
         context.read<MarketplaceCubit>().setProviderCategoryFilter(
               categorySlug: service.categorySlug ?? service.capabilitySlug,
               identityType: identityType,
@@ -1329,8 +1333,10 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                             null) ...[
                                           _FilterPill(
                                               label: widget.temporaryTabLabel!,
-                                              selected: selected ==
-                                                  MarketplaceModule.needs,
+                                              selected:
+                                                  _temporaryCategorySelected &&
+                                                      selected ==
+                                                          MarketplaceModule.needs,
                                               accentColor:
                                                   const Color(0xFFFF8A00),
                                               emoji: widget
@@ -1341,10 +1347,19 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                                           .temporaryCategorySlugs
                                                           .first)
                                                       .icon,
-                                              onTap: () => context
-                                                  .read<MarketplaceCubit>()
-                                                  .setMatchingNeedsCategories(widget
-                                                      .temporaryCategorySlugs)),
+                                              onTap: () {
+                                                setState(() {
+                                                  _selectedProviderCapabilityId =
+                                                      null;
+                                                  _temporaryCategorySelected =
+                                                      true;
+                                                });
+                                                context
+                                                    .read<MarketplaceCubit>()
+                                                    .setMatchingNeedsCategories(
+                                                        widget
+                                                            .temporaryCategorySlugs);
+                                              }),
                                           const SizedBox(width: 6),
                                         ],
                                         for (var i = 0;
@@ -1356,10 +1371,7 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                             uniqueServices[i],
                                             identityType:
                                                 identityFor(uniqueServices[i]),
-                                            selected: widget
-                                                        .temporaryTabLabel ==
-                                                    null &&
-                                                selected ==
+                                            selected: selected ==
                                                     _moduleForProviderService(
                                                         uniqueServices[i]) &&
                                                 selectedProviderService?.id ==
