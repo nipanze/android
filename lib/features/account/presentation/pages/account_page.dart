@@ -282,7 +282,9 @@ class _AccountView extends StatelessWidget {
 
     showModalBottomSheet<void>(
         context: context,
-        showDragHandle: true,
+        // Account is shown inside the tab shell. Present the settings sheet
+        // above that shell so it also covers the persistent bottom navigation.
+        useRootNavigator: true,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
@@ -311,6 +313,17 @@ class _AccountView extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  Center(
+                    child: Container(
+                      width: 32,
+                      height: 4,
+                      margin: const EdgeInsets.only(top: 8, bottom: 4),
+                      decoration: BoxDecoration(
+                        color: sheetText.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding:
                         const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
