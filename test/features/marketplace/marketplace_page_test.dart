@@ -14,15 +14,17 @@ import 'package:nipanze/features/marketplace/domain/models/loan_listing.dart';
 import 'package:nipanze/features/marketplace/domain/models/marketplace_item.dart';
 import 'package:nipanze/features/marketplace/presentation/cubit/marketplace_cubit.dart';
 import 'package:nipanze/features/marketplace/presentation/pages/marketplace_page.dart';
+import 'package:nipanze/features/needs/data/needs_repository.dart';
 import 'package:nipanze/features/notifications/data/notification_repository.dart';
 import 'package:nipanze/features/notifications/presentation/cubit/notification_cubit.dart';
-import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
+import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/cubit/capabilities_cubit.dart';
 import 'package:nipanze/features/watchlist/data/watchlist_repository.dart';
 import 'package:nipanze/features/watchlist/presentation/cubit/watchlist_cubit.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
 import 'package:nipanze/shared/widgets/main_scaffold.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -37,6 +39,8 @@ class MockProviderRepository extends Mock implements IProviderRepository {}
 
 class MockDiscoveryRepository extends Mock implements DiscoveryRepository {}
 
+class MockNeedsRepository extends Mock implements NeedsRepository {}
+
 void main() {
   late MockAuthRepository authRepository;
   late MockMarketplaceRepository marketplaceRepository;
@@ -44,6 +48,7 @@ void main() {
   late MockNotificationRepository notificationRepository;
   late MockProviderRepository providerRepository;
   late MockDiscoveryRepository discoveryRepository;
+  late MockNeedsRepository needsRepository;
   late AuthBloc authBloc;
   late NotificationCubit notificationCubit;
 
@@ -62,12 +67,13 @@ void main() {
       repaymentTimeline: '12 months',
       status: 'active',
       listedAt: DateTime(2026),
-      expiresAt: DateTime(2026, 12),
+      expiresAt: DateTime.now().add(const Duration(days: 30)),
       numberOfOffers: 0,
     ),
   );
 
   setUp(() async {
+    SharedPreferences.setMockInitialValues({});
     await getIt.reset();
     MarketplaceCubit.clearSessionCache();
     authRepository = MockAuthRepository();
@@ -76,6 +82,7 @@ void main() {
     notificationRepository = MockNotificationRepository();
     providerRepository = MockProviderRepository();
     discoveryRepository = MockDiscoveryRepository();
+    needsRepository = MockNeedsRepository();
     when(() => authRepository.authStateChanges)
         .thenAnswer((_) => const Stream.empty());
     when(() => authRepository.currentUser).thenReturn(null);
@@ -100,8 +107,8 @@ void main() {
         id: 'capability-forex',
         userId: 'user-1',
         capabilitySlug: 'currency_exchange',
-        categorySlug: 'forex',
-        categoryName: 'Forex',
+        categorySlug: 'forex_money_services',
+        categoryName: 'Forex & Money Services',
         verificationLevel: ProviderVerificationLevel.selfDeclared,
         createdAt: DateTime(2026),
       ),
@@ -109,8 +116,8 @@ void main() {
         id: 'capability-needs',
         userId: 'user-1',
         capabilitySlug: 'business_services',
-        categorySlug: 'business_services',
-        categoryName: 'Business Services',
+        categorySlug: 'professional_services',
+        categoryName: 'Business & Professional Services',
         verificationLevel: ProviderVerificationLevel.selfDeclared,
         createdAt: DateTime(2026),
       ),
@@ -151,6 +158,8 @@ void main() {
         .thenAnswer((_) async => null);
     when(() => discoveryRepository.getSavedInterestCategories())
         .thenAnswer((_) async => {});
+    when(() => needsRepository.getNewCategoriesForCurrentUser())
+        .thenAnswer((_) async => []);
 
     getIt.registerFactory<MarketplaceCubit>(
       () => MarketplaceCubit(marketplaceRepository),
@@ -164,6 +173,10 @@ void main() {
       () => CapabilitiesCubit(providerRepository),
     );
     getIt.registerLazySingleton<DiscoveryRepository>(() => discoveryRepository);
+    getIt.registerLazySingleton<NeedsRepository>(() => needsRepository);
+    getIt.registerLazySingleton<MarketplaceRepository>(
+      () => marketplaceRepository,
+    );
   });
 
   tearDown(() async {
@@ -208,9 +221,9 @@ void main() {
     expect(find.textContaining('Forex'), findsOneWidget);
     expect(find.textContaining('Business'), findsOneWidget);
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.tune_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.tune_rounded), findsNothing);
     expect(find.text('0 active listings'), findsOneWidget);
-    expect(find.text('No listings found'), findsOneWidget);
+    expect(find.text('Your feed is getting ready'), findsOneWidget);
     expect(
       tester.widget<Text>(find.text('0 active listings')).style?.fontWeight,
       FontWeight.w800,
@@ -237,7 +250,7 @@ void main() {
           country: any(named: 'country'),
         )).thenAnswer((_) async => [listing]);
 
-    await pumpPage(tester, interestCategorySlugs: {'financial_services'});
+    await pumpPage(tester);
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('Business loan'), findsOneWidget);
