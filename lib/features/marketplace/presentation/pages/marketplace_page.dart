@@ -67,15 +67,19 @@ class MarketplacePage extends StatelessWidget {
             unawaited(() async {
               try {
                 final results = await Future.wait<Object>([
-                  getIt<DiscoveryRepository>().getSavedInterestCategories(),
                   getIt<IProviderRepository>().getProviderCapabilities(),
                 ]);
-                final excluded = <String>{...results[0] as Set<String>};
-                excluded.addAll((results[1] as List<ProviderCapability>)
-                    .where((capability) =>
-                        capability.isActive && !capability.isPaused)
-                    .map((capability) => capability.categorySlug)
-                    .whereType<String>());
+                final providedCategories =
+                    (results[0] as List<ProviderCapability>)
+                        .where((capability) =>
+                            capability.isActive && !capability.isPaused)
+                        .map((capability) => capability.categorySlug)
+                        .whereType<String>()
+                        .toSet();
+                final excluded = NeedCategory.defaultCategories
+                    .map((category) => category.slug)
+                    .where((slug) => !providedCategories.contains(slug))
+                    .toSet();
                 await cubit.loadCard(
                     country: userCountry, excludedCategorySlugs: excluded);
               } catch (_) {
