@@ -17,6 +17,7 @@ import 'package:nipanze/features/marketplace/presentation/pages/marketplace_page
 import 'package:nipanze/features/notifications/data/notification_repository.dart';
 import 'package:nipanze/features/notifications/presentation/cubit/notification_cubit.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
+import 'package:nipanze/features/provider/presentation/cubit/capabilities_cubit.dart';
 import 'package:nipanze/features/watchlist/data/watchlist_repository.dart';
 import 'package:nipanze/features/watchlist/presentation/cubit/watchlist_cubit.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
@@ -108,6 +109,12 @@ void main() {
         .thenAnswer((_) => const Stream.empty());
     when(() => providerRepository.getProviderCapabilities())
         .thenAnswer((_) async => []);
+    when(() => providerRepository.capabilityProfilesEnabled())
+        .thenAnswer((_) async => false);
+    when(() => providerRepository.workProfilesEnabled())
+        .thenAnswer((_) async => false);
+    when(() => providerRepository.getMyCategoryTypes())
+        .thenAnswer((_) async => {});
     when(() =>
             discoveryRepository.getNextTemplate(country: any(named: 'country')))
         .thenAnswer((_) async => null);
@@ -122,6 +129,9 @@ void main() {
     );
     getIt.registerFactory<NotificationCubit>(() => notificationCubit);
     getIt.registerFactory<IProviderRepository>(() => providerRepository);
+    getIt.registerFactory<CapabilitiesCubit>(
+      () => CapabilitiesCubit(providerRepository),
+    );
     getIt.registerLazySingleton<DiscoveryRepository>(() => discoveryRepository);
   });
 
