@@ -635,7 +635,9 @@ class ProviderRepository implements IProviderRepository {
                     categorySlug: cap.categorySlug,
                     categoryName: cap.categoryName,
                     categoryIcon: cap.categoryIcon,
-                    status: cap.status,
+                    status: identityById[cap.id] == 'company' && !cap.isActive
+                        ? ProviderCapabilityStatus.pendingReview
+                        : cap.status,
                     pendingEvidenceCount: cap.pendingEvidenceCount,
                     approvedEvidenceCount: cap.approvedEvidenceCount,
                     rejectedEvidenceCount: cap.rejectedEvidenceCount,

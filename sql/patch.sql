@@ -13988,3 +13988,108 @@ COMMIT;
 
 
 NOTIFY pgrst, 'reload schema';
+
+-- Company capabilities are not discoverable until the documents for their own
+-- category have both been approved. The older helper checked approval across
+-- all of a user's categories, which could activate unrelated company services.
+create or replace function private.provider_capability_is_eligible(p_capability_id uuid)
+returns boolean language plpgsql security definer stable
+set search_path = public, private, pg_catalog as $$
+declare
+  v_user uuid;
+  v_slug text;
+  v_category text;
+  v_policy text;
+  v_type text := 'both';
+  v_rule_type text := 'both';
+  v_active boolean;
+  v_role_active boolean;
+  v_has_req boolean := false;
+  v_key text;
+begin
+  select pc.user_id, pc.capability_slug, nc.category_slug,
+         nc.verification_policy, pc.is_active,
+         coalesce(pc.metadata->>'is_role_active' <> 'false', true),
+         coalesce(pc.identity_type, pcp.provider_type, 'both')
+    into v_user, v_slug, v_category, v_policy, v_active, v_role_active, v_type
+  from public.provider_capabilities pc
+  join public.need_capabilities nc on nc.slug = pc.capability_slug
+  left join public.provider_category_profiles pcp
+    on pcp.user_id = pc.user_id and pcp.category_slug = nc.category_slug
+  where pc.id = p_capability_id;
+  if not found then return false; end if;
+
+  if v_type = 'company' then
+    if not exists (
+      select 1 from public.provider_company_verification_submissions s
+      where s.user_id = v_user and s.category_slug = v_category
+        and s.document_type = 'business_registration' and s.status = 'approved'
+    ) or not exists (
+      select 1 from public.provider_company_verification_submissions s
+      where s.user_id = v_user and s.category_slug = v_category
+        and s.document_type = 'business_licence' and s.status = 'approved'
+    ) then
+      return false;
+    end if;
+    return v_active and v_role_active;
+  end if;
+
+  if not v_active or not v_role_active then return false; end if;
+  if v_policy <> 'required_proof' then return true; end if;
+  if exists (
+    select 1 from public.verification_requirements r
+    where r.scope_type = 'capability' and r.scope_id = v_slug
+      and r.provider_type = v_type and r.is_active
+  ) then
+    v_rule_type := v_type;
+  end if;
+  for v_key in
+    select distinct keys.value from (
+      select unnest(coalesce(r.required_evidence, array[]::text[])) as value
+      from public.verification_requirements r
+      where r.scope_type = 'capability' and r.scope_id = v_slug
+        and r.provider_type = v_rule_type and r.is_active
+      union
+      select jsonb_array_elements_text(case
+        when jsonb_typeof(r.evidence_requirements) = 'array'
+          then r.evidence_requirements else '[]'::jsonb end)
+      from public.verification_requirements r
+      where r.scope_type = 'capability' and r.scope_id = v_slug
+        and r.provider_type = v_rule_type and r.is_active
+    ) keys
+  loop
+    v_has_req := true;
+    if not exists (
+      select 1 from public.provider_capability_evidence e
+      where e.provider_capability_id = p_capability_id
+        and e.requirement_key = v_key and e.status = 'approved'
+        and (e.expires_at is null or e.expires_at > now())
+    ) then return false; end if;
+  end loop;
+  return v_has_req and exists (
+    select 1 from public.provider_capabilities pc
+    where pc.id = p_capability_id and pc.verification_level = 'provider_verified'
+  );
+end;
+$$;
+revoke all on function private.provider_capability_is_eligible(uuid) from public;
+grant execute on function private.provider_capability_is_eligible(uuid)
+  to authenticated, anon;
+
+-- Reset company verification flags to self-declared. Effective activation is
+-- derived from per-category approved submissions by provider_capability_is_eligible.
+update public.provider_capabilities pc
+set verification_level = 'self_declared', verified_by = null, verified_at = null
+from public.need_capabilities nc
+where nc.slug = pc.capability_slug
+  and pc.identity_type = 'company'
+  and not (
+    exists (select 1 from public.provider_company_verification_submissions s
+      where s.user_id = pc.user_id and s.category_slug = nc.category_slug
+        and s.document_type = 'business_registration' and s.status = 'approved')
+    and exists (select 1 from public.provider_company_verification_submissions s
+      where s.user_id = pc.user_id and s.category_slug = nc.category_slug
+        and s.document_type = 'business_licence' and s.status = 'approved')
+  );
+
+NOTIFY pgrst, 'reload schema';

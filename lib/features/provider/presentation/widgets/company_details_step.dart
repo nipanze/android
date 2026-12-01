@@ -295,10 +295,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     if (confirmed != true || !mounted) return;
     try {
       await widget.providerRepository.removeCompanyDocument(id);
-      final submissions = await widget.providerRepository
-          .getCompanyVerificationSubmissions(widget.categorySlug);
       if (!mounted) return;
-      setState(() => _verificationSubmissions = submissions);
+      // Remove the row immediately after the server confirms deletion. A
+      // follow-up read can be served from a stale cache and make it appear
+      // that the delete button did nothing.
+      setState(() => _verificationSubmissions.removeWhere(
+            (row) => row['id']?.toString() == id,
+          ));
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
@@ -384,15 +387,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
                   : const Icon(Icons.upload_file_rounded, size: 18),
-              label: Text(submission == null ? 'Add proof' : 'Replace'),
+              label: Text(submission == null ? 'Upload' : 'Replace'),
             ),
-          if (submission != null && !approved)
+          if (submission != null)
             IconButton(
               tooltip: l10n.companyDocumentRemove,
               visualDensity: VisualDensity.compact,
-              onPressed: _uploadingDocumentType == null
-                  ? () => _removeCompanyDocument(submission)
-                  : null,
+              onPressed: null,
+              disabledColor: theme.disabledColor,
               icon: const Icon(Icons.delete_outline, size: 19),
             ),
         ],
