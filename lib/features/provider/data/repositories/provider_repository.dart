@@ -235,6 +235,15 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<Uint8List> downloadCompanyLogo(String filePath) async {
+    try {
+      return await _client.storage.from('provider-evidence').download(filePath);
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<List<Map<String, dynamic>>> getCompanyVerificationSubmissions(
       String categorySlug) async {
     try {

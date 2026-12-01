@@ -36,6 +36,7 @@ abstract class IProviderRepository {
     required String filePath,
   });
   Future<String> getCompanyLogoUrl(String filePath);
+  Future<Uint8List> downloadCompanyLogo(String filePath);
   Future<List<Map<String, dynamic>>> getCompanyVerificationSubmissions(
       String categorySlug);
   Future<String> uploadCompanyVerificationDocument({

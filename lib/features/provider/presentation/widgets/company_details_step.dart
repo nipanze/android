@@ -168,10 +168,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
   Future<void> _loadCompanyLogo(String path) async {
     try {
-      final url = await widget.providerRepository.getCompanyLogoUrl(path);
-      if (mounted) setState(() => _companyLogoUrl = url);
+      final bytes = await widget.providerRepository.downloadCompanyLogo(path);
+      if (mounted) setState(() => _companyLogoBytes = bytes);
     } catch (_) {
-      // Keep the upload affordance available if an old logo cannot be loaded.
+      try {
+        final url = await widget.providerRepository.getCompanyLogoUrl(path);
+        if (mounted) setState(() => _companyLogoUrl = url);
+      } catch (_) {
+        // Keep the upload affordance available if an old logo cannot be loaded.
+      }
     }
   }
 
