@@ -43,6 +43,25 @@ const _marketingCapabilitySlugs = {
   _audienceCapabilitySlug,
 };
 
+const _otherCatchAllProviderServiceSlugs = <String>{
+  'other_technology',
+  'other_marketing_services',
+  'other_professional',
+  'other_events',
+  'other_construction',
+  'other_energy',
+  'other_energy_services',
+  'other_logistics',
+  'other_machinery',
+  'other_agriculture',
+  'other_procurement',
+  'other_travel',
+  'other_travel_services',
+  'other_financial_services',
+  'other_lifestyle_financing',
+  'other_property_services',
+};
+
 const _financialCategorySlug = 'financial_services';
 const _financeProviderCategorySlugs = <String>{
   'financial_services',
@@ -1026,6 +1045,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     } else {
       filteredCaps = caps;
     }
+
+    filteredCaps = filteredCaps
+        .where((capability) =>
+            !_otherCatchAllProviderServiceSlugs.contains(capability.slug))
+        .toList();
 
     // Filter out work roles from the services section ("WHAT I OFFER") so they
     // are only inside the jobs flow ("What role do you do?").
@@ -3285,6 +3309,8 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
     final withRep = to == ProviderCategoryType.company &&
         presentation['display_mode'] == 'company_with_representative' &&
         rep.isNotEmpty;
+    final switchLimitReached =
+        error?.toLowerCase().contains('identity switch limit') ?? false;
 
     return Column(
       children: [
@@ -3450,11 +3476,12 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
               if (error != null) ...[
                 const SizedBox(height: 12),
                 Text(error!, style: TextStyle(color: colors.error)),
-                TextButton.icon(
-                  onPressed: saving ? null : onConfirm,
-                  icon: const Icon(Icons.refresh),
-                  label: Text(l10n.retry),
-                ),
+                if (!switchLimitReached)
+                  TextButton.icon(
+                    onPressed: saving ? null : onConfirm,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(l10n.retry),
+                  ),
               ],
             ],
           ),
@@ -3470,12 +3497,17 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
                   height: 48,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: colors.primary,
+                      backgroundColor: switchLimitReached
+                          ? colors.surfaceContainerHighest
+                          : colors.primary,
+                      foregroundColor: switchLimitReached
+                          ? colors.onSurfaceVariant
+                          : colors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: saving ? null : onConfirm,
+                    onPressed: saving || switchLimitReached ? null : onConfirm,
                     child: saving
                         ? const SizedBox(
                             width: 20,

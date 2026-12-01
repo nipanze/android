@@ -235,6 +235,12 @@ The picker flow is **Category → Subcategory → Individual or Company / Organi
 | Business Consulting | `business_consulting` | Available | `Configured by verification rules` |
 | HR Services | `hr_services` | Available | `Configured by verification rules` |
 
+### Investigative Services
+
+| Service | Database slug | Status | Verification policy |
+|---|---|---|---|
+| Investigative Services | `investigative_services` | Available | `Configured by verification rules` |
+
 ### Individual roles
 
 #### Accountant / Finance Officer
@@ -329,6 +335,13 @@ The picker flow is **Category → Subcategory → Individual or Company / Organi
 | Degree | No |
 | Case studies | No |
 | 5+ years experience | No |
+
+#### Investigator
+
+**Database slug:** `work_investigator`
+**Status:** Available
+**Question:** What investigations do you handle?
+**Kinds:** Corporate fraud and theft investigations · Business due diligence · Insurance claims investigations · Background and reference checks
 
 #### Project Manager
 

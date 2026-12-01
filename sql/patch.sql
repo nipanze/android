@@ -6887,6 +6887,8 @@ declare
   v_company_name text;
   v_deactivated int:=0;
   v_reactivated int:=0;
+  v_roles_deactivated int:=0;
+  v_roles_reactivated int:=0;
   v_pending int:=0;
   v_active int:=0;
 begin
@@ -6967,6 +6969,57 @@ begin
         and pc.identity_type=p_to_identity;
   end if;
 
+  -- Work roles are Individual profile entries, not Company services. Pause
+  -- active roles for this category on a Company switch, and remember which
+  -- ones this switch paused so switching back does not reactivate user-paused
+  -- roles.
+  if p_to_identity='company' then
+    update public.provider_capabilities pc
+      set metadata=jsonb_set(
+            jsonb_set(coalesce(pc.metadata, '{}'::jsonb),
+              '{is_role_active}', 'false'::jsonb, true),
+            '{identity_switch_deactivated}', 'true'::jsonb, true),
+          updated_at=now()
+      from public.need_capabilities nc
+      where nc.slug=pc.capability_slug and pc.user_id=v_user
+        and nc.category_slug=p_category_slug and nc.capability_type='work'
+        and coalesce(pc.metadata->>'is_role_active', 'true') <> 'false';
+    get diagnostics v_roles_deactivated=row_count;
+
+    update public.job_profile_roles jpr
+      set is_active=false, updated_at=now()
+      from public.job_profiles jp, public.need_capabilities nc,
+           public.provider_capabilities pc
+      where jpr.job_profile_id=jp.id and jp.user_id=v_user
+        and nc.slug=pc.capability_slug and nc.category_slug=p_category_slug
+        and nc.capability_type='work' and pc.user_id=v_user
+        and pc.metadata->>'identity_switch_deactivated'='true'
+        and jpr.role_slug=coalesce(pc.metadata->>'role_id',
+          regexp_replace(pc.capability_slug, '^work_', ''));
+  else
+    update public.job_profile_roles jpr
+      set is_active=true, updated_at=now()
+      from public.job_profiles jp, public.need_capabilities nc,
+           public.provider_capabilities pc
+      where jpr.job_profile_id=jp.id and jp.user_id=v_user
+        and nc.slug=pc.capability_slug and nc.category_slug=p_category_slug
+        and nc.capability_type='work' and pc.user_id=v_user
+        and pc.metadata->>'identity_switch_deactivated'='true'
+        and jpr.role_slug=coalesce(pc.metadata->>'role_id',
+          regexp_replace(pc.capability_slug, '^work_', ''));
+
+    update public.provider_capabilities pc
+      set metadata=jsonb_set(
+            coalesce(pc.metadata, '{}'::jsonb) - 'identity_switch_deactivated',
+            '{is_role_active}', 'true'::jsonb, true),
+          updated_at=now()
+      from public.need_capabilities nc
+      where nc.slug=pc.capability_slug and pc.user_id=v_user
+        and nc.category_slug=p_category_slug and nc.capability_type='work'
+        and pc.metadata->>'identity_switch_deactivated'='true';
+    get diagnostics v_roles_reactivated=row_count;
+  end if;
+
   select count(*) into v_reactivated from public.provider_capabilities pc
     join public.need_capabilities nc on nc.slug=pc.capability_slug
     where pc.user_id=v_user and nc.category_slug=p_category_slug
@@ -6984,6 +7037,7 @@ begin
       jsonb_build_object('category_slug',p_category_slug,'from',v_from),
       jsonb_build_object('category_slug',p_category_slug,'to',p_to_identity,
         'deactivated',v_deactivated,'reactivated',v_reactivated,'pending_offers',v_pending,
+        'roles_deactivated',v_roles_deactivated,'roles_reactivated',v_roles_reactivated,
         'representative_authorized',
           coalesce((p_presentation->>'representative_authorized')::boolean,false)));
   return jsonb_build_object('provider_type',p_to_identity,'deactivated',v_deactivated,
@@ -13772,6 +13826,111 @@ WHERE category_slug = 'professional_services'
   AND service_group_slug IN (
     'finance_legal', 'advisory', 'design_engineering', 'other', 'work_roles'
   );
+
+-- Investigative Services: one company offering and one individual role.
+BEGIN;
+
+INSERT INTO public.need_capabilities
+  (slug, category_slug, name, is_active, ui_group_slug, sort_order,
+   service_group_slug, service_group_name, service_sort_order, capability_type)
+VALUES
+  ('investigative_services', 'professional_services', 'Investigative Services',
+   true, 'business_professional_services', 420, 'investigative_services',
+   'Investigative Services', 10, 'service'),
+  ('work_investigator', 'professional_services', 'Investigator', true,
+   'business_professional_services', 90, 'work_roles', 'Work Roles', 90, 'work')
+ON CONFLICT (slug) DO UPDATE SET
+  category_slug = excluded.category_slug,
+  name = excluded.name,
+  is_active = true,
+  ui_group_slug = excluded.ui_group_slug,
+  sort_order = excluded.sort_order,
+  service_group_slug = excluded.service_group_slug,
+  service_group_name = excluded.service_group_name,
+  service_sort_order = excluded.service_sort_order,
+  capability_type = excluded.capability_type;
+
+INSERT INTO public.capability_roles
+  (slug, category_slug, capability_slug, name, kind_question, is_active)
+VALUES
+  ('investigator', 'professional_services', 'work_investigator', 'Investigator',
+   'What investigations do you handle?', true)
+ON CONFLICT (slug) DO UPDATE SET
+  category_slug = excluded.category_slug,
+  capability_slug = excluded.capability_slug,
+  name = excluded.name,
+  kind_question = excluded.kind_question,
+  is_active = true;
+
+INSERT INTO public.role_kinds (role_slug, slug, name, sort_order)
+VALUES
+  ('investigator', 'corporate_fraud_theft', 'Corporate fraud and theft investigations', 10),
+  ('investigator', 'business_due_diligence', 'Business due diligence', 20),
+  ('investigator', 'insurance_claims', 'Insurance claims investigations', 30),
+  ('investigator', 'background_reference_checks', 'Background and reference checks', 40)
+ON CONFLICT (role_slug, slug) DO UPDATE SET
+  name = excluded.name,
+  sort_order = excluded.sort_order;
+
+-- Remove vague provider-service catch-alls across categories while retaining
+-- historical provider records that already reference them.
+UPDATE public.need_capabilities
+SET is_active = false
+WHERE capability_type = 'service'
+  AND slug IN (
+    'other_technology',
+    'other_marketing_services',
+    'other_professional',
+    'other_events',
+    'other_construction',
+    'other_energy',
+    'other_energy_services',
+    'other_logistics',
+    'other_machinery',
+    'other_agriculture',
+    'other_procurement',
+    'other_travel',
+    'other_travel_services',
+    'other_financial_services',
+    'other_lifestyle_financing',
+    'other_property_services'
+  );
+
+-- Keep the complete Transport & Logistics service catalog available in the
+-- provider picker, including passenger transport and driver training.
+INSERT INTO public.need_capabilities (
+  slug, category_slug, name, is_active, ui_group_slug, sort_order,
+  service_group_slug, service_group_name, service_sort_order,
+  capability_type, policy, verification_policy, aliases
+)
+VALUES
+  ('chauffeur_services', 'transport_logistics', 'Chauffeur Services', true,
+   'transport_logistics', 10401, 'passenger', 'Passenger transport', 1,
+   'service', 'optional_proof', 'optional_proof', array['chauffeur', 'executive driver']),
+  ('personal_driver_hire', 'transport_logistics', 'Personal Driver Hire', true,
+   'transport_logistics', 10402, 'passenger', 'Passenger transport', 2,
+   'service', 'optional_proof', 'optional_proof', array['personal driver', 'private driver']),
+  ('boda_taxi_services', 'transport_logistics', 'Boda Boda / Motorcycle Taxi', true,
+   'transport_logistics', 10403, 'passenger', 'Passenger transport', 3,
+   'service', 'optional_proof', 'optional_proof', array['boda', 'boda boda', 'motorcycle taxi']),
+  ('driving_school_driver_training', 'transport_logistics', 'Driving School / Driver Training', true,
+   'transport_logistics', 10501, 'training', 'Training', 1,
+   'service', 'required_proof', 'required_proof', array['driving school', 'driver training'])
+ON CONFLICT (slug) DO UPDATE SET
+  category_slug = excluded.category_slug,
+  name = excluded.name,
+  is_active = true,
+  ui_group_slug = excluded.ui_group_slug,
+  sort_order = excluded.sort_order,
+  service_group_slug = excluded.service_group_slug,
+  service_group_name = excluded.service_group_name,
+  service_sort_order = excluded.service_sort_order,
+  capability_type = excluded.capability_type,
+  policy = excluded.policy,
+  verification_policy = excluded.verification_policy,
+  aliases = excluded.aliases;
+
+COMMIT;
 -- ============================================================================
 
 

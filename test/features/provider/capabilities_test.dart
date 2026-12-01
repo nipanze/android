@@ -8,6 +8,7 @@ import 'package:file_selector_platform_interface/file_selector_platform_interfac
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nipanze/core/di/injection.dart';
 import 'package:nipanze/features/account/data/profile_repository.dart';
 import 'package:nipanze/features/account/domain/models/user_profile.dart';
@@ -123,10 +124,8 @@ void main() {
     when(repo.getCategories).thenAnswer((_) async => const []);
     when(() => repo.getCapabilities(
           categorySlug: any(named: 'categorySlug'),
-          includeFinancialServices:
-              any(named: 'includeFinancialServices'),
-        ))
-        .thenAnswer((_) async => const []);
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) async => const []);
   }
 
   testWidgets(
@@ -176,19 +175,16 @@ void main() {
             icon: '🚜',
           ),
         ]);
-    when(() =>
-            needsRepo.getCapabilities(
-              categorySlug: any(named: 'categorySlug'),
-              includeFinancialServices:
-                  any(named: 'includeFinancialServices'),
-            ))
-        .thenAnswer((_) async => const [
-              NeedCapability(
-                slug: 'excavator_hire',
-                categorySlug: 'machinery_equipment',
-                name: 'Excavator Hire',
-              ),
-            ]);
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) async => const [
+          NeedCapability(
+            slug: 'excavator_hire',
+            categorySlug: 'machinery_equipment',
+            name: 'Excavator Hire',
+          ),
+        ]);
     when(() => mockRepo.capabilityProfilesEnabled())
         .thenAnswer((_) async => true);
     when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
@@ -244,8 +240,7 @@ void main() {
         ]);
     when(() => needsRepo.getCapabilities(
           categorySlug: any(named: 'categorySlug'),
-          includeFinancialServices:
-              any(named: 'includeFinancialServices'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
         )).thenAnswer((_) async => const [
           NeedCapability(
             slug: 'excavator_hire',
@@ -1193,6 +1188,41 @@ void main() {
       expect(find.text('4 opportunities'), findsOneWidget);
     });
 
+    testWidgets(
+        'Grouped work card always identifies the provider as Individual',
+        (tester) async {
+      final job = ProviderCapability(
+        id: 'work-job-1',
+        userId: 'user-1',
+        capabilitySlug: 'work_fleet_manager',
+        capabilityType: 'work',
+        identityType: 'company',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.now(),
+        capabilityName: 'Fleet / Operations Manager',
+        categorySlug: 'transport_logistics',
+        categoryName: 'Transport & Logistics',
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [job],
+          providerType: ProviderCategoryType.company,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Transport & Logistics · Individual'),
+          findsOneWidget);
+      expect(
+          find.textContaining('Transport & Logistics · Company'), findsNothing);
+    });
+
     testWidgets('CapabilityBadge labels services hidden for Individual',
         (tester) async {
       final cap = ProviderCapability(
@@ -1327,6 +1357,10 @@ void main() {
     testWidgets(
         'Screen A renders summary with filter chips and capability cards when enabled',
         (tester) async {
+      await Supabase.initialize(
+        url: 'http://localhost:54321',
+        anonKey: 'test-anon-key',
+      );
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
@@ -1352,6 +1386,7 @@ void main() {
         categorySlug: 'machinery_equipment',
         categoryName: 'Machinery & Equipment',
         categoryIcon: '🚜',
+        identityType: 'company',
       );
 
       final testJob = ProviderCapability(
@@ -1383,6 +1418,9 @@ void main() {
               capabilityName: 'Machine Operator',
             ),
           ]);
+      when(mockProviderRepo.getMyCategoryTypes).thenAnswer((_) async => {
+            'machinery_equipment': ProviderCategoryType.company,
+          });
       when(mockProfileRepo.getProfile)
           .thenAnswer((_) async => const UserProfile(
                 id: 'u-1',
@@ -1401,30 +1439,23 @@ void main() {
       await tester.pumpAndSettle();
 
       // Screen A elements:
-      // Filter chips: All 2, Services 1, Jobs 1
-      expect(find.text('All 2'), findsOneWidget);
+      // A Company identity shows its services, while individual work roles
+      // stay on the individual's profile.
+      expect(find.text('All 1'), findsOneWidget);
       expect(find.text('Services 1'), findsOneWidget);
-      expect(find.text('Jobs 1'), findsOneWidget);
+      expect(find.text('Jobs 0'), findsOneWidget);
 
       // Cards
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await tester.pumpAndSettle();
       expect(find.text('Excavator Hire'), findsOneWidget);
-      expect(find.text('Machine Operator'), findsOneWidget);
+      expect(find.text('Machine Operator'), findsNothing);
 
       // Tags
       expect(find.text('Service'), findsOneWidget);
-      expect(find.text('Job'), findsOneWidget);
+      expect(find.text('Job'), findsNothing);
 
       // Work profile strip
-      expect(
-          find.textContaining('1 role · Available for jobs'), findsOneWidget);
-
-      // Filter by Jobs only
-      await tester.tap(find.text('Jobs 1'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('Machine Operator'), findsOneWidget);
-      expect(find.text('Excavator Hire'), findsNothing);
-
       // Filter by Services only
       await tester.tap(find.text('Services 1'));
       await tester.pumpAndSettle();

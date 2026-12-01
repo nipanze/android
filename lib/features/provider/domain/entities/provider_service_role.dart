@@ -606,6 +606,26 @@ class ProviderServiceRole {
       ],
     ),
     ProviderServiceRole(
+      slug: 'investigator',
+      name: 'Investigator',
+      description: 'Conduct authorized business and claims investigations',
+      kindQuestion: 'What investigations do you handle?',
+      categorySlug: 'professional_services',
+      capabilitySlug: 'work_investigator',
+      kinds: [
+        ProviderRoleOption(
+            slug: 'corporate_fraud_theft',
+            name: 'Corporate fraud and theft investigations'),
+        ProviderRoleOption(
+            slug: 'business_due_diligence', name: 'Business due diligence'),
+        ProviderRoleOption(
+            slug: 'insurance_claims', name: 'Insurance claims investigations'),
+        ProviderRoleOption(
+            slug: 'background_reference_checks',
+            name: 'Background and reference checks'),
+      ],
+    ),
+    ProviderServiceRole(
       slug: 'professional_services_project_manager',
       name: 'Project Manager',
       description: 'Manage professional client projects',

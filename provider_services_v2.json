@@ -710,6 +710,18 @@
               "database_slug": "hr_services"
             }
           ]
+        },
+        {
+          "id": "investigative_services",
+          "name": "Investigative Services",
+          "services": [
+            {
+              "id": "investigative_services",
+              "name": "Investigative Services",
+              "is_active": true,
+              "database_slug": "investigative_services"
+            }
+          ]
         }
       ],
       "work_roles": [
@@ -1008,6 +1020,19 @@
           ],
           "is_active": true,
           "database_slug": "work_consultant"
+        },
+        {
+          "id": "investigator",
+          "name": "Investigator",
+          "kind_question": "What investigations do you handle?",
+          "kinds": [
+            { "id": "corporate_fraud_theft", "name": "Corporate fraud and theft investigations" },
+            { "id": "business_due_diligence", "name": "Business due diligence" },
+            { "id": "insurance_claims", "name": "Insurance claims investigations" },
+            { "id": "background_reference_checks", "name": "Background and reference checks" }
+          ],
+          "is_active": true,
+          "database_slug": "work_investigator"
         },
         {
           "id": "project_manager",

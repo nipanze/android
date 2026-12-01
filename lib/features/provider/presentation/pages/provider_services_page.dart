@@ -27,6 +27,15 @@ import '../widgets/capability_badge.dart';
 import 'add_service_sheet.dart';
 import 'capability_detail_sheet.dart';
 
+ProviderCategoryType? _providerIdentityForDisplay(
+  ProviderCapability capability,
+  Map<String, ProviderCategoryType> categoryTypes,
+) {
+  if (capability.isWork) return ProviderCategoryType.individual;
+  return ProviderCategoryType.fromValue(capability.identityType) ??
+      categoryTypes[capability.categorySlug];
+}
+
 class ProviderServicesPage extends StatelessWidget {
   const ProviderServicesPage({super.key, this.openAddServiceOnLoad = false});
 
@@ -783,11 +792,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           (cubit.state as CapabilitiesLoaded)
                   .categoryTypes[capability.categorySlug] ==
               ProviderCategoryType.individual,
-      providerType: ProviderCategoryType.fromValue(capability.identityType) ??
-          ((cubit.state is CapabilitiesLoaded)
-              ? (cubit.state as CapabilitiesLoaded)
-                  .categoryTypes[capability.categorySlug]
-              : null),
+      providerType: (cubit.state is CapabilitiesLoaded)
+          ? _providerIdentityForDisplay(
+              capability,
+              (cubit.state as CapabilitiesLoaded).categoryTypes,
+            )
+          : _providerIdentityForDisplay(capability, const {}),
       onEdit: () => _showAddSheet(
         context,
         preselectedCategorySlug: capability.categorySlug,
@@ -953,9 +963,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     final cubit = context.read<CapabilitiesCubit>();
     final loaded = cubit.state;
     final providerType = loaded is CapabilitiesLoaded
-        ? (ProviderCategoryType.fromValue(capability.identityType) ??
-            loaded.categoryTypes[capability.categorySlug])
-        : ProviderCategoryType.fromValue(capability.identityType);
+        ? _providerIdentityForDisplay(capability, loaded.categoryTypes)
+        : _providerIdentityForDisplay(capability, const {});
 
     if (capability.isWork) {
       final roleSlug = capability.metadata['role_id']?.toString() ??
@@ -1158,18 +1167,21 @@ class _ScreenASummaryView extends StatefulWidget {
 class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
 
-  bool _belongsToSelectedFinancialIdentity(ProviderCapability capability) {
-    if (capability.categorySlug != 'financial_services' ||
-        capability.identityType == null) {
-      return true;
-    }
-    final selected = widget.categoryTypes['financial_services'];
-    return selected == null || capability.identityType == selected.name;
+  bool _belongsToSelectedCategoryIdentity(ProviderCapability capability) {
+    final categorySlug = capability.categorySlug;
+    if (categorySlug == null) return true;
+    final selected = widget.categoryTypes[categorySlug];
+    if (selected == null) return true;
+    final capabilityIdentity = _providerIdentityForDisplay(
+      capability,
+      widget.categoryTypes,
+    );
+    return capabilityIdentity == null || capabilityIdentity == selected;
   }
 
   List<ProviderCapability> get _filtered {
     final activeCapabilities = widget.capabilities.where((capability) {
-      if (!_belongsToSelectedFinancialIdentity(capability)) return false;
+      if (!_belongsToSelectedCategoryIdentity(capability)) return false;
       return !capability.isWork ||
           capability.metadata['is_role_active'] != false;
     }).toList()
@@ -1187,7 +1199,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   @override
   Widget build(BuildContext context) {
     final caps = widget.capabilities.where((capability) {
-      if (!_belongsToSelectedFinancialIdentity(capability)) return false;
+      if (!_belongsToSelectedCategoryIdentity(capability)) return false;
       return !capability.isWork ||
           capability.metadata['is_role_active'] != false;
     }).toList()
@@ -1196,13 +1208,14 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       final keys = <String>{};
       var ungrouped = 0;
       for (final capability in capabilities) {
-        final type = ProviderCategoryType.fromValue(capability.identityType) ??
-            widget.categoryTypes[capability.categorySlug];
+        final type = _providerIdentityForDisplay(
+          capability,
+          widget.categoryTypes,
+        );
         if (type == null) {
           ungrouped++;
         } else {
-          keys.add(
-              '${capability.categorySlug}|${capability.identityType ?? type.name}');
+          keys.add('${capability.categorySlug}|${type.name}');
         }
       }
       return keys.length + ungrouped;
@@ -1214,12 +1227,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     final displayItems = <List<ProviderCapability>>[];
     final workGroups = <String, List<ProviderCapability>>{};
     for (final capability in _filtered) {
-      final type = ProviderCategoryType.fromValue(capability.identityType) ??
-          widget.categoryTypes[capability.categorySlug];
+      final type = _providerIdentityForDisplay(
+        capability,
+        widget.categoryTypes,
+      );
       if (type != null) {
         workGroups
-            .putIfAbsent(
-                '${capability.categorySlug}|${capability.identityType ?? type.name}',
+            .putIfAbsent('${capability.categorySlug}|${type.name}',
                 () => <ProviderCapability>[])
             .add(capability);
       } else {
@@ -1304,9 +1318,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                                 0,
                                 (subtotal, o) =>
                                     subtotal + o.opportunityCount));
-                final providerType =
-                    ProviderCategoryType.fromValue(cap.identityType) ??
-                        widget.categoryTypes[cap.categorySlug];
+                final providerType = _providerIdentityForDisplay(
+                  cap,
+                  widget.categoryTypes,
+                );
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
@@ -1330,16 +1345,18 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                       widget.categoryTypes[cap.categorySlug] ==
                           ProviderCategoryType.individual,
                   showProfileDetails: true,
-                  providerType:
-                      ProviderCategoryType.fromValue(cap.identityType) ??
-                          widget.categoryTypes[cap.categorySlug],
-                  onEditCompanyDetails:
-                      (ProviderCategoryType.fromValue(cap.identityType) ??
-                                      widget.categoryTypes[cap.categorySlug]) ==
-                                  ProviderCategoryType.company &&
-                              !cap.isWork
-                          ? () => widget.onEditCompanyDetails?.call(cap)
-                          : null,
+                  providerType: _providerIdentityForDisplay(
+                    cap,
+                    widget.categoryTypes,
+                  ),
+                  onEditCompanyDetails: (_providerIdentityForDisplay(
+                                cap,
+                                widget.categoryTypes,
+                              )) ==
+                              ProviderCategoryType.company &&
+                          !cap.isWork
+                      ? () => widget.onEditCompanyDetails?.call(cap)
+                      : null,
                   opportunityCount: oppCount,
                   onTap: () => widget.onTapCapability(cap),
                   onAddProof: () => widget.onAddProof(cap),

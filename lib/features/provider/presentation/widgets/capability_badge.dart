@@ -454,9 +454,10 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final category = first.categoryName ?? first.categorySlug ?? '';
-    final providerLabel = providerType == ProviderCategoryType.company
-        ? AppLocalizations.of(context)!.providerTypeCompany
-        : AppLocalizations.of(context)!.providerTypeIndividual;
+    final providerLabel =
+        !isWork && providerType == ProviderCategoryType.company
+            ? AppLocalizations.of(context)!.providerTypeCompany
+            : AppLocalizations.of(context)!.providerTypeIndividual;
     final exp = first.metadata['years_experience']?.toString();
     final availability = first.metadata['availability']?.toString();
     final financeGroups = <String, List<ProviderCapability>>{};
