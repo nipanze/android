@@ -11843,6 +11843,59 @@ set category_slug = 'investment_opportunities'
 where slug in ('work_angel_investor', 'work_business_mentor')
   and category_slug = 'financial_services';
 
+-- Investment opportunity offerings are company services, while individuals
+-- select their own work as roles. Keep the service capabilities available to
+-- companies and expose equivalent role profiles for individual providers.
+insert into public.need_capabilities
+  (slug, category_slug, name, is_active, ui_group_slug, sort_order,
+   service_group_slug, service_group_name, service_sort_order,
+   capability_type, policy, aliases)
+values
+  ('work_angel_investor_network', 'investment_opportunities', 'Angel Investor', true, 'investment_opportunities', 22400, 'work_roles', 'Work roles', 10, 'work', 'required_proof', array['angel investor network']),
+  ('work_startup_advisor', 'investment_opportunities', 'Startup Adviser', true, 'investment_opportunities', 22410, 'work_roles', 'Work roles', 20, 'work', 'optional_proof', array['startup advisory','startup mentor']),
+  ('work_investor_relations_specialist', 'investment_opportunities', 'Investor Introductions Specialist', true, 'investment_opportunities', 22420, 'work_roles', 'Work roles', 30, 'work', 'required_proof', array['investor introductions']),
+  ('work_incubator_manager', 'investment_opportunities', 'Incubator / Accelerator Manager', true, 'investment_opportunities', 22430, 'work_roles', 'Work roles', 40, 'work', 'required_proof', array['incubator','accelerator'])
+on conflict (slug) do update set
+  category_slug = excluded.category_slug, name = excluded.name,
+  is_active = true, ui_group_slug = excluded.ui_group_slug,
+  service_group_slug = excluded.service_group_slug,
+  service_group_name = excluded.service_group_name,
+  capability_type = 'work', policy = excluded.policy, aliases = excluded.aliases;
+
+insert into public.capability_roles
+  (slug, category_slug, capability_slug, name, kind_question, is_active, aliases)
+values
+  ('angel_investor_network', 'investment_opportunities', 'work_angel_investor_network', 'Angel Investor', 'Which sectors and stages do you invest in?', true, array['angel investor']),
+  ('startup_advisor', 'investment_opportunities', 'work_startup_advisor', 'Startup Adviser', 'What areas do you advise on?', true, array['startup mentor']),
+  ('investor_relations_specialist', 'investment_opportunities', 'work_investor_relations_specialist', 'Investor Introductions Specialist', 'Which investor networks do you work with?', true, array['investor introductions']),
+  ('incubator_manager', 'investment_opportunities', 'work_incubator_manager', 'Incubator / Accelerator Manager', 'Which stages or sectors do you support?', true, array['incubator','accelerator'])
+on conflict (slug) do update set
+  category_slug = excluded.category_slug, capability_slug = excluded.capability_slug,
+  name = excluded.name, kind_question = excluded.kind_question,
+  is_active = true, aliases = excluded.aliases;
+
+insert into public.role_kinds (role_slug, slug, name, sort_order)
+values
+  ('angel_investor_network', 'pre_seed_seed', 'Pre-seed & seed', 10),
+  ('angel_investor_network', 'early_stage', 'Early-stage startups', 20),
+  ('angel_investor_network', 'technology', 'Technology', 30),
+  ('angel_investor_network', 'health_agriculture', 'Health & agriculture', 40),
+  ('startup_advisor', 'business_model', 'Business model & strategy', 10),
+  ('startup_advisor', 'fundraising', 'Fundraising readiness', 20),
+  ('startup_advisor', 'financial_planning', 'Financial planning', 30),
+  ('startup_advisor', 'market_growth', 'Market entry & growth', 40),
+  ('investor_relations_specialist', 'angel_networks', 'Angel investor networks', 10),
+  ('investor_relations_specialist', 'venture_capital', 'Venture capital', 20),
+  ('investor_relations_specialist', 'impact_investing', 'Impact investors', 30),
+  ('investor_relations_specialist', 'sector_specific', 'Sector-specific investors', 40),
+  ('incubator_manager', 'idea_validation', 'Idea validation', 10),
+  ('incubator_manager', 'early_stage_support', 'Early-stage startup support', 20),
+  ('incubator_manager', 'accelerator_programmes', 'Accelerator programmes', 30),
+  ('incubator_manager', 'mentorship_networks', 'Mentorship & founder networks', 40)
+on conflict (role_slug, slug) do update set
+  name = excluded.name,
+  sort_order = excluded.sort_order;
+
 -- Give Individual Forex providers role choices like Education providers have.
 alter table public.role_qualifications
   add column if not exists is_required_proof boolean not null default false;

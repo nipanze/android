@@ -4360,6 +4360,8 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final individualType = providerType == ProviderCategoryType.individual;
     final companyMode = providerType == ProviderCategoryType.company;
     final financialServicePath = categorySlug == _financialCategorySlug;
+    final individualInvestmentOpportunities = individualType &&
+        categorySlug == 'investment_opportunities';
     final serviceAccent =
         individualType ? AppColors.proPurple : AppColors.accent;
     final canSaveFinancialChanges = financeProviderCategory &&
@@ -4367,7 +4369,6 @@ class _CategoryCapabilitiesView extends StatelessWidget {
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
     final showRoles = iWantJobs &&
         individualType &&
-        !financialServicePath &&
         roles.isNotEmpty;
     final hasServices =
         (companyType || financeProviderCategory) && selected.isNotEmpty;
@@ -4573,7 +4574,8 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                 ),
             ],
 
-            if ((companyType || financeProviderCategory) &&
+            if (!individualInvestmentOpportunities &&
+                (companyType || financeProviderCategory) &&
                 !financialServicePath)
               for (final (groupSlug, groupName, caps) in orderedGroups) ...[
                 if (groupName != null && groupName.isNotEmpty) ...[
