@@ -455,8 +455,11 @@ class ProviderRepository implements IProviderRepository {
         }
       }
       _clearCache();
+      final existingLogoPath = _companyProfileCache[categorySlug]?.logoPath;
       _companyProfileCache[categorySlug] = ProviderCompanyProfile.fromMap({
         ...profile,
+        if (profile['logo_path'] == null && existingLogoPath != null)
+          'logo_path': existingLogoPath,
         'category_slug': categorySlug,
       });
     } catch (e) {
@@ -1009,28 +1012,6 @@ class ProviderRepository implements IProviderRepository {
           code: e.code,
         );
       }
-      throw parseSupabaseError(e);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> withdrawRoleQualification({
-    required String providerCapabilityId,
-    required String roleSlug,
-    required String qualificationSlug,
-    required String expectedStatus,
-  }) async {
-    try {
-      final result =
-          await _client.rpc('withdraw_provider_role_qualification', params: {
-        'p_provider_capability_id': providerCapabilityId,
-        'p_role_slug': roleSlug,
-        'p_qualification_slug': qualificationSlug,
-        'p_expected_status': expectedStatus,
-      });
-      _clearCache();
-      return Map<String, dynamic>.from(result as Map);
-    } catch (e) {
       throw parseSupabaseError(e);
     }
   }

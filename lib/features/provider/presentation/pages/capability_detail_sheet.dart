@@ -505,13 +505,6 @@ class _VerificationChecklist extends StatelessWidget {
               icon: Icons.schedule_rounded,
               iconColor: Colors.amber.shade800,
               subtitle: statusLabel,
-              trailingAction: actionLabel,
-              onAction: onAddRoleProof == null
-                  ? null
-                  : () => onAddRoleProof!(roleSlug, qualificationSlug),
-              onRemove: hasEvidence && onRemoveRoleProof != null
-                  ? () => onRemoveRoleProof!(roleSlug, qualificationSlug)
-                  : null,
             ));
           } else {
             items.add(_ChecklistItem(

@@ -75,7 +75,8 @@ class CapabilityBadge extends StatelessWidget {
     final canAddProof = onAddProof != null &&
         hasRoleProofToAdd &&
         !noProofIndividualLoan &&
-        displayStatus != ProviderCapabilityStatus.providerVerified;
+        displayStatus != ProviderCapabilityStatus.providerVerified &&
+        displayStatus != ProviderCapabilityStatus.pendingReview;
     final icon = capability.categoryIcon ?? (isJob ? '💼' : '🔧');
     final capabilityFallback = NeedCapability(
       slug: capability.capabilitySlug,
@@ -440,6 +441,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     super.key,
     required this.capabilities,
     required this.providerType,
+    this.pendingReviewOverride = false,
     this.showFinancialParents = false,
     required this.opportunityCount,
     required this.onTap,
@@ -450,6 +452,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
 
   final List<ProviderCapability> capabilities;
   final ProviderCategoryType providerType;
+  final bool pendingReviewOverride;
   final bool showFinancialParents;
   final int opportunityCount;
   final ValueChanged<ProviderCapability> onTap;
@@ -457,9 +460,18 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final void Function(ProviderCapability, bool) onTogglePause;
   final ValueChanged<ProviderCapability> onRemove;
 
+  ProviderCapabilityStatus _displayStatusFor(ProviderCapability capability) =>
+      pendingReviewOverride
+          ? ProviderCapabilityStatus.pendingReview
+          : capability.status;
+
   @override
   Widget build(BuildContext context) {
     final first = capabilities.first;
+    final firstDisplayStatus = _displayStatusFor(first);
+    final isCardPendingReview = pendingReviewOverride ||
+        capabilities.every((capability) =>
+            capability.status == ProviderCapabilityStatus.pendingReview);
     final isWork = first.isWork;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
@@ -541,42 +553,50 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           if (!showFinancialParents)
             for (final item in capabilities) ...[
               const SizedBox(height: 8),
-              InkWell(
-                  onTap: () => onTap(item),
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(item.capabilityName ?? item.capabilitySlug,
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(fontWeight: FontWeight.w700)),
-                        if (!isWork) ...[
-                          const SizedBox(height: 3),
-                          ProviderVerificationChip(
-                              level: item.verificationLevel,
-                              status: item.status),
-                        ],
-                        if (item.kindIds.isNotEmpty) ...[
-                          const SizedBox(height: 4),
-                          Wrap(
-                              spacing: 4,
-                              runSpacing: 2,
-                              children: item.kindIds
-                                  .map((kind) =>
-                                      _MiniPill(label: _formatSlug(kind)))
-                                  .toList()),
-                        ],
-                      ])),
+              Builder(builder: (context) {
+                final itemDisplayStatus = _displayStatusFor(item);
+                final isItemPending = itemDisplayStatus ==
+                    ProviderCapabilityStatus.pendingReview;
+                return InkWell(
+                    onTap: isItemPending ? null : () => onTap(item),
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(item.capabilityName ?? item.capabilitySlug,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                          if (!isWork &&
+                              providerType != ProviderCategoryType.company) ...[
+                            const SizedBox(height: 3),
+                            ProviderVerificationChip(
+                                level: item.verificationLevel,
+                                status: itemDisplayStatus),
+                          ],
+                          if (item.kindIds.isNotEmpty) ...[
+                            const SizedBox(height: 4),
+                            Wrap(
+                                spacing: 4,
+                                runSpacing: 2,
+                                children: item.kindIds
+                                    .map((kind) =>
+                                        _MiniPill(label: _formatSlug(kind)))
+                                    .toList()),
+                          ],
+                        ]));
+              }),
             ],
           const SizedBox(height: 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
             if (isWork && !showFinancialParents)
               ProviderVerificationChip(
-                  level: first.verificationLevel, status: first.status),
-            if (!isWork && showFinancialParents)
+                  level: first.verificationLevel, status: firstDisplayStatus),
+            if (!isWork &&
+                (showFinancialParents ||
+                    providerType == ProviderCategoryType.company))
               ProviderVerificationChip(
-                  level: first.verificationLevel, status: first.status),
+                  level: first.verificationLevel, status: firstDisplayStatus),
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
@@ -601,7 +621,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     )),
           ],
         ])),
-        PopupMenuButton<String>(
+        if (!isCardPendingReview)
+          PopupMenuButton<String>(
             menuPadding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
             onSelected: (action) {

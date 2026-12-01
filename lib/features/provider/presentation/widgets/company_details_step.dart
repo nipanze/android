@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
@@ -63,11 +65,35 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   bool _saving = false;
   String? _saveError;
   String? _companyLogoUrl;
+  String? _logoPath;
+  Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
 
   bool get _companyIdentityLocked => _verificationSubmissions.any(
         (submission) => submission['status']?.toString() == 'approved',
       );
+
+  bool get _hasCompanyLogo =>
+      _companyLogoBytes != null ||
+      (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty);
+
+  Widget _buildCompanyLogoImage(Widget fallback) {
+    if (_companyLogoBytes != null) {
+      return Image.memory(
+        _companyLogoBytes!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback,
+      );
+    }
+    if (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty) {
+      return Image.network(
+        _companyLogoUrl!,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => fallback,
+      );
+    }
+    return fallback;
+  }
 
   static const _teamSizes = ['1-5', '6-20', '21-50', '50+'];
   static const _businessYears = ['<1', '1-2', '3-5', '6-10', '10+'];
@@ -84,6 +110,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     _verificationSubmissions = List.of(widget.verificationSubmissions);
     final logoPath = profile?.logoPath;
     if (logoPath != null && logoPath.isNotEmpty) {
+      _logoPath = logoPath;
       _loadCompanyLogo(logoPath);
     }
   }
@@ -102,9 +129,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       _companyNameController.text = widget.companyName;
     }
     final profile = widget.initialProfile;
-    if (oldWidget.initialProfile?.logoPath != profile?.logoPath &&
-        profile?.logoPath != null) {
-      _loadCompanyLogo(profile!.logoPath!);
+    final nextLogoPath = profile?.logoPath;
+    if (nextLogoPath != null &&
+        nextLogoPath.isNotEmpty &&
+        nextLogoPath != _logoPath) {
+      _logoPath = nextLogoPath;
+      _loadCompanyLogo(nextLogoPath);
     }
     if (profile == null ||
         oldWidget.initialProfile != null ||
@@ -176,8 +206,20 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         categorySlug: widget.categorySlug,
         filePath: path,
       );
-      final url = await widget.providerRepository.getCompanyLogoUrl(path);
-      if (mounted) setState(() => _companyLogoUrl = url);
+      String? url;
+      try {
+        url = await widget.providerRepository.getCompanyLogoUrl(path);
+      } catch (_) {
+        // Keep the in-memory preview even if signed URL generation fails.
+      }
+      if (mounted) {
+        setState(() {
+          _logoPath = path;
+          _companyLogoBytes = bytes;
+          if (url != null) _companyLogoUrl = url;
+        });
+        _notifyDraftChanged();
+      }
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context)
@@ -191,6 +233,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   ProviderCompanyProfile _currentProfile() => ProviderCompanyProfile(
         categorySlug: widget.categorySlug,
         companyName: _companyNameController.text,
+        logoPath: _logoPath ?? widget.initialProfile?.logoPath,
         registrationNumber: _registrationController.text,
         teamSize: _teamSize,
         yearsInBusiness: _yearsInBusiness,
@@ -564,19 +607,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                                         strokeWidth: 2),
                                   ),
                                 )
-                              : _companyLogoUrl == null
-                                  ? Icon(Icons.upload_rounded,
-                                      color: theme.colorScheme.primary,
-                                      size: 26)
-                                  : Image.network(
-                                      _companyLogoUrl!,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Icon(
-                                        Icons.upload_rounded,
-                                        color: theme.colorScheme.primary,
-                                        size: 26,
-                                      ),
-                                    ),
+                              : _buildCompanyLogoImage(
+                                  Icon(
+                                    Icons.upload_rounded,
+                                    color: theme.colorScheme.primary,
+                                    size: 26,
+                                  ),
+                                ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -584,9 +621,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                _companyLogoUrl == null
-                                    ? 'Company logo'
-                                    : 'Change company logo',
+                                _hasCompanyLogo
+                                    ? 'Change company logo'
+                                    : 'Company logo',
                                 style: TextStyle(
                                   color: cardText,
                                   fontWeight: FontWeight.w700,
@@ -829,10 +866,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         color: nestedSurface,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: _companyLogoUrl == null
-                          ? Icon(Icons.business_outlined,
-                              color: theme.colorScheme.primary)
-                          : Image.network(_companyLogoUrl!, fit: BoxFit.cover),
+                      child: _buildCompanyLogoImage(
+                        Icon(
+                          Icons.business_outlined,
+                          color: theme.colorScheme.primary,
+                        ),
+                      ),
                     ),
                     const SizedBox(width: 11),
                     Expanded(

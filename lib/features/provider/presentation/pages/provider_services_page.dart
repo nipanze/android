@@ -1365,6 +1365,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
                     providerType: providerType,
+                    pendingReviewOverride:
+                        _pendingCompanyCategories.contains(cap.categorySlug),
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
