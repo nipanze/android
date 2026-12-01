@@ -581,6 +581,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   String? _personalAvatarUrl;
   String _companyDisplayName = '';
   String _companyPreviewName = '';
+  Uint8List? _companyLogoPreviewBytes;
 
   @override
   void initState() {
@@ -938,6 +939,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _identityExistingSlugs.clear();
       _selectedRoles.clear();
       _companyProfile = null;
+      _companyLogoPreviewBytes = null;
       _companyVerificationSubmissions = const [];
       _categoryWorkProfilesEnabled = false;
       _selectedCategory = cat;
@@ -973,6 +975,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final companyData = identityInfo['company_profile'] is Map
         ? (identityInfo['company_profile'] as Map).cast<String, dynamic>()
         : const <String, dynamic>{};
+    Uint8List? companyLogoBytes;
+    final companyLogoPath = companyData['logo_path']?.toString();
+    if (companyLogoPath != null && companyLogoPath.isNotEmpty) {
+      try {
+        companyLogoBytes = await widget.providerRepository
+            .downloadCompanyLogo(companyLogoPath);
+      } catch (_) {
+        // Keep the company icon when a previously uploaded logo is unavailable.
+      }
+    }
     final initialCompanyName = providerType == ProviderCategoryType.company
         ? ((companyData['company_name']?.toString().trim().isNotEmpty == true)
             ? companyData['company_name'].toString()
@@ -1120,6 +1132,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           companyData['company_name']?.toString().trim().isNotEmpty == true
               ? companyData['company_name'].toString()
               : initialCompanyName;
+      _companyLogoPreviewBytes = companyLogoBytes;
       _representativeAuthorized =
           savedPresentation['representative_authorized'] == true;
       _pendingIdentityOffers =
@@ -1398,6 +1411,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(userFacingErrorMessage(e))),
       );
+    }
+  }
+
+  Future<void> _loadCompanyLogoPreview(String path) async {
+    try {
+      final bytes = await widget.providerRepository.downloadCompanyLogo(path);
+      if (!mounted || _companyProfile?.logoPath != path) return;
+      setState(() => _companyLogoPreviewBytes = bytes);
+    } catch (_) {
+      // Preserve the company icon fallback when the saved logo cannot load.
     }
   }
 
@@ -1985,6 +2008,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                   ''),
                                       initialAvatarUrl: _personalAvatarUrl,
                                       companyPreviewName: _companyPreviewName,
+                                      companyLogoBytes:
+                                          _companyLogoPreviewBytes,
                                       categoryName: _selectedCategory == null
                                           ? ''
                                           : _providerCategoryName(
@@ -2200,10 +2225,24 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               _companyVerificationSubmissions,
                                                           providerRepository: widget
                                                               .providerRepository,
-                                                          onDraftChanged: (profile) =>
-                                                              setState(() =>
-                                                                  _companyProfile =
-                                                                      profile),
+                                                          onDraftChanged:
+                                                              (profile) {
+                                                            setState(() =>
+                                                                _companyProfile =
+                                                                    profile);
+                                                            final logoPath =
+                                                                profile
+                                                                    .logoPath;
+                                                            if (logoPath !=
+                                                                    null &&
+                                                                logoPath
+                                                                    .isNotEmpty) {
+                                                              unawaited(
+                                                                _loadCompanyLogoPreview(
+                                                                    logoPath),
+                                                              );
+                                                            }
+                                                          },
                                                           onSave:
                                                               _saveCompanyDetails,
                                                         )
@@ -2420,6 +2459,7 @@ class ProviderTypeStep extends StatelessWidget {
     required this.onContinue,
     required this.initialDisplayName,
     this.initialAvatarUrl,
+    this.companyLogoBytes,
     required this.companyPreviewName,
     required this.categoryName,
     required this.currentType,
@@ -2433,6 +2473,7 @@ class ProviderTypeStep extends StatelessWidget {
   final VoidCallback onContinue;
   final String initialDisplayName;
   final String? initialAvatarUrl;
+  final Uint8List? companyLogoBytes;
   final String companyPreviewName;
   final String categoryName;
   final ProviderCategoryType? currentType;
@@ -2508,7 +2549,22 @@ class ProviderTypeStep extends StatelessWidget {
                         borderRadius: BorderRadius.circular(10),
                       ),
                       alignment: Alignment.center,
-                      child: Icon(icon, color: colors.primary, size: 22),
+                      child: isCompany && companyLogoBytes != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(9),
+                              child: Image.memory(
+                                companyLogoBytes!,
+                                width: 44,
+                                height: 44,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Icon(
+                                  icon,
+                                  color: colors.primary,
+                                  size: 22,
+                                ),
+                              ),
+                            )
+                          : Icon(icon, color: colors.primary, size: 22),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -2596,12 +2652,11 @@ class ProviderTypeStep extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
-                          child: !isCompany &&
-                                  initialAvatarUrl?.trim().isNotEmpty == true
+                          child: isCompany && companyLogoBytes != null
                               ? ClipRRect(
                                   borderRadius: BorderRadius.circular(10),
-                                  child: Image.network(
-                                    initialAvatarUrl!.trim(),
+                                  child: Image.memory(
+                                    companyLogoBytes!,
                                     width: 42,
                                     height: 42,
                                     fit: BoxFit.cover,
@@ -2610,18 +2665,35 @@ class ProviderTypeStep extends StatelessWidget {
                                       color: colors.primary,
                                       size: 21,
                                     ),
-                                    loadingBuilder:
-                                        (context, child, loadingProgress) =>
-                                            loadingProgress == null
-                                                ? child
-                                                : Icon(
-                                                    icon,
-                                                    color: colors.primary,
-                                                    size: 21,
-                                                  ),
                                   ),
                                 )
-                              : Icon(icon, color: colors.primary, size: 21),
+                              : !isCompany &&
+                                      initialAvatarUrl?.trim().isNotEmpty ==
+                                          true
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(10),
+                                      child: Image.network(
+                                        initialAvatarUrl!.trim(),
+                                        width: 42,
+                                        height: 42,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => Icon(
+                                          icon,
+                                          color: colors.primary,
+                                          size: 21,
+                                        ),
+                                        loadingBuilder:
+                                            (context, child, loadingProgress) =>
+                                                loadingProgress == null
+                                                    ? child
+                                                    : Icon(
+                                                        icon,
+                                                        color: colors.primary,
+                                                        size: 21,
+                                                      ),
+                                      ),
+                                    )
+                                  : Icon(icon, color: colors.primary, size: 21),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
