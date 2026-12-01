@@ -3024,7 +3024,7 @@
             },
             {
               "id": "bulk_delivery",
-              "name": "Bulk Delivery",
+              "name": "Bulk Freight Delivery",
               "is_active": true,
               "database_slug": "bulk_delivery"
             },
@@ -3054,7 +3054,7 @@
           "services": [
             {
               "id": "courier_delivery",
-              "name": "Courier",
+              "name": "Parcel Courier",
               "is_active": true,
               "database_slug": "courier_delivery"
             },
@@ -3072,13 +3072,13 @@
           "services": [
             {
               "id": "truck_hire",
-              "name": "Truck Hire",
+              "name": "Truck Rental",
               "is_active": true,
               "database_slug": "truck_hire"
             },
             {
               "id": "vehicle_transport",
-              "name": "Vehicle Transport",
+              "name": "Vehicle Haulage",
               "is_active": true,
               "database_slug": "vehicle_transport"
             }

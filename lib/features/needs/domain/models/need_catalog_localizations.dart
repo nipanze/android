@@ -1038,9 +1038,9 @@ class NeedCatalogLocalizations {
       'ar': 'نقل البضائع',
     },
     'courier_delivery': {
-      'rw': 'Kohereza ubutumwa bwihuse',
-      'fr': 'Courrier et livraison express',
-      'sw': 'Ujumbe na uwasilishaji wa haraka',
+      'rw': 'Kohereza udupaki',
+      'fr': 'Livraison de colis',
+      'sw': 'Usafirishaji wa vifurushi',
       'ar': 'البريد والتوصيل السريع',
     },
     'moving_services': {
@@ -1051,14 +1051,14 @@ class NeedCatalogLocalizations {
     },
     'vehicle_transport': {
       'rw': 'Gutwara ibinyabiziga',
-      'fr': 'Transport de véhicules',
+      'fr': 'Transport de véhicules par camion',
       'sw': 'Usafirishaji wa magari',
       'ar': 'نقل المركبات',
     },
     'bulk_delivery': {
-      'rw': 'Kugeza ibintu byinshi',
-      'fr': 'Livraison en vrac',
-      'sw': 'Uwasilishaji wa bidhaa nyingi',
+      'rw': 'Gutwara imizigo myinshi',
+      'fr': 'Transport de fret en gros',
+      'sw': 'Usafirishaji wa mizigo mingi',
       'ar': 'التوصيل بالجملة',
     },
     'other_logistics': {

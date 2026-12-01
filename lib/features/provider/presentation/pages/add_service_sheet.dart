@@ -57,6 +57,12 @@ const _financialMetadataSlugs = {
   'loan_services',
   'other_financial_services',
 };
+// Keep the Loans picker focused on concrete financing products. These broad
+// catch-all entries overlap every loan type and belong outside this flow.
+const _redundantLoanCapabilitySlugs = <String>{
+  'loan_services',
+  'other_financial_services',
+};
 const _financialOrderedSlugs = [
   'personal_loan_services',
   'emergency_loan_services',
@@ -142,7 +148,7 @@ const _loanFinancingGroupSlugs = <String>{
 };
 
 const _loanMainGroupNames = <String, String>{
-  'personal_financing': 'Personal Loans',
+  'personal_financing': 'Personal Financing',
   'business_financing': 'Business Financing',
   'asset_financing': 'Asset Financing',
   'property_financing': 'Property Financing',
@@ -226,6 +232,18 @@ String _roleQualificationName(
       qualification.slug,
       qualification.name,
     );
+
+List<ProviderServiceRole> _dedupeServiceRoles(
+  List<ProviderServiceRole> roles,
+) {
+  final seenNames = <String>{};
+  return roles.where((role) {
+    final normalizedName =
+        role.name.trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    final key = '${role.categorySlug ?? ''}:$normalizedName';
+    return normalizedName.isNotEmpty && seenNames.add(key);
+  }).toList();
+}
 
 String _financeUiGroupSlug(NeedCapability capability) {
   final serviceGroup = capability.serviceGroupSlug?.trim();
@@ -950,6 +968,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     var roles = await widget.providerRepository.getServiceRoles(
       categorySlug: cat.slug,
     );
+    // Older catalogs can contain multiple role slugs with the same label in
+    // one category (notably Project Manager). They are one choice in this UI.
+    roles = _dedupeServiceRoles(roles);
     if (cat.slug == 'construction_building' &&
         roles.any((role) => role.slug == 'surveyor')) {
       // Hide the legacy alias when the canonical Surveyor role is present.
@@ -980,7 +1001,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       filteredCaps = caps
           .where((capability) =>
               capability.slug != _marketingServicesSlug &&
-              !_marketingCapabilitySlugs.contains(capability.slug))
+              !_marketingCapabilitySlugs.contains(capability.slug) &&
+              capability.slug != 'driving_school' &&
+              capability.slug != 'driving_school_driver_training')
           .toList();
     } else if (cat.slug == 'marketing_promotion') {
       filteredCaps = caps
@@ -996,6 +1019,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           if (idxB != -1) return 1;
           return a.name.compareTo(b.name);
         });
+      filteredCaps = filteredCaps.where((capability) {
+        return _financeUiGroupSlug(capability) != 'loans' ||
+            !_redundantLoanCapabilitySlugs.contains(capability.slug);
+      }).toList();
     } else {
       filteredCaps = caps;
     }
@@ -3247,7 +3274,6 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final reviewCardColor = colors.surfaceContainerHighest;
     final reviewBorderColor = colors.outlineVariant;
-    final reviewLabelColor = colors.onSurfaceVariant;
     final fromName = from == ProviderCategoryType.company
         ? l10n.providerTypeCompany
         : l10n.providerTypeIndividual;
@@ -3374,7 +3400,7 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
               Text(
                 l10n.providerIdentityNeedsAttention.toUpperCase(),
                 style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: const Color(0xFFAA6500),
+                      color: colors.tertiary,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 0.2,
                     ),
@@ -3392,16 +3418,16 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
                   child: Text(
                     'No inactive services for this identity.',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: const Color(0xFF5B6470),
+                          color: colors.onSurfaceVariant,
                         ),
                   ),
                 )
               else
                 Container(
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: reviewCardColor,
                     borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: const Color(0xFFDCE4EF)),
+                    border: Border.all(color: reviewBorderColor),
                   ),
                   child: Column(
                     children: [
@@ -3542,12 +3568,17 @@ class _ReviewCheckRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          const Icon(Icons.check_rounded, color: Color(0xFF168044), size: 18),
+          Icon(
+            Icons.check_rounded,
+            color: isDark ? const Color(0xFF4ADE80) : const Color(0xFF168044),
+            size: 18,
+          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -3578,8 +3609,7 @@ class _ReviewAttentionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const badgeBg = Color(0xFFEEF1F5);
-    const badgeText = Color(0xFF5A6575);
+    final colors = Theme.of(context).colorScheme;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
@@ -3616,13 +3646,13 @@ class _ReviewAttentionRow extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: badgeBg,
+                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
                 badge,
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: badgeText,
+                      color: colors.onSurfaceVariant,
                       fontWeight: FontWeight.w700,
                     ),
               ),
@@ -4463,7 +4493,9 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             if (companyType) const SizedBox(height: 8),
             if (companyType)
               Text(
-                l10n.providerTypeWhatWeOffer,
+                companyType
+                    ? l10n.providerTypeWhatWeOffer
+                    : 'Services you provide',
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -4471,7 +4503,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               ),
             if (companyType) const SizedBox(height: 4),
             if (companyType)
-              Text(l10n.providerTypeCompanyServicesHint,
+              Text(
+                  companyType
+                      ? l10n.providerTypeCompanyServicesHint
+                      : 'Select the services you provide to clients.',
                   style: TextStyle(fontSize: 12, color: text2)),
             if (companyType) const SizedBox(height: 10),
 
@@ -4649,7 +4684,9 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                     style: TextStyle(fontSize: 12, color: text2)),
               const SizedBox(height: 8),
               Text(
-                individualType ? 'Choose roles' : l10n.providerTypeWhatRoles,
+                individualType
+                    ? 'Your roles or expertise'
+                    : l10n.providerTypeWhatRoles,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),

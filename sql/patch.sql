@@ -174,14 +174,14 @@ values
   ('energy_consulting', 'energy_utilities', 'Energy Consulting', true, 'energy_water', 310, 'advisory', 'Advisory', 10),
   ('other_energy', 'energy_utilities', 'Other Energy Services', true, 'energy_water', 320, 'advisory', 'Advisory', 20),
   ('cargo_transport', 'transport_logistics', 'Cargo Transport', true, 'transport_logistics', 110, 'freight', 'Freight', 10),
-  ('bulk_delivery', 'transport_logistics', 'Bulk Delivery', true, 'transport_logistics', 120, 'freight', 'Freight', 20),
+  ('bulk_delivery', 'transport_logistics', 'Bulk Freight Delivery', true, 'transport_logistics', 120, 'freight', 'Freight', 20),
   ('heavy_haulage', 'transport_logistics', 'Heavy Haulage', true, 'transport_logistics', 130, 'freight', 'Freight', 30),
   ('agricultural_transport', 'transport_logistics', 'Agricultural Transport', true, 'transport_logistics', 140, 'freight', 'Freight', 40),
   ('cold_chain_transport', 'transport_logistics', 'Cold Chain & Refrigerated', true, 'transport_logistics', 150, 'freight', 'Freight', 50),
-  ('courier_delivery', 'transport_logistics', 'Courier', true, 'transport_logistics', 210, 'delivery_moving', 'Delivery & Moving', 10),
+  ('courier_delivery', 'transport_logistics', 'Parcel Courier', true, 'transport_logistics', 210, 'delivery_moving', 'Delivery & Moving', 10),
   ('moving_services', 'transport_logistics', 'Moving Services', true, 'transport_logistics', 220, 'delivery_moving', 'Delivery & Moving', 20),
-  ('truck_hire', 'transport_logistics', 'Truck Hire', true, 'transport_logistics', 310, 'vehicles', 'Vehicles', 10),
-  ('vehicle_transport', 'transport_logistics', 'Vehicle Transport', true, 'transport_logistics', 320, 'vehicles', 'Vehicles', 20),
+  ('truck_hire', 'transport_logistics', 'Truck Rental', true, 'transport_logistics', 310, 'vehicles', 'Vehicles', 10),
+  ('vehicle_transport', 'transport_logistics', 'Vehicle Haulage', true, 'transport_logistics', 320, 'vehicles', 'Vehicles', 20),
   ('other_logistics', 'transport_logistics', 'Other Logistics', true, 'transport_logistics', 410, 'other', 'Other', 10),
   ('excavator_hire', 'machinery_equipment', 'Excavator Hire', true, 'machinery_equipment', 110, 'earthmoving', 'Earthmoving', 10),
   ('loader_hire', 'machinery_equipment', 'Loader Hire', true, 'machinery_equipment', 120, 'earthmoving', 'Earthmoving', 20),
@@ -1438,14 +1438,14 @@ values
   ('energy_consulting', 'energy_utilities', 'Energy Consulting', true, 'energy_water', 310, 'advisory', 'Advisory', 10, 'service'),
   ('other_energy_services', 'energy_utilities', 'Other Energy Services', true, 'energy_water', 320, 'advisory', 'Advisory', 20, 'service'),
   ('cargo_transport', 'transport_logistics', 'Cargo Transport', true, 'transport_logistics', 110, 'freight', 'Freight', 10, 'service'),
-  ('bulk_delivery', 'transport_logistics', 'Bulk Delivery', true, 'transport_logistics', 120, 'freight', 'Freight', 20, 'service'),
+  ('bulk_delivery', 'transport_logistics', 'Bulk Freight Delivery', true, 'transport_logistics', 120, 'freight', 'Freight', 20, 'service'),
   ('heavy_haulage', 'transport_logistics', 'Heavy Haulage', true, 'transport_logistics', 130, 'freight', 'Freight', 30, 'service'),
   ('agricultural_transport', 'transport_logistics', 'Agricultural Transport', true, 'transport_logistics', 140, 'freight', 'Freight', 40, 'service'),
   ('cold_chain_transport', 'transport_logistics', 'Cold Chain & Refrigerated', true, 'transport_logistics', 150, 'freight', 'Freight', 50, 'service'),
-  ('courier_delivery', 'transport_logistics', 'Courier', true, 'transport_logistics', 210, 'delivery_moving', 'Delivery & Moving', 10, 'service'),
+  ('courier_delivery', 'transport_logistics', 'Parcel Courier', true, 'transport_logistics', 210, 'delivery_moving', 'Delivery & Moving', 10, 'service'),
   ('moving_services', 'transport_logistics', 'Moving Services', true, 'transport_logistics', 220, 'delivery_moving', 'Delivery & Moving', 20, 'service'),
-  ('truck_hire', 'transport_logistics', 'Truck Hire', true, 'transport_logistics', 310, 'vehicles', 'Vehicles', 10, 'service'),
-  ('vehicle_transport', 'transport_logistics', 'Vehicle Transport', true, 'transport_logistics', 320, 'vehicles', 'Vehicles', 20, 'service'),
+  ('truck_hire', 'transport_logistics', 'Truck Rental', true, 'transport_logistics', 310, 'vehicles', 'Vehicles', 10, 'service'),
+  ('vehicle_transport', 'transport_logistics', 'Vehicle Haulage', true, 'transport_logistics', 320, 'vehicles', 'Vehicles', 20, 'service'),
   ('other_logistics', 'transport_logistics', 'Other Logistics', true, 'transport_logistics', 410, 'other', 'Other', 10, 'service'),
   ('excavator_hire', 'machinery_equipment', 'Excavator Hire', true, 'machinery_equipment', 110, 'earthmoving', 'Earthmoving', 10, 'service'),
   ('loader_hire', 'machinery_equipment', 'Loader Hire', true, 'machinery_equipment', 120, 'earthmoving', 'Earthmoving', 20, 'service'),
@@ -10937,14 +10937,14 @@ update public.need_capabilities as nc set category_slug = v.category_slug, ui_gr
   ('water_systems', 'energy_utilities', 'water', 'Water', 9202, 2, 'Water Systems', 'open'),
   ('energy_consulting', 'energy_utilities', 'advisory', 'Advisory', 9301, 1, 'Energy Consulting', 'open'),
   ('cargo_transport', 'transport_logistics', 'freight', 'Freight', 10101, 1, 'Cargo Transport', 'open'),
-  ('bulk_delivery', 'transport_logistics', 'freight', 'Freight', 10102, 2, 'Bulk Delivery', 'open'),
+  ('bulk_delivery', 'transport_logistics', 'freight', 'Freight', 10102, 2, 'Bulk Freight Delivery', 'open'),
   ('heavy_haulage', 'transport_logistics', 'freight', 'Freight', 10103, 3, 'Heavy Haulage', 'open'),
   ('agricultural_transport', 'transport_logistics', 'freight', 'Freight', 10104, 4, 'Agricultural Transport', 'open'),
   ('cold_chain_transport', 'transport_logistics', 'freight', 'Freight', 10105, 5, 'Cold Chain & Refrigerated', 'open'),
-  ('courier_delivery', 'transport_logistics', 'delivery_moving', 'Delivery & Moving', 10201, 1, 'Courier', 'open'),
+  ('courier_delivery', 'transport_logistics', 'delivery_moving', 'Delivery & Moving', 10201, 1, 'Parcel Courier', 'open'),
   ('moving_services', 'transport_logistics', 'delivery_moving', 'Delivery & Moving', 10202, 2, 'Moving Services', 'open'),
-  ('truck_hire', 'transport_logistics', 'vehicles', 'Vehicles', 10301, 1, 'Truck Hire', 'open'),
-  ('vehicle_transport', 'transport_logistics', 'vehicles', 'Vehicles', 10302, 2, 'Vehicle Transport', 'open'),
+  ('truck_hire', 'transport_logistics', 'vehicles', 'Vehicles', 10301, 1, 'Truck Rental', 'open'),
+  ('vehicle_transport', 'transport_logistics', 'vehicles', 'Vehicles', 10302, 2, 'Vehicle Haulage', 'open'),
   ('chauffeur_services', 'transport_logistics', 'passenger', 'Passenger', 10401, 1, 'Chauffeur Services', 'optional_proof'),
   ('personal_driver_hire', 'transport_logistics', 'passenger', 'Passenger', 10402, 2, 'Personal Driver Hire', 'optional_proof'),
   ('boda_taxi_services', 'transport_logistics', 'passenger', 'Passenger', 10403, 3, 'Boda Boda / Motorcycle Taxi', 'optional_proof'),
@@ -13363,7 +13363,7 @@ BEGIN;
 
 UPDATE public.need_capabilities
 SET service_group_slug = 'personal_financing',
-    service_group_name = 'Personal Loans',
+    service_group_name = 'Personal Financing',
     service_sort_order = CASE
       WHEN slug IN ('personal_loan_services', 'emergency_loan_services',
                     'salary_loan_services', 'medical_financing') THEN service_sort_order
@@ -13753,6 +13753,25 @@ commit;
 
 -- ============================================================================
 -- END MERGED SECTION (52/52): patch_pets_animal_services.sql
+
+
+-- ==========================================================================
+-- Align Business & Professional Services display groups for company services
+-- and individual work roles. Safe to rerun; does not alter selections.
+-- ==========================================================================
+
+UPDATE public.need_capabilities
+SET service_group_name = CASE service_group_slug
+  WHEN 'finance_legal' THEN 'Finance & Legal'
+  WHEN 'advisory' THEN 'Advisory'
+  WHEN 'design_engineering' THEN 'Design & Engineering'
+  WHEN 'other' THEN 'Other'
+  WHEN 'work_roles' THEN 'Work Roles'
+END
+WHERE category_slug = 'professional_services'
+  AND service_group_slug IN (
+    'finance_legal', 'advisory', 'design_engineering', 'other', 'work_roles'
+  );
 -- ============================================================================
 
 

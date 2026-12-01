@@ -6517,7 +6517,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerTypeWhatWeOffer.
   ///
   /// In en, this message translates to:
-  /// **'What we offer'**
+  /// **'Services offered by your company'**
   String get providerTypeWhatWeOffer;
 
   /// No description provided for @providerTypeWhatRoles.
@@ -6535,7 +6535,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerTypePickRoles.
   ///
   /// In en, this message translates to:
-  /// **'Pick every role that fits you. You can add more later.'**
+  /// **'Select the roles or expertise you provide. You can add more later.'**
   String get providerTypePickRoles;
 
   /// No description provided for @providerTypeNextKind.
@@ -6643,7 +6643,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerTypeCompanyServicesHint.
   ///
   /// In en, this message translates to:
-  /// **'Tick everything your company provides.'**
+  /// **'Select the services your business offers to clients.'**
   String get providerTypeCompanyServicesHint;
 
   /// No description provided for @providerTypeCompanyRolesHint.

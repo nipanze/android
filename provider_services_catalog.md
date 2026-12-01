@@ -958,7 +958,7 @@ The picker flow is **Category → Subcategory → Individual or Company / Organi
 | Service | Database slug | Status | Verification policy |
 |---|---|---|---|
 | Cargo Transport | `cargo_transport` | Available | `Configured by verification rules` |
-| Bulk Delivery | `bulk_delivery` | Available | `Configured by verification rules` |
+| Bulk Freight Delivery | `bulk_delivery` | Available | `Configured by verification rules` |
 | Heavy Haulage | `heavy_haulage` | Available | `Configured by verification rules` |
 | Agricultural Transport | `agricultural_transport` | Available | `Configured by verification rules` |
 | Cold Chain & Refrigerated | `cold_chain_transport` | Available | `Configured by verification rules` |
@@ -967,15 +967,15 @@ The picker flow is **Category → Subcategory → Individual or Company / Organi
 
 | Service | Database slug | Status | Verification policy |
 |---|---|---|---|
-| Courier | `courier_delivery` | Available | `Configured by verification rules` |
+| Parcel Courier | `courier_delivery` | Available | `Configured by verification rules` |
 | Moving Services | `moving_services` | Available | `Configured by verification rules` |
 
 ### Vehicles
 
 | Service | Database slug | Status | Verification policy |
 |---|---|---|---|
-| Truck Hire | `truck_hire` | Available | `Configured by verification rules` |
-| Vehicle Transport | `vehicle_transport` | Available | `Configured by verification rules` |
+| Truck Rental | `truck_hire` | Available | `Configured by verification rules` |
+| Vehicle Haulage | `vehicle_transport` | Available | `Configured by verification rules` |
 
 ### Passenger
 

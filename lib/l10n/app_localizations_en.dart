@@ -3605,7 +3605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerIdentityConfirm => 'Confirm switch';
 
   @override
-  String get providerTypeWhatWeOffer => 'What we offer';
+  String get providerTypeWhatWeOffer => 'Services offered by your company';
 
   @override
   String get providerTypeWhatRoles => 'What roles do you do?';
@@ -3615,7 +3615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerTypePickRoles =>
-      'Pick every role that fits you. You can add more later.';
+      'Select the roles or expertise you provide. You can add more later.';
 
   @override
   String get providerTypeNextKind => 'Next: choose your kind';
@@ -3678,7 +3678,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerTypeCompanyServicesHint =>
-      'Tick everything your company provides.';
+      'Select the services your business offers to clients.';
 
   @override
   String get providerTypeCompanyRolesHint => 'Optional roles';
