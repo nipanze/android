@@ -154,11 +154,8 @@ class ProviderCapability {
     ProviderVerificationLevel verificationLevel,
   ) {
     final status = map['capability_status'] as String?;
-    final active = map['is_active'] as bool? ?? true;
-    if (!active && map['identity_type'] == 'company') {
-      return 'pending_review';
-    }
     if (status != null && status != 'self_declared') return status;
+    final active = map['is_active'] as bool? ?? true;
     if (!active) {
       return 'inactive';
     }

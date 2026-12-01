@@ -327,6 +327,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final submission = _submissionFor(documentType);
     final status = submission?['status']?.toString();
     final approved = status == 'approved';
+    final pending = status == 'pending';
     final uploading = _uploadingDocumentType != null &&
         (_uploadingDocumentType == documentType ||
             _uploadingDocumentType == submission?['id']?.toString());
@@ -374,20 +375,28 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: const Size(0, 40),
               ),
-              onPressed: _uploadingDocumentType == null
+              onPressed: _uploadingDocumentType == null && !pending
                   ? () => _pickCompanyDocument(
                         selectedDocumentType: documentType,
                         existing: submission,
                       )
                   : null,
-              icon: uploading
-                  ? const SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.upload_file_rounded, size: 18),
-              label: Text(submission == null ? 'Upload' : 'Replace'),
+              icon: pending
+                  ? const Icon(Icons.hourglass_top_rounded, size: 18)
+                  : uploading
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.upload_file_rounded, size: 18),
+              label: Text(
+                pending
+                    ? l10n.companyVerificationPending
+                    : submission == null
+                        ? 'Upload'
+                        : 'Replace',
+              ),
             ),
           if (submission != null)
             IconButton(

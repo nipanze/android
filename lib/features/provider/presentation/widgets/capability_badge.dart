@@ -25,6 +25,7 @@ class CapabilityBadge extends StatelessWidget {
     this.hiddenForCompanyOnly = false,
     this.providerType,
     this.onEditCompanyDetails,
+    this.pendingReviewOverride = false,
   });
 
   final ProviderCapability capability;
@@ -38,6 +39,7 @@ class CapabilityBadge extends StatelessWidget {
   final bool hiddenForCompanyOnly;
   final ProviderCategoryType? providerType;
   final VoidCallback? onEditCompanyDetails;
+  final bool pendingReviewOverride;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +49,9 @@ class CapabilityBadge extends StatelessWidget {
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final localeCode = Localizations.localeOf(context).languageCode;
+    final displayStatus = pendingReviewOverride
+        ? ProviderCapabilityStatus.pendingReview
+        : capability.status;
 
     final isJob = capability.isWork;
     final hasApprovedRoleProof = capability.roleQualificationClaims.any(
@@ -70,7 +75,7 @@ class CapabilityBadge extends StatelessWidget {
     final canAddProof = onAddProof != null &&
         hasRoleProofToAdd &&
         !noProofIndividualLoan &&
-        capability.status != ProviderCapabilityStatus.providerVerified;
+        displayStatus != ProviderCapabilityStatus.providerVerified;
     final icon = capability.categoryIcon ?? (isJob ? '💼' : '🔧');
     final capabilityFallback = NeedCapability(
       slug: capability.capabilitySlug,
@@ -99,14 +104,14 @@ class CapabilityBadge extends StatelessWidget {
 
     // Compute one-line status note
     String statusNote;
-    if (capability.status == ProviderCapabilityStatus.providerVerified) {
+    if (displayStatus == ProviderCapabilityStatus.providerVerified) {
       statusNote = '';
-    } else if (capability.status == ProviderCapabilityStatus.pendingReview) {
+    } else if (displayStatus == ProviderCapabilityStatus.pendingReview) {
       statusNote = l10n.providerCapabilityPendingReview;
-    } else if (capability.status == ProviderCapabilityStatus.rejected) {
+    } else if (displayStatus == ProviderCapabilityStatus.rejected) {
       statusNote =
           capability.latestRejectReason ?? l10n.providerCapabilityRejected;
-    } else if (capability.status == ProviderCapabilityStatus.expired) {
+    } else if (displayStatus == ProviderCapabilityStatus.expired) {
       statusNote = l10n.expired;
     } else if (noProofIndividualLoan) {
       statusNote = loanProductText(context, 'individual_no_proof');
@@ -139,7 +144,9 @@ class CapabilityBadge extends StatelessWidget {
         color: Colors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
-          onTap: onTap,
+          onTap: displayStatus == ProviderCapabilityStatus.pendingReview
+              ? null
+              : onTap,
           borderRadius: BorderRadius.circular(12),
           child: Padding(
             padding: const EdgeInsets.all(14),
@@ -253,7 +260,7 @@ class CapabilityBadge extends StatelessWidget {
                         children: [
                           ProviderVerificationChip(
                             level: capability.verificationLevel,
-                            status: capability.status,
+                            status: displayStatus,
                           ),
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
@@ -317,11 +324,12 @@ class CapabilityBadge extends StatelessWidget {
                   ),
                 ),
                 // Three-dot menu or remove button
-                if (onEdit != null ||
-                    onEditCompanyDetails != null ||
-                    (onTogglePause != null &&
-                        (!hasApprovedRoleProof || capability.isPaused)) ||
-                    onRemove != null)
+                if (displayStatus != ProviderCapabilityStatus.pendingReview &&
+                    (onEdit != null ||
+                        onEditCompanyDetails != null ||
+                        (onTogglePause != null &&
+                            (!hasApprovedRoleProof || capability.isPaused)) ||
+                        onRemove != null))
                   PopupMenuButton<String>(
                     icon: Icon(Icons.more_vert_rounded, color: text2, size: 20),
                     padding: EdgeInsets.zero,
@@ -408,7 +416,9 @@ class CapabilityBadge extends StatelessWidget {
                         ),
                     ],
                   )
-                else if (onRemove != null)
+                else if (displayStatus !=
+                        ProviderCapabilityStatus.pendingReview &&
+                    onRemove != null)
                   IconButton(
                     icon: const Icon(Icons.close_rounded, size: 18),
                     color: text2,

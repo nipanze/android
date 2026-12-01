@@ -4360,16 +4360,14 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final individualType = providerType == ProviderCategoryType.individual;
     final companyMode = providerType == ProviderCategoryType.company;
     final financialServicePath = categorySlug == _financialCategorySlug;
-    final individualInvestmentOpportunities = individualType &&
-        categorySlug == 'investment_opportunities';
+    final individualInvestmentOpportunities =
+        individualType && categorySlug == 'investment_opportunities';
     final serviceAccent =
         individualType ? AppColors.proPurple : AppColors.accent;
     final canSaveFinancialChanges = financeProviderCategory &&
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
-    final showRoles = iWantJobs &&
-        individualType &&
-        roles.isNotEmpty;
+    final showRoles = iWantJobs && individualType && roles.isNotEmpty;
     final hasServices =
         (companyType || financeProviderCategory) && selected.isNotEmpty;
     final hasRoles = showRoles && selectedRoles.isNotEmpty;
@@ -6129,7 +6127,6 @@ class _QualificationsStepView extends StatefulWidget {
 class _QualificationsStepViewState extends State<_QualificationsStepView> {
   final _amountController = TextEditingController();
   final Map<String, String> _claimStatusOverrides = {};
-  final Set<String> _withdrawnEvidenceKeys = {};
 
   final _experienceOptions = ['Under 1', '1-2', '2-5', '0-10', '10+'];
   final _availabilityOptions = [
@@ -6197,97 +6194,6 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
         ),
       );
 
-  Future<bool> _confirmQualificationUntick({
-    required ProviderRoleQualification qualification,
-    required String status,
-  }) async {
-    final pending = status == 'pending_review';
-    return await showModalBottomSheet<bool>(
-          context: context,
-          useRootNavigator: true,
-          backgroundColor: Theme.of(context).brightness == Brightness.dark
-              ? AppColors.bg2Dark
-              : Colors.white,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          ),
-          builder: (sheetContext) => SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color:
-                            Theme.of(sheetContext).brightness == Brightness.dark
-                                ? AppColors.borderDark
-                                : const Color(0xFFE2E6EE),
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    pending
-                        ? 'Withdraw this proof?'
-                        : 'Remove this qualification?',
-                    style: Theme.of(sheetContext)
-                        .textTheme
-                        .titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w700),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    pending
-                        ? '${_roleQualificationName(context, qualification)} is being reviewed. Unticking withdraws it from review. You can upload it again later.'
-                        : 'Unticking ${_roleQualificationName(context, qualification)} will remove your Nipanze badge for this qualification.',
-                    style: Theme.of(sheetContext).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 16),
-                  SizedBox(
-                    height: 50,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.proPurple,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => Navigator.pop(sheetContext, true),
-                      child: const Text('Withdraw and untick'),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  SizedBox(
-                    height: 50,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppColors.proPurple,
-                        side: BorderSide(
-                            color: AppColors.proPurple.withValues(alpha: 0.3)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      onPressed: () => Navigator.pop(sheetContext, false),
-                      child: const Text('Keep'),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ) ??
-        false;
-  }
-
   Future<void> _untickQualification({
     required ProviderServiceRole role,
     required ProviderRoleQualification qualification,
@@ -6311,64 +6217,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
       );
       return;
     }
-    final needsConfirmation =
+    final pendingEvidence =
         existingClaim?['has_evidence'] == true && status == 'pending_review';
-
-    if (needsConfirmation &&
-        !await _confirmQualificationUntick(
-          qualification: qualification,
-          status: status,
-        )) {
-      return;
-    }
-
-    if (needsConfirmation && existingCapability != null) {
-      try {
-        final result =
-            await widget.providerRepository.withdrawRoleQualification(
-          providerCapabilityId: existingCapability.id,
-          roleSlug: role.slug,
-          qualificationSlug: qualification.slug,
-          expectedStatus: status,
-        );
-        if (!mounted) return;
-        if (result['withdrawn'] != true) {
-          setState(() {
-            _claimStatusOverrides[key] = result['status']?.toString() ?? status;
-            roleQualifications.add(qualification.slug);
-          });
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Proof status changed. The qualification is still selected with its latest status.',
-              ),
-            ),
-          );
-          return;
-        }
-        setState(() {
-          roleQualifications.remove(qualification.slug);
-          _claimStatusOverrides[key] = 'withdrawn';
-          _withdrawnEvidenceKeys.add(key);
-          if (evidenceDraft != null) {
-            widget.evidenceDrafts.remove(evidenceDraft);
-          }
-        });
-        if (status == 'pending_review') {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text(
-                'Proof withdrawn. You can upload it again anytime.',
-              ),
-            ),
-          );
-        }
-      } catch (error) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(userFacingErrorMessage(error))),
-        );
-      }
+    if (pendingEvidence) {
       return;
     }
 
@@ -6560,13 +6411,14 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                       existingClaim?['status']?.toString();
                   final hasUploadedEvidence = evidenceDraft != null ||
                       (existingClaim?['has_evidence'] == true &&
-                          existingStatus != 'withdrawn' &&
-                          !_withdrawnEvidenceKeys.contains(proofKey));
+                          existingStatus != 'withdrawn');
+                  final isPendingEvidence = evidenceDraft == null &&
+                      existingClaim?['has_evidence'] == true &&
+                      existingStatus == 'pending_review';
                   final isChecked = roleQuals.contains(qual.slug) ||
                       evidenceDraft != null ||
                       (existingClaim?['has_evidence'] == true &&
-                          existingStatus != 'withdrawn' &&
-                          !_withdrawnEvidenceKeys.contains(proofKey));
+                          existingStatus != 'withdrawn');
                   final evidenceStatus = evidenceDraft != null
                       ? AppLocalizations.of(context)!.companyEvidenceUploaded
                       : switch (existingStatus) {
@@ -6600,18 +6452,20 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   return Column(
                     children: [
                       InkWell(
-                        onTap: isChecked
-                            ? () => _untickQualification(
-                                  role: role,
-                                  qualification: qual,
-                                  roleQualifications: roleQuals,
-                                  existingCapability: existingCapability,
-                                  existingClaim: existingClaim,
-                                  evidenceDraft: evidenceDraft,
-                                )
-                            : () => setState(
-                                  () => roleQuals.add(qual.slug),
-                                ),
+                        onTap: isPendingEvidence
+                            ? null
+                            : isChecked
+                                ? () => _untickQualification(
+                                      role: role,
+                                      qualification: qual,
+                                      roleQualifications: roleQuals,
+                                      existingCapability: existingCapability,
+                                      existingClaim: existingClaim,
+                                      evidenceDraft: evidenceDraft,
+                                    )
+                                : () => setState(
+                                      () => roleQuals.add(qual.slug),
+                                    ),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 2, vertical: 12),
@@ -6700,7 +6554,8 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                               ),
                               if (acceptsProof &&
                                   isChecked &&
-                                  !isExistingEvidenceApproved)
+                                  !isExistingEvidenceApproved &&
+                                  !isPendingEvidence)
                                 IconButton(
                                   tooltip: 'Upload proof for ${qual.name}',
                                   visualDensity: VisualDensity.compact,

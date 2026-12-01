@@ -617,6 +617,16 @@ class ProviderRepository implements IProviderRepository {
             for (final row in (identityRows as List).whereType<Map>())
               row['id'].toString(): row['identity_type']?.toString(),
           };
+          final companyDocuments = await _client
+              .from(TableNames.providerCompanyVerificationSubmissions)
+              .select('category_slug, status')
+              .eq('user_id', uid);
+          final companyDocumentStatuses = <String, Set<String>>{};
+          for (final row in (companyDocuments as List).whereType<Map>()) {
+            companyDocumentStatuses
+                .putIfAbsent(row['category_slug'].toString(), () => <String>{})
+                .add(row['status'].toString());
+          }
           final withIdentity = capabilities
               .map((cap) => ProviderCapability(
                     id: cap.id,
@@ -635,9 +645,17 @@ class ProviderRepository implements IProviderRepository {
                     categorySlug: cap.categorySlug,
                     categoryName: cap.categoryName,
                     categoryIcon: cap.categoryIcon,
-                    status: identityById[cap.id] == 'company' && !cap.isActive
+                    status: identityById[cap.id] == 'company' &&
+                            companyDocumentStatuses[cap.categorySlug]
+                                    ?.contains('pending') ==
+                                true
                         ? ProviderCapabilityStatus.pendingReview
-                        : cap.status,
+                        : identityById[cap.id] == 'company' &&
+                                companyDocumentStatuses[cap.categorySlug]
+                                        ?.contains('rejected') ==
+                                    true
+                            ? ProviderCapabilityStatus.rejected
+                            : cap.status,
                     pendingEvidenceCount: cap.pendingEvidenceCount,
                     approvedEvidenceCount: cap.approvedEvidenceCount,
                     rejectedEvidenceCount: cap.rejectedEvidenceCount,
@@ -711,9 +729,56 @@ class ProviderRepository implements IProviderRepository {
           'category_icon': cat?['icon'],
         });
       }).toList();
-      _capabilityCache[uid] = capabilities;
+      final companyDocuments = await _client
+          .from(TableNames.providerCompanyVerificationSubmissions)
+          .select('category_slug, status')
+          .eq('user_id', uid);
+      final companyDocumentStatuses = <String, Set<String>>{};
+      for (final row in (companyDocuments as List).whereType<Map>()) {
+        companyDocumentStatuses
+            .putIfAbsent(row['category_slug'].toString(), () => <String>{})
+            .add(row['status'].toString());
+      }
+      final withCompanyReviewStatus = capabilities.map((cap) {
+        final docStatuses = companyDocumentStatuses[cap.categorySlug];
+        final status = cap.identityType == 'company' &&
+                docStatuses?.contains('pending') == true
+            ? ProviderCapabilityStatus.pendingReview
+            : cap.identityType == 'company' &&
+                    docStatuses?.contains('rejected') == true
+                ? ProviderCapabilityStatus.rejected
+                : cap.status;
+        return ProviderCapability(
+          id: cap.id,
+          userId: cap.userId,
+          capabilitySlug: cap.capabilitySlug,
+          capabilityType: cap.capabilityType,
+          identityType: cap.identityType,
+          verificationLevel: cap.verificationLevel,
+          evidenceUrl: cap.evidenceUrl,
+          metadata: cap.metadata,
+          verifiedBy: cap.verifiedBy,
+          verifiedAt: cap.verifiedAt,
+          createdAt: cap.createdAt,
+          updatedAt: cap.updatedAt,
+          capabilityName: cap.capabilityName,
+          categorySlug: cap.categorySlug,
+          categoryName: cap.categoryName,
+          categoryIcon: cap.categoryIcon,
+          status: status,
+          pendingEvidenceCount: cap.pendingEvidenceCount,
+          approvedEvidenceCount: cap.approvedEvidenceCount,
+          rejectedEvidenceCount: cap.rejectedEvidenceCount,
+          expiredEvidenceCount: cap.expiredEvidenceCount,
+          latestRejectReason: cap.latestRejectReason,
+          roleQualificationClaims: cap.roleQualificationClaims,
+          verificationPolicy: cap.verificationPolicy,
+          isActive: cap.isActive,
+        );
+      }).toList();
+      _capabilityCache[uid] = withCompanyReviewStatus;
       OfflineService().reportRequestSuccess();
-      return capabilities;
+      return withCompanyReviewStatus;
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       final uid = _uid;

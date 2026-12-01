@@ -1166,6 +1166,45 @@ class _ScreenASummaryView extends StatefulWidget {
 
 class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
+  Set<String> _pendingCompanyCategories = const {};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPendingCompanyCategories();
+  }
+
+  @override
+  void didUpdateWidget(covariant _ScreenASummaryView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.categoryTypes != widget.categoryTypes ||
+        oldWidget.capabilities != widget.capabilities) {
+      _loadPendingCompanyCategories();
+    }
+  }
+
+  Future<void> _loadPendingCompanyCategories() async {
+    final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
+    if (userId == null) return;
+    try {
+      final rows = await supabase.Supabase.instance.client
+          .from(TableNames.providerCompanyVerificationSubmissions)
+          .select('category_slug, status')
+          .eq('user_id', userId);
+      if (!mounted) return;
+      setState(() {
+        _pendingCompanyCategories = (rows as List)
+            .whereType<Map>()
+            .where((row) => row['status'] == 'pending')
+            .map((row) => row['category_slug'].toString())
+            .where((slug) =>
+                widget.categoryTypes[slug] == ProviderCategoryType.company)
+            .toSet();
+      });
+    } catch (_) {
+      // Capability status still falls back to the repository-provided value.
+    }
+  }
 
   bool _belongsToSelectedCategoryIdentity(ProviderCapability capability) {
     final categorySlug = capability.categorySlug;
@@ -1340,6 +1379,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 }
                 return CapabilityBadge(
                   capability: cap,
+                  pendingReviewOverride:
+                      _pendingCompanyCategories.contains(cap.categorySlug),
                   hiddenForCompanyOnly: !cap.isWork &&
                       cap.identityType == null &&
                       widget.categoryTypes[cap.categorySlug] ==
