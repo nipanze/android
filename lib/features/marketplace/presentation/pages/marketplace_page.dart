@@ -1236,6 +1236,22 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                 uniqueServices.add(service);
               }
             }
+            final temporaryProviderService =
+                uniqueServices.cast<ProviderCapability?>().firstWhere(
+                      (service) =>
+                          service != null &&
+                          widget.temporaryCategorySlugs
+                              .contains(service.categorySlug),
+                      orElse: () => null,
+                    );
+            final temporaryProviderIdentity = temporaryProviderService == null
+                ? null
+                : identityFor(temporaryProviderService);
+            final temporaryProviderColor = temporaryProviderIdentity == null
+                ? const Color(0xFFFF8A00)
+                : temporaryProviderIdentity == 'individual'
+                    ? AppColors.proPurple
+                    : AppColors.accent;
             final isLoading = capabilitiesState is CapabilitiesInitial ||
                 capabilitiesState is CapabilitiesLoading;
             final loadFailed = capabilitiesState is CapabilitiesError;
@@ -1333,16 +1349,18 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                           onTap: () => _selectForYou(context),
                                         ),
                                         const SizedBox(width: 6),
-                                        if (widget.temporaryTabLabel !=
-                                            null) ...[
+                                        if (widget.temporaryTabLabel != null &&
+                                            temporaryProviderService ==
+                                                null) ...[
                                           _FilterPill(
                                               label: widget.temporaryTabLabel!,
                                               selected:
                                                   _temporaryCategorySelected &&
                                                       selected ==
-                                                          MarketplaceModule.needs,
+                                                          MarketplaceModule
+                                                              .needs,
                                               accentColor:
-                                                  const Color(0xFFFF8A00),
+                                                  temporaryProviderColor,
                                               emoji: widget
                                                       .temporaryCategorySlugs
                                                       .isEmpty
@@ -1358,11 +1376,27 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                                   _temporaryCategorySelected =
                                                       true;
                                                 });
-                                                context
-                                                    .read<MarketplaceCubit>()
-                                                    .setMatchingNeedsCategories(
-                                                        widget
-                                                            .temporaryCategorySlugs);
+                                                if (temporaryProviderService !=
+                                                    null) {
+                                                  context
+                                                      .read<MarketplaceCubit>()
+                                                      .setProviderCategoryFilter(
+                                                        categorySlug: temporaryProviderService
+                                                                .categorySlug ??
+                                                            temporaryProviderService
+                                                                .capabilitySlug,
+                                                        identityType:
+                                                            temporaryProviderIdentity!,
+                                                        module: _moduleForProviderService(
+                                                            temporaryProviderService),
+                                                      );
+                                                } else {
+                                                  context
+                                                      .read<MarketplaceCubit>()
+                                                      .setMatchingNeedsCategories(
+                                                          widget
+                                                              .temporaryCategorySlugs);
+                                                }
                                               }),
                                           const SizedBox(width: 6),
                                         ],
