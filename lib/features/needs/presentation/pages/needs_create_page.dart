@@ -1412,17 +1412,36 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       ...presets.skip(presetOffset),
       ...presets.take(presetOffset),
     ];
+    final featuredLabels = switch (_categorySlug) {
+      'investment_services' => const [
+          'Investment advice',
+          'Stocks and shares',
+          'Bonds and treasury bills',
+        ],
+      'investment_opportunities' => const [
+          'Startup investors',
+          'Investor introductions',
+        ],
+      'agriculture_agribusiness' => const ['Pest control'],
+      _ => const <String>[],
+    };
+    final featuredPresets = featuredLabels
+        .map((label) =>
+            presets.where((preset) => preset.label == label).firstOrNull)
+        .whereType<NeedFormPreset>();
     final allSuggestions = [
       if (_categorySlug == 'financial_services') 'Loans',
       if (_categorySlug == 'financial_services') 'Forex',
+      ...featuredPresets.map((preset) => preset.label),
       if (_categorySlug == 'travel_international')
         ...presets
             .where((preset) => preset.label == 'Guided tour')
             .map((preset) => preset.label),
       ...rotatedPresets
           .where((preset) =>
-              _categorySlug != 'travel_international' ||
-              preset.label != 'Guided tour')
+              !featuredLabels.contains(preset.label) &&
+              (_categorySlug != 'travel_international' ||
+                  preset.label != 'Guided tour'))
           .map((preset) => preset.label),
       ...recentSuggestions,
     ];

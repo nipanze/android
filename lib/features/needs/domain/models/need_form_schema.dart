@@ -915,7 +915,7 @@ class NeedFormSchema {
         },
       ),
       NeedFormPreset(
-        label: 'Crop spraying',
+        label: 'Pest control',
         title: 'Need crop spraying for [crop or acreage]',
         specification:
             'I need safe treatment for fall armyworm in my maize crop. Please identify the recommended product, protective equipment, re-entry time, and application steps.',
@@ -2014,6 +2014,45 @@ class NeedFormSchema {
         title: 'I am looking for startup investors for [business]',
         specification:
             'I am seeking introductions to suitable investors or an accelerator for my startup. Please explain your screening process, fees, eligibility, expected materials, and any terms before I share confidential business information.',
+      ),
+    ],
+    'investment_services': [
+      NeedFormPreset(
+        label: 'Investment advice',
+        providerCapabilitySlug: 'investment_advisory',
+        title: 'I want professional investment advice for [goal]',
+        specification:
+            'I would like to discuss my goals, time frame, and risk tolerance with a qualified investment adviser. Please explain your credentials, fees, and the risks of any options discussed. I will make my own investment decision.',
+      ),
+      NeedFormPreset(
+        label: 'Stocks and shares',
+        providerCapabilitySlug: 'investment_stocks_shares',
+        title: 'I want information about investing in [company or market]',
+        specification:
+            'Please explain available stocks or shares, fees, how to open an account, and the risks. Share your credentials and clear information so I can make my own decision.',
+      ),
+      NeedFormPreset(
+        label: 'Bonds and treasury bills',
+        providerCapabilitySlug: 'investment_bonds_treasury_bills',
+        title: 'I want information about [government or corporate] bonds',
+        specification:
+            'Please explain available bonds or treasury bills, minimum amount, term, fees, how returns are paid, and the risks, including early access. Share your credentials and current product information.',
+      ),
+    ],
+    'investment_opportunities': [
+      NeedFormPreset(
+        label: 'Startup investors',
+        providerCapabilitySlug: 'angel_investor_network',
+        title: 'I am looking for startup investors for [business]',
+        specification:
+            'I am seeking introductions to suitable investors or an accelerator for my startup. Please explain your screening process, fees, eligibility, expected materials, and any terms before I share confidential business information.',
+      ),
+      NeedFormPreset(
+        label: 'Investor introductions',
+        providerCapabilitySlug: 'angel_investor_network',
+        title: 'I need investor introductions for [business or project]',
+        specification:
+            'I am looking for relevant investor introductions for my business or project. Please explain your network, eligibility, screening process, fees, and terms before I share confidential information.',
       ),
     ],
     'property_real_estate': [
