@@ -904,7 +904,12 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
   Future<_DiscoveryPrompt?> _fetchPrompt() async {
     final capabilities =
         await getIt<IProviderRepository>().getProviderCapabilities();
-    if (capabilities.isEmpty) {
+    final activeCapabilities = capabilities.where((capability) =>
+        capability.isActive &&
+        !capability.isPaused &&
+        (!capability.isWork ||
+            capability.metadata['is_role_active'] != false));
+    if (activeCapabilities.isEmpty) {
       return const _DiscoveryPrompt(kind: _DiscoveryPromptKind.addServices);
     }
 
@@ -918,9 +923,10 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
     }
     if (widget.hideOpportunities) return null;
 
-    final capabilitySlugs =
-        capabilities.map((capability) => capability.capabilitySlug).toSet();
-    final categorySlugs = capabilities
+    final capabilitySlugs = activeCapabilities
+        .map((capability) => capability.capabilitySlug)
+        .toSet();
+    final categorySlugs = activeCapabilities
         .map((capability) => capability.categorySlug)
         .whereType<String>()
         .toSet();
