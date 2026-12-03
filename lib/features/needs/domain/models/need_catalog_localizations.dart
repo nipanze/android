@@ -281,15 +281,15 @@ class NeedCatalogLocalizations {
     final isAnimal = key == 'animal_type';
     return switch ((localeCode?.toLowerCase(), isAnimal)) {
       ('sw', true) => 'Aina ya mnyama',
-      ('sw', false) => 'Huduma ya mnyama inayohitajika',
+      ('sw', false) => 'Maelezo ya huduma ya mnyama',
       ('fr', true) => 'Type d’animal',
-      ('fr', false) => 'Service animalier demandé',
+      ('fr', false) => 'Détails des soins à apporter',
       ('rw', true) => 'Ubwoko bw’inyamaswa',
-      ('rw', false) => 'Serivisi y’inyamaswa ikenewe',
+      ('rw', false) => 'Ibisobanuro by’ubuvuzi bw’inyamaswa',
       ('ar', true) => 'نوع الحيوان',
-      ('ar', false) => 'خدمة الحيوانات المطلوبة',
+      ('ar', false) => 'تفاصيل الرعاية المطلوبة',
       (_, true) => 'Animal type',
-      _ => 'Animal service needed',
+      _ => 'Specific care details',
     };
   }
 
@@ -297,16 +297,18 @@ class NeedCatalogLocalizations {
     final isAnimal = key == 'animal_type';
     return switch ((localeCode?.toLowerCase(), isAnimal)) {
       ('sw', true) => 'Chagua mnyama au andika mnyama mwingine',
-      ('sw', false) => 'Mfano: uchunguzi wa mifugo, urembo au malazi',
+      ('sw', false) => 'Eleza dalili, muda au mahitaji maalum ya utunzaji',
       ('fr', true) => 'Choisissez un animal ou saisissez-en un autre',
-      ('fr', false) => 'Ex. examen vétérinaire, toilettage ou pension',
+      ('fr', false) =>
+        'Précisez les symptômes, les dates ou les besoins particuliers',
       ('rw', true) => 'Hitamo inyamaswa cyangwa wandike indi',
       ('rw', false) =>
-        'Urugero: isuzuma rya veterineri, kuyogosha cyangwa kuyacumbikira',
+        'Vuga ibimenyetso, igihe cyangwa ibyo kwitabwaho byihariye',
       ('ar', true) => 'اختر حيوانًا أو اكتب حيوانًا آخر',
-      ('ar', false) => 'مثال: فحص بيطري أو عناية أو إيواء',
+      ('ar', false) => 'اذكر الأعراض أو المواعيد أو احتياجات الرعاية الخاصة',
       (_, true) => 'Choose an animal or enter another animal',
-      _ => 'e.g. Veterinary examination, grooming, boarding',
+      _ =>
+        'Add symptoms, dates, or care needs beyond the service selected above',
     };
   }
 

@@ -947,6 +947,44 @@ class NeedFormSchema {
         },
       ),
     ],
+    'pets_animal_services': [
+      NeedFormPreset(
+        label: 'Veterinary care',
+        title: 'I need veterinary care for my [animal]',
+        specification:
+            'Please examine my animal and explain the recommended treatment, costs, and any follow-up care. I can share more details about the symptoms and arrange a suitable visit.',
+        details: {
+          'animal_type': 'Dogs',
+        },
+      ),
+      NeedFormPreset(
+        label: 'Pet grooming',
+        title: 'I need grooming for my [animal]',
+        specification:
+            'I am looking for gentle grooming for my pet. Please let me know what is included, how long it takes, what I should bring, and your available times.',
+        details: {
+          'animal_type': 'Dogs',
+        },
+      ),
+      NeedFormPreset(
+        label: 'Pet boarding',
+        title: 'I need boarding for my [animal]',
+        specification:
+            'I need safe boarding for my pet from [dates]. Please describe sleeping arrangements, feeding and exercise routines, supervision, and any vaccination requirements.',
+        details: {
+          'animal_type': 'Dogs',
+        },
+      ),
+      NeedFormPreset(
+        label: 'Pet training',
+        title: 'I need training for my [animal]',
+        specification:
+            'I am looking for patient, humane training for my pet. Please describe your approach, session length, experience, and how I can reinforce the training at home.',
+        details: {
+          'animal_type': 'Dogs',
+        },
+      ),
+    ],
     'technology_digital': [
       NeedFormPreset(
         label: 'Website',
@@ -2021,8 +2059,7 @@ class NeedFormSchema {
         label: 'Investment advice',
         providerCapabilitySlug: 'investment_advisory',
         title: 'I want professional investment advice for [goal]',
-        specification:
-            'I would like to discuss my goals, time frame, and risk tolerance with a qualified investment adviser. Please explain your credentials, fees, and the risks of any options discussed. I will make my own investment decision.',
+        specification: '',
       ),
       NeedFormPreset(
         label: 'Stocks and shares',
@@ -2053,6 +2090,29 @@ class NeedFormSchema {
         title: 'I need investor introductions for [business or project]',
         specification:
             'I am looking for relevant investor introductions for my business or project. Please explain your network, eligibility, screening process, fees, and terms before I share confidential information.',
+      ),
+    ],
+    'savings_cooperatives': [
+      NeedFormPreset(
+        label: 'Join a SACCO',
+        providerCapabilitySlug: 'sacco_services',
+        title: 'I want to join a SACCO for [goal]',
+        specification:
+            'I am looking to join a savings and credit cooperative. Please explain membership requirements, regular contributions, meeting expectations, available member services, fees, and how to apply.',
+      ),
+      NeedFormPreset(
+        label: 'Find a savings group',
+        providerCapabilitySlug: 'group_savings_chamas',
+        title: 'I am looking for a savings group for [goal]',
+        specification:
+            'I am looking for a community savings group that meets regularly and keeps clear contribution records. Please explain the group rules, contribution amounts, meeting schedule, and how members can access their savings.',
+      ),
+      NeedFormPreset(
+        label: 'Start a savings group',
+        providerCapabilitySlug: 'group_savings_chamas',
+        title: 'I need help starting a savings group in [area]',
+        specification:
+            'I want to organize a savings group for people in my community. Please explain how to set fair group rules, record contributions, agree on member access to funds, and manage meetings transparently.',
       ),
     ],
     'property_real_estate': [
@@ -2420,11 +2480,6 @@ class NeedFormSchema {
           'Other animals'
         ],
       ),
-      NeedFormField.text(
-        'animal_service',
-        label: 'Animal service needed',
-        hint: 'e.g. Veterinary examination, grooming, boarding',
-      ),
     ],
     'education_training': [
       NeedFormField.text(
@@ -2780,14 +2835,6 @@ class NeedFormSchema {
   };
 
   static List<NeedFormField> fieldsForCategory(String slug) {
-    return categoryFields[_canonicalCategorySlug(slug)] ??
-        const [
-          NeedFormField.text(
-            'details_note',
-            label: 'Additional specifics',
-            hint: 'Describe any specific requirements',
-            isRequired: false,
-          ),
-        ];
+    return categoryFields[_canonicalCategorySlug(slug)] ?? const [];
   }
 }

@@ -1317,8 +1317,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   String _displayFieldLabel(NeedFormField field) {
-    if (_categorySlug == 'pets_animal_services' &&
-        (field.key == 'animal_type' || field.key == 'animal_service')) {
+    if (_categorySlug == 'pets_animal_services' && field.key == 'animal_type') {
       return NeedCatalogLocalizations.animalRequestFieldLabel(
         Localizations.localeOf(context).languageCode,
         field.key,
@@ -1328,8 +1327,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   String _displayFieldHint(NeedFormField field) {
-    if (_categorySlug == 'pets_animal_services' &&
-        (field.key == 'animal_type' || field.key == 'animal_service')) {
+    if (_categorySlug == 'pets_animal_services' && field.key == 'animal_type') {
       return NeedCatalogLocalizations.animalRequestFieldHint(
         Localizations.localeOf(context).languageCode,
         field.key,
@@ -1342,6 +1340,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
     if (_categorySlug != 'pets_animal_services' || field.key != 'animal_type') {
       return option;
     }
+    if (option == 'Other animals') return 'Custom';
     const slugs = <String, String>{
       'Dogs': 'dogs',
       'Cats': 'cats',
@@ -1421,6 +1420,17 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       'investment_opportunities' => const [
           'Startup investors',
           'Investor introductions',
+        ],
+      'savings_cooperatives' => const [
+          'Join a SACCO',
+          'Find a savings group',
+          'Start a savings group',
+        ],
+      'pets_animal_services' => const [
+          'Veterinary care',
+          'Pet grooming',
+          'Pet boarding',
+          'Pet training',
         ],
       'agriculture_agribusiness' => const ['Pest control'],
       _ => const <String>[],
@@ -1841,6 +1851,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   bool _isCompactChoiceField(NeedFormField field) {
+    if (_categorySlug == 'pets_animal_services' && field.key == 'animal_type') {
+      return true;
+    }
     if (_categorySlug == 'travel_international') {
       return const {'nationality', 'purpose', 'visa_type'}.contains(field.key);
     }
@@ -1863,6 +1876,41 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   Widget _buildFieldQuickValues(NeedFormField field) {
+    if (_categorySlug == 'pets_animal_services' && field.key == 'animal_type') {
+      const values = ['Dogs', 'Cats', 'Cattle', 'Poultry', 'Goats'];
+      final localizedValues =
+          values.map((value) => _displayFieldOption(field, value)).toList();
+      final currentValue = _dynamicControllers[field.key]?.text.trim() ?? '';
+      final isCommonValue = values.contains(currentValue);
+      final selectedValue = isCommonValue
+          ? _displayFieldOption(field, currentValue)
+          : (_customChoiceFields.contains(field.key) || currentValue.isNotEmpty
+              ? 'Custom'
+              : null);
+      return FormSuggestionStrip(
+        label: _displayFieldLabel(field),
+        suggestions: [...localizedValues, 'Custom'],
+        selectedValue: selectedValue,
+        topPadding: 0,
+        onSelected: (value) {
+          if (value == 'Custom') {
+            if (isCommonValue) _dynamicControllers[field.key]?.clear();
+            setState(() => _customChoiceFields.add(field.key));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _compactChoiceFocusNodes[field.key]?.requestFocus();
+            });
+            return;
+          }
+          final selectedIndex = localizedValues.indexOf(value);
+          if (selectedIndex >= 0) {
+            setState(() {
+              _customChoiceFields.remove(field.key);
+              _dynamicControllers[field.key]?.text = values[selectedIndex];
+            });
+          }
+        },
+      );
+    }
     if (_isCompactChoiceField(field)) {
       final values = field.key == 'nationality'
           ? CountryLocations.nationalitiesFor(
@@ -1967,11 +2015,15 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   Widget _buildCompactChoiceField(NeedFormField field) {
-    final commonValues = field.key == 'nationality'
-        ? CountryLocations.nationalitiesFor(
-            _countryInfo(context.read<AuthBloc>().state),
-          ).take(3).toSet()
-        : _quickValuesForField(field).toSet();
+    final isFixedAnimalType =
+        _categorySlug == 'pets_animal_services' && field.key == 'animal_type';
+    final commonValues = isFixedAnimalType
+        ? {'Dogs', 'Cats', 'Cattle', 'Poultry', 'Goats'}
+        : field.key == 'nationality'
+            ? CountryLocations.nationalitiesFor(
+                _countryInfo(context.read<AuthBloc>().state),
+              ).take(3).toSet()
+            : _quickValuesForField(field).toSet();
     final currentValue = _dynamicControllers[field.key]?.text.trim() ?? '';
     final showInput = _customChoiceFields.contains(field.key) ||
         (currentValue.isNotEmpty && !commonValues.contains(currentValue));
@@ -1987,8 +2039,10 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
             focusNode: _compactChoiceFocusNodes[field.key],
             textCapitalization: TextCapitalization.words,
             decoration: _detailsInputDecoration(
-              label: const Text('Custom value'),
-              hintText: 'Type your own option',
+              label: Text(isFixedAnimalType ? 'Custom animal' : 'Custom value'),
+              hintText: isFixedAnimalType
+                  ? 'e.g. Sheep, rabbits, horses, or another animal'
+                  : 'Type your own option',
               suffixIcon: _clearSuffix(_dynamicControllers[field.key]!),
             ),
             validator: (value) {
@@ -2257,50 +2311,107 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   Widget _buildBooleanNeedField(NeedFormField field) {
     final theme = Theme.of(context);
     final isOperator = field.key == 'operator_needed';
+    final enabled = _dynamicBooleans[field.key] ?? false;
+    void setEnabled(bool value) => setState(() {
+          _dynamicBooleans[field.key] = value;
+        });
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surfaceContainerHighest,
+      child: Material(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () => setEnabled(!enabled),
           borderRadius: BorderRadius.circular(12),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isOperator
-                        ? 'I need a machine operator'
-                        : _displayFieldLabel(field),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isOperator
+                            ? 'I need a machine operator'
+                            : _displayFieldLabel(field),
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      if (isOperator || field.helperText != null) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          isOperator
+                              ? 'Turn on if the machine needs a driver or operator.'
+                              : field.helperText!,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
-                  if (isOperator || field.helperText != null) ...[
-                    const SizedBox(height: 2),
-                    Text(
-                      isOperator
-                          ? 'Turn on if the machine needs a driver or operator.'
-                          : field.helperText!,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                ),
+                const SizedBox(width: 8),
+                Semantics(
+                  button: true,
+                  toggled: enabled,
+                  label: isOperator
+                      ? 'I need a machine operator'
+                      : _displayFieldLabel(field),
+                  child: ExcludeSemantics(
+                    child: InkWell(
+                      onTap: () => setEnabled(!enabled),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: 52,
+                            height: 30,
+                            padding: const EdgeInsets.all(3),
+                            decoration: BoxDecoration(
+                              color: enabled
+                                  ? theme.colorScheme.primary
+                                      .withValues(alpha: 0.35)
+                                  : theme.colorScheme.surface,
+                              border: Border.all(
+                                color: enabled
+                                    ? theme.colorScheme.primary
+                                    : theme.colorScheme.outline,
+                                width: 2,
+                              ),
+                              borderRadius: BorderRadius.circular(18),
+                            ),
+                            child: AnimatedAlign(
+                              duration: const Duration(milliseconds: 180),
+                              curve: Curves.easeInOut,
+                              alignment: enabled
+                                  ? Alignment.centerRight
+                                  : Alignment.centerLeft,
+                              child: Container(
+                                width: 22,
+                                height: 22,
+                                decoration: BoxDecoration(
+                                  color: enabled
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurfaceVariant,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ],
-              ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(width: 8),
-            Switch.adaptive(
-              value: _dynamicBooleans[field.key] ?? false,
-              onChanged: (value) => setState(() {
-                _dynamicBooleans[field.key] = value;
-              }),
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -88,9 +88,10 @@ class SectionHeader extends StatelessWidget {
           Text(
             title.toUpperCase(),
             style: TextStyle(
+              fontFamily: AppFonts.heading,
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Theme.of(context).colorScheme.onSurfaceVariant,
+              color: Theme.of(context).colorScheme.onSurface,
               letterSpacing: 0.6,
             ),
           ),

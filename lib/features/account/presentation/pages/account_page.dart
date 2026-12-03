@@ -162,22 +162,8 @@ class _AccountView extends StatelessWidget {
                       const SizedBox(height: 6),
 
                       // ── Trust & Reputation ────────────────────────────────
-                      // Fix: SectionHeader renders uppercase/10px, styled
-                      // deliberately that way for Subscription/Account below.
-                      // The mockup wants this specific header larger and in
-                      // mixed case (more like a subheading than a label), so
-                      // it's built as a one-off Row here instead of reusing
-                      // SectionHeader, keeping the other sections untouched.
-                      Padding(
-                        padding: const EdgeInsets.only(top: 16, bottom: 8),
-                        child: Text(
-                          AppLocalizations.of(context)!.trustReputation,
-                          style: Theme.of(context)
-                              .textTheme
-                              .titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w700),
-                        ),
-                      ),
+                      SectionHeader(
+                          AppLocalizations.of(context)!.trustReputation),
                       if (profile != null) _TrustPanel(profile: profile),
 
                       const SectionHeader('Plans & interests'),
@@ -191,9 +177,8 @@ class _AccountView extends StatelessWidget {
                       const SizedBox(height: 8),
 
                       // ── Your Services ────────────────────────────────────
-                      SectionHeader(AppLocalizations.of(context)!
-                          .yourServices
-                          .toUpperCase()),
+                      SectionHeader(
+                          AppLocalizations.of(context)!.yourServices),
                       const _YourServicesSection(),
                       const SizedBox(height: 8),
 
