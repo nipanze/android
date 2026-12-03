@@ -96,13 +96,7 @@ class _AccountView extends StatelessWidget {
                       // ── Header ────────────────────────────────────────────
                       Row(children: [
                         Text(AppLocalizations.of(context)!.accountTitle,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleLarge
-                                ?.copyWith(
-                                    fontFamily: AppFonts.heading,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 20)),
+                            style: Theme.of(context).textTheme.headlineMedium),
                         const Spacer(),
                         IconButton(
                           tooltip: AppLocalizations.of(context)!.settingsTitle,

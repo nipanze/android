@@ -58,10 +58,12 @@ class ListingStepHeader extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: theme.colorScheme.onSurface,
-                    ),
+                    style: theme.appBarTheme.titleTextStyle ??
+                        theme.textTheme.headlineMedium?.copyWith(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: theme.colorScheme.onSurface,
+                        ),
                   ),
                 ),
               ],
@@ -814,13 +816,11 @@ class TermGuideChips extends StatelessWidget {
           Text(
             'QUICK TERM GUIDE',
             style: TextStyle(
+              fontFamily: AppFonts.heading,
               fontSize: 10,
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w600,
               letterSpacing: 0.6,
-              color: Theme.of(context)
-                  .colorScheme
-                  .onSurface
-                  .withValues(alpha: 0.55),
+              color: Theme.of(context).colorScheme.onSurface,
             ),
           ),
           const SizedBox(height: 6),

@@ -602,11 +602,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
                   },
                 ),
                 title: const Text('Post a request'),
-                titleTextStyle:
-                    Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: Theme.of(context).colorScheme.onSurface,
-                        ),
               ),
         body: SafeArea(
           child: _step == 0
@@ -633,8 +628,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         children: [
           Text('What do you need?',
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w800, fontSize: 22)),
+              style: theme.textTheme.headlineMedium),
           const SizedBox(height: 2),
           Text("Pick one and we'll open the right form.",
               style: theme.textTheme.bodyMedium
@@ -735,10 +729,11 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   Widget _sectionLabel(String label, ThemeData theme) => Text(
         label,
         style: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.65,
+          fontFamily: AppFonts.heading,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 0.6,
           color: theme.colorScheme.onSurface,
-          fontSize: 12,
+          fontSize: 11,
         ),
       );
 
@@ -1072,8 +1067,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         Expanded(
             child: ListView(padding: const EdgeInsets.all(20), children: [
           Text('Who can see it?',
-              style: theme.textTheme.headlineSmall
-                  ?.copyWith(fontWeight: FontWeight.w700)),
+              style: theme.textTheme.headlineMedium),
           const SizedBox(height: 8),
           const Text('Suggested for Driving permit'),
           const SizedBox(height: 16),
@@ -1108,8 +1102,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
                         color: Colors.green, size: 60),
                     const SizedBox(height: 16),
                     Text('Your request is live',
-                        style: theme.textTheme.headlineSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
+                        style: theme.textTheme.headlineMedium),
                     const SizedBox(height: 8),
                     const Text('It can be seen by matching people.'),
                     const SizedBox(height: 24),

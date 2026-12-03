@@ -1114,9 +1114,11 @@ class _SectionHeader extends StatelessWidget {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                style: TextStyle(
+                  fontFamily: AppFonts.heading,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: textColor,
                 ),
               ),
               if (subtitle != null) ...[

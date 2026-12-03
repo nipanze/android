@@ -754,9 +754,10 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                                             '$serviceKind options')
                                         .toUpperCase(),
                                     style: theme.textTheme.labelSmall?.copyWith(
-                                      color: colors.onSurfaceVariant,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.8,
+                                      fontFamily: AppFonts.heading,
+                                      color: colors.onSurface,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: 0.6,
                                     ),
                                   ),
                                   const SizedBox(width: 8),

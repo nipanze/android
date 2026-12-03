@@ -4,6 +4,7 @@ import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -569,15 +570,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       letterSpacing: 0.7)),
               const SizedBox(height: 5),
               Text(l10n.companyDetailsTitle,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+                  style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(l10n.companyDetailsSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 16),
               Text('How should you be shown?',
                   style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
+                      ?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
               Material(
                 color: cardColor,
@@ -850,9 +850,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 18),
               Text('PREVIEW',
                   style: theme.textTheme.labelSmall?.copyWith(
-                      color: cardMuted,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8)),
+                      fontFamily: AppFonts.heading,
+                      fontSize: 10,
+                      color: theme.colorScheme.onSurface,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6)),
               const SizedBox(height: 7),
               Container(
                 padding: const EdgeInsets.all(11),
