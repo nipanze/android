@@ -76,7 +76,13 @@ class _WatchlistView extends StatelessWidget {
                         ),
                         child: Text(
                             AppLocalizations.of(context)!.watchlistSaved(count),
-                            style: const TextStyle(fontSize: 10)),
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w600,
+                                )),
                       );
                     },
                   ),

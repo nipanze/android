@@ -114,7 +114,10 @@ class _PositionsViewState extends State<_PositionsView>
                       ),
                       child: Text(
                         '$activeCount active',
-                        style: const TextStyle(fontSize: 10),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                            ),
                       ),
                     );
                   },

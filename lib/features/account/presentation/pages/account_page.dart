@@ -39,7 +39,6 @@ class _AccountView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: SafeArea(
         child: MultiBlocListener(
@@ -215,13 +214,10 @@ class _AccountView extends StatelessWidget {
                         AppLocalizations.of(context)?.nipanzeDisclaimer ??
                             'Nipanze connects Requesters with Providers. Agreements are private between users.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 10,
-                          color: isDark
-                              ? AppColors.text3Dark
-                              : AppColors.text3Light,
-                          height: 1.5,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              fontSize: 10,
+                              height: 1.5,
+                            ),
                       ),
                     ],
                   ),
@@ -740,8 +736,10 @@ class _ProfileHeaderCard extends StatelessWidget {
                           profile?.fullName?.trim().isNotEmpty == true
                               ? profile!.fullName!.trim()
                               : 'User',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.w700),
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleMedium
+                              ?.copyWith(fontSize: 16),
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
@@ -872,8 +870,10 @@ class _StatChip extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(label,
-                style:
-                    const TextStyle(fontSize: 14, fontWeight: FontWeight.w700)),
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(fontSize: 14)),
             const SizedBox(height: 1),
             Text(subtitle,
                 style: TextStyle(
@@ -1237,7 +1237,7 @@ class _SubscriptionCard extends StatelessWidget {
             Text(
                 l10n?.planTitle(_planLabel(plan)) ?? '${_planLabel(plan)} Plan',
                 style: TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w700, color: color)),
+                    fontSize: 14, fontWeight: FontWeight.w600, color: color)),
             const SizedBox(height: 2),
             Text(l10n?.nonCustodialAccess ?? 'Non-custodial access',
                 style: const TextStyle(fontSize: 11)),
@@ -1300,7 +1300,7 @@ class _StatusPill extends StatelessWidget {
             borderRadius: BorderRadius.circular(20)),
         child: Text(label,
             style: TextStyle(
-                fontSize: 9, fontWeight: FontWeight.w700, color: color)),
+                fontSize: 9, fontWeight: FontWeight.w600, color: color)),
       );
 }
 
