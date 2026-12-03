@@ -1538,7 +1538,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       alignLabelWithHint: alignLabelWithHint,
       filled: true,
       fillColor: fill,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       border: border,
       enabledBorder: border,
       focusedBorder: OutlineInputBorder(
@@ -2806,7 +2806,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
             child: Form(
               key: _formKey,
               child: Column(
@@ -2857,7 +2857,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 8),
                         if (_supportsCapabilityTarget(_categorySlug)) ...[
                           InkWell(
                             borderRadius: BorderRadius.circular(12),
@@ -2886,7 +2886,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                               ),
                             ),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 8),
                         ],
                         TextFormField(
                           controller: _titleController,
@@ -2933,7 +2933,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                     ),
                   ),
                   if (durationField != null) ...[
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 6),
                     _sectionCard(
                       title: 'The numbers',
                       isComplete: _dynamicControllers[durationField.key]
@@ -2944,7 +2944,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                       child: _buildNeedDuration(durationField),
                     ),
                   ],
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 6),
                   _sectionCard(
                     title: 'Details',
                     isComplete: _specificationIsOptional ||
