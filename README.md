@@ -363,17 +363,16 @@ Launch with **Machinery, Professional Services, Transport, Products** first. Ena
 
 # PART 3 — CENTRAL VERIFICATION & ACTIVITY SYSTEM
 
-## 3.1 Central Platform-Level Verification (Extended KYC)
+## 3.1 Progressive Verification
 
-Identity verification is the central security and trust gate for the entire marketplace across all modules (Loans, Forex, Needs, Offers, and Provider Services).
+Phone verification is completed during registration. It is the minimum gate for ordinary marketplace participation, so an account does not need identity KYC just to post an ordinary Need. Identity KYC remains required for higher-trust actions and for the standalone Loans and Forex modules.
 
-- **Identity Verified (`profiles.kyc_status = 'approved'` / `kyc_verifications`)**:
-  - Global pre-requisite for posting or making offers.
-  - An unverified user can browse, search, view listings, save watchlist items, and view public profiles.
-  - An unverified user **cannot** post Loan/Forex/Need requests, make Loan/Forex/Need offers, create service capabilities, accept offers, or unlock contact details.
-- **Provider Verified (`provider_capabilities.verification_level = 'provider_verified'`)**:
-  - Capability/category-specific verification based on administrative review of submitted evidence (licenses, certifications, fleet records).
-  - Identity verification does not automatically grant provider verification.
+- **Phone verified (`profiles.phone_verified_at`)**: required before posting ordinary Needs and other low-risk participation.
+- **Identity verified (`kyc_verifications`)**: required for Loans and Forex posting, offer acceptance, and contact reveal.
+- **Provider verified (`provider_capabilities.verification_level = 'provider_verified'`)**: capability-specific approval based on administrative review of evidence. Identity verification does not automatically grant provider verification.
+- **Regulated capabilities**: require identity verification and applicable capability evidence before restricted offers or services are enabled.
+
+The standalone migration `sql/patch_progressive_need_posting_verification.sql` removes the legacy identity-KYC gate from ordinary Need posting while retaining its server-side phone-verification check. Loans and Forex gates are unchanged.
 
 ## 3.2 Hierarchical Verification Requirements Engine
 

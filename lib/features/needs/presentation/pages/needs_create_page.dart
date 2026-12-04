@@ -2744,12 +2744,6 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
     final theme = Theme.of(context);
 
     if (authState is AuthAuthenticated) {
-      if (!authState.user.kycApproved) {
-        return KycGateScreen(
-          kycStatus: authState.user.kycStatus,
-          pageTitle: l10n.createNeedsRequestTitle,
-        );
-      }
       if (!authState.user.canBorrow) {
         return KycGateScreen(
           kycStatus: authState.user.kycStatus,

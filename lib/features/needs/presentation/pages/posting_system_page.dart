@@ -740,8 +740,16 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   Widget _draftTile(Map<String, dynamic> draft) {
     final draftId = draft['draft_id']?.toString() ?? '';
     final categorySlug = draft['category_slug']?.toString() ?? '';
-    final category = NeedCategory.findBySlug(categorySlug);
-    final title = draft['title']?.toString().trim();
+    final isForexDraft = draft['kind'] == 'forex_request';
+    final category =
+        isForexDraft ? null : NeedCategory.findBySlug(categorySlug);
+    final forexPair = [
+      draft['currency_held']?.toString(),
+      draft['currency_needed']?.toString(),
+    ].whereType<String>().where((currency) => currency.isNotEmpty).join(' → ');
+    final title = isForexDraft
+        ? (forexPair.isEmpty ? 'Forex request' : forexPair)
+        : draft['title']?.toString().trim();
     final location = (draft['location'] == 'Other'
             ? draft['custom_location']
             : draft['location'])
@@ -749,9 +757,11 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         .trim();
     final isLoanDraft = draft['kind'] == 'loan_request';
     final subtitleParts = [
-      if (isLoanDraft)
+      if (isForexDraft)
+        'Forex request'
+      else if (isLoanDraft)
         'Loan request'
-      else if (category.name.isNotEmpty)
+      else if (category != null && category.name.isNotEmpty)
         category.name,
       if (location != null && location.isNotEmpty) location,
     ];
@@ -763,11 +773,13 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         child: InkWell(
           borderRadius: BorderRadius.circular(13),
           onTap: () {
-            final route = isLoanDraft
-                ? '${AppRoutes.listingCreate}?draft=$draftId'
-                : draft['kind'] == 'driving_permit'
-                    ? '${AppRoutes.needsCreate}?draft=$draftId'
-                    : '${AppRoutes.needsCreateFull}?draft=$draftId';
+            final route = isForexDraft
+                ? '${AppRoutes.forexCreate}?draft=$draftId'
+                : isLoanDraft
+                    ? '${AppRoutes.listingCreate}?draft=$draftId'
+                    : draft['kind'] == 'driving_permit'
+                        ? '${AppRoutes.needsCreate}?draft=$draftId'
+                        : '${AppRoutes.needsCreateFull}?draft=$draftId';
             context.go(route);
           },
           child: Container(
@@ -778,7 +790,10 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
               borderRadius: BorderRadius.circular(13),
             ),
             child: Row(children: [
-              _iconBox(isLoanDraft ? '💰' : category.icon, size: 42),
+              _iconBox(
+                isForexDraft ? '💱' : (isLoanDraft ? '💰' : category!.icon),
+                size: 42,
+              ),
               const SizedBox(width: 9),
               Expanded(
                 child: Column(

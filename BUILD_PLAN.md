@@ -1,5 +1,9 @@
 # Nipanze — Needs Layer & Provider Services Build Plan (Stage 4.8 — Implemented)
 
+## Progressive posting verification update
+
+Ordinary Needs posting no longer requires identity KYC. Phone verification is completed during registration and remains enforced on the Needs insert path. Apply `sql/patch_progressive_need_posting_verification.sql` after the central verification schema and Needs request table are present. Loans and Forex keep their existing identity-KYC posting gates.
+
 Goal: add **Needs** as the third module beside Loans and Forex, plus intent-based onboarding and a personalized Home. Loans and Forex stay untouched. Everything reuses existing auth, plans, trust, blocks, contact reveal and the private/public RPC wrapper pattern.
 
 > Scope note: this plan is grounded in `schema.sql`, `seed.sql`, `patch.sql`, `merged.sql` and the README. I could not see the Flutter code, so Flutter steps follow the README's proposed structure. `patch_needs_layer.sql` is referenced by the README but is **not in the project**. Phase 1 writes it.

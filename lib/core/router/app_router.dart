@@ -222,7 +222,10 @@ class AppRouter {
           GoRoute(
             path: AppRoutes.forexCreate,
             name: 'forexCreate',
-            pageBuilder: (_, state) => _fade(state, const ForexCreatePage()),
+            pageBuilder: (_, state) => _fade(
+              state,
+              ForexCreatePage(draftId: state.uri.queryParameters['draft']),
+            ),
           ),
           GoRoute(
             path: AppRoutes.needsCreate,
