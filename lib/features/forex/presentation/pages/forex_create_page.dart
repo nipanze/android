@@ -11,7 +11,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/models/currency_model.dart';
-import '../../../../shared/widgets/kyc_gate_screen.dart';
 import '../../../../shared/widgets/post_duration_info_card.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
@@ -232,7 +231,6 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
   String _settlementPreference = 'In person';
   bool _submitting = false;
   bool _savingDraft = false;
-  bool _showKycGate = false;
   bool _draftSaved = false;
   Map<String, dynamic>? _previousDraftForUndo;
   String? _savedDraftIdForUndo;
@@ -527,14 +525,6 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
     );
     if (shouldPublish != true || !mounted) return;
 
-    if (!authState.user.kycApproved) {
-      final draftSaved = await _persistDraft();
-      if (!draftSaved || !mounted) return;
-
-      setState(() => _showKycGate = true);
-      return;
-    }
-
     setState(() => _submitting = true);
     try {
       final settlementPreference = _formattedSettlementPreference();
@@ -655,32 +645,6 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final authState = context.watch<AuthBloc>().state;
-
-    // ── Account eligibility gate ────────────────────────────────────────────
-    if (authState is AuthAuthenticated) {
-      if (_showKycGate && !authState.user.kycApproved) {
-        return KycGateScreen(
-          kycStatus: authState.user.kycStatus,
-          pageTitle: l10n?.createForexRequestTitle ?? 'Post forex request',
-          showHeader: false,
-          onBack: () => setState(() => _showKycGate = false),
-          onVerified: () {
-            if (!mounted) return;
-            setState(() => _showKycGate = false);
-            _showMessage(
-                'Identity verified. You can now preview your request.');
-          },
-        );
-      }
-      if (!authState.user.canBorrow) {
-        return KycGateScreen(
-          kycStatus: authState.user.kycStatus,
-          pageTitle: l10n?.createForexRequestTitle ?? 'Post forex request',
-          reason: l10n?.notAllowedListing ??
-              'Your account is not eligible to post a request.',
-        );
-      }
-    }
 
     final currencies = _currencies;
     final heldCurrencyOptions = currencies

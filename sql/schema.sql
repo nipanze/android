@@ -4050,14 +4050,8 @@ SET search_path = public AS $$
 DECLARE
     v_active_count INT;
     v_max          INT;
-    v_kyc_status   kyc_status_enum;
     v_setting_key  TEXT := 'max_concurrent_forex_requests';
 BEGIN
-    SELECT status INTO v_kyc_status FROM kyc_verifications WHERE user_id = NEW.requester_id;
-    IF v_kyc_status = 'approved' THEN
-        v_setting_key := 'max_concurrent_forex_requests_verified';
-    END IF;
-
     SELECT setting_value::INT INTO v_max
     FROM system_settings WHERE setting_key = v_setting_key AND country IS NULL
     ORDER BY country NULLS LAST LIMIT 1;
@@ -13084,20 +13078,6 @@ drop trigger if exists trg_enforce_loan_request_identity on public.loan_requests
 create trigger trg_enforce_loan_request_identity
   before insert on public.loan_requests
   for each row execute function private.trg_enforce_loan_request_identity();
-
--- B. Forex Request Enforcement
-create or replace function private.trg_enforce_forex_request_identity()
-returns trigger language plpgsql security definer as $$
-begin
-  perform private.require_identity_verified(NEW.requester_id);
-  return NEW;
-end;
-$$;
-
-drop trigger if exists trg_enforce_forex_request_identity on public.forex_requests;
-create trigger trg_enforce_forex_request_identity
-  before insert on public.forex_requests
-  for each row execute function private.trg_enforce_forex_request_identity();
 
 -- C. Need Request Enforcement
 create or replace function private.trg_enforce_need_request_identity()
