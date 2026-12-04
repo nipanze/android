@@ -232,6 +232,7 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
   String _settlementPreference = 'In person';
   bool _submitting = false;
   bool _savingDraft = false;
+  bool _showKycGate = false;
   bool _draftSaved = false;
   Map<String, dynamic>? _previousDraftForUndo;
   String? _savedDraftIdForUndo;
@@ -527,49 +528,11 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
     if (shouldPublish != true || !mounted) return;
 
     if (!authState.user.kycApproved) {
-      final shouldVerify = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(l10n?.identityVerificationRequiredTitle ??
-              'Identity verification required'),
-          content: Text(l10n?.kycGateForex ??
-              'Complete KYC verification before posting a forex request.'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(l10n?.cancel ?? 'Cancel'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(l10n?.verifyIdentityBtn ?? 'Verify identity'),
-            ),
-          ],
-        ),
-      );
-      if (shouldVerify != true || !mounted) return;
-
       final draftSaved = await _persistDraft();
       if (!draftSaved || !mounted) return;
 
-      await context.push(AppRoutes.kyc);
-      if (!mounted) return;
-
-      final authBloc = context.read<AuthBloc>();
-      authBloc.add(const AuthProfileRefreshRequested());
-      final refreshedState = await authBloc.stream
-          .firstWhere((state) => state is AuthAuthenticated)
-          .timeout(
-            const Duration(seconds: 10),
-            onTimeout: () => authBloc.state,
-          );
-      if (refreshedState is! AuthAuthenticated ||
-          !refreshedState.user.kycApproved) {
-        _showMessage(
-          l10n?.kycGateForex ??
-              'Complete KYC verification before posting a forex request.',
-        );
-        return;
-      }
+      setState(() => _showKycGate = true);
+      return;
     }
 
     setState(() => _submitting = true);
@@ -695,6 +658,20 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
 
     // ── Account eligibility gate ────────────────────────────────────────────
     if (authState is AuthAuthenticated) {
+      if (_showKycGate && !authState.user.kycApproved) {
+        return KycGateScreen(
+          kycStatus: authState.user.kycStatus,
+          pageTitle: l10n?.createForexRequestTitle ?? 'Post forex request',
+          showHeader: false,
+          onBack: () => setState(() => _showKycGate = false),
+          onVerified: () {
+            if (!mounted) return;
+            setState(() => _showKycGate = false);
+            _showMessage(
+                'Identity verified. You can now preview your request.');
+          },
+        );
+      }
       if (!authState.user.canBorrow) {
         return KycGateScreen(
           kycStatus: authState.user.kycStatus,

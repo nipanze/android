@@ -16,6 +16,9 @@ class KycGateScreen extends StatefulWidget {
     required this.kycStatus,
     required this.pageTitle,
     this.reason,
+    this.showHeader = true,
+    this.onBack,
+    this.onVerified,
   });
 
   final KycStatus kycStatus;
@@ -24,6 +27,9 @@ class KycGateScreen extends StatefulWidget {
   /// Override message — used when KYC is approved but the account is otherwise
   /// ineligible (e.g. canBorrow == false).
   final String? reason;
+  final bool showHeader;
+  final VoidCallback? onBack;
+  final VoidCallback? onVerified;
 
   @override
   State<KycGateScreen> createState() => _KycGateScreenState();
@@ -33,9 +39,21 @@ class _KycGateScreenState extends State<KycGateScreen> {
   Timer? _pollTimer;
 
   Future<void> _openKyc(BuildContext context) async {
-    await context.push(AppRoutes.profile);
+    await context.push(AppRoutes.kyc);
     if (context.mounted) {
-      context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+      final authBloc = context.read<AuthBloc>();
+      authBloc.add(const AuthProfileRefreshRequested());
+      final refreshedState = await authBloc.stream
+          .firstWhere(
+            (state) => state is AuthAuthenticated && state.user.kycApproved,
+          )
+          .timeout(const Duration(seconds: 10),
+              onTimeout: () => authBloc.state);
+      if (context.mounted &&
+          refreshedState is AuthAuthenticated &&
+          refreshedState.user.kycApproved) {
+        widget.onVerified?.call();
+      }
     }
   }
 
@@ -125,28 +143,28 @@ class _KycGateScreenState extends State<KycGateScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Header with back button & title
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 20, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon:
-                        const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-                    onPressed: () => context.canPop()
-                        ? context.pop()
-                        : context.go(AppRoutes.marketplace),
-                  ),
-                  Expanded(
-                    child: Text(
-                      widget.pageTitle,
-                      style: theme.textTheme.headlineSmall,
+            if (widget.showHeader)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 20, 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                          size: 18),
+                      onPressed: widget.onBack ??
+                          () => context.canPop()
+                              ? context.pop()
+                              : context.go(AppRoutes.marketplace),
                     ),
-                  ),
-                ],
+                    Expanded(
+                      child: Text(
+                        widget.pageTitle,
+                        style: theme.textTheme.headlineSmall,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(28, 0, 28, 32),
@@ -281,9 +299,10 @@ class _KycGateScreenState extends State<KycGateScreen> {
                       ),
                       const SizedBox(height: 12),
                       TextButton(
-                        onPressed: () => context.canPop()
-                            ? context.pop()
-                            : context.go(AppRoutes.marketplace),
+                        onPressed: widget.onBack ??
+                            () => context.canPop()
+                                ? context.pop()
+                                : context.go(AppRoutes.marketplace),
                         child: Text(l10n?.btnBack ?? 'Back'),
                       ),
                     ],
