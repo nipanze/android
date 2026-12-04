@@ -212,108 +212,6 @@ String _settlementInputHint(String countryCode, String selected) {
   }
 }
 
-String _suggestedLocationForCountry(String countryCode) {
-  switch (countryCode) {
-    case 'KE':
-      return 'Nairobi CBD';
-    case 'TZ':
-      return 'Dar es Salaam CBD';
-    case 'RW':
-      return 'Kigali city center';
-    case 'NG':
-      return 'Lagos island';
-    case 'ZA':
-      return 'Johannesburg CBD';
-    case 'EG':
-      return 'Cairo downtown';
-    case 'UG':
-    default:
-      return 'Kampala CBD';
-  }
-}
-
-String _suggestedRateHint(
-    String countryCode, String? currencyHeld, String? currencyNeeded) {
-  if (currencyHeld == null ||
-      currencyNeeded == null ||
-      currencyHeld == currencyNeeded) {
-    return 'Suggested local market area: ${_suggestedLocationForCountry(countryCode)}';
-  }
-
-  final rates = {
-    'UG': {
-      'USD': 3600.0,
-      'KES': 29.0,
-      'TZS': 0.9,
-      'RWF': 2.5,
-      'NGN': 0.4,
-      'ZAR': 0.2,
-      'EGP': 0.07
-    },
-    'KE': {
-      'USD': 128.0,
-      'UGX': 0.035,
-      'TZS': 0.05,
-      'RWF': 0.1,
-      'NGN': 0.085,
-      'ZAR': 0.007,
-      'EGP': 0.013
-    },
-    'TZ': {
-      'USD': 2500.0,
-      'UGX': 0.69,
-      'KES': 19.5,
-      'RWF': 1.9,
-      'NGN': 1.7,
-      'ZAR': 0.14,
-      'EGP': 0.051
-    },
-    'RW': {
-      'USD': 1300.0,
-      'UGX': 0.36,
-      'KES': 10.1,
-      'TZS': 0.52,
-      'NGN': 0.87,
-      'ZAR': 0.07,
-      'EGP': 0.027
-    },
-    'NG': {
-      'USD': 1500.0,
-      'UGX': 0.42,
-      'KES': 11.7,
-      'TZS': 0.6,
-      'RWF': 1.15,
-      'ZAR': 0.083,
-      'EGP': 0.03
-    },
-    'ZA': {
-      'USD': 18.0,
-      'UGX': 0.005,
-      'KES': 0.14,
-      'TZS': 0.007,
-      'RWF': 0.014,
-      'NGN': 0.012,
-      'EGP': 0.37
-    },
-    'EG': {
-      'USD': 49.0,
-      'UGX': 0.0136,
-      'KES': 0.38,
-      'TZS': 0.02,
-      'RWF': 0.038,
-      'NGN': 0.033,
-      'ZAR': 0.27
-    },
-  };
-
-  final countryMap = rates[countryCode] ?? rates['UG']!;
-  final quoteRate = countryMap[currencyNeeded] ?? 1.0;
-  final baseText = quoteRate >= 1
-      ? '1 $currencyHeld ≈ ${quoteRate.toStringAsFixed(0)} $currencyNeeded'
-      : '1 $currencyHeld ≈ ${quoteRate.toStringAsFixed(4)} $currencyNeeded';
-  return 'Suggested market area: ${_suggestedLocationForCountry(countryCode)} • Suggested rate: $baseText';
-}
-
 class ForexCreatePage extends StatefulWidget {
   const ForexCreatePage({super.key, this.draftId});
 
@@ -334,6 +232,9 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
   String _settlementPreference = 'In person';
   bool _submitting = false;
   bool _savingDraft = false;
+  bool _draftSaved = false;
+  Map<String, dynamic>? _previousDraftForUndo;
+  String? _savedDraftIdForUndo;
   String? _draftId;
   List<CurrencyModel>? _currencies;
   PlatformLimits _limits = PlatformLimits.defaults;
@@ -443,7 +344,9 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
   }
 
   void _refreshButtonState() {
-    if (mounted) setState(() {});
+    if (mounted) {
+      setState(() => _draftSaved = false);
+    }
   }
 
   bool get _isReadyToPublish {
@@ -466,10 +369,20 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
       _preferredRateController.text.trim().isNotEmpty;
 
   Future<void> _saveDraft() async {
+    await _persistDraft();
+  }
+
+  Future<bool> _persistDraft() async {
     final authState = context.read<AuthBloc>().state;
-    if (authState is! AuthAuthenticated || !_hasDraftContent) return;
+    if (authState is! AuthAuthenticated || !_hasDraftContent) return false;
     setState(() => _savingDraft = true);
     try {
+      final previousDraft = _draftId == null
+          ? await NeedDraftStore.findForType(
+              authState.user.id,
+              kind: 'forex_request',
+            )
+          : await NeedDraftStore.find(authState.user.id, _draftId!);
       final saved = await NeedDraftStore.save(
         authState.user.id,
         {
@@ -486,19 +399,59 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
         },
         id: _draftId,
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       setState(() {
         _draftId = saved['draft_id']?.toString();
+        _previousDraftForUndo = previousDraft;
+        _savedDraftIdForUndo = _draftId;
         _savingDraft = false;
+        _draftSaved = true;
       });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Draft saved on this device.')),
+      );
+      return true;
+    } catch (_) {
+      if (!mounted) return false;
+      setState(() => _savingDraft = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not save draft.')),
+      );
+      return false;
+    }
+  }
+
+  Future<void> _undoSaveDraft() async {
+    final authState = context.read<AuthBloc>().state;
+    final savedDraftId = _savedDraftIdForUndo;
+    if (authState is! AuthAuthenticated || savedDraftId == null) return;
+    setState(() => _savingDraft = true);
+    try {
+      await NeedDraftStore.delete(authState.user.id, savedDraftId);
+      final previousDraft = _previousDraftForUndo;
+      if (previousDraft != null) {
+        await NeedDraftStore.save(
+          authState.user.id,
+          previousDraft,
+          id: previousDraft['draft_id']?.toString(),
+        );
+      }
+      if (!mounted) return;
+      setState(() {
+        _draftId = previousDraft?['draft_id']?.toString();
+        _draftSaved = false;
+        _savingDraft = false;
+        _previousDraftForUndo = null;
+        _savedDraftIdForUndo = null;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Last draft save undone.')),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _savingDraft = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Could not save draft.')),
+        const SnackBar(content: Text('Could not undo the draft save.')),
       );
     }
   }
@@ -594,6 +547,9 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
         ),
       );
       if (shouldVerify != true || !mounted) return;
+
+      final draftSaved = await _persistDraft();
+      if (!draftSaved || !mounted) return;
 
       await context.push(AppRoutes.kyc);
       if (!mounted) return;
@@ -807,6 +763,7 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
                               value: _currencyHeld,
                               currencies: heldCurrencyOptions ?? currencies,
                               onChanged: (value) => setState(() {
+                                _draftSaved = false;
                                 _currencyHeld = value;
                                 if (_currencyNeeded == value) {
                                   _currencyNeeded = null;
@@ -821,6 +778,7 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
                               value: _currencyNeeded,
                               currencies: neededCurrencyOptions ?? currencies,
                               onChanged: (value) => setState(() {
+                                _draftSaved = false;
                                 _currencyNeeded = value;
                                 if (_currencyHeld == value) {
                                   _currencyHeld = null;
@@ -842,7 +800,7 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
                               'Amount you will send',
                           hintText: l10n?.forexAmountHint ?? 'e.g. 100',
                           helperText:
-                              'The amount in the currency you hold. Offers use it to show how much of the currency you need you can receive.',
+                              'Used to calculate how much you will receive.',
                         ),
                         validator: (v) {
                           final amount = _parseAmount(v ?? '');
@@ -853,22 +811,6 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
                           return null;
                         },
                       ),
-                      const SizedBox(height: 8),
-                      if (_currencyHeld != null && _currencyNeeded != null)
-                        Text(
-                          _suggestedRateHint(
-                            countryInfo.code,
-                            _currencyHeld,
-                            _currencyNeeded,
-                          ),
-                          style:
-                              Theme.of(context).textTheme.bodySmall?.copyWith(
-                                    color: Theme.of(context).brightness ==
-                                            Brightness.dark
-                                        ? AppColors.text2Dark
-                                        : AppColors.text2Light,
-                                  ),
-                        ),
                       const SizedBox(height: 14),
                       TextFormField(
                         controller: _preferredRateController,
@@ -914,6 +856,7 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
                                 Text(_getLocalizedSettlement(context, option)),
                             selected: isSelected,
                             onSelected: (_) => setState(() {
+                              _draftSaved = false;
                               _settlementPreference = option;
                               if (_normalizeSettlementLabel(option) ==
                                   'In person') {
@@ -1061,16 +1004,21 @@ class _ForexCreatePageState extends State<ForexCreatePage> {
             Row(
               children: [
                 TextButton.icon(
-                  onPressed:
-                      _savingDraft || !_hasDraftContent ? null : _saveDraft,
+                  onPressed: _savingDraft
+                      ? null
+                      : _draftSaved
+                          ? _undoSaveDraft
+                          : (!_hasDraftContent ? null : _saveDraft),
                   icon: _savingDraft
                       ? const SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.bookmark_add_outlined),
-                  label: const Text('Save draft'),
+                      : Icon(_draftSaved
+                          ? Icons.undo_rounded
+                          : Icons.bookmark_add_outlined),
+                  label: Text(_draftSaved ? 'Undo' : 'Save draft'),
                 ),
                 const SizedBox(width: 8),
                 Expanded(

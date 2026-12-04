@@ -492,7 +492,37 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     return categoryIcon;
   }
 
-  void _select(_PostingPrompt prompt) {
+  Future<void> _select(_PostingPrompt prompt) async {
+    final auth = context.read<AuthBloc>().state;
+    if (auth is AuthAuthenticated) {
+      final kind = switch (prompt.type) {
+        'Forex' => 'forex_request',
+        _ when prompt.title == 'Loan' => 'loan_request',
+        _ when prompt.title == 'Driving permit' => 'driving_permit',
+        _ => null,
+      };
+      final categorySlug =
+          prompt.title == 'Visa' ? 'travel_international' : prompt.category;
+      final draft = await NeedDraftStore.findForType(
+        auth.user.id,
+        kind: kind,
+        categorySlug: kind == null ? categorySlug : null,
+      );
+      if (!mounted) return;
+      if (draft != null) {
+        final draftId = draft['draft_id']?.toString();
+        if (draftId != null) {
+          final route = switch (draft['kind']) {
+            'forex_request' => AppRoutes.forexCreate,
+            'loan_request' => AppRoutes.listingCreate,
+            'driving_permit' => AppRoutes.needsCreate,
+            _ => AppRoutes.needsCreateFull,
+          };
+          context.go('$route?draft=$draftId');
+          return;
+        }
+      }
+    }
     if (prompt.presetLabel != null && prompt.category != null) {
       final route = Uri(
         path: AppRoutes.needsCreateFull,
@@ -627,8 +657,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         controller: _pickerScroll,
         padding: const EdgeInsets.fromLTRB(18, 10, 18, 14),
         children: [
-          Text('What do you need?',
-              style: theme.textTheme.headlineMedium),
+          Text('What do you need?', style: theme.textTheme.headlineMedium),
           const SizedBox(height: 2),
           Text("Pick one and we'll open the right form.",
               style: theme.textTheme.bodyMedium
@@ -752,9 +781,12 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         : draft['title']?.toString().trim();
     final location = (draft['location'] == 'Other'
             ? draft['custom_location']
-            : draft['location'])
+            : (draft['location'] ?? draft['district']))
         ?.toString()
         .trim();
+    final forexAmount = draft['amount']?.toString().trim();
+    final forexRate = draft['preferred_rate']?.toString().trim();
+    final forexSettlement = draft['settlement_preference']?.toString().trim();
     final isLoanDraft = draft['kind'] == 'loan_request';
     final subtitleParts = [
       if (isForexDraft)
@@ -763,6 +795,12 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
         'Loan request'
       else if (category != null && category.name.isNotEmpty)
         category.name,
+      if (isForexDraft && forexAmount != null && forexAmount.isNotEmpty)
+        '$forexAmount ${draft['currency_held'] ?? ''}'.trim(),
+      if (isForexDraft && forexRate != null && forexRate.isNotEmpty)
+        'Rate $forexRate',
+      if (isForexDraft && forexSettlement != null && forexSettlement.isNotEmpty)
+        forexSettlement,
       if (location != null && location.isNotEmpty) location,
     ];
     return Padding(
@@ -1081,8 +1119,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Expanded(
             child: ListView(padding: const EdgeInsets.all(20), children: [
-          Text('Who can see it?',
-              style: theme.textTheme.headlineMedium),
+          Text('Who can see it?', style: theme.textTheme.headlineMedium),
           const SizedBox(height: 8),
           const Text('Suggested for Driving permit'),
           const SizedBox(height: 16),

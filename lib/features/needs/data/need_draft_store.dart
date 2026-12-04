@@ -20,6 +20,12 @@ class NeedDraftStore {
           .map(Map<String, dynamic>.from)
           .where(_isWithinRetentionPeriod)
           .toList();
+      drafts.sort((a, b) => _savedAt(b).compareTo(_savedAt(a)));
+      final seen = <String>{};
+      drafts.removeWhere((draft) {
+        final key = _uniqueKey(draft);
+        return key != null && !seen.add(key);
+      });
       if (drafts.length != decoded.length) {
         await preferences.setString(_key(userId), jsonEncode(drafts));
       }
@@ -27,6 +33,34 @@ class NeedDraftStore {
     } catch (_) {
       return const [];
     }
+  }
+
+  static DateTime _savedAt(Map<String, dynamic> draft) =>
+      DateTime.tryParse(draft['saved_at']?.toString() ?? '') ??
+      DateTime.fromMillisecondsSinceEpoch(0);
+
+  static String? _uniqueKey(Map<String, dynamic> draft) {
+    final kind = draft['kind']?.toString().trim();
+    if (kind != null && kind.isNotEmpty) return 'kind:$kind';
+    final category = draft['category_slug']?.toString().trim();
+    if (category != null && category.isNotEmpty) return 'category:$category';
+    return null;
+  }
+
+  static Future<Map<String, dynamic>?> findForType(
+    String userId, {
+    String? kind,
+    String? categorySlug,
+  }) async {
+    final key = _uniqueKey({
+      if (kind != null) 'kind': kind,
+      if (categorySlug != null) 'category_slug': categorySlug,
+    });
+    if (key == null) return null;
+    for (final draft in await load(userId)) {
+      if (_uniqueKey(draft) == key) return draft;
+    }
+    return null;
   }
 
   static bool _isWithinRetentionPeriod(Map<String, dynamic> draft) {
@@ -44,18 +78,26 @@ class NeedDraftStore {
   }) async {
     final preferences = await SharedPreferences.getInstance();
     final drafts = (await load(userId)).toList();
-    final draftId = id ?? DateTime.now().microsecondsSinceEpoch.toString();
+    final key = _uniqueKey(draft);
+    final existing = drafts.cast<Map<String, dynamic>?>().firstWhere(
+          (item) =>
+              item != null &&
+              ((id != null && item['draft_id'] == id) ||
+                  (id == null && key != null && _uniqueKey(item) == key)),
+          orElse: () => null,
+        );
+    final draftId = id ??
+        existing?['draft_id']?.toString() ??
+        DateTime.now().microsecondsSinceEpoch.toString();
     final saved = <String, dynamic>{
       ...draft,
       'draft_id': draftId,
       'saved_at': DateTime.now().toIso8601String(),
     };
-    final index = drafts.indexWhere((item) => item['draft_id'] == draftId);
-    if (index >= 0) {
-      drafts[index] = saved;
-    } else {
-      drafts.insert(0, saved);
-    }
+    drafts.removeWhere((item) =>
+        item['draft_id'] == draftId ||
+        (key != null && _uniqueKey(item) == key));
+    drafts.insert(0, saved);
     await preferences.setString(_key(userId), jsonEncode(drafts));
     return saved;
   }
