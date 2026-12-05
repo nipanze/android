@@ -20,12 +20,14 @@ class DiscoveryCard extends StatelessWidget {
     super.key,
     required this.country,
     this.compact = false,
+    this.showExploreAction = true,
     this.spacingAfter = false,
     this.cubit,
   });
 
   final String country;
   final bool compact;
+  final bool showExploreAction;
   final bool spacingAfter;
   final DiscoveryCubit? cubit;
 
@@ -39,6 +41,7 @@ class DiscoveryCard extends StatelessWidget {
       value: sharedCubit,
       child: _DiscoveryCardView(
         compact: compact,
+        showExploreAction: showExploreAction,
         spacingAfter: spacingAfter,
       ),
     );
@@ -48,10 +51,12 @@ class DiscoveryCard extends StatelessWidget {
 class _DiscoveryCardView extends StatefulWidget {
   const _DiscoveryCardView({
     required this.compact,
+    required this.showExploreAction,
     required this.spacingAfter,
   });
 
   final bool compact;
+  final bool showExploreAction;
   final bool spacingAfter;
 
   @override
@@ -162,7 +167,7 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                   ),
                 ],
               ),
-              if (!widget.compact) ...[
+              if (!widget.compact && widget.showExploreAction) ...[
                 const SizedBox(height: 4),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -204,6 +209,25 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                       ),
                     ),
                   ],
+                ),
+              ] else if (!widget.compact) ...[
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      minimumSize: const Size(48, 48),
+                      textStyle: Theme.of(context).textTheme.labelMedium,
+                    ),
+                    onPressed: () => _postRequest(template),
+                    icon: const Icon(Icons.add_rounded, size: 16),
+                    label: Text(
+                      l10n.discoveryPostRequest,
+                      maxLines: 1,
+                      softWrap: false,
+                    ),
+                  ),
                 ),
               ],
             ],

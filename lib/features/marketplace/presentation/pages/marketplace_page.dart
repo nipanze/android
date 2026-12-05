@@ -44,12 +44,14 @@ class MarketplacePage extends StatelessWidget {
     this.interestCategorySlugs = const {},
     this.temporaryCategorySlugs = const {},
     this.temporaryTabLabel,
+    this.showDiscoveryExploreAction = true,
   });
 
   final MarketplaceModule? initialModule;
   final Set<String> interestCategorySlugs;
   final Set<String> temporaryCategorySlugs;
   final String? temporaryTabLabel;
+  final bool showDiscoveryExploreAction;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +143,7 @@ class MarketplacePage extends StatelessWidget {
           country: userCountry,
           temporaryTabLabel: temporaryTabLabel,
           temporaryCategorySlugs: temporaryCategorySlugs,
+          showDiscoveryExploreAction: showDiscoveryExploreAction,
         ),
       ),
     );
@@ -151,11 +154,13 @@ class _MarketplaceView extends StatelessWidget {
   const _MarketplaceView(
       {required this.country,
       this.temporaryTabLabel,
-      this.temporaryCategorySlugs = const {}});
+      this.temporaryCategorySlugs = const {},
+      required this.showDiscoveryExploreAction});
 
   final String country;
   final String? temporaryTabLabel;
   final Set<String> temporaryCategorySlugs;
+  final bool showDiscoveryExploreAction;
 
   // ── Pro filter button tap handler ───────────────────────────────────────
 
@@ -594,6 +599,7 @@ class _MarketplaceView extends StatelessWidget {
                                 children: [
                                   DiscoveryCard(
                                     country: country,
+                                    showExploreAction: showDiscoveryExploreAction,
                                     spacingAfter: true,
                                     cubit: context.read<DiscoveryCubit>(),
                                   ),
