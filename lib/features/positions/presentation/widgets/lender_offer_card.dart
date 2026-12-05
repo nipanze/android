@@ -301,7 +301,9 @@ class _OfferTermsGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        if (constraints.maxWidth < 320) {
+        // Keep each term readable on phone sized cards. The two column layout
+        // leaves too little room for currency amounts and repayment frequency.
+        if (constraints.maxWidth < 380) {
           return Column(
             children: [
               ...leftTerms.map(_TermLine.new),
@@ -354,8 +356,8 @@ class _TermLine extends StatelessWidget {
         const SizedBox(width: 6),
         Expanded(
           child: RichText(
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          maxLines: 2,
+          overflow: TextOverflow.fade,
             text: TextSpan(
               style: textStyle,
               children: [
