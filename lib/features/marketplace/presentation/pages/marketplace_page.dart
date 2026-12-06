@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/router/app_route_observers.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -599,7 +600,8 @@ class _MarketplaceView extends StatelessWidget {
                                 children: [
                                   DiscoveryCard(
                                     country: country,
-                                    showExploreAction: showDiscoveryExploreAction,
+                                    showExploreAction:
+                                        showDiscoveryExploreAction,
                                     spacingAfter: true,
                                     cubit: context.read<DiscoveryCubit>(),
                                   ),
@@ -726,11 +728,36 @@ class _ForYouPreferencesSync extends StatefulWidget {
   State<_ForYouPreferencesSync> createState() => _ForYouPreferencesSyncState();
 }
 
-class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync> {
+class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync>
+    with RouteAware {
+  ModalRoute<void>? _route;
+
   @override
   void initState() {
     super.initState();
     unawaited(_sync());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route is ModalRoute<void> && route != _route) {
+      if (_route != null) appShellRouteObserver.unsubscribe(this);
+      _route = route;
+      appShellRouteObserver.subscribe(this, route);
+    }
+  }
+
+  @override
+  void didPopNext() {
+    unawaited(_sync());
+  }
+
+  @override
+  void dispose() {
+    appShellRouteObserver.unsubscribe(this);
+    super.dispose();
   }
 
   Future<void> _sync() async {
@@ -916,8 +943,7 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
     final activeCapabilities = capabilities.where((capability) =>
         capability.isActive &&
         !capability.isPaused &&
-        (!capability.isWork ||
-            capability.metadata['is_role_active'] != false));
+        (!capability.isWork || capability.metadata['is_role_active'] != false));
     if (activeCapabilities.isEmpty) {
       return const _DiscoveryPrompt(kind: _DiscoveryPromptKind.addServices);
     }

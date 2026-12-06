@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'app_route_observers.dart';
 import '../../features/account/presentation/pages/account_page.dart';
 import '../../features/account/presentation/pages/blocked_users_page.dart';
 import '../../features/account/presentation/pages/profile_page.dart';
@@ -136,6 +137,7 @@ class AppRouter {
       // ── Shell routes (bottom nav) ───────────────────────────────────
       ShellRoute(
         navigatorKey: _shellNavigatorKey,
+        observers: [appShellRouteObserver],
         builder: (context, state, child) => MainScaffold(
           shellNavigatorKey: _shellNavigatorKey,
           child: child,
@@ -167,13 +169,15 @@ class AppRouter {
                   .map((slug) => slug.trim())
                   .where((slug) => slug.isNotEmpty)
                   .toSet();
-              final browseCategory = state.uri.queryParameters['browse_category'];
+              final browseCategory =
+                  state.uri.queryParameters['browse_category'];
               return _fade(
                 state,
                 MarketplacePage(
                   initialModule: initialModule,
                   interestCategorySlugs: interests,
-                  temporaryCategorySlugs: browseCategory == null ? const {} : {browseCategory},
+                  temporaryCategorySlugs:
+                      browseCategory == null ? const {} : {browseCategory},
                   temporaryTabLabel: browseCategory == null
                       ? null
                       : NeedCategory.findBySlug(browseCategory).localizedName(
