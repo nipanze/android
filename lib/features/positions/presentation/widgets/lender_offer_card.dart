@@ -398,30 +398,29 @@ class _OfferFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final dateAndCountdown = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Expanded(
-          child: Row(
-            children: [
-              const Icon(Icons.calendar_month_outlined,
-                  size: 13, color: AppColors.accentLight),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(
-                  sentLabel,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ),
-              if (countdown != null) ...[
-                const SizedBox(width: 6),
-                Flexible(child: countdown!),
-              ],
-            ],
+        const Icon(Icons.calendar_month_outlined,
+            size: 13, color: AppColors.accentLight),
+        const SizedBox(width: 6),
+        Flexible(
+          child: Text(
+            sentLabel,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall,
           ),
         ),
-        const SizedBox(width: 8),
+        if (countdown != null) ...[
+          const SizedBox(width: 6),
+          Flexible(child: countdown!),
+        ],
+      ],
+    );
+    final actions = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
         _ActionPill(
           onPressed: onViewListing,
           icon: Icons.visibility_rounded,
@@ -447,6 +446,28 @@ class _OfferFooter extends StatelessWidget {
           ),
         ],
       ],
+    );
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 420) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              dateAndCountdown,
+              const SizedBox(height: 8),
+              Align(alignment: Alignment.centerRight, child: actions),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: dateAndCountdown),
+            const SizedBox(width: 8),
+            actions,
+          ],
+        );
+      },
     );
   }
 }
