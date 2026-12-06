@@ -761,46 +761,56 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync>
   }
 
   Future<void> _sync() async {
-    try {
-      final values = await Future.wait([
-        getIt<DiscoveryRepository>().getSavedInterestCategories(),
-        getIt<DiscoveryRepository>().getMutedInterestCategories(),
-        getIt<IProviderRepository>().getProviderCapabilities(),
-        SharedPreferences.getInstance(),
-      ]);
-      if (!mounted) return;
-      final interests = values[0] as Set<String>;
-      final mutedInterests = values[1] as Set<String>;
-      final capabilities = values[2] as List<ProviderCapability>;
-      final activeCapabilities = capabilities.where((capability) =>
-          capability.isActive &&
-          !capability.isPaused &&
-          (!capability.isWork ||
-              capability.metadata['is_role_active'] != false));
-      final providerIdentityTypes = <String, String>{};
-      for (final capability in activeCapabilities) {
-        final categorySlug =
-            capability.categorySlug ?? capability.capabilitySlug;
-        final identityType = capability.identityType ??
-            (capability.isWork ? 'individual' : 'company');
-        if (identityType == 'company' ||
-            !providerIdentityTypes.containsKey(categorySlug)) {
-          providerIdentityTypes[categorySlug] = identityType;
-        }
+    final discoveryRepository = getIt<DiscoveryRepository>();
+    final results = await Future.wait<Object>([
+      discoveryRepository.getSavedInterestCategories(),
+      discoveryRepository.getMutedInterestCategories(),
+      getIt<IProviderRepository>().getProviderCapabilities(),
+      SharedPreferences.getInstance(),
+    ].map((future) async {
+      try {
+        return await future;
+      } catch (_) {
+        return Object();
       }
-      final providerSlugs = providerIdentityTypes.keys.toSet();
-      final prefs = values[3] as SharedPreferences;
-      if (!mounted) return;
-      context.read<MarketplaceCubit>().setForYouPreferences(
-            interestSlugs: interests,
-            mutedSlugs: mutedInterests,
-            providerSlugs: providerSlugs,
-            providerIdentityTypes: providerIdentityTypes,
-            iLend: prefs.getBool('marketplace_i_lend') ?? false,
-          );
-    } catch (_) {
-      // Keep the feed usable if preferences are unavailable offline.
+    }));
+    if (!mounted) return;
+
+    final interests = results[0] is Set<String>
+        ? results[0] as Set<String>
+        : const <String>{};
+    final mutedInterests = results[1] is Set<String>
+        ? results[1] as Set<String>
+        : const <String>{};
+    final capabilities = results[2] is List<ProviderCapability>
+        ? results[2] as List<ProviderCapability>
+        : const <ProviderCapability>[];
+    final activeCapabilities = capabilities.where((capability) =>
+        capability.isActive &&
+        !capability.isPaused &&
+        (!capability.isWork || capability.metadata['is_role_active'] != false));
+    final providerIdentityTypes = <String, String>{};
+    for (final capability in activeCapabilities) {
+      final categorySlug = capability.categorySlug ?? capability.capabilitySlug;
+      final identityType = capability.identityType ??
+          (capability.isWork ? 'individual' : 'company');
+      if (identityType == 'company' ||
+          !providerIdentityTypes.containsKey(categorySlug)) {
+        providerIdentityTypes[categorySlug] = identityType;
+      }
     }
+    final providerSlugs = providerIdentityTypes.keys.toSet();
+    final prefs = results[3] is SharedPreferences
+        ? results[3] as SharedPreferences
+        : null;
+    if (!mounted) return;
+    context.read<MarketplaceCubit>().setForYouPreferences(
+          interestSlugs: interests,
+          mutedSlugs: mutedInterests,
+          providerSlugs: providerSlugs,
+          providerIdentityTypes: providerIdentityTypes,
+          iLend: prefs?.getBool('marketplace_i_lend') ?? false,
+        );
   }
 
   @override
