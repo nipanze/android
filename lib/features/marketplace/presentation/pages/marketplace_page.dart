@@ -737,12 +737,14 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync> {
     try {
       final values = await Future.wait([
         getIt<DiscoveryRepository>().getSavedInterestCategories(),
+        getIt<DiscoveryRepository>().getMutedInterestCategories(),
         getIt<IProviderRepository>().getProviderCapabilities(),
         SharedPreferences.getInstance(),
       ]);
       if (!mounted) return;
       final interests = values[0] as Set<String>;
-      final capabilities = values[1] as List<ProviderCapability>;
+      final mutedInterests = values[1] as Set<String>;
+      final capabilities = values[2] as List<ProviderCapability>;
       final activeCapabilities = capabilities.where((capability) =>
           capability.isActive &&
           !capability.isPaused &&
@@ -760,10 +762,11 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync> {
         }
       }
       final providerSlugs = providerIdentityTypes.keys.toSet();
-      final prefs = values[2] as SharedPreferences;
+      final prefs = values[3] as SharedPreferences;
       if (!mounted) return;
       context.read<MarketplaceCubit>().setForYouPreferences(
             interestSlugs: interests,
+            mutedSlugs: mutedInterests,
             providerSlugs: providerSlugs,
             providerIdentityTypes: providerIdentityTypes,
             iLend: prefs.getBool('marketplace_i_lend') ?? false,

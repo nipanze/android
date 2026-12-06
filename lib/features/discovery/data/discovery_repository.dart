@@ -227,6 +227,26 @@ class DiscoveryRepository {
     }
   }
 
+  Future<Set<String>> getMutedInterestCategories() async {
+    final uid = _uid;
+    if (uid == null) return const {};
+
+    try {
+      final rows = await _client
+          .from(TableNames.userInterests)
+          .select('category_slug')
+          .eq('user_id', uid)
+          .eq('kind', 'mute');
+      return (rows as List)
+          .map((row) => Map<String, dynamic>.from(row as Map))
+          .map((row) => row['category_slug'] as String?)
+          .whereType<String>()
+          .toSet();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
   Future<void> saveInterestCategories(Set<String> categorySlugs) async {
     final uid = _uid;
     if (uid == null) throw const AuthException('Not signed in');
