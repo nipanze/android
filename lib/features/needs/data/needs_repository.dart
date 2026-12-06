@@ -481,6 +481,7 @@ class NeedsRepository {
           .from(TableNames.userInterests)
           .select('category_slug')
           .eq('user_id', userId)
+          .inFilter('kind', ['explicit', 'follow'])
           .inFilter('category_slug', categorySlugs);
       final eventRows = await _client
           .from(TableNames.userInterestEvents)

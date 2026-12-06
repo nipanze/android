@@ -255,11 +255,19 @@ class DiscoveryRepository {
     if (categorySlugs.isEmpty) return;
 
     try {
-      await _client
-          .from(TableNames.userInterests)
-          .delete()
-          .eq('user_id', uid)
-          .inFilter('category_slug', categorySlugs.toList());
+      // Keep an explicit mute so inferred activity cannot opt the category
+      // back in after the user turns it off.
+      await _client.from(TableNames.userInterests).upsert(
+        [
+          for (final categorySlug in categorySlugs)
+            {
+              'user_id': uid,
+              'category_slug': categorySlug,
+              'kind': 'mute',
+            },
+        ],
+        onConflict: 'user_id,category_slug',
+      );
     } catch (e) {
       throw parseSupabaseError(e);
     }
