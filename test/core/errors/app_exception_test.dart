@@ -132,6 +132,43 @@ void main() {
       expect(result, isA<PermissionException>());
     });
 
+    test('maps P0213 evidence upload limit to rate-limit ValidationException', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message: 'Evidence upload limit reached. Try again later.',
+        code: 'P0213',
+      ));
+      expect(result, isA<ValidationException>());
+      expect(
+        result.message,
+        'Evidence upload limit reached. Please try again later.',
+      );
+    });
+
+    test('disambiguates P0213 capability verification errors from upload limit', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message: 'Cannot declare provider capability: identity_verification_required',
+        code: 'P0213',
+      ));
+      expect(result, isA<ValidationException>());
+      expect(result.message, contains('Verify your identity'));
+    });
+
+    test('maps P0221 capability verification errors accurately', () {
+      final phoneResult = parseSupabaseError(const PostgrestException(
+        message: 'Cannot declare provider capability: phone_verification_required',
+        code: 'P0221',
+      ));
+      expect(phoneResult, isA<ValidationException>());
+      expect(phoneResult.message, contains('Verify your phone number'));
+
+      final providerResult = parseSupabaseError(const PostgrestException(
+        message: 'Cannot declare provider capability: provider_verification_required',
+        code: 'P0221',
+      ));
+      expect(providerResult, isA<ValidationException>());
+      expect(providerResult.message, contains('Complete provider verification'));
+    });
+
     test('falls back to generic DatabaseException', () {
       final result = parseSupabaseError(const PostgrestException(
         message: 'some unknown db problem',

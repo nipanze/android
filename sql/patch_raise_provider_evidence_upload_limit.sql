@@ -1,4 +1,4 @@
--- Raise the provider evidence upload throttle from 20 to 100 files per hour.
+-- Raise the provider evidence upload throttle for cloud testing.
 -- Run this in the Supabase SQL editor for cloud testing.
 begin;
 
@@ -15,18 +15,27 @@ begin
 
   v_definition := pg_get_functiondef(v_function);
 
-  if position('v_recent_uploads >= 100' in v_definition) > 0 then
+  if position('v_recent_uploads >= 10000' in v_definition) > 0 then
     return;
   end if;
-  if position('v_recent_uploads >= 20' in v_definition) = 0 then
+  if position('v_recent_uploads >= 20' in v_definition) = 0
+     and position('v_recent_uploads >= 100' in v_definition) = 0 then
     raise exception 'Expected upload limit check was not found; no change applied.';
   end if;
 
-  execute replace(
-    v_definition,
-    'v_recent_uploads >= 20',
-    'v_recent_uploads >= 100'
-  );
+  if position('v_recent_uploads >= 20' in v_definition) > 0 then
+    execute replace(
+      v_definition,
+      'v_recent_uploads >= 20',
+      'v_recent_uploads >= 10000'
+    );
+  else
+    execute replace(
+      v_definition,
+      'v_recent_uploads >= 100',
+      'v_recent_uploads >= 10000'
+    );
+  end if;
 end;
 $$;
 

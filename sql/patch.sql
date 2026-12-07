@@ -3266,7 +3266,7 @@ begin
       from public.provider_capability_evidence e
       join public.provider_capabilities pc on pc.id = e.provider_capability_id
       where pc.user_id = v_user and e.created_at > now() - interval '1 hour';
-    if v_recent_uploads >= 100 then
+    if v_recent_uploads >= 10000 then
       raise exception 'Evidence upload limit reached. Try again later.' using errcode = 'P0213';
     end if;
   end if;
@@ -12442,7 +12442,7 @@ begin
       from public.provider_capability_evidence e
       join public.provider_capabilities pc on pc.id = e.provider_capability_id
       where pc.user_id = v_user and e.created_at > now() - interval '1 hour';
-    if v_recent_uploads >= 100 then
+    if v_recent_uploads >= 10000 then
       raise exception 'Evidence upload limit reached. Try again later.' using errcode = 'P0213';
     end if;
   end if;

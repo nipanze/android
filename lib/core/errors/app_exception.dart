@@ -266,9 +266,27 @@ AppException _parsePostgrestError(String code, String message) {
     );
   }
   if (code == 'P0213') {
+    final lower = message.toLowerCase();
+    if (lower.contains('cannot declare provider capability')) {
+      return _parseCapabilityVerificationError(lower);
+    }
+    if (lower.contains('tier a company providers') ||
+        lower.contains('business registration')) {
+      return const ValidationException(
+        'Upload your business registration certificate and business licence before saving.',
+      );
+    }
+    if (lower.contains('phone verification required')) {
+      return const ValidationException(
+        'Verify your phone number before posting a request.',
+      );
+    }
     return const ValidationException(
       'Evidence upload limit reached. Please try again later.',
     );
+  }
+  if (code == 'P0221') {
+    return _parseCapabilityVerificationError(message.toLowerCase());
   }
   if (code == 'P0214') {
     return const ValidationException(
@@ -526,4 +544,30 @@ AppException? _parseForexError(String code, String message) {
     );
   }
   return null;
+}
+
+AppException _parseCapabilityVerificationError(String lowerMessage) {
+  if (lowerMessage.contains('identity_verification_required')) {
+    return const ValidationException(
+      'Verify your identity before offering this service or role.',
+    );
+  }
+  if (lowerMessage.contains('phone_verification_required')) {
+    return const ValidationException(
+      'Verify your phone number before offering this service or role.',
+    );
+  }
+  if (lowerMessage.contains('provider_verification_required')) {
+    return const ValidationException(
+      'Complete provider verification before offering this service or role.',
+    );
+  }
+  if (lowerMessage.contains('authentication_required')) {
+    return const ValidationException(
+      'Sign in again before saving your work profile.',
+    );
+  }
+  return const ValidationException(
+    'Verification is required before offering this service or role.',
+  );
 }
