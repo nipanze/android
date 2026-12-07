@@ -19,13 +19,13 @@ Do not require identity KYC merely to join Nipanze or explore the marketplace.
 
 | Activity | Minimum requirement |
 |---|---|
-| Browse, search, and view public listings | No KYC |
-| View public profiles and service descriptions | No KYC |
-| Save/watchlist listings | No KYC |
+| Browse, search, and view public listings | Verified phone number; no identity KYC |
+| View public profiles and service descriptions | Verified phone number; no identity KYC |
+| Save/watchlist listings | Verified phone number; no identity KYC |
 | Create an account | Basic account registration |
-| Post an ordinary, non-regulated request | Verified phone number |
-| Declare an ordinary provider capability | Verified phone number |
-| Make an ordinary, non-regulated offer | Verified phone number + matching capability |
+| Post a request | Verified phone number; approved identity KYC for Tier B and Tier C |
+| Declare a provider capability | Verified phone number; approved identity KYC for Tier B and Tier C |
+| Make an offer | Verified phone number + matching capability; approved identity KYC for Tier B and Tier C |
 | Accept an offer / confirm a match | Approved identity KYC |
 | Reveal contact details | Approved identity KYC for the participant requesting access |
 | Offer a regulated or high-risk service | Approved identity KYC + required capability-specific credential review |
@@ -39,25 +39,22 @@ Pending, failed, rejected, or expired verification must not be treated as approv
 
 ### Level 0 — Registered
 
-The user has created an account and completed the basic account setup.
+The user has created an account but has not verified a phone number.
 
 Can:
-- Browse and search public marketplace content.
-- View public profiles and service descriptions.
-- Save listings where the existing watchlist rules permit.
+- Complete phone verification.
 
 Cannot:
-- Publish requests or provider capabilities.
-- Submit offers.
+- Use Nipanze marketplace features until phone verification is complete.
 
 ### Level 1 — Phone verified
 
 The user has completed phone OTP verification.
 
 Can:
-- Post ordinary, non-regulated requests.
-- Declare ordinary provider capabilities.
-- Submit offers on ordinary, non-regulated requests where the user has a matching active capability.
+- Post Tier A requests.
+- Declare Tier A provider capabilities.
+- Submit offers on Tier A requests where the user has a matching active capability.
 - Continue using all Level 0 features.
 
 Must still pass:
@@ -67,6 +64,7 @@ Must still pass:
 - Category-specific restrictions.
 
 Cannot:
+- Perform Tier B or Tier C actions until identity KYC is approved.
 - Accept an offer or unlock contact details until identity KYC is approved.
 - Offer regulated/high-risk capabilities until the required identity and credential checks are approved.
 
@@ -96,55 +94,57 @@ Do not display a general Provider Verified badge if only one capability has been
 
 Use the following tiers as the default policy. A market-specific rule or a more specific capability-level rule may impose stricter requirements where justified.
 
+**All tiers require a verified phone number.** Tier A is open to phone-verified users and does not require identity KYC. Tier B and Tier C require approved identity KYC for provider capability declarations and related marketplace actions. Credential review remains separate and capability-specific.
+
+For Tier A provider setup, the user chooses Individual or Company. An Individual identity uses the name and profile picture already on the user's account; no identity KYC or qualification documents are required. A Company identity submits its business registration certificate and business licence for company review. No service-specific proof is required for Tier A. The user still selects at least one service or role to declare a provider capability.
+
 ### Tier A — Ordinary, lower-risk services
 
-These services should generally be accessible with phone verification. Do not require professional certificates simply because a user selects a broad category.
+These categories are open after phone verification and choosing an Individual or Company identity. Tier A does not require identity KYC or role qualification documents. Company identities submit the business registration certificate and business licence described above.
 
 | Category / capabilities | Request posting | Provider capability declaration | Ordinary offers | Extra checks |
 |---|---|---|---|---|
-| Technology & Digital | Phone verified | Phone verified | Phone verified + matching capability | No blanket credential requirement. Review only regulated or security-sensitive work where justified. |
-| Marketing & Promotion | Phone verified | Phone verified | Phone verified + matching capability | No blanket credential requirement. Apply special rules to regulated financial/health promotions. |
-| Photo, Video, Music & Talent | Phone verified | Phone verified | Phone verified + matching capability | Capability-specific permits for restricted venues or activities; drone operations require applicable authorization. |
-| Beauty, Fashion & Styling | Phone verified | Phone verified | Phone verified + matching capability | Apply additional checks to treatments that are regulated or carry material health risks. |
-| Events & Celebrations | Phone verified | Phone verified | Phone verified + matching capability | Food handling, venue, fire, and public-safety permits where applicable. |
-| Domestic & Household | Phone verified | Phone verified | Phone verified + matching capability | Apply capability-specific safety checks for higher-risk work. |
-| Traditional & Cultural Services | Phone verified | Phone verified | Phone verified + matching capability | Apply relevant safety, venue, or event requirements. |
-| Education & Training | Phone verified | Phone verified | Phone verified + matching capability | Require teaching/institution credentials only where the specific service or local rules require them. |
+| Technology & Digital | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Marketing & Promotion | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Photo, Video, Music & Talent | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Beauty, Fashion & Styling | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Events & Celebrations | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Domestic & Household | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Traditional & Cultural Services | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
+| Education & Training | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
 
 ### Tier B — Professional or operational services
 
-Allow discovery, ordinary requests, and capability declarations with low friction. Require identity KYC before the provider can make offers for higher-risk or regulated capabilities. Require professional evidence before representing the provider as qualified or allowing a capability that local rules reserve for licensed persons.
+Require a verified phone number and approved identity KYC for provider capability declarations and related marketplace actions. Require professional evidence before representing the provider as qualified or allowing a capability that local rules reserve for licensed persons.
 
 | Category / capabilities | Request posting | Provider capability declaration | Offer requirement | Additional provider evidence |
 |---|---|---|---|---|
-| Business & Professional Services | Phone verified | Phone verified | Phone verified for ordinary advisory/design work; identity KYC for regulated work | Legal practice, accounting practice, engineering, architecture, surveying, and other regulated credentials as applicable. |
-| Construction & Building | Phone verified | Phone verified | Phone verified for ordinary work; identity KYC for higher-risk/regulated work | Contractor registration, trade competency, engineer/architect/surveyor registration, and safety evidence as applicable. |
-| Machinery & Equipment | Phone verified | Phone verified | Phone verified for ordinary equipment hire; identity KYC for high-risk equipment or operation | Operator competency, equipment ownership/authority, inspection, and safety evidence as relevant. |
-| Transport & Logistics | Phone verified | Phone verified | Phone verified for ordinary delivery; identity KYC for higher-risk transport operations | Driving class, PSV/operator authorization, vehicle registration, insurance, and cargo-specific permits as relevant. |
-| Agriculture & Agribusiness | Phone verified | Phone verified | Phone verified for ordinary services; identity KYC for controlled or regulated activities | Permits for regulated inputs, veterinary products, and controlled activities. |
-| Pets & Animal Services | Phone verified | Phone verified | Phone verified for ordinary pet care; identity KYC for clinical veterinary care and higher-risk animal services | Require current veterinary registration for clinical care; review applicable permits, animal-welfare, transport, and breeding evidence by capability. |
-| Energy & Water | Phone verified | Phone verified | Phone verified for ordinary services; identity KYC for regulated/high-risk installations | Applicable installer, electrical, utility, drilling, and safety authorizations. |
-| Specialized Products & Procurement | Phone verified | Phone verified | Phone verified for ordinary sourcing; identity KYC for regulated goods or high-risk procurement | Dealer/product authorization for regulated goods. Ordinary sourcing does not need a blanket credential check. |
+| Business & Professional Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Legal practice, accounting practice, engineering, architecture, surveying, and other regulated credentials as applicable. |
+| Construction & Building | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Contractor registration, trade competency, engineer/architect/surveyor registration, and safety evidence as applicable. |
+| Machinery & Equipment | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Operator competency, equipment ownership/authority, inspection, and safety evidence as relevant. |
+| Transport & Logistics | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Driving class, PSV/operator authorization, vehicle registration, insurance, and cargo-specific permits as relevant. |
+| Agriculture & Agribusiness | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Permits for regulated inputs, veterinary products, and controlled activities. |
+| Pets & Animal Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Require current veterinary registration for clinical care; review applicable permits, animal-welfare, transport, and breeding evidence by capability. |
+| Energy & Water | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Applicable installer, electrical, utility, drilling, and safety authorizations. |
+| Specialized Products & Procurement | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Dealer/product authorization for regulated goods. Ordinary sourcing does not need a blanket credential check. |
 
 ### Tier C — Financial, regulated, and elevated-risk services
 
-These activities require stronger checks because of the potential financial, legal, or personal harm.
+Require a verified phone number and approved identity KYC because of the potential financial, legal, or personal harm.
 
 | Category / capabilities | Request posting | Provider capability declaration | Offers / acceptance | Additional provider evidence |
 |---|---|---|---|---|
-| Loans & Financing | Approved identity KYC | Approved identity KYC | Approved identity KYC | Capability/company evidence as configured. Identity KYC is not a lending licence. |
-| Forex & Money Services | Approved identity KYC | Approved identity KYC | Approved identity KYC | Review applicable money-service authorization for the capability and market. |
-| Investment Services | Approved identity KYC | Approved identity KYC | Approved identity KYC | Review applicable professional or business authorization. |
-| Investment Opportunities | Approved identity KYC | Approved identity KYC | Approved identity KYC | Review applicable issuer, product, and promotion requirements. |
-| Savings & Cooperatives | Approved identity KYC | Approved identity KYC | Approved identity KYC | Review cooperative registration and applicable financial authorization. |
-| Property & Real Estate | Approved identity KYC | Approved identity KYC | Approved identity KYC | Review agent, broker, property-management, or client-money authorization where applicable. |
-| Health & Medical | Phone verified for ordinary non-clinical requests | Phone verified for declaration only | Approved identity KYC before clinical/high-risk offers | Current professional registration and facility authorization before providing regulated care. |
-| Travel & International — visa, immigration, Hajj/Umrah and similar regulated assistance | Phone verified for request posting | Phone verified for capability declaration | Approved identity KYC and capability review before offers | Review applicable travel/operator authorization and evidence for the specific capability and market. |
-| Jobs / Work opportunities | Phone verified for ordinary job posts | Phone verified for employer capability declaration | Phone verified for ordinary applications; identity KYC before acceptance/contact reveal | Employer and worker checks specific to role, sector, and risk. A job profile is not automatically a provider capability. |
+| Loans & Financing | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Capability/company evidence as configured. Identity KYC is not a lending licence. |
+| Forex & Money Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable money-service authorization for the capability and market. |
+| Investment Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable professional or business authorization. |
+| Investment Opportunities | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable issuer, product, and promotion requirements. |
+| Savings & Cooperatives | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review cooperative registration and applicable financial authorization. |
+| Property & Real Estate | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review agent, broker, property-management, or client-money authorization where applicable. |
+| Health & Medical | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Current professional registration and facility authorization before providing regulated care. |
+| Travel & International — visa, immigration, Hajj/Umrah and similar regulated assistance | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable travel/operator authorization and evidence for the specific capability and market. |
+| Jobs / Work opportunities | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Employer and worker checks specific to role, sector, and risk. A job profile is not automatically a provider capability. |
 
-**Important:** A phone-verified user may be allowed to declare that they offer a regulated service, but the declaration must be clearly labelled as unverified and must not enable restricted offers. Do not display a regulated capability as approved, licensed, or Provider Verified before the required review.
-
-For Health & Medical, do not allow phone verification alone to authorize clinical practice. The table's phone-verification allowance is for discovery, non-clinical requests, or an unapproved declaration only.
+**Important:** Identity KYC does not establish professional qualification. Do not display a regulated capability as approved, licensed, or Provider Verified before its required credential review.
 
 ## 5. Special rules for the Nipanze financial modules
 

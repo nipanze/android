@@ -64,6 +64,21 @@ const _otherCatchAllProviderServiceSlugs = <String>{
 };
 
 const _financialCategorySlug = 'financial_services';
+const _tierACategorySlugs = <String>{
+  'technology_digital',
+  'marketing_promotion',
+  'photo_video_music_talent',
+  'photo_video_talent',
+  'music_video',
+  'beauty_fashion_styling',
+  'beauty_fashion',
+  'events_production',
+  'events_celebrations',
+  'weddings_celebrations',
+  'domestic_household',
+  'traditional_cultural',
+  'education_training',
+};
 const _financeProviderCategorySlugs = <String>{
   'financial_services',
   'investment_services',
@@ -1297,10 +1312,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         });
         return;
       }
-      // Company identity, name and selections are committed together when its
-      // details are saved. Individual identity setup keeps its early save.
+      // Persist the selected identity before opening Company Details so the
+      // existing company-document upload RPC can validate ownership. Service
+      // selections and company details are still saved together afterward.
       if (type == ProviderCategoryType.individual &&
           _savedProviderType == null) {
+        await widget.providerRepository.setCategoryType(slug, type);
+      }
+      if (type == ProviderCategoryType.company && _savedProviderType == null) {
         await widget.providerRepository.setCategoryType(slug, type);
       }
       if (type == ProviderCategoryType.individual &&
@@ -2169,6 +2188,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               _selectedCategory
                                                                       ?.slug ??
                                                                   '',
+                                                          requireCompanyDocuments:
+                                                              _tierACategorySlugs
+                                                                  .contains(
+                                                            _selectedCategory
+                                                                ?.slug,
+                                                          ),
                                                           categoryName: _selectedCategory ==
                                                                   null
                                                               ? ''

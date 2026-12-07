@@ -13,6 +13,7 @@ class CompanyDetailsStep extends StatefulWidget {
   const CompanyDetailsStep({
     super.key,
     required this.categorySlug,
+    this.requireCompanyDocuments = false,
     this.categoryName = '',
     this.locationHint,
     required this.serviceCount,
@@ -33,6 +34,7 @@ class CompanyDetailsStep extends StatefulWidget {
   });
 
   final String categorySlug;
+  final bool requireCompanyDocuments;
   final String categoryName;
   final String? locationHint;
   final int serviceCount;
@@ -77,6 +79,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   bool get _hasCompanyLogo =>
       _companyLogoBytes != null ||
       (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty);
+
+  bool get _hasRequiredCompanyDocuments {
+    if (!widget.requireCompanyDocuments) return true;
+    return const ['business_registration', 'business_licence'].every((type) {
+      final status = _submissionFor(type)?['status']?.toString();
+      return status == 'pending' || status == 'approved';
+    });
+  }
 
   Widget _buildCompanyLogoImage(Widget fallback) {
     if (_companyLogoBytes != null) {
@@ -494,6 +504,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
   Future<void> _save() async {
     if (_saving) return;
+    if (!_hasRequiredCompanyDocuments) {
+      final l10n = AppLocalizations.of(context)!;
+      setState(() => _saveError =
+          '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}');
+      return;
+    }
     if (_companyNameController.text.trim().isEmpty) {
       setState(() => _saveError = 'Company or business name is required.');
       return;
@@ -1005,7 +1021,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               ),
               const SizedBox(height: 5),
               Text(
-                'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
+                widget.requireCompanyDocuments
+                    ? '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
+                    : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
                 style: theme.textTheme.bodySmall?.copyWith(color: text2),
               ),
               const SizedBox(height: 12),
@@ -1034,30 +1052,32 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: nestedSurface,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline_rounded, size: 17, color: text2),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        _serviceVerificationNote,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: text2,
-                          height: 1.35,
+              if (!widget.requireCompanyDocuments) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: nestedSurface,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline_rounded, size: 17, color: text2),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _serviceVerificationNote,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: text2,
+                            height: 1.35,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+              ],
               if (_saveError != null) ...[
                 const SizedBox(height: 12),
                 Semantics(
@@ -1103,7 +1123,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _saving || allCount == 0 ? null : _save,
+                    onPressed: _saving ||
+                            allCount == 0 ||
+                            !_hasRequiredCompanyDocuments
+                        ? null
+                        : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 20,

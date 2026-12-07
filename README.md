@@ -365,14 +365,16 @@ Launch with **Machinery, Professional Services, Transport, Products** first. Ena
 
 ## 3.1 Progressive Verification
 
-Phone verification is completed during registration. It is the minimum gate for ordinary marketplace participation, so an account does not need identity KYC just to post an ordinary Need. Identity KYC remains required for higher-trust actions and for the standalone Loans and Forex modules.
+Phone verification is completed during registration and is required for all Nipanze tiers and marketplace activity. Tier A categories are open after phone verification. Tier B and Tier C categories require approved identity KYC for provider capability declarations and related marketplace actions. Identity KYC remains required for higher-trust actions and the standalone Loans and Forex modules.
 
-- **Phone verified (`profiles.phone_verified_at`)**: required before posting ordinary Needs and other low-risk participation.
+- **Phone verified (`profiles.phone_verified_at`)**: required for all Nipanze use and marketplace participation.
+- **Tier A categories**: phone verification; identity KYC is not required.
+- **Tier B and Tier C categories**: phone verification plus approved identity KYC.
 - **Identity verified (`kyc_verifications`)**: required for Loans and Forex posting, offer acceptance, and contact reveal.
 - **Provider verified (`provider_capabilities.verification_level = 'provider_verified'`)**: capability-specific approval based on administrative review of evidence. Identity verification does not automatically grant provider verification.
 - **Regulated capabilities**: require identity verification and applicable capability evidence before restricted offers or services are enabled.
 
-The standalone migration `sql/patch_progressive_need_posting_verification.sql` removes the legacy identity-KYC gate from ordinary Need posting while retaining its server-side phone-verification check. Loans and Forex gates are unchanged.
+The standalone migration `sql/patch_progressive_need_posting_verification.sql` removes the legacy identity-KYC gate from ordinary Need posting while retaining its server-side phone-verification check. Apply `sql/patch_universal_phone_and_category_tiers.sql` to configure phone verification across all rules and Tier A/B/C category requirements. Loans and Forex gates remain identity-gated.
 
 ## 3.2 Hierarchical Verification Requirements Engine
 

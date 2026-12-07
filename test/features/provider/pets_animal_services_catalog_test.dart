@@ -41,7 +41,8 @@ void main() {
           'horses',
           'other_animals',
         ]));
-    expect(veterinarian.requiredProofQualificationSlug, 'veterinary_licence');
+    expect(veterinarian.requiredProofQualificationSlug, isNull);
+    expect(veterinarian.requiresProof, isFalse);
     expect(
       ProviderServiceRole.defaultsForCategory('agriculture_agribusiness')
           .map((role) => role.slug),

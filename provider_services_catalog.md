@@ -1233,7 +1233,7 @@ The legacy Veterinary / Livestock Officer capability and role slug is retained i
 
 | Role | Database slug | Animal specialization | Verification |
 |---|---|---|---|
-| Veterinarian | `work_veterinarian` | Dogs, cats, cattle, poultry, goats, sheep, rabbits, horses, other animals | Required professional registration and authorization |
+| Veterinarian | `work_veterinarian` | Dogs, cats, cattle, poultry, goats, sheep, rabbits, horses, other animals | Qualifications are optional profile details; evidence may be submitted for Provider Verified review |
 | Veterinary Assistant | `work_veterinary_assistant` | Relevant animal types | Qualification or experience review |
 | Pet Trainer / Behaviour Specialist | `work_pet_trainer_behaviour_specialist` | Dogs, cats, other animals | Optional qualification, experience and references |
 | Dog Trainer | `work_dog_trainer` | Dogs | Optional qualification, experience and references |

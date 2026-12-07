@@ -36,15 +36,17 @@ The seeded capabilities are:
 | Visa assistance, Hajj & Umrah | Authorization or affiliation with a licensed operator | Current travel/operator accreditation and business licence |
 | Seeds & inputs | Dealer/handler authorization when applicable | Registered dealer/premises and product registration for regulated inputs |
 | Catering | Food handler health certificate | Food business health permit and food staff certificates |
-| Veterinarian | Current veterinary professional registration and authorization | Current organization authorization and named veterinarian credential |
-| Veterinary Assistant | Relevant qualification or documented experience (reviewable evidence) | Assistant qualifications and experience for named staff |
+| Veterinarian | Optional evidence for Provider Verified review | Optional organization and named-staff evidence for Provider Verified review |
+| Veterinary Assistant | Optional qualification or experience evidence for review | Optional assistant qualification and experience evidence for review |
 | Pet Trainer / Dog Trainer | Qualifications, experience, and client references (optional evidence) | Staff credentials and references where applicable |
 | Pet Boarding Provider | Facility information and animal welfare practices (optional evidence) | Facility and welfare evidence |
 | Animal Breeder | Applicable authorization and animal welfare practices (optional evidence) | Breeding authorization and welfare evidence |
 
-These are capability-specific safeguards, not a claim that every listed
-document is legally required for every service in every district. Admin review
-must accept the locally applicable equivalent. Do not require proof for all
+These evidence items are optional role-profile details. They may support
+Provider Verified review, but do not block role selection or saving a work
+profile. They are not a claim that every listed document is legally required
+for every service in every district. Admin review must accept the locally
+applicable equivalent. Do not require proof for all
 Technology, Marketing, Photo/Video/Music, Beauty, general Events, general
 Education, or Procurement listings. If a regulated activity is later added
 (such as drone operation or medical supply distribution), add a separate rule

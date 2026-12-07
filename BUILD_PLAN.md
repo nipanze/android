@@ -805,6 +805,24 @@ names without changing capability or provider record slugs.
 - Provider Services checks the category verification rule before loading the Individual / Company chooser. Apply `sql/patch_property_real_estate_identity_kyc.sql` to activate the category-level identity requirement for the RPC and client fallback.
 - The patch has not been applied to Supabase; server-side staging verification remains pending.
 
+## Universal phone verification and category tiers
+
+- All active verification rules require phone verification. Tier A categories require phone verification only; Tier B and Tier C categories require phone verification and approved identity KYC.
+- Apply `sql/patch_universal_phone_and_category_tiers.sql` after the Property and Pets category patches. The patch configures all provider catalog categories and retains identity requirements on activity-specific financial and high-trust rules.
+- The patch has not been applied to Supabase. Verify Tier A, B, and C allowed/denied cases with phone-only and approved-KYC accounts before rollout.
+
+## Optional provider-role qualifications
+
+- Role qualification fields and evidence uploads are optional profile details and no longer block saving a selected work role. Tier B/C identity KYC requirements remain separate.
+- Apply `sql/patch_provider_role_qualifications_optional.sql` to clear required-proof flags for work roles and keep their verification policy optional.
+- The role picker still requires at least one role selection; the screenshot's disabled button is caused by the empty selection. The qualification-proof gate has been removed.
+
+## Tier A provider identity evidence
+
+- Tier A individuals use their existing account name and profile picture, with no qualification documents. Tier A companies submit a business registration certificate and business licence; both must be pending or approved before the company capability save completes. Tier A capability proofs remain optional.
+- The Company identity type is saved before document upload so the existing document RPC accepts the uploads. Apply `sql/patch_tier_a_company_documents.sql` for Tier A capability rules and company-document enforcement after the provider company document schema and Tier A category configuration are installed.
+- No new individual photo upload is introduced; the provider flow uses the account profile picture already shown in the identity preview.
+
 ## Pets & Animal Services Tier B verification
 
 - Ordinary pet care uses phone verification. Clinical veterinary care, herd health, animal transport, and breeding require identity KYC at the capability level; veterinary registration and other applicable credentials remain separate evidence reviews.
