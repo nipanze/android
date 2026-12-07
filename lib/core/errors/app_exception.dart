@@ -158,6 +158,13 @@ AppException _parsePostgrestError(String code, String message) {
   final forex = _parseForexError(code, message);
   if (forex != null) return forex;
 
+  // Marketplace identity enforcement triggers use P0211. The database blocks
+  // the write correctly; surface the reason instead of a generic failure.
+  if (code == 'P0211' ||
+      message.toLowerCase().contains('identity verification required')) {
+    return const KycRequiredException();
+  }
+
   // Provider identity RPCs use P0216 for deliberate, user-correctable
   // validation failures. Keep these distinct from unexpected database errors.
   if (code == 'P0216') {

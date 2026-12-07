@@ -798,3 +798,15 @@ names without changing capability or provider record slugs.
 - Veterinarian proof uses the existing required capability evidence flow for current professional registration and authorization. Assistant, trainer, boarding, and breeder roles expose optional qualifications, references, facility/welfare evidence for normal admin review.
 - Apply `sql/patch_pets_animal_services.sql` after provider work-profile catalogue patches. It adds the category and work capabilities, moves the legacy veterinary role in-place, and retains its capability/role slugs. Rollback should deactivate new capabilities and roles and return the legacy role/category mapping only after reviewing active provider profiles and offers; do not delete or rewrite provider capability records.
 - Focused Pets catalog/localization tests pass. `flutter analyze --no-pub` reports repository warnings/infos and no errors. The full Flutter suite currently fails in existing auth, marketplace, and provider widget tests (including stale mock setup and existing taxonomy assertions); the standalone SQL patch parsed locally but was not run against Supabase. Staging provider registration, request matching, offers, RLS, and preserved-record journey verification remain pending.
+
+## Property & Real Estate KYC tier update
+
+- Property & Real Estate (`property_real_estate`) is now Tier C. Approved identity KYC is required before declaring a provider capability.
+- Provider Services checks the category verification rule before loading the Individual / Company chooser. Apply `sql/patch_property_real_estate_identity_kyc.sql` to activate the category-level identity requirement for the RPC and client fallback.
+- The patch has not been applied to Supabase; server-side staging verification remains pending.
+
+## Pets & Animal Services Tier B verification
+
+- Ordinary pet care uses phone verification. Clinical veterinary care, herd health, animal transport, and breeding require identity KYC at the capability level; veterinary registration and other applicable credentials remain separate evidence reviews.
+- Apply `sql/patch_pets_animal_services_tier_b.sql` to configure category/capability rules and replace the legacy blanket provider capability KYC trigger with the hierarchical server-side verification evaluator.
+- The patch has not been applied to Supabase. Test ordinary pet care with phone verification and higher-risk capabilities with and without approved KYC before rollout.

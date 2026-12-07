@@ -19,6 +19,7 @@ import '../../../needs/data/needs_repository.dart';
 import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_catalog_localizations.dart';
 import '../../../needs/domain/models/need_category.dart';
+import '../../../../shared/widgets/verification_gate_modal.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
@@ -934,6 +935,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Future<void> _selectCategory(NeedCategory cat) async {
+    // Check the category rule before fetching identity preferences or showing
+    // the Individual / Company chooser. The configured category rule decides
+    // whether phone verification or approved identity KYC is required.
+    final canDeclareCapability = await VerificationGateModal.checkAndGate(
+      context,
+      action: 'declare_provider_capability',
+      categorySlug: cat.slug,
+    );
+    if (!canDeclareCapability || !mounted) return;
+
     setState(() {
       _selected.clear();
       _identityExistingSlugs.clear();
