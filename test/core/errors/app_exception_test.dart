@@ -45,6 +45,34 @@ void main() {
       expect(result, isA<SubscriptionRequiredException>());
     });
 
+    test('maps lender bid subscription failures to Lender or Pro', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_SUBSCRIPTION_REQUIRED: A Lender or Pro subscription is required to make bids.',
+        code: 'P0014',
+      ));
+      expect(result, isA<SubscriptionRequiredException>());
+      expect(result.message, contains('Lender or Pro'));
+    });
+
+    test('maps blocked offer failures to a clear validation message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message: 'NIPANZE_BLOCKED: You cannot make a bid on this listing.',
+        code: 'P0017',
+      ));
+      expect(result, isA<ValidationException>());
+      expect(result.message, 'You cannot make an offer on this request.');
+    });
+
+    test('maps stale listing acceptance failures to a clear message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_LISTING_NOT_ACTIVE_OR_EXPIRED: This listing is no longer accepting offers.',
+        code: 'P0022',
+      ));
+      expect(result.message, 'This listing is no longer accepting offers.');
+    });
+
     test('maps NIPANZE_PRO_REQUIRED to Pro subscription error', () {
       final result = parseSupabaseError(const PostgrestException(
         message: 'NIPANZE_PRO_REQUIRED',

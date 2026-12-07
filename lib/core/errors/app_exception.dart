@@ -347,6 +347,10 @@ AppException _parsePostgrestError(String code, String message) {
   if (message.contains('NIPANZE_LENDER_SUBSCRIPTION_REQUIRED')) {
     return const SubscriptionRequiredException('Lender');
   }
+  if (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') &&
+      message.toLowerCase().contains('lender or pro subscription')) {
+    return const SubscriptionRequiredException('Lender or Pro');
+  }
   if (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') ||
       message.contains('NIPANZE_PROVIDER_SUBSCRIPTION_REQUIRED')) {
     return const SubscriptionRequiredException('Provider');
@@ -379,6 +383,11 @@ AppException _parsePostgrestError(String code, String message) {
       message.contains('NIPANZE_SELF_BID')) {
     return const ValidationException(
         'You cannot make an offer on your own request.');
+  }
+  if (message.contains('NIPANZE_BLOCKED')) {
+    return const ValidationException(
+      'You cannot make an offer on this request.',
+    );
   }
   if (message.contains('NIPANZE_MIN_OFFER')) {
     return const ValidationException(
@@ -456,7 +465,9 @@ AppException? _parseForexError(String code, String message) {
       'You cannot make an offer on your own forex request.',
     );
   }
-  if (code == 'P0113' || message.contains('NIPANZE_SUBSCRIPTION_REQUIRED')) {
+  if (code == 'P0113' ||
+      (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') &&
+          message.toLowerCase().contains('forex'))) {
     return const SubscriptionRequiredException('Provider');
   }
   if (code == 'P0114' ||

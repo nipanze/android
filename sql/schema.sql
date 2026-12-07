@@ -2143,17 +2143,17 @@ $$;
 
 -- Sync number_of_offers on loan_requests with pending offers.
 CREATE OR REPLACE FUNCTION trg_fn_sync_offer_count()
-RETURNS TRIGGER LANGUAGE plpgsql
-SET search_path = public AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = '' AS $$
 DECLARE
     v_request_id UUID;
 BEGIN
     v_request_id := COALESCE(NEW.request_id, OLD.request_id);
 
-    UPDATE loan_requests lr
+    UPDATE public.loan_requests lr
        SET number_of_offers = (
            SELECT COUNT(*)::INT
-             FROM loan_offers lo
+             FROM public.loan_offers lo
             WHERE lo.request_id = v_request_id
               AND lo.status = 'pending'
        )
@@ -2306,8 +2306,11 @@ BEGIN
         RAISE EXCEPTION 'NIPANZE_UNAUTHORIZED: Only the listing owner can accept a bid.'
             USING ERRCODE = 'P0021';
     END IF;
-    IF v_listing.status != 'active' THEN
-        RAISE EXCEPTION 'NIPANZE_LISTING_NOT_ACTIVE' USING ERRCODE = 'P0022';
+    IF v_listing.status IS DISTINCT FROM 'active'
+       OR v_listing.expires_at IS NULL
+       OR v_listing.expires_at <= clock_timestamp() THEN
+        RAISE EXCEPTION 'NIPANZE_LISTING_NOT_ACTIVE_OR_EXPIRED: This listing is no longer accepting offers.'
+            USING ERRCODE = 'P0022';
     END IF;
 
     SELECT * INTO v_offer FROM public.loan_offers
@@ -3114,6 +3117,7 @@ REVOKE EXECUTE ON FUNCTION public.handle_new_auth_user() FROM public, authentica
 REVOKE EXECUTE ON FUNCTION public.trg_fn_require_active_account() FROM public, authenticated, anon;
 REVOKE EXECUTE ON FUNCTION public.trg_fn_max_concurrent_requests() FROM public, authenticated, anon;
 REVOKE EXECUTE ON FUNCTION public.trg_fn_validate_offer() FROM public, authenticated, anon;
+REVOKE EXECUTE ON FUNCTION public.trg_fn_sync_offer_count() FROM public, authenticated, anon;
 REVOKE EXECUTE ON FUNCTION public.trg_fn_set_request_country() FROM public, authenticated, anon;
 
 -- Revoke public/anon access on client-facing RPCs and restrict to authenticated/service_role
@@ -3901,16 +3905,16 @@ END;
 $$;
 
 CREATE OR REPLACE FUNCTION trg_fn_sync_forex_offer_count()
-RETURNS TRIGGER LANGUAGE plpgsql
-SET search_path = public AS $$
+RETURNS TRIGGER LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = '' AS $$
 DECLARE
     v_request_id UUID;
 BEGIN
     v_request_id := COALESCE(NEW.request_id, OLD.request_id);
 
-    UPDATE forex_requests fr
+    UPDATE public.forex_requests fr
        SET number_of_offers = (
-           SELECT COUNT(*)::INT FROM forex_offers fo
+           SELECT COUNT(*)::INT FROM public.forex_offers fo
             WHERE fo.request_id = v_request_id AND fo.status = 'pending'
        )
      WHERE fr.id = v_request_id;
@@ -3918,6 +3922,9 @@ BEGIN
     RETURN COALESCE(NEW, OLD);
 END;
 $$;
+
+REVOKE EXECUTE ON FUNCTION public.trg_fn_sync_forex_offer_count()
+    FROM public, authenticated, anon;
 
 
 -- ============================================

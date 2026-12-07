@@ -18,30 +18,22 @@ const _monthlyDueDayOptions = [
   '20th of every month',
   '25th of every month',
   'Last day of every month',
-  'Custom day',
 ];
 
 const _weeklyDueDayOptions = [
   'Every Monday',
+  'Every Tuesday',
   'Every Wednesday',
+  'Every Thursday',
   'Every Friday',
+  'Every Saturday',
   'Every Sunday',
-  'Custom day',
 ];
 
 const _oneTimeDueDayOptions = [
   'Maturity date / End of term',
   '1st of target month',
   '15th of target month',
-  'Custom day',
-];
-
-const _dueTimeOptions = [
-  '5:00 PM (End of business day)',
-  '12:00 PM (Noon)',
-  '8:00 PM (Evening)',
-  '11:59 PM (End of day)',
-  'Custom time',
 ];
 
 class MakeOfferSheet extends StatefulWidget {
@@ -150,12 +142,12 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
 
     if (timeline.contains('5:00 pm')) {
       _selectedDueTime = '5:00 PM (End of business day)';
+    } else if (timeline.contains('9:00 am')) {
+      _selectedDueTime = '9:00 AM (Morning)';
     } else if (timeline.contains('12:00 pm')) {
       _selectedDueTime = '12:00 PM (Noon)';
     } else if (timeline.contains('8:00 pm')) {
       _selectedDueTime = '8:00 PM (Evening)';
-    } else if (timeline.contains('11:59 pm')) {
-      _selectedDueTime = '11:59 PM (End of day)';
     } else {
       _selectedDueTime = '5:00 PM (End of business day)';
     }
@@ -857,7 +849,7 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
   String get _proposedRepaymentTimeline {
     final parts = <String>[];
 
-    if (_selectedDueDay != null && _selectedDueDay != 'Custom day') {
+    if (_selectedDueDay != null) {
       if (_repaymentFrequency == 'weekly') {
         parts.add('Paid $_selectedDueDay');
       } else if (_repaymentFrequency == 'one_time') {
@@ -867,9 +859,8 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
       }
     }
 
-    if (_selectedDueTime != null && _selectedDueTime != 'Custom time') {
-      final cleanTime = _selectedDueTime!.split(' (').first;
-      parts.add('by $cleanTime');
+    if (_selectedDueTime != null) {
+      parts.add('by ${_selectedDueTime!.split(' (').first}');
     }
 
     final durationMonths = widget.listing.durationMonths;
@@ -878,6 +869,75 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
     }
 
     return parts.join(' ');
+  }
+
+  Widget _buildChoiceSection(
+      String label,
+      IconData icon,
+      List<(String, String)> options,
+      String selectedValue,
+      ValueChanged<String> onSelected,
+      {bool fourColumns = false}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 16, color: Theme.of(context).colorScheme.primary),
+            const SizedBox(width: 6),
+            Text(label, style: Theme.of(context).textTheme.labelLarge),
+          ],
+        ),
+        const SizedBox(height: 6),
+        if (fourColumns)
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: options
+                  .map((option) => Padding(
+                        padding: const EdgeInsets.only(right: 6),
+                        child: ChoiceChip(
+                          label: Text(option.$1),
+                          selected: selectedValue == option.$2,
+                          onSelected: (_) => onSelected(option.$2),
+                          visualDensity: VisualDensity.compact,
+                          materialTapTargetSize:
+                              MaterialTapTargetSize.shrinkWrap,
+                          padding: EdgeInsets.zero,
+                        ),
+                      ))
+                  .toList(),
+            ),
+          )
+        else
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: options
+                .map((option) => ChoiceChip(
+                      label: Text(option.$1),
+                      selected: selectedValue == option.$2,
+                      onSelected: (_) => onSelected(option.$2),
+                      visualDensity: VisualDensity.compact,
+                      materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ))
+                .toList(),
+          ),
+      ],
+    );
+  }
+
+  String _compactDueDayLabel(String day) {
+    if (day == 'Last day of every month') return 'Last day';
+    final ordinal = RegExp(r'^(\d+(?:st|nd|rd|th)) of every month$')
+        .firstMatch(day)
+        ?.group(1);
+    if (ordinal != null) return ordinal;
+    if (day == 'Maturity date / End of term') return 'Maturity date';
+    if (day.startsWith('Every ')) {
+      return day.substring(6, day.length < 9 ? day.length : 9);
+    }
+    return day;
   }
 
   Widget _buildStrategyMoodPresets() {
@@ -899,39 +959,54 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
             ),
           ),
           const SizedBox(height: 6),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _moodChip('⚡ Fast Accept', () {
-                  setState(() {
-                    _interestController.text = '8';
-                    _lateFeeController.text = '0';
-                    _installmentController.text =
-                        _suggestedInstallmentAmount.toString();
-                  });
-                }),
-                _moodChip('🤝 Standard', () {
-                  setState(() {
-                    _interestController.text = '10';
-                    _lateFeeController.text = '2';
-                    _installmentController.text =
-                        _suggestedInstallmentAmount.toString();
-                  });
-                }),
-                _moodChip('📈 High Yield', () {
-                  setState(() {
-                    _interestController.text = '15';
-                    _lateFeeController.text = '5';
-                    _installmentController.text =
-                        _suggestedInstallmentAmount.toString();
-                  });
-                }),
-              ],
-            ),
+          Wrap(
+            spacing: 8,
+            runSpacing: 2,
+            children: [
+              _moodChip('⚡ Fast Accept', () {
+                setState(() {
+                  _interestController.text = '8';
+                  _lateFeeController.text = '0';
+                  _installmentController.text =
+                      _suggestedInstallmentAmount.toString();
+                  _applyStrategyPrompt(
+                    'I can review and respond quickly. Please share any key details needed to finalize the offer.',
+                  );
+                });
+              }),
+              _moodChip('🤝 Standard', () {
+                setState(() {
+                  _interestController.text = '10';
+                  _lateFeeController.text = '2';
+                  _installmentController.text =
+                      _suggestedInstallmentAmount.toString();
+                  _applyStrategyPrompt(
+                    'Please keep repayments on the agreed schedule and let me know early if anything changes.',
+                  );
+                });
+              }),
+              _moodChip('📈 High Yield', () {
+                setState(() {
+                  _interestController.text = '15';
+                  _lateFeeController.text = '5';
+                  _installmentController.text =
+                      _suggestedInstallmentAmount.toString();
+                  _applyStrategyPrompt(
+                    'This offer prioritizes the return terms. Please review the repayment schedule and fees carefully before accepting.',
+                  );
+                });
+              }),
+            ],
           ),
         ],
       ),
+    );
+  }
+
+  void _applyStrategyPrompt(String prompt) {
+    _expController.text = prompt;
+    _expController.selection = TextSelection.collapsed(
+      offset: _expController.text.length,
     );
   }
 
@@ -1041,6 +1116,20 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 36,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 12),
+                decoration: BoxDecoration(
+                  color: Theme.of(context)
+                      .colorScheme
+                      .onSurfaceVariant
+                      .withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              ),
+            ),
             Row(
               children: [
                 const Icon(Icons.rate_review_outlined, color: AppColors.accent),
@@ -1125,31 +1214,19 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
               ),
             ),
             const SizedBox(height: 20),
-            Row(
-              children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(ctx).pop(),
-                    icon: const Icon(Icons.edit_rounded, size: 16),
-                    label: const Text('Edit Offer'),
-                  ),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () {
+                  Navigator.of(ctx).pop();
+                  _submit();
+                },
+                icon: const Icon(Icons.send_rounded, size: 16),
+                label: const Text('Confirm & Send'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  flex: 2,
-                  child: FilledButton.icon(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      _submit();
-                    },
-                    icon: const Icon(Icons.send_rounded, size: 16),
-                    label: const Text('Confirm & Send'),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ],
         ),
@@ -1195,417 +1272,386 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-          20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
-      decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-          border:
-              Border(top: BorderSide(color: Theme.of(context).dividerColor))),
-      child: SingleChildScrollView(
-        child: Form(
-            key: _formKey,
-            child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [
-                    Text(l10n?.makeAnOffer ?? 'Make an offer',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const Spacer(),
-                    IconButton(
-                        icon: const Icon(Icons.close),
-                        onPressed: widget.onClose)
-                  ]),
-                  const SizedBox(height: 10),
-                  _buildStepsIndicator(currentStep: 0),
-                  _buildBorrowerTrustBadge(),
-                  _buildFillSuggestedButton(),
-                  _buildStrategyMoodPresets(),
-                  const SizedBox(height: 4),
-
-                  // ── Amount Field with Steppers & Micro Preset Pills ──────
-                  TextFormField(
-                    controller: _amountController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: l10n?.amountLabelWithCurrency(
-                              widget.listing.currency) ??
-                          'Amount (${widget.listing.currency})',
-                      prefixIcon: const Icon(Icons.payments_outlined),
-                      suffixIcon: _buildStepperSuffix(
-                        onDecrement: () => _adjustAmount(-1),
-                        onIncrement: () => _adjustAmount(1),
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.86,
+      ),
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+            20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+        decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+            border:
+                Border(top: BorderSide(color: Theme.of(context).dividerColor))),
+        child: SingleChildScrollView(
+          child: Form(
+              key: _formKey,
+              child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 36,
+                        height: 4,
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurfaceVariant
+                              .withValues(alpha: 0.4),
+                          borderRadius: BorderRadius.circular(4),
+                        ),
                       ),
                     ),
-                    validator: (v) => (v == null || v.isEmpty)
-                        ? (l10n?.validationAmountRequired ?? 'Enter an amount')
-                        : null,
-                  ),
-                  _buildQuickChips(chips: [
-                    _microPill('50%', () {
-                      final val =
-                          (widget.listing.requestedAmount * 0.5).round();
-                      setState(() {
-                        _amountController.text = val.toString();
-                        _installmentController.text =
-                            _suggestedInstallmentAmount.toString();
-                      });
-                    },
-                        selected: _parsedAmount ==
-                            (widget.listing.requestedAmount * 0.5).round()),
-                    _microPill('75%', () {
-                      final val =
-                          (widget.listing.requestedAmount * 0.75).round();
-                      setState(() {
-                        _amountController.text = val.toString();
-                        _installmentController.text =
-                            _suggestedInstallmentAmount.toString();
-                      });
-                    },
-                        selected: _parsedAmount ==
-                            (widget.listing.requestedAmount * 0.75).round()),
-                    _microPill('100% (Full)', () {
-                      setState(() {
-                        _amountController.text =
-                            widget.listing.requestedAmount.toString();
-                        _installmentController.text =
-                            _suggestedInstallmentAmount.toString();
-                      });
-                    },
-                        selected:
-                            _parsedAmount == widget.listing.requestedAmount),
-                  ]),
+                    Row(children: [
+                      Text(l10n?.makeAnOffer ?? 'Make an offer',
+                          style: Theme.of(context).textTheme.titleMedium),
+                      const Spacer(),
+                      IconButton(
+                          icon: const Icon(Icons.close),
+                          onPressed: widget.onClose)
+                    ]),
+                    const SizedBox(height: 10),
+                    _buildStepsIndicator(currentStep: 0),
+                    _buildBorrowerTrustBadge(),
+                    _buildFillSuggestedButton(),
+                    _buildStrategyMoodPresets(),
+                    const SizedBox(height: 4),
 
-                  const SizedBox(height: 8),
-
-                  // ── Interest Rate Field with Sleek Adjustable Slider Line ─
-                  TextFormField(
-                    controller: _interestController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    ],
-                    decoration: InputDecoration(
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l10n?.interestRateLabel ?? 'Interest rate (%)'),
-                          _buildInfoTooltip(
-                            'What is Interest Rate?',
-                            'This is the extra % you earn on top of your principal. '
-                                'E.g. if you lend UGX 100,000 at 10% interest, '
-                                'you get back UGX 110,000 in total.\n\n'
-                                'Higher rate = more profit, but borrower may not accept.',
-                          ),
-                        ],
+                    // ── Amount Field with Steppers & Micro Preset Pills ──────
+                    TextFormField(
+                      controller: _amountController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: l10n?.amountLabelWithCurrency(
+                                widget.listing.currency) ??
+                            'Amount (${widget.listing.currency})',
+                        prefixIcon: const Icon(Icons.payments_outlined),
+                        suffixIcon: _buildStepperSuffix(
+                          onDecrement: () => _adjustAmount(-1),
+                          onIncrement: () => _adjustAmount(1),
+                        ),
                       ),
-                      prefixIcon: const Icon(Icons.percent_rounded),
-                      suffixIcon: _buildStepperSuffix(
-                        onDecrement: () => _adjustInterest(-1.0),
-                        onIncrement: () => _adjustInterest(1.0),
-                      ),
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? (l10n?.validationAmountRequired ??
+                              'Enter an amount')
+                          : null,
                     ),
-                    validator: (v) {
-                      final n = double.tryParse(v ?? '');
-                      if (n == null || n < 0 || n > 100) {
-                        return l10n?.validationPercentRange ?? 'Use 0 to 100';
-                      }
-                      return null;
-                    },
-                  ),
-                  _buildAdjustableRateLine(
-                    value: _parsedInterest,
-                    min: 0.0,
-                    max: 50.0,
-                    color: AppColors.accent,
-                    onChanged: (v) {
-                      setState(() {
-                        _interestController.text = v.toStringAsFixed(0);
-                        _installmentController.text =
-                            _suggestedInstallmentAmount.toString();
-                      });
-                    },
-                  ),
-
-                  const SizedBox(height: 8),
-
-                  // ── Late Payment Fee Field with Sleek Adjustable Line & Currency Value ──
-                  TextFormField(
-                    controller: _lateFeeController,
-                    keyboardType:
-                        const TextInputType.numberWithOptions(decimal: true),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
-                    ],
-                    decoration: InputDecoration(
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(l10n?.latePaymentFeeLabel ??
-                              'Late payment fee (%)'),
-                          _buildInfoTooltip(
-                            'What is Late Payment Fee?',
-                            'This fee is charged only if the borrower pays an '
-                                'instalment after its due date.\n\n'
-                                'It is calculated as a % of the overdue instalment amount.\n\n'
-                                'E.g. a 5% late fee on a UGX 50,000 instalment = '
-                                'UGX 2,500 extra charge. This protects you against delays.',
-                          ),
-                        ],
-                      ),
-                      prefixIcon: const Icon(Icons.warning_amber_rounded),
-                      suffixIcon: _buildStepperSuffix(
-                        onDecrement: () => _adjustLateFee(-1.0),
-                        onIncrement: () => _adjustLateFee(1.0),
-                      ),
-                    ),
-                    validator: (v) {
-                      final n = double.tryParse(v ?? '');
-                      if (n == null || n < 0 || n > 100) {
-                        return l10n?.validationPercentRange ?? 'Use 0 to 100';
-                      }
-                      return null;
-                    },
-                  ),
-                  _buildAdjustableRateLine(
-                    value: _parsedLateFee,
-                    min: 0.0,
-                    max: 30.0,
-                    color: AppColors.warning,
-                    onChanged: (v) {
-                      setState(() {
-                        _lateFeeController.text = v.toStringAsFixed(0);
-                      });
-                    },
-                  ),
-                  if (_parsedInstallment > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2, bottom: 6),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.info_outline,
-                              size: 13, color: AppColors.warning),
-                          const SizedBox(width: 4),
-                          Expanded(
-                            child: Text(
-                              '${_parsedLateFee.toStringAsFixed(0)}% late fee = ${widget.listing.currency} ${_fmtAmount(_lateFeeCurrencyValue)} per overdue instalment (applied to late paid amount)',
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w500,
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .onSurface
-                                    .withValues(alpha: 0.8),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                  const SizedBox(height: 8),
-
-                  DropdownButtonFormField<String>(
-                    initialValue: _repaymentFrequency,
-                    decoration: InputDecoration(
-                      labelText:
-                          l10n?.repaymentScheduleLabel ?? 'Repayment schedule',
-                      prefixIcon: const Icon(Icons.event_repeat_outlined),
-                    ),
-                    items: [
-                      DropdownMenuItem(
-                          value: 'monthly',
-                          child: Text(l10n?.monthly ?? 'Monthly')),
-                      DropdownMenuItem(
-                          value: 'weekly',
-                          child: Text(l10n?.weekly ?? 'Weekly')),
-                      DropdownMenuItem(
-                          value: 'one_time',
-                          child:
-                              Text(l10n?.oneTimePayment ?? 'One-time payment')),
-                    ],
-                    onChanged: (v) {
-                      if (v != null) {
+                    _buildQuickChips(chips: [
+                      _microPill('50%', () {
+                        final val =
+                            (widget.listing.requestedAmount * 0.5).round();
                         setState(() {
-                          _repaymentFrequency = v;
-                          // Reset due day selection to first valid option for new frequency
-                          if (v == 'weekly') {
-                            _selectedDueDay = 'Every Monday';
-                          } else if (v == 'one_time') {
-                            _selectedDueDay = 'Maturity date / End of term';
-                          } else {
-                            _selectedDueDay = '5th of every month';
-                          }
+                          _amountController.text = val.toString();
                           _installmentController.text =
                               _suggestedInstallmentAmount.toString();
                         });
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 12),
+                      },
+                          selected: _parsedAmount ==
+                              (widget.listing.requestedAmount * 0.5).round()),
+                      _microPill('75%', () {
+                        final val =
+                            (widget.listing.requestedAmount * 0.75).round();
+                        setState(() {
+                          _amountController.text = val.toString();
+                          _installmentController.text =
+                              _suggestedInstallmentAmount.toString();
+                        });
+                      },
+                          selected: _parsedAmount ==
+                              (widget.listing.requestedAmount * 0.75).round()),
+                      _microPill('100% (Full)', () {
+                        setState(() {
+                          _amountController.text =
+                              widget.listing.requestedAmount.toString();
+                          _installmentController.text =
+                              _suggestedInstallmentAmount.toString();
+                        });
+                      },
+                          selected:
+                              _parsedAmount == widget.listing.requestedAmount),
+                    ]),
 
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedDueDay,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: l10n?.dueDayLabel ?? 'Due day / frequency',
-                      prefixIcon: const Icon(Icons.today_outlined, size: 20),
-                    ),
-                    hint: Text(l10n?.dueDayHint ??
-                        'Select due day (e.g. 5th of every month)'),
-                    items: (_repaymentFrequency == 'weekly'
-                            ? _weeklyDueDayOptions
-                            : _repaymentFrequency == 'one_time'
-                                ? _oneTimeDueDayOptions
-                                : _monthlyDueDayOptions)
-                        .map((day) => DropdownMenuItem(
-                              value: day,
-                              child: Text(
-                                day,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ))
-                        .toList(),
-                    onChanged: (v) => setState(() {
-                      _selectedDueDay = v;
-                    }),
-                  ),
-                  const SizedBox(height: 12),
+                    const SizedBox(height: 8),
 
-                  DropdownButtonFormField<String>(
-                    initialValue: _selectedDueTime,
-                    decoration: InputDecoration(
-                      labelText: l10n?.dueCutoffTimeLabel ??
-                          'Due cutoff time (for late fee timing)',
-                      prefixIcon:
-                          const Icon(Icons.access_time_rounded, size: 20),
-                    ),
-                    hint: Text(l10n?.dueCutoffTimeHint ??
-                        'Select due time (e.g. 5:00 PM)'),
-                    items: _dueTimeOptions
-                        .map((time) => DropdownMenuItem(
-                              value: time,
-                              child: Text(time),
-                            ))
-                        .toList(),
-                    onChanged: (v) => setState(() {
-                      _selectedDueTime = v;
-                    }),
-                  ),
-                  const SizedBox(height: 16),
-
-                  // ── Installment Amount Field with Steppers & Micro Preset Pills ─
-                  TextFormField(
-                    controller: _installmentController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: l10n?.installmentAmountLabel(
-                              widget.listing.currency) ??
-                          'Installment amount (${widget.listing.currency})',
-                      prefixIcon: const Icon(Icons.price_check_outlined),
-                      suffixIcon: _buildStepperSuffix(
-                        onDecrement: () => _adjustInstallment(-1),
-                        onIncrement: () => _adjustInstallment(1),
+                    // ── Interest Rate Field with Sleek Adjustable Slider Line ─
+                    TextFormField(
+                      controller: _interestController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      ],
+                      decoration: InputDecoration(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                                l10n?.interestRateLabel ?? 'Interest rate (%)'),
+                            _buildInfoTooltip(
+                              'What is Interest Rate?',
+                              'This is the extra % you earn on top of your principal. '
+                                  'E.g. if you lend UGX 100,000 at 10% interest, '
+                                  'you get back UGX 110,000 in total.\n\n'
+                                  'Higher rate = more profit, but borrower may not accept.',
+                            ),
+                          ],
+                        ),
+                        prefixIcon: const Icon(Icons.percent_rounded),
+                        suffixIcon: _buildStepperSuffix(
+                          onDecrement: () => _adjustInterest(-1.0),
+                          onIncrement: () => _adjustInterest(1.0),
+                        ),
                       ),
+                      validator: (v) {
+                        final n = double.tryParse(v ?? '');
+                        if (n == null || n < 0 || n > 100) {
+                          return l10n?.validationPercentRange ?? 'Use 0 to 100';
+                        }
+                        return null;
+                      },
                     ),
-                    validator: (v) => (v == null || v.isEmpty)
-                        ? (l10n?.validationAmountRequired ?? 'Enter an amount')
-                        : null,
-                  ),
-                  _buildQuickChips(chips: [
-                    _microPill(
-                        'Fair Target (${_fmtAmount(_suggestedInstallmentAmount)})',
-                        () {
-                      setState(() {
+                    _buildAdjustableRateLine(
+                      value: _parsedInterest,
+                      min: 0.0,
+                      max: 50.0,
+                      color: AppColors.accent,
+                      onChanged: (v) {
+                        setState(() {
+                          _interestController.text = v.toStringAsFixed(0);
+                          _installmentController.text =
+                              _suggestedInstallmentAmount.toString();
+                        });
+                      },
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    // ── Late Payment Fee Field with Sleek Adjustable Line & Currency Value ──
+                    TextFormField(
+                      controller: _lateFeeController,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                      ],
+                      decoration: InputDecoration(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(l10n?.latePaymentFeeLabel ??
+                                'Late payment fee (%)'),
+                            _buildInfoTooltip(
+                              'What is Late Payment Fee?',
+                              'This fee is charged only if the borrower pays an '
+                                  'instalment after its due date.\n\n'
+                                  'It is calculated as a % of the overdue instalment amount.\n\n'
+                                  'E.g. a 5% late fee on a UGX 50,000 instalment = '
+                                  'UGX 2,500 extra charge. This protects you against delays.',
+                            ),
+                          ],
+                        ),
+                        prefixIcon: const Icon(Icons.warning_amber_rounded),
+                        suffixIcon: _buildStepperSuffix(
+                          onDecrement: () => _adjustLateFee(-1.0),
+                          onIncrement: () => _adjustLateFee(1.0),
+                        ),
+                      ),
+                      validator: (v) {
+                        final n = double.tryParse(v ?? '');
+                        if (n == null || n < 0 || n > 100) {
+                          return l10n?.validationPercentRange ?? 'Use 0 to 100';
+                        }
+                        return null;
+                      },
+                    ),
+                    _buildAdjustableRateLine(
+                      value: _parsedLateFee,
+                      min: 0.0,
+                      max: 30.0,
+                      color: AppColors.warning,
+                      onChanged: (v) {
+                        setState(() {
+                          _lateFeeController.text = v.toStringAsFixed(0);
+                        });
+                      },
+                    ),
+                    if (_parsedInstallment > 0)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2, bottom: 6),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.info_outline,
+                                size: 13, color: AppColors.warning),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                '${_parsedLateFee.toStringAsFixed(0)}% late fee = ${widget.listing.currency} ${_fmtAmount(_lateFeeCurrencyValue)} per overdue instalment (applied to late paid amount)',
+                                style: TextStyle(
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w500,
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface
+                                      .withValues(alpha: 0.8),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                    const SizedBox(height: 8),
+
+                    _buildChoiceSection(
+                      l10n?.repaymentScheduleLabel ?? 'Repayment schedule',
+                      Icons.event_repeat_outlined,
+                      [
+                        (l10n?.monthly ?? 'Monthly', 'monthly'),
+                        (l10n?.weekly ?? 'Weekly', 'weekly'),
+                        (l10n?.oneTimePayment ?? 'One-time', 'one_time'),
+                      ],
+                      _repaymentFrequency,
+                      (value) => setState(() {
+                        _repaymentFrequency = value;
+                        _selectedDueDay = value == 'weekly'
+                            ? 'Every Monday'
+                            : value == 'one_time'
+                                ? 'Maturity date / End of term'
+                                : '5th of every month';
                         _installmentController.text =
                             _suggestedInstallmentAmount.toString();
-                      });
-                    },
-                        selected:
-                            _parsedInstallment == _suggestedInstallmentAmount),
-                    _microPill('+10k', () => _adjustInstallment(1)),
-                    _microPill('+50k', () => _adjustInstallment(5)),
-                  ]),
-                  const SizedBox(height: 16),
-
-                  // ── Live Math & Return Estimates Panel ───────────────────
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: _isPrincipalLoss
-                          ? AppColors.danger.withValues(alpha: 0.12)
-                          : (_isTargetDeficit
-                              ? AppColors.warning.withValues(alpha: 0.12)
-                              : AppColors.success.withValues(alpha: 0.12)),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: _isPrincipalLoss
-                            ? AppColors.danger.withValues(alpha: 0.35)
-                            : (_isTargetDeficit
-                                ? AppColors.warning.withValues(alpha: 0.35)
-                                : AppColors.success.withValues(alpha: 0.35)),
-                      ),
+                      }),
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(
-                              _isPrincipalLoss
-                                  ? Icons.warning_amber_rounded
-                                  : (_isTargetDeficit
-                                      ? Icons.info_outline
-                                      : Icons.trending_up_rounded),
-                              size: 18,
-                              color: _isPrincipalLoss
-                                  ? AppColors.danger
-                                  : (_isTargetDeficit
-                                      ? AppColors.warning
-                                      : AppColors.success),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'LIVE RETURN ESTIMATE',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                letterSpacing: 0.8,
+                    const SizedBox(height: 12),
+                    _buildChoiceSection(
+                      l10n?.dueDayLabel ?? 'Due day / frequency',
+                      Icons.today_outlined,
+                      (_repaymentFrequency == 'weekly'
+                              ? _weeklyDueDayOptions
+                              : _repaymentFrequency == 'one_time'
+                                  ? _oneTimeDueDayOptions
+                                  : _monthlyDueDayOptions)
+                          .map((day) => (_compactDueDayLabel(day), day))
+                          .toList(),
+                      _selectedDueDay ?? '',
+                      (value) => setState(() => _selectedDueDay = value),
+                      fourColumns: true,
+                    ),
+                    if (_selectedDueDay != null) ...[
+                      const SizedBox(height: 2),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 22),
+                        child: Text(
+                          _selectedDueDay!,
+                          style:
+                              Theme.of(context).textTheme.bodySmall?.copyWith(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSurfaceVariant,
+                                  ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 12),
+                    _buildChoiceSection(
+                      l10n?.dueCutoffTimeLabel ??
+                          'Due cutoff time (for late fee timing)',
+                      Icons.access_time_rounded,
+                      [
+                        ('9 AM', '9:00 AM (Morning)'),
+                        ('12 PM', '12:00 PM (Noon)'),
+                        ('5 PM', '5:00 PM (End of business day)'),
+                        ('8 PM', '8:00 PM (Evening)'),
+                      ],
+                      _selectedDueTime ?? '',
+                      (value) => setState(() => _selectedDueTime = value),
+                    ),
+                    const SizedBox(height: 16),
+
+                    // ── Installment Amount Field with Steppers & Micro Preset Pills ─
+                    TextFormField(
+                      controller: _installmentController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: l10n?.installmentAmountLabel(
+                                widget.listing.currency) ??
+                            'Installment amount (${widget.listing.currency})',
+                        prefixIcon: const Icon(Icons.price_check_outlined),
+                        suffixIcon: _buildStepperSuffix(
+                          onDecrement: () => _adjustInstallment(-1),
+                          onIncrement: () => _adjustInstallment(1),
+                        ),
+                      ),
+                      validator: (v) => (v == null || v.isEmpty)
+                          ? (l10n?.validationAmountRequired ??
+                              'Enter an amount')
+                          : null,
+                    ),
+                    _buildQuickChips(chips: [
+                      _microPill(
+                          'Fair Target (${_fmtAmount(_suggestedInstallmentAmount)})',
+                          () {
+                        setState(() {
+                          _installmentController.text =
+                              _suggestedInstallmentAmount.toString();
+                        });
+                      },
+                          selected: _parsedInstallment ==
+                              _suggestedInstallmentAmount),
+                      _microPill('+10k', () => _adjustInstallment(1)),
+                      _microPill('+50k', () => _adjustInstallment(5)),
+                    ]),
+                    const SizedBox(height: 16),
+
+                    // ── Live Math & Return Estimates Panel ───────────────────
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: _isPrincipalLoss
+                            ? AppColors.danger.withValues(alpha: 0.12)
+                            : (_isTargetDeficit
+                                ? AppColors.warning.withValues(alpha: 0.12)
+                                : AppColors.success.withValues(alpha: 0.12)),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: _isPrincipalLoss
+                              ? AppColors.danger.withValues(alpha: 0.35)
+                              : (_isTargetDeficit
+                                  ? AppColors.warning.withValues(alpha: 0.35)
+                                  : AppColors.success.withValues(alpha: 0.35)),
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                _isPrincipalLoss
+                                    ? Icons.warning_amber_rounded
+                                    : (_isTargetDeficit
+                                        ? Icons.info_outline
+                                        : Icons.trending_up_rounded),
+                                size: 18,
                                 color: _isPrincipalLoss
                                     ? AppColors.danger
                                     : (_isTargetDeficit
                                         ? AppColors.warning
                                         : AppColors.success),
                               ),
-                            ),
-                            const Spacer(),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 3),
-                              decoration: BoxDecoration(
-                                color: (_isPrincipalLoss
-                                        ? AppColors.danger
-                                        : (_isTargetDeficit
-                                            ? AppColors.warning
-                                            : AppColors.success))
-                                    .withValues(alpha: 0.2),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                _isPrincipalLoss
-                                    ? 'LOSS: -${widget.listing.currency} ${_fmtAmount(_parsedAmount - _totalRepayment)}'
-                                    : (_isTargetDeficit
-                                        ? 'BELOW TARGET'
-                                        : 'PROFIT: +${widget.listing.currency} ${_fmtAmount(_netProfit)}'),
+                              const SizedBox(width: 8),
+                              Text(
+                                'LIVE RETURN ESTIMATE',
                                 style: TextStyle(
-                                  fontSize: 10,
+                                  fontSize: 11,
                                   fontWeight: FontWeight.bold,
+                                  letterSpacing: 0.8,
                                   color: _isPrincipalLoss
                                       ? AppColors.danger
                                       : (_isTargetDeficit
@@ -1613,154 +1659,184 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
                                           : AppColors.success),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Total Repayment ($_numberOfInstallments x ${_fmtAmount(_parsedInstallment)})',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                            ),
-                            Text(
-                              '${widget.listing.currency} ${_fmtAmount(_totalRepayment)}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
+                              const Spacer(),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: (_isPrincipalLoss
+                                          ? AppColors.danger
+                                          : (_isTargetDeficit
+                                              ? AppColors.warning
+                                              : AppColors.success))
+                                      .withValues(alpha: 0.2),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                                child: Text(
+                                  _isPrincipalLoss
+                                      ? 'LOSS: -${widget.listing.currency} ${_fmtAmount(_parsedAmount - _totalRepayment)}'
+                                      : (_isTargetDeficit
+                                          ? 'BELOW TARGET'
+                                          : 'PROFIT: +${widget.listing.currency} ${_fmtAmount(_netProfit)}'),
+                                  style: TextStyle(
+                                    fontSize: 10,
                                     fontWeight: FontWeight.bold,
                                     color: _isPrincipalLoss
                                         ? AppColors.danger
-                                        : Theme.of(context)
-                                            .colorScheme
-                                            .onSurface,
+                                        : (_isTargetDeficit
+                                            ? AppColors.warning
+                                            : AppColors.success),
                                   ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Target Return (Principal + ${_parsedInterest.toStringAsFixed(0)}% interest)',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onSurface
-                                        .withValues(alpha: 0.7),
-                                  ),
-                            ),
-                            Text(
-                              '${widget.listing.currency} ${_fmtAmount(_targetMinimumRepayment)}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
-                                  ?.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                            ),
-                          ],
-                        ),
-                        _buildPlainEnglishReturnCard(),
-                        if (_parsedInstallment !=
-                            _suggestedInstallmentAmount) ...[
-                          const SizedBox(height: 10),
-                          InkWell(
-                            onTap: () {
-                              setState(() {
-                                _installmentController.text =
-                                    _suggestedInstallmentAmount.toString();
-                              });
-                            },
-                            borderRadius: BorderRadius.circular(6),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHigh,
-                                borderRadius: BorderRadius.circular(6),
-                                border: Border.all(
-                                  color:
-                                      AppColors.accent.withValues(alpha: 0.4),
                                 ),
                               ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.auto_fix_high_rounded,
-                                      size: 14, color: AppColors.accent),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    'Auto-calculate fair installment (${widget.listing.currency} ${_fmtAmount(_suggestedInstallmentAmount)})',
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.accent,
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Total Repayment ($_numberOfInstallments x ${_fmtAmount(_parsedInstallment)})',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.7),
                                     ),
+                              ),
+                              Text(
+                                '${widget.listing.currency} ${_fmtAmount(_totalRepayment)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: _isPrincipalLoss
+                                          ? AppColors.danger
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .onSurface,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                'Target Return (Principal + ${_parsedInterest.toStringAsFixed(0)}% interest)',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onSurface
+                                          .withValues(alpha: 0.7),
+                                    ),
+                              ),
+                              Text(
+                                '${widget.listing.currency} ${_fmtAmount(_targetMinimumRepayment)}',
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodySmall
+                                    ?.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ],
+                          ),
+                          _buildPlainEnglishReturnCard(),
+                          if (_parsedInstallment !=
+                              _suggestedInstallmentAmount) ...[
+                            const SizedBox(height: 10),
+                            InkWell(
+                              onTap: () {
+                                setState(() {
+                                  _installmentController.text =
+                                      _suggestedInstallmentAmount.toString();
+                                });
+                              },
+                              borderRadius: BorderRadius.circular(6),
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerHigh,
+                                  borderRadius: BorderRadius.circular(6),
+                                  border: Border.all(
+                                    color:
+                                        AppColors.accent.withValues(alpha: 0.4),
                                   ),
-                                ],
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.auto_fix_high_rounded,
+                                        size: 14, color: AppColors.accent),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'Auto-calculate fair installment (${widget.listing.currency} ${_fmtAmount(_suggestedInstallmentAmount)})',
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.accent,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ],
-                      ],
-                    ),
-                  ),
-
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    controller: _expController,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                        labelText: l10n?.additionalExpectationsLabel ??
-                            'Additional expectations',
-                        hintText: l10n?.optionalBorrowerNotesHint ??
-                            'Optional notes for the borrower',
-                        alignLabelWithHint: true),
-                  ),
-                  const SizedBox(height: 24),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed:
-                          _loading || !_isOfferReady ? null : _previewOffer,
-                      icon: _loading
-                          ? const SizedBox(
-                              height: 18,
-                              width: 18,
-                              child: CircularProgressIndicator(
-                                  strokeWidth: 2, color: Colors.white),
-                            )
-                          : const Icon(Icons.visibility_rounded, size: 18),
-                      label: Text(
-                        _loading ? 'Sending…' : 'Preview Offer',
                       ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.accent,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                    ),
+
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _expController,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                          labelText: l10n?.additionalExpectationsLabel ??
+                              'Additional expectations',
+                          hintText: l10n?.optionalBorrowerNotesHint ??
+                              'Optional notes for the borrower',
+                          alignLabelWithHint: true),
+                    ),
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed:
+                            _loading || !_isOfferReady ? null : _previewOffer,
+                        icon: _loading
+                            ? const SizedBox(
+                                height: 18,
+                                width: 18,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white),
+                              )
+                            : const Icon(Icons.visibility_rounded, size: 18),
+                        label: Text(
+                          _loading ? 'Sending…' : 'Preview Offer',
+                        ),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: AppColors.accent,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ])),
+                  ])),
+        ),
       ),
     );
   }
