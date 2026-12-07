@@ -288,6 +288,11 @@ AppException _parsePostgrestError(String code, String message) {
       'Add your representative name and confirm authorization, then try again.',
     );
   }
+  if (code == 'P0220') {
+    return const ValidationException(
+      'The evidence file could not be found. Upload it again and retry.',
+    );
+  }
 
   if (code == '23514' &&
       message.toLowerCase().contains('chk_lr_repayment_plan')) {
