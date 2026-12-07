@@ -22,7 +22,6 @@ where scope_type = 'global'
   and is_active = true;
 
 with tier_rules(scope_id, tier) as (values
-  ('technology_digital', 'A'),
   ('marketing_promotion', 'A'),
   ('photo_video_music_talent', 'A'),
   ('photo_video_talent', 'A'),
@@ -36,6 +35,7 @@ with tier_rules(scope_id, tier) as (values
   ('traditional_cultural', 'A'),
   ('education_training', 'A'),
   ('professional_services', 'B'),
+  ('technology_digital', 'B'),
   ('construction_building', 'B'),
   ('machinery_equipment', 'B'),
   ('transport_logistics', 'B'),
@@ -67,7 +67,6 @@ where r.scope_type = 'category'
   and r.scope_id = t.scope_id;
 
 with tier_rules(scope_id, tier) as (values
-  ('technology_digital', 'A'),
   ('marketing_promotion', 'A'),
   ('photo_video_music_talent', 'A'),
   ('photo_video_talent', 'A'),
@@ -81,6 +80,7 @@ with tier_rules(scope_id, tier) as (values
   ('traditional_cultural', 'A'),
   ('education_training', 'A'),
   ('professional_services', 'B'),
+  ('technology_digital', 'B'),
   ('construction_building', 'B'),
   ('machinery_equipment', 'B'),
   ('transport_logistics', 'B'),

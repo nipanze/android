@@ -1,14 +1,13 @@
 -- Tier A is open after phone verification and choosing an Individual or
--- Company identity. Tier A has no identity-KYC or service-proof gate. Company
--- identities submit a business registration certificate and business licence;
--- Individual identities use the account profile picture.
+-- Company identity. Company identities submit a business registration
+-- certificate and business licence; Individual identities use their profile
+-- picture. Tier A does not require identity KYC or service-specific proof.
 
 begin;
 
 update public.need_capabilities
 set verification_policy = 'optional_proof'
 where category_slug in (
-  'technology_digital',
   'marketing_promotion',
   'photo_video_music_talent',
   'photo_video_talent',
@@ -34,7 +33,6 @@ where r.scope_type = 'capability'
     select nc.slug
     from public.need_capabilities nc
     where nc.category_slug in (
-      'technology_digital',
       'marketing_promotion',
       'photo_video_music_talent',
       'photo_video_talent',
@@ -77,7 +75,6 @@ begin
   end if;
 
   if v_category_slug in (
-    'technology_digital',
     'marketing_promotion',
     'photo_video_music_talent',
     'photo_video_talent',

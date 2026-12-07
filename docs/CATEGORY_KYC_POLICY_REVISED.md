@@ -104,7 +104,6 @@ These categories are open after phone verification and choosing an Individual or
 
 | Category / capabilities | Request posting | Provider capability declaration | Ordinary offers | Extra checks |
 |---|---|---|---|---|
-| Technology & Digital | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
 | Marketing & Promotion | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
 | Photo, Video, Music & Talent | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
 | Beauty, Fashion & Styling | Phone verified | Choose Individual or Company; no identity KYC | Phone verified + matching capability | No Tier A role qualification documents. |
@@ -120,6 +119,7 @@ Require a verified phone number and approved identity KYC for provider capabilit
 | Category / capabilities | Request posting | Provider capability declaration | Offer requirement | Additional provider evidence |
 |---|---|---|---|---|
 | Business & Professional Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Legal practice, accounting practice, engineering, architecture, surveying, and other regulated credentials as applicable. |
+| Technology & Digital | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review cybersecurity and other sensitive capabilities separately; capability-specific evidence may apply. |
 | Construction & Building | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Contractor registration, trade competency, engineer/architect/surveyor registration, and safety evidence as applicable. |
 | Machinery & Equipment | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Operator competency, equipment ownership/authority, inspection, and safety evidence as relevant. |
 | Transport & Logistics | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Driving class, PSV/operator authorization, vehicle registration, insurance, and cargo-specific permits as relevant. |

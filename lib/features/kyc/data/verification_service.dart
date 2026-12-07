@@ -7,6 +7,21 @@ import '../../../core/errors/app_exception.dart';
 import '../../auth/domain/models/nipanze_user.dart';
 import '../domain/models/verification_requirement.dart';
 
+const _tierACategorySlugs = <String>{
+  'marketing_promotion',
+  'photo_video_music_talent',
+  'photo_video_talent',
+  'music_video',
+  'beauty_fashion_styling',
+  'beauty_fashion',
+  'events_production',
+  'events_celebrations',
+  'weddings_celebrations',
+  'domestic_household',
+  'traditional_cultural',
+  'education_training',
+};
+
 @lazySingleton
 class VerificationService {
   VerificationService(this._client);
@@ -72,7 +87,10 @@ class VerificationService {
       );
 
       if (response != null && response is Map<String, dynamic>) {
-        return VerificationCheckResult.fromMap(response);
+        return _applyTierAPolicy(
+          VerificationCheckResult.fromMap(response),
+          categorySlug,
+        );
       }
     } catch (_) {
       // Fall back to client-side rule evaluation if offline or RPC fails
@@ -123,11 +141,53 @@ class VerificationService {
       reason ??= 'identity_verification_required';
     }
 
-    return VerificationCheckResult(
+    return _applyTierAPolicy(VerificationCheckResult(
       allowed: missing.isEmpty,
       reason: reason,
       missingRequirements: missing,
       requirement: matchedRule,
+    ), categorySlug);
+  }
+
+  /// Tier A requires phone verification but never identity KYC. Keep phone
+  /// and any other explicit requirements from the server response intact,
+  /// while ignoring stale identity-only rules until the policy data is synced.
+  VerificationCheckResult _applyTierAPolicy(
+    VerificationCheckResult result,
+    String? categorySlug,
+  ) {
+    if (categorySlug == null || !_tierACategorySlugs.contains(categorySlug)) {
+      return result;
+    }
+
+    final missing = result.missingRequirements
+        .where((requirement) => requirement != 'identity_verification_required')
+        .toList();
+    final reason = result.reason == 'identity_verification_required'
+        ? (missing.isEmpty ? null : missing.first)
+        : result.reason;
+    final requirement = result.requirement;
+    final tierARequirement = requirement == null
+        ? null
+        : VerificationRequirement(
+            id: requirement.id,
+            scopeType: requirement.scopeType,
+            scopeId: requirement.scopeId,
+            identityRequired: false,
+            phoneRequired: requirement.phoneRequired,
+            providerVerificationRequired:
+                requirement.providerVerificationRequired,
+            evidenceRequirements: requirement.evidenceRequirements,
+            isActive: requirement.isActive,
+            createdAt: requirement.createdAt,
+            updatedAt: requirement.updatedAt,
+          );
+
+    return VerificationCheckResult(
+      allowed: missing.isEmpty,
+      reason: reason,
+      missingRequirements: missing,
+      requirement: tierARequirement,
     );
   }
 

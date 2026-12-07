@@ -65,7 +65,6 @@ const _otherCatchAllProviderServiceSlugs = <String>{
 
 const _financialCategorySlug = 'financial_services';
 const _tierACategorySlugs = <String>{
-  'technology_digital',
   'marketing_promotion',
   'photo_video_music_talent',
   'photo_video_talent',
