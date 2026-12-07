@@ -1,5 +1,55 @@
 // lib/features/provider/domain/entities/provider_service_role.dart
 
+const _requiredProofQualificationsByRole = <String, String>{
+  'security_specialist': 'cissp_cism',
+  'accountant_finance_officer': 'practising_certificate',
+  'lawyer_legal_officer': 'bar_admission_practising_certificate',
+  'engineer': 'registered_with_engineers_board',
+  'architect_designer': 'registered_architect',
+  'teacher_tutor': 'registered_with_teaching_board',
+  'vocational_trainer': 'trade_certificate',
+  'site_manager': 'safety_certification_osha',
+  'foreman_supervisor': 'trade_test_certificate',
+  'skilled_tradesperson': 'trade_test_grade_i_ii_iii',
+  'surveyor': 'registered_surveyor',
+  'solar_electrical_technician': 'electrical_licence',
+  'energy_engineer': 'registered_engineer',
+  'driver': 'valid_driving_licence_class',
+  'driving_instructor': 'instructor_licence',
+  'machine_operator': 'operator_licence_certificate',
+  'equipment_mechanic': 'mechanic_trade_certificate',
+  'site_supervisor': 'safety_certification',
+  'veterinary_livestock_officer': 'veterinary_licence',
+  'veterinarian': 'veterinary_licence',
+  'clearing_customs_agent': 'customs_clearing_licence',
+  'visa_assistance_specialist': 'travel_agency_licence',
+  'tour_guide': 'tourism_board_guide_licence',
+  'driver_guide': 'valid_driving_licence_class',
+  'house_help': 'national_id',
+  'nanny': 'police_clearance',
+  'home_carer': 'caregiving_certificate',
+  'home_cook': 'food_handler_certificate',
+  'doctor': 'council_registration',
+  'nurse': 'council_registration',
+  'clinician': 'practising_licence',
+  'medical_specialist': 'specialist_registration',
+  'optometrist': 'optometry_registration',
+  'dentist': 'dental_council_registration',
+  'pharmacist': 'pharmacy_board_registration',
+  'lab_technician': 'lab_council_registration',
+  'physiotherapist': 'physiotherapy_registration',
+  'counsellor': 'professional_registration',
+  'nursing_assistant': 'assistant_certificate',
+  'hiv_counsellor': 'facility_authorisation',
+  'caterer_chef': 'food_handler_certificate',
+  'massage_therapist': 'massage_therapy_certificate',
+  'spa_therapist': 'cosmetology_spa_certificate',
+  'traditional_healer': 'association_registration',
+  'duwah_practitioner': 'endorsement',
+  'ceremony_officiant': 'endorsement',
+  'angel_investor': 'identity_verification',
+};
+
 class ProviderServiceRole {
   const ProviderServiceRole({
     required this.slug,
@@ -62,15 +112,21 @@ class ProviderServiceRole {
   final List<ProviderRoleOption> kinds;
   final List<ProviderRoleQualification> qualifications;
 
-  // Qualifications and supporting proof are optional profile details. They
-  // can support later review, but never block saving a selected work role.
-  String? get requiredProofQualificationSlug => null;
+  String? get requiredProofQualificationSlug =>
+      _requiredProofQualificationsByRole[slug] ??
+      qualifications
+          .where((qualification) => qualification.isRequiredProof)
+          .firstOrNull
+          ?.slug;
 
-  List<ProviderRoleQualification> get requiredProofQualifications => const [];
+  List<ProviderRoleQualification> get requiredProofQualifications =>
+      qualifications.where(isRequiredProofQualification).toList();
 
   bool get requiresProof => requiredProofQualifications.isNotEmpty;
 
-  bool isRequiredProofQualification(ProviderRoleQualification _) => false;
+  bool isRequiredProofQualification(ProviderRoleQualification qualification) =>
+      qualification.isRequiredProof ||
+      qualification.slug == requiredProofQualificationSlug;
 
   bool acceptsProofFor(ProviderRoleQualification qualification) =>
       qualification.isEvidence || isRequiredProofQualification(qualification);

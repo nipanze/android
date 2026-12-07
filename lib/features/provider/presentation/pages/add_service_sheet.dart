@@ -6839,7 +6839,27 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               title: const Text('Willing to travel / relocate',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               value: widget.willingToTravelByRole[primaryRoleSlug] ?? false,
-              activeThumbColor: AppColors.proPurple,
+              thumbColor: WidgetStateProperty.resolveWith((states) {
+                final scheme = Theme.of(context).colorScheme;
+                return states.contains(WidgetState.selected)
+                    ? scheme.onPrimary
+                    : scheme.onSurfaceVariant;
+              }),
+              trackColor: WidgetStateProperty.resolveWith((states) {
+                final scheme = Theme.of(context).colorScheme;
+                if (states.contains(WidgetState.selected)) {
+                  return AppColors.proPurple;
+                }
+                return Theme.of(context).brightness == Brightness.dark
+                    ? scheme.surfaceContainerHighest
+                    : scheme.outlineVariant;
+              }),
+              trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+                final scheme = Theme.of(context).colorScheme;
+                return states.contains(WidgetState.selected)
+                    ? AppColors.proPurple
+                    : scheme.outlineVariant;
+              }),
               onChanged: (val) {
                 setState(() {
                   widget.willingToTravelByRole[primaryRoleSlug] = val;

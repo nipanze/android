@@ -555,18 +555,49 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               const SizedBox(height: 8),
               Builder(builder: (context) {
                 final itemDisplayStatus = _displayStatusFor(item);
-                final isItemPending = itemDisplayStatus ==
-                    ProviderCapabilityStatus.pendingReview;
+                final isItemPending =
+                    itemDisplayStatus == ProviderCapabilityStatus.pendingReview;
+                final hasApprovedRoleProof = item.isWork &&
+                    item.roleQualificationClaims.any((claim) =>
+                        claim['status'] == 'verified' &&
+                        claim['has_evidence'] == true);
+                final approvedRoleColor =
+                    isDark ? Colors.amber.shade300 : Colors.amber.shade900;
                 return InkWell(
                     onTap: isItemPending ? null : () => onTap(item),
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.capabilityName ?? item.capabilitySlug,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                          if (hasApprovedRoleProof)
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.amber
+                                    .withValues(alpha: isDark ? 0.18 : 0.16),
+                                borderRadius: BorderRadius.circular(7),
+                                border: Border.all(
+                                  color: Colors.amber
+                                      .withValues(alpha: isDark ? 0.65 : 0.55),
+                                ),
+                              ),
+                              child: Text(
+                                item.capabilityName ?? item.capabilitySlug,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(
+                                      color: approvedRoleColor,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                              ),
+                            )
+                          else
+                            Text(item.capabilityName ?? item.capabilitySlug,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .bodyMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
                           if (!isWork &&
                               providerType != ProviderCategoryType.company) ...[
                             const SizedBox(height: 3),
@@ -623,44 +654,44 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
         ])),
         if (!isCardPendingReview)
           PopupMenuButton<String>(
-            menuPadding: EdgeInsets.zero,
-            constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
-            onSelected: (action) {
-              if (action == 'edit') onEdit(first);
-              if (action == 'remove') onRemove(first);
-              if (action == 'pause') onTogglePause(first, !first.isPaused);
-            },
-            itemBuilder: (_) => const [
-                  PopupMenuItem(
-                      value: 'edit',
-                      height: 40,
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(children: [
-                        Icon(Icons.edit_outlined, size: 18),
-                        SizedBox(width: 8),
-                        Text('Edit'),
-                      ])),
-                  PopupMenuItem(
-                      value: 'pause',
-                      height: 40,
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(children: [
-                        Icon(Icons.pause_circle_outline, size: 18),
-                        SizedBox(width: 8),
-                        Text('Pause'),
-                      ])),
-                  PopupMenuItem(
-                      value: 'remove',
-                      height: 40,
-                      padding: EdgeInsets.symmetric(horizontal: 12),
-                      child: Row(children: [
-                        Icon(Icons.delete_outline,
-                            size: 18, color: Colors.redAccent),
-                        SizedBox(width: 8),
-                        Text('Remove',
-                            style: TextStyle(color: Colors.redAccent)),
-                      ])),
-                ]),
+              menuPadding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
+              onSelected: (action) {
+                if (action == 'edit') onEdit(first);
+                if (action == 'remove') onRemove(first);
+                if (action == 'pause') onTogglePause(first, !first.isPaused);
+              },
+              itemBuilder: (_) => const [
+                    PopupMenuItem(
+                        value: 'edit',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Icon(Icons.edit_outlined, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit'),
+                        ])),
+                    PopupMenuItem(
+                        value: 'pause',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Icon(Icons.pause_circle_outline, size: 18),
+                          SizedBox(width: 8),
+                          Text('Pause'),
+                        ])),
+                    PopupMenuItem(
+                        value: 'remove',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Icon(Icons.delete_outline,
+                              size: 18, color: Colors.redAccent),
+                          SizedBox(width: 8),
+                          Text('Remove',
+                              style: TextStyle(color: Colors.redAccent)),
+                        ])),
+                  ]),
       ]),
     );
   }
