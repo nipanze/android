@@ -1012,7 +1012,7 @@
   "kycStatusExpiredDesc": "KYC yawe yarangiye. Nyamuneka ongera kwemeza.",
   "providerVerificationRequiredTitle": "Kwemeza utanga serivisi birakenewe",
   "providerVerificationRequiredDesc": "Emeza ko utanga serivisi mbere yo kuzikorera muri iki cyiciro.",
-  "identityVerificationRequiredTitle": "Kwemeza umwirondoro birakenewe",
+  "identityVerificationRequiredTitle": "Turinde Nipanze",
   "identityVerificationRequiredDesc": "Emeza umwirondoro wawe mbere yo gutangaza cyangwa gutanga serivisi kuri Nipanze.",
   "startProviderVerificationBtn": "Tangira kwemeza utanga serivisi",
   "verifyIdentityBtn": "Emeza umwirondoro",

@@ -1951,8 +1951,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kamilisha uthibitisho wa mtoa huduma kabla ya kutoa huduma katika aina hii.';
 
   @override
-  String get identityVerificationRequiredTitle =>
-      'Uthibitisho wa kitambulisho unahitajika';
+  String get identityVerificationRequiredTitle => 'Tuilinde Nipanze';
 
   @override
   String get identityVerificationRequiredDesc =>

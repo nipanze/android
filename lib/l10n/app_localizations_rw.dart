@@ -1948,8 +1948,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'Emeza ko utanga serivisi mbere yo kuzikorera muri iki cyiciro.';
 
   @override
-  String get identityVerificationRequiredTitle =>
-      'Kwemeza umwirondoro birakenewe';
+  String get identityVerificationRequiredTitle => 'Turinde Nipanze';
 
   @override
   String get identityVerificationRequiredDesc =>

@@ -3563,7 +3563,7 @@ abstract class AppLocalizations {
   /// No description provided for @identityVerificationRequiredTitle.
   ///
   /// In en, this message translates to:
-  /// **'Identity verification required'**
+  /// **'Let\'s keep Nipanze safe'**
   String get identityVerificationRequiredTitle;
 
   /// No description provided for @identityVerificationRequiredDesc.

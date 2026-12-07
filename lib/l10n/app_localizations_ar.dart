@@ -1929,7 +1929,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'أكمل التحقق من مقدم الخدمة قبل تقديم الخدمات ضمن هذه الفئة.';
 
   @override
-  String get identityVerificationRequiredTitle => 'يلزم التحقق من الهوية';
+  String get identityVerificationRequiredTitle => 'لنحافظ على أمان نيبانزي';
 
   @override
   String get identityVerificationRequiredDesc =>

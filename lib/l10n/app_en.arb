@@ -1015,7 +1015,7 @@
   "kycStatusExpiredDesc": "Your KYC has expired. Please re-verify.",
   "providerVerificationRequiredTitle": "Additional verification required",
   "providerVerificationRequiredDesc": "This category requires provider verification before you can offer this service.",
-  "identityVerificationRequiredTitle": "Identity verification required",
+  "identityVerificationRequiredTitle": "Let's keep Nipanze safe",
   "identityVerificationRequiredDesc": "Verify your identity before you can post or offer on Nipanze.",
   "startProviderVerificationBtn": "Start Provider Verification",
   "verifyIdentityBtn": "Verify Identity",

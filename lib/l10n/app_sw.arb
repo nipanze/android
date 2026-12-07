@@ -1012,7 +1012,7 @@
   "kycStatusExpiredDesc": "KYC yako imepita muda. Tafadhali thibitisha upya.",
   "providerVerificationRequiredTitle": "Uthibitisho wa mtoa huduma unahitajika",
   "providerVerificationRequiredDesc": "Kamilisha uthibitisho wa mtoa huduma kabla ya kutoa huduma katika aina hii.",
-  "identityVerificationRequiredTitle": "Uthibitisho wa kitambulisho unahitajika",
+  "identityVerificationRequiredTitle": "Tuilinde Nipanze",
   "identityVerificationRequiredDesc": "Thibitisha kitambulisho chako kabla ya kuchapisha au kutoa huduma kwenye Nipanze.",
   "startProviderVerificationBtn": "Anza Uthibitisho wa Mtoa Huduma",
   "verifyIdentityBtn": "Thibitisha Kitambulisho",

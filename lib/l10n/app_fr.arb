@@ -1019,7 +1019,7 @@
   "kycStatusExpiredDesc": "Votre KYC a expiré. Veuillez vous re-vérifier.",
   "providerVerificationRequiredTitle": "Vérification du prestataire requise",
   "providerVerificationRequiredDesc": "Effectuez la vérification du prestataire avant de proposer des services dans cette catégorie.",
-  "identityVerificationRequiredTitle": "Vérification d'identité requise",
+  "identityVerificationRequiredTitle": "Protégeons Nipanze",
   "identityVerificationRequiredDesc": "Vérifiez votre identité avant de publier ou de proposer des services sur Nipanze.",
   "startProviderVerificationBtn": "Commencer la vérification du prestataire",
   "verifyIdentityBtn": "Vérifier mon identité",

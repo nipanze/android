@@ -1012,7 +1012,7 @@
   "kycStatusExpiredDesc": "انتهت صلاحية KYC الخاص بك. يُرجى إعادة التحقق.",
   "providerVerificationRequiredTitle": "يلزم التحقق من مقدم الخدمة",
   "providerVerificationRequiredDesc": "أكمل التحقق من مقدم الخدمة قبل تقديم الخدمات ضمن هذه الفئة.",
-  "identityVerificationRequiredTitle": "يلزم التحقق من الهوية",
+  "identityVerificationRequiredTitle": "لنحافظ على أمان نيبانزي",
   "identityVerificationRequiredDesc": "تحقق من هويتك قبل النشر أو تقديم الخدمات على Nipanze.",
   "startProviderVerificationBtn": "بدء التحقق من مقدم الخدمة",
   "verifyIdentityBtn": "التحقق من الهوية",

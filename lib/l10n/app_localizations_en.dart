@@ -1939,8 +1939,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This category requires provider verification before you can offer this service.';
 
   @override
-  String get identityVerificationRequiredTitle =>
-      'Identity verification required';
+  String get identityVerificationRequiredTitle => 'Let\'s keep Nipanze safe';
 
   @override
   String get identityVerificationRequiredDesc =>

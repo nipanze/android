@@ -1965,8 +1965,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Effectuez la vérification du prestataire avant de proposer des services dans cette catégorie.';
 
   @override
-  String get identityVerificationRequiredTitle =>
-      'Vérification d\'identité requise';
+  String get identityVerificationRequiredTitle => 'Protégeons Nipanze';
 
   @override
   String get identityVerificationRequiredDesc =>
