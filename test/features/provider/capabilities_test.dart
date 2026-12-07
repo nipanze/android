@@ -1335,6 +1335,71 @@ void main() {
       final purplePillText =
           tester.widget<Text>(find.text('Hardware Repair'));
       expect(purplePillText.style?.color, AppColors.proPurple);
+
+      final inactiveSecurity = ProviderCapability(
+        id: 'cap-sec-inactive',
+        userId: 'user-1',
+        capabilitySlug: 'work_security_specialist',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        status: ProviderCapabilityStatus.inactive,
+        verificationPolicy: ProviderVerificationPolicy.requiredProof,
+        isActive: false,
+        createdAt: DateTime.now(),
+        capabilityName: 'Security Specialist',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+        metadata: const {
+          'kind_ids': ['penetration_testing'],
+        },
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [inactiveSecurity, noCredentials],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('Inactive'), findsNothing);
+
+      final onlyRequiredProofRole = ProviderCapability(
+        id: 'cap-sec-only',
+        userId: 'user-1',
+        capabilitySlug: 'work_security_specialist',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        status: ProviderCapabilityStatus.active,
+        verificationPolicy: ProviderVerificationPolicy.requiredProof,
+        createdAt: DateTime.now(),
+        capabilityName: 'Security Specialist',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+        metadata: const {
+          'kind_ids': ['penetration_testing'],
+        },
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [onlyRequiredProofRole],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Inactive'), findsOneWidget);
+      expect(find.text('Active'), findsNothing);
     });
 
     testWidgets('CapabilityBadge labels services hidden for Individual',

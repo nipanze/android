@@ -460,15 +460,57 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final void Function(ProviderCapability, bool) onTogglePause;
   final ValueChanged<ProviderCapability> onRemove;
 
-  ProviderCapabilityStatus _displayStatusFor(ProviderCapability capability) =>
-      pendingReviewOverride
-          ? ProviderCapabilityStatus.pendingReview
-          : capability.status;
+  bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
+      ? capability.roleQualificationClaims.any((claim) =>
+          claim['status'] == 'verified' && claim['has_evidence'] == true)
+      : capability.verificationLevel ==
+          ProviderVerificationLevel.providerVerified;
+
+  bool _awaitingRequiredApproval(ProviderCapability capability) {
+    if (_hasApprovedProof(capability)) return false;
+    if (capability.verificationPolicy ==
+            ProviderVerificationPolicy.requiredProof ||
+        capability.pendingEvidenceCount > 0) {
+      return true;
+    }
+    return capability.isWork &&
+        capability.roleQualificationClaims.any((claim) =>
+            claim['is_required_proof'] == true ||
+            claim['has_evidence'] == true ||
+            claim['status'] == 'pending_review');
+  }
+
+  ProviderCapabilityStatus _displayStatusFor(ProviderCapability capability) {
+    if (pendingReviewOverride) {
+      return ProviderCapabilityStatus.pendingReview;
+    }
+    final requiresProof = capability.verificationPolicy ==
+            ProviderVerificationPolicy.requiredProof ||
+        (capability.isWork &&
+            capability.roleQualificationClaims
+                .any((claim) => claim['is_required_proof'] == true));
+    if (!_hasApprovedProof(capability) &&
+        requiresProof &&
+        capability.status == ProviderCapabilityStatus.active) {
+      return ProviderCapabilityStatus.inactive;
+    }
+    return capability.status;
+  }
 
   @override
   Widget build(BuildContext context) {
     final first = capabilities.first;
-    final firstDisplayStatus = _displayStatusFor(first);
+    final cardStatusCapability = capabilities
+            .where((c) =>
+                _displayStatusFor(c) ==
+                ProviderCapabilityStatus.providerVerified)
+            .firstOrNull ??
+        capabilities
+            .where(
+                (c) => _displayStatusFor(c) == ProviderCapabilityStatus.active)
+            .firstOrNull ??
+        first;
+    final cardDisplayStatus = _displayStatusFor(cardStatusCapability);
     final isCardPendingReview = pendingReviewOverride ||
         capabilities.every((capability) =>
             capability.status == ProviderCapabilityStatus.pendingReview);
@@ -557,19 +599,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 final itemDisplayStatus = _displayStatusFor(item);
                 final isItemPending =
                     itemDisplayStatus == ProviderCapabilityStatus.pendingReview;
-                final hasApprovedRoleProof = item.isWork &&
-                    item.roleQualificationClaims.any((claim) =>
-                        claim['status'] == 'verified' &&
-                        claim['has_evidence'] == true);
-                final awaitingRoleApproval = item.isWork &&
-                    !hasApprovedRoleProof &&
-                    (item.verificationPolicy ==
-                            ProviderVerificationPolicy.requiredProof ||
-                        item.pendingEvidenceCount > 0 ||
-                        item.roleQualificationClaims.any((claim) =>
-                            claim['is_required_proof'] == true ||
-                            claim['has_evidence'] == true ||
-                            claim['status'] == 'pending_review'));
+                final hasApprovedRoleProof =
+                    item.isWork && _hasApprovedProof(item);
+                final awaitingRoleApproval = _awaitingRequiredApproval(item);
                 final approvedRoleColor =
                     isDark ? Colors.amber.shade300 : Colors.amber.shade900;
                 final unapprovedWorkColor = Theme.of(context)
@@ -577,7 +609,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     .onSurface
                     .withValues(alpha: isDark ? 0.52 : 0.48);
                 final miniPillTone = !item.isWork
-                    ? _MiniPillTone.purple
+                    ? (awaitingRoleApproval
+                        ? _MiniPillTone.pale
+                        : _MiniPillTone.purple)
                     : hasApprovedRoleProof
                         ? _MiniPillTone.golden
                         : awaitingRoleApproval
@@ -649,12 +683,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           Wrap(spacing: 8, runSpacing: 4, children: [
             if (isWork && !showFinancialParents)
               ProviderVerificationChip(
-                  level: first.verificationLevel, status: firstDisplayStatus),
+                  level: cardStatusCapability.verificationLevel,
+                  status: cardDisplayStatus),
             if (!isWork &&
                 (showFinancialParents ||
                     providerType == ProviderCategoryType.company))
               ProviderVerificationChip(
-                  level: first.verificationLevel, status: firstDisplayStatus),
+                  level: cardStatusCapability.verificationLevel,
+                  status: cardDisplayStatus),
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
