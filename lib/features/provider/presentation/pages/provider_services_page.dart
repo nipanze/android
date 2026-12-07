@@ -570,6 +570,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 : 'Work profile saved, but proof could not be submitted: $proofError';
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(message)));
+      } else if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.profileSaved)),
+        );
       }
     }
   }

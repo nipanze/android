@@ -1,35 +1,12 @@
 -- Fix provider capability declaration trigger blocking initial capability save
 -- when a capability has provider_verification_required = true, and separate its
 -- error code (P0221) from the evidence upload rate limit code (P0213).
+-- Preserves role_qualifications.is_required_proof and need_capabilities.verification_policy
+-- so exclusive/proof-gated roles stay marked as needing proof until verified.
 -- Safe to rerun in the Supabase SQL editor.
 
 begin;
 
--- 1. Role qualifications are optional profile details and must not block
--- saving a work role or declaring a work capability.
-update public.role_qualifications
-set is_required_proof = false
-where is_required_proof = true;
-
-update public.need_capabilities
-set verification_policy = 'optional_proof'
-where capability_type = 'work'
-  and verification_policy = 'required_proof';
-
-update public.verification_requirements r
-set provider_verification_required = false,
-    updated_at = now()
-where r.scope_type = 'capability'
-  and r.provider_verification_required = true
-  and r.scope_id in (
-    select nc.slug
-    from public.need_capabilities nc
-    where nc.capability_type = 'work'
-  );
-
--- 2. Allow declaring a provider capability before credential/qualification
--- evidence is verified (the row must exist before evidence can be attached),
--- while still enforcing identity KYC and phone verification rules.
 create or replace function private.trg_enforce_provider_capability_identity()
 returns trigger
 language plpgsql
@@ -57,6 +34,9 @@ begin
     new.capability_slug
   );
 
+  -- Declaring a capability creates the provider_capabilities row before
+  -- credential/qualification evidence can be attached and verified, so
+  -- provider_verification_required must not block initial declaration.
   select coalesce(array_agg(req), array[]::text[])
   into v_missing
   from jsonb_array_elements_text(

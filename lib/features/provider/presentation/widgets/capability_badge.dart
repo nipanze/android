@@ -561,8 +561,28 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     item.roleQualificationClaims.any((claim) =>
                         claim['status'] == 'verified' &&
                         claim['has_evidence'] == true);
+                final awaitingRoleApproval = item.isWork &&
+                    !hasApprovedRoleProof &&
+                    (item.verificationPolicy ==
+                            ProviderVerificationPolicy.requiredProof ||
+                        item.pendingEvidenceCount > 0 ||
+                        item.roleQualificationClaims.any((claim) =>
+                            claim['is_required_proof'] == true ||
+                            claim['has_evidence'] == true ||
+                            claim['status'] == 'pending_review'));
                 final approvedRoleColor =
                     isDark ? Colors.amber.shade300 : Colors.amber.shade900;
+                final unapprovedWorkColor = Theme.of(context)
+                    .colorScheme
+                    .onSurface
+                    .withValues(alpha: isDark ? 0.52 : 0.48);
+                final miniPillTone = !item.isWork
+                    ? _MiniPillTone.purple
+                    : hasApprovedRoleProof
+                        ? _MiniPillTone.golden
+                        : awaitingRoleApproval
+                            ? _MiniPillTone.pale
+                            : _MiniPillTone.purple;
                 return InkWell(
                     onTap: isItemPending ? null : () => onTap(item),
                     child: Column(
@@ -597,7 +617,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                                    ?.copyWith(
+                                      color: awaitingRoleApproval
+                                          ? unapprovedWorkColor
+                                          : null,
+                                      fontWeight: FontWeight.w700,
+                                    )),
                           if (!isWork &&
                               providerType != ProviderCategoryType.company) ...[
                             const SizedBox(height: 3),
@@ -611,8 +636,10 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                                 spacing: 4,
                                 runSpacing: 2,
                                 children: item.kindIds
-                                    .map((kind) =>
-                                        _MiniPill(label: _formatSlug(kind)))
+                                    .map((kind) => _MiniPill(
+                                          label: _formatSlug(kind),
+                                          tone: miniPillTone,
+                                        ))
                                     .toList()),
                           ],
                         ]));
@@ -818,21 +845,45 @@ class _CapabilityProfileSummary extends StatelessWidget {
   }
 }
 
+enum _MiniPillTone { purple, pale, golden }
+
 class _MiniPill extends StatelessWidget {
-  const _MiniPill({required this.label});
+  const _MiniPill({
+    required this.label,
+    this.tone = _MiniPillTone.purple,
+  });
 
   final String label;
+  final _MiniPillTone tone;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final onSurface = Theme.of(context).colorScheme.onSurface;
+    final (bgColor, borderColor, textColor) = switch (tone) {
+      _MiniPillTone.golden => (
+          Colors.amber.withValues(alpha: isDark ? 0.18 : 0.16),
+          Colors.amber.withValues(alpha: isDark ? 0.65 : 0.55),
+          isDark ? Colors.amber.shade300 : Colors.amber.shade900,
+        ),
+      _MiniPillTone.pale => (
+          onSurface.withValues(alpha: isDark ? 0.05 : 0.04),
+          onSurface.withValues(alpha: isDark ? 0.14 : 0.12),
+          onSurface.withValues(alpha: isDark ? 0.52 : 0.48),
+        ),
+      _MiniPillTone.purple => (
+          AppColors.proPurple.withValues(alpha: isDark ? 0.14 : 0.08),
+          AppColors.proPurple.withValues(alpha: isDark ? 0.42 : 0.28),
+          isDark ? const Color(0xFFB99AFF) : AppColors.proPurple,
+        ),
+    };
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
-        color: AppColors.proPurple.withValues(alpha: isDark ? 0.14 : 0.08),
+        color: bgColor,
         borderRadius: BorderRadius.circular(6),
         border: Border.all(
-          color: AppColors.proPurple.withValues(alpha: isDark ? 0.42 : 0.28),
+          color: borderColor,
           width: 0.8,
         ),
       ),
@@ -840,7 +891,7 @@ class _MiniPill extends StatelessWidget {
         label,
         style: Theme.of(context).textTheme.labelSmall?.copyWith(
               fontSize: 11,
-              color: isDark ? const Color(0xFFB99AFF) : AppColors.proPurple,
+              color: textColor,
               fontWeight: FontWeight.w600,
             ),
       ),

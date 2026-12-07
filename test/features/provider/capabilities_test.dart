@@ -1223,6 +1223,120 @@ void main() {
           find.textContaining('Transport & Logistics · Company'), findsNothing);
     });
 
+    testWidgets(
+        'GroupedWorkCapabilityCard renders unapproved work role pill pale and approved golden',
+        (tester) async {
+      final unapproved = ProviderCapability(
+        id: 'cap-sec-pending',
+        userId: 'user-1',
+        capabilitySlug: 'work_security_specialist',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.now(),
+        capabilityName: 'Security Specialist',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+        metadata: const {
+          'kind_ids': ['penetration_testing'],
+        },
+        roleQualificationClaims: const [
+          {
+            'role_slug': 'security_specialist',
+            'qualification_slug': 'ceh',
+            'status': 'pending_review',
+            'has_evidence': true,
+          },
+        ],
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [unapproved],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final palePillText =
+          tester.widget<Text>(find.text('Penetration Testing'));
+      expect(palePillText.style?.color, isNot(Colors.amber.shade900));
+      expect(palePillText.style?.color, isNot(Colors.amber.shade300));
+
+      final approved = ProviderCapability(
+        id: 'cap-sec-approved',
+        userId: 'user-1',
+        capabilitySlug: 'work_security_specialist',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.now(),
+        capabilityName: 'Security Specialist',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+        metadata: const {
+          'kind_ids': ['penetration_testing'],
+        },
+        roleQualificationClaims: const [
+          {
+            'role_slug': 'security_specialist',
+            'qualification_slug': 'ceh',
+            'status': 'verified',
+            'has_evidence': true,
+          },
+        ],
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [approved],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final goldenPillText =
+          tester.widget<Text>(find.text('Penetration Testing'));
+      expect(goldenPillText.style?.color, Colors.amber.shade900);
+
+      final noCredentials = ProviderCapability(
+        id: 'cap-it-tech',
+        userId: 'user-1',
+        capabilitySlug: 'work_it_technician',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.now(),
+        capabilityName: 'IT Technician',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+        metadata: const {
+          'kind_ids': ['hardware_repair'],
+        },
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [noCredentials],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final purplePillText =
+          tester.widget<Text>(find.text('Hardware Repair'));
+      expect(purplePillText.style?.color, AppColors.proPurple);
+    });
+
     testWidgets('CapabilityBadge labels services hidden for Individual',
         (tester) async {
       final cap = ProviderCapability(
