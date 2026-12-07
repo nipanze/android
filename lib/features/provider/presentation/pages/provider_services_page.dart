@@ -408,6 +408,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       return;
     }
     var capabilitiesSaved = selection?.capabilitiesSaved ?? false;
+    String? capabilitySaveError;
     if (selection != null &&
         !capabilitiesSaved &&
         (selection.slugs.isNotEmpty || selection.metadataBySlug.isNotEmpty)) {
@@ -416,6 +417,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
         categorySlug: selection.categorySlug,
         metadataBySlug: selection.metadataBySlug,
       );
+      if (!capabilitiesSaved) {
+        final saveState = cubit.state;
+        if (saveState is CapabilitiesError) {
+          capabilitySaveError = saveState.message;
+        }
+      }
     }
     final isFinancialServiceSelection =
         selection?.categorySlug == 'financial_services' &&
@@ -442,6 +449,24 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       return;
     }
     await cubit.loadWithOpportunities();
+
+    if (selection != null &&
+        selection.workRoles.isNotEmpty &&
+        !capabilitiesSaved) {
+      if (context.mounted) {
+        final message = capabilitySaveError == null
+            ? 'Work profile could not be saved.'
+            : 'Work profile could not be saved: $capabilitySaveError';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(message),
+            backgroundColor: AppColors.danger,
+            duration: const Duration(seconds: 6),
+          ),
+        );
+      }
+      return;
+    }
 
     if (selection != null &&
         selection.workRoles.isNotEmpty &&
@@ -503,8 +528,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           final state = cubit.state;
           final capability = state is CapabilitiesLoaded
               ? state.capabilities
-                  .where(
-                      (item) => item.capabilitySlug == proof.roleCapabilitySlug)
+                  .where((item) =>
+                      item.isWork &&
+                      item.categorySlug == selection.categorySlug &&
+                      (item.capabilitySlug == proof.roleCapabilitySlug ||
+                          item.metadata['role_id']?.toString() ==
+                              proof.roleSlug))
                   .firstOrNull
               : null;
           if (capability == null) {
@@ -512,7 +541,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 'Could not find the saved work profile for ${proof.roleSlug}.');
           }
           final path = await providerRepo.uploadRoleQualificationEvidence(
-            capabilitySlug: proof.roleCapabilitySlug,
+            capabilitySlug: capability.capabilitySlug,
             roleSlug: proof.roleSlug,
             qualificationSlug: proof.qualificationSlug,
             fileName: proof.fileName,
