@@ -523,19 +523,22 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
 
       var submittedProofs = 0;
       String? proofError;
+      List<ProviderCapability> savedCapabilities = const [];
+      try {
+        savedCapabilities = await providerRepo.getProviderCapabilities();
+      } catch (error) {
+        proofError = error.toString();
+      }
       for (final proof in selection.roleEvidenceDrafts) {
+        if (proofError != null) break;
         try {
-          final state = cubit.state;
-          final capability = state is CapabilitiesLoaded
-              ? state.capabilities
-                  .where((item) =>
-                      item.isWork &&
-                      item.categorySlug == selection.categorySlug &&
-                      (item.capabilitySlug == proof.roleCapabilitySlug ||
-                          item.metadata['role_id']?.toString() ==
-                              proof.roleSlug))
-                  .firstOrNull
-              : null;
+          final capability = savedCapabilities
+              .where((item) =>
+                  item.isWork &&
+                  item.categorySlug == selection.categorySlug &&
+                  (item.capabilitySlug == proof.roleCapabilitySlug ||
+                      item.metadata['role_id']?.toString() == proof.roleSlug))
+              .firstOrNull;
           if (capability == null) {
             throw StateError(
                 'Could not find the saved work profile for ${proof.roleSlug}.');
