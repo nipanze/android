@@ -64,20 +64,6 @@ const _otherCatchAllProviderServiceSlugs = <String>{
 };
 
 const _financialCategorySlug = 'financial_services';
-const _tierACategorySlugs = <String>{
-  'marketing_promotion',
-  'photo_video_music_talent',
-  'photo_video_talent',
-  'music_video',
-  'beauty_fashion_styling',
-  'beauty_fashion',
-  'events_production',
-  'events_celebrations',
-  'weddings_celebrations',
-  'domestic_household',
-  'traditional_cultural',
-  'education_training',
-};
 const _financeProviderCategorySlugs = <String>{
   'financial_services',
   'investment_services',
@@ -2188,11 +2174,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       ?.slug ??
                                                                   '',
                                                           requireCompanyDocuments:
-                                                              _tierACategorySlugs
-                                                                  .contains(
-                                                            _selectedCategory
-                                                                ?.slug,
-                                                          ),
+                                                              _selectedCategory
+                                                                      ?.verificationTier ==
+                                                                  'A',
                                                           categoryName: _selectedCategory ==
                                                                   null
                                                               ? ''

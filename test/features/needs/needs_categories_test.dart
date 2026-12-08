@@ -500,5 +500,28 @@ void main() {
       expect(map['category_slug'], 'professional_services');
       expect(map['category_name'], 'Professional Services');
     });
+
+    test('NeedCategory.fromMap parses verification_tier and allowed_plans', () {
+      final category = NeedCategory.fromMap({
+        'slug': 'health_medical',
+        'name': 'Health & Medical',
+        'icon': '🏥',
+        'sort_order': 10,
+        'verification_tier': 'C',
+        'allowed_plans': ['lender', 'pro'],
+      });
+
+      expect(category.verificationTier, 'C');
+      expect(category.allowedPlans, ['lender', 'pro']);
+
+      final defaults = NeedCategory.fromMap({
+        'slug': 'marketing_promotion',
+        'name': 'Marketing & Promotion',
+        'icon': '📣',
+      });
+
+      expect(defaults.verificationTier, 'B');
+      expect(defaults.allowedPlans, ['free', 'lender', 'pro']);
+    });
   });
 }

@@ -273,21 +273,14 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
 
   Future<void> _loadCategories() async {
     final categories = await getIt<NeedsRepository>().getCategories();
-    if (!mounted || categories.isEmpty) return;
+    if (!mounted) return;
 
     setState(() {
       _categories = categories;
-      if (!categories.any((category) => category.slug == _categorySlug)) {
-        final isExplicitKnownCategory =
-            widget.initialCategorySlug?.trim() == _categorySlug &&
-                (NeedFormSchema.categoryPresets.containsKey(_categorySlug) ||
-                    NeedFormSchema.categoryFields.containsKey(_categorySlug) ||
-                    NeedCategory.defaultCategories
-                        .any((category) => category.slug == _categorySlug));
-        if (!isExplicitKnownCategory) {
-          _categorySlug = categories.first.slug;
-          _initCategoryControllers();
-        }
+      if (categories.isNotEmpty &&
+          !categories.any((category) => category.slug == _categorySlug)) {
+        _categorySlug = categories.first.slug;
+        _initCategoryControllers();
       }
     });
   }

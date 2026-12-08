@@ -37,18 +37,6 @@ const _providerCatalogCategorySlugs = <String>{
   'property_real_estate',
 };
 
-const _providerCategoriesMissingFromNeeds = <String>{
-  'domestic_household',
-  'health_medical',
-  'traditional_cultural',
-  'financial_services',
-  'investment_services',
-  'investment_opportunities',
-  'forex_money_services',
-  'savings_cooperatives',
-  'property_real_estate',
-};
-
 List<Map<String, dynamic>> deduplicateCatalogSearchResults(
   Iterable<Map<String, dynamic>> results,
 ) {
@@ -106,29 +94,23 @@ class NeedsRepository {
     }
   }
 
-  /// Fetch active Need categories plus Provider Services categories that are
-  /// not yet present in the Needs catalog.
+  /// Fetch active Need categories available for the viewer's market and plan.
   Future<List<NeedCategory>> getCategories() async {
     try {
       final countryCode = await _getCountryCode();
-      final data = await _client
-          .from(TableNames.needCategories)
-          .select()
-          .eq('is_active', true)
-          .order('sort_order', ascending: true);
+      final data = await _client.rpc(
+        'get_public_need_categories',
+        params: {'p_country_code': (countryCode ?? 'UG').toUpperCase()},
+      ) as List;
 
-      final loaded = (data as List)
-          .map((e) => NeedCategory.fromMap(e, countryCode: countryCode))
+      final loaded = data
+          .whereType<Map>()
+          .map((e) => NeedCategory.fromMap(
+                Map<String, dynamic>.from(e),
+                countryCode: countryCode,
+              ))
           .toList();
-      final loadedSlugs = loaded.map((category) => category.slug).toSet();
-      final missingProviderCategories = NeedCategory.defaultCategories
-          .where((category) =>
-              _providerCategoriesMissingFromNeeds.contains(category.slug) &&
-              !loadedSlugs.contains(category.slug))
-          .toList();
-      return NeedCategory.sortForDisplay(
-        _dedupeBySlug([...loaded, ...missingProviderCategories]),
-      );
+      return NeedCategory.sortForDisplay(_dedupeBySlug(loaded));
     } catch (_) {
       return NeedCategory.sortForDisplay(
         _dedupeBySlug(NeedCategory.defaultCategories),
@@ -140,30 +122,12 @@ class NeedsRepository {
   Future<List<NeedCategory>> getProviderCategories({
     required bool includeFinancialServices,
   }) async {
-    try {
-      final countryCode = await _getCountryCode();
-      final data = await _client
-          .from(TableNames.needCategories)
-          .select()
-          .eq('is_active', true)
-          .order('sort_order', ascending: true);
-      final categories = (data as List)
-          .map((row) => NeedCategory.fromMap(row, countryCode: countryCode))
-          .where((category) =>
-              _providerCatalogCategorySlugs.contains(category.slug) &&
-              (includeFinancialServices ||
-                  category.slug != 'financial_services'))
-          .toList();
-      return NeedCategory.sortForDisplay(_dedupeBySlug(categories));
-    } catch (_) {
-      final categories = await getCategories();
-      return NeedCategory.sortForDisplay(_dedupeBySlug(categories
-          .where((category) =>
-              _providerCatalogCategorySlugs.contains(category.slug) &&
-              (includeFinancialServices ||
-                  category.slug != 'financial_services'))
-          .toList()));
-    }
+    final categories = await getCategories();
+    return NeedCategory.sortForDisplay(_dedupeBySlug(categories
+        .where((category) =>
+            _providerCatalogCategorySlugs.contains(category.slug) &&
+            (includeFinancialServices || category.slug != 'financial_services'))
+        .toList()));
   }
 
   Future<List<Map<String, dynamic>>> searchProviderCatalog(
@@ -481,8 +445,8 @@ class NeedsRepository {
           .from(TableNames.userInterests)
           .select('category_slug')
           .eq('user_id', userId)
-          .inFilter('kind', ['explicit', 'follow'])
-          .inFilter('category_slug', categorySlugs);
+          .inFilter('kind', ['explicit', 'follow']).inFilter(
+              'category_slug', categorySlugs);
       final eventRows = await _client
           .from(TableNames.userInterestEvents)
           .select('category_slug')

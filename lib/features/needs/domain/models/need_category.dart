@@ -12,6 +12,8 @@ class NeedCategory {
     this.sortOrder = 0,
     this.isActive = true,
     this.providerVerificationRequired = false,
+    this.verificationTier = 'B',
+    this.allowedPlans = const ['free', 'lender', 'pro'],
   });
 
   factory NeedCategory.fromMap(
@@ -26,6 +28,10 @@ class NeedCategory {
     final countryDescription =
         countryLabel is Map ? countryLabel['description'] as String? : null;
     final slug = map['slug'] as String? ?? '';
+    final rawPlans = map['allowed_plans'];
+    final allowedPlans = rawPlans is List
+        ? rawPlans.map((e) => e.toString()).toList()
+        : const ['free', 'lender', 'pro'];
     return NeedCategory(
       slug: slug,
       name: countryName ?? map['name'] as String? ?? slug,
@@ -38,6 +44,8 @@ class NeedCategory {
       isActive: map['is_active'] as bool? ?? true,
       providerVerificationRequired:
           map['provider_verification_required'] as bool? ?? true,
+      verificationTier: map['verification_tier'] as String? ?? 'B',
+      allowedPlans: allowedPlans,
     );
   }
 
@@ -51,6 +59,8 @@ class NeedCategory {
   final int sortOrder;
   final bool isActive;
   final bool providerVerificationRequired;
+  final String verificationTier;
+  final List<String> allowedPlans;
 
   bool get requiresProviderVerification => providerVerificationRequired;
 
@@ -350,7 +360,8 @@ class NeedCategory {
       slug: 'investment_services',
       name: 'Investment Services',
       icon: '📈',
-      description: 'Investment brokerage, investment guidance and related services.',
+      description:
+          'Investment brokerage, investment guidance and related services.',
       sortOrder: 20,
       isActive: true,
     ),
@@ -358,7 +369,8 @@ class NeedCategory {
       slug: 'investment_opportunities',
       name: 'Investment Opportunities',
       icon: '🤝',
-      description: 'Investor networks, introductions and startup support services.',
+      description:
+          'Investor networks, introductions and startup support services.',
       sortOrder: 21,
       isActive: true,
     ),

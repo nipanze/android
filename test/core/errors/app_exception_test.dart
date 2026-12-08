@@ -132,7 +132,8 @@ void main() {
       expect(result, isA<PermissionException>());
     });
 
-    test('maps P0213 evidence upload limit to rate-limit ValidationException', () {
+    test('maps P0213 evidence upload limit to rate-limit ValidationException',
+        () {
       final result = parseSupabaseError(const PostgrestException(
         message: 'Evidence upload limit reached. Try again later.',
         code: 'P0213',
@@ -144,9 +145,11 @@ void main() {
       );
     });
 
-    test('disambiguates P0213 capability verification errors from upload limit', () {
+    test('disambiguates P0213 capability verification errors from upload limit',
+        () {
       final result = parseSupabaseError(const PostgrestException(
-        message: 'Cannot declare provider capability: identity_verification_required',
+        message:
+            'Cannot declare provider capability: identity_verification_required',
         code: 'P0213',
       ));
       expect(result, isA<ValidationException>());
@@ -155,18 +158,55 @@ void main() {
 
     test('maps P0221 capability verification errors accurately', () {
       final phoneResult = parseSupabaseError(const PostgrestException(
-        message: 'Cannot declare provider capability: phone_verification_required',
+        message:
+            'Cannot declare provider capability: phone_verification_required',
         code: 'P0221',
       ));
       expect(phoneResult, isA<ValidationException>());
       expect(phoneResult.message, contains('Verify your phone number'));
 
       final providerResult = parseSupabaseError(const PostgrestException(
-        message: 'Cannot declare provider capability: provider_verification_required',
+        message:
+            'Cannot declare provider capability: provider_verification_required',
         code: 'P0221',
       ));
       expect(providerResult, isA<ValidationException>());
-      expect(providerResult.message, contains('Complete provider verification'));
+      expect(
+          providerResult.message, contains('Complete provider verification'));
+    });
+
+    test('maps 23514 market and plan category restrictions clearly', () {
+      final offerResult = parseSupabaseError(const PostgrestException(
+        message: 'This category is not available for offers in market UG.',
+        code: '23514',
+      ));
+      expect(offerResult, isA<ValidationException>());
+      expect(
+        offerResult.message,
+        'This category is not available for offers in your current market or plan.',
+      );
+
+      final postResult = parseSupabaseError(const PostgrestException(
+        message:
+            'Category health_medical is not available for posting in market KE.',
+        code: '23514',
+      ));
+      expect(postResult, isA<ValidationException>());
+      expect(
+        postResult.message,
+        'This category is not available for posting in your current market or plan.',
+      );
+
+      final providerResult = parseSupabaseError(const PostgrestException(
+        message:
+            'Provider service category for capability legal_advice is not available in the provider market.',
+        code: '23514',
+      ));
+      expect(providerResult, isA<ValidationException>());
+      expect(
+        providerResult.message,
+        'This service category is not available in your current market or plan.',
+      );
     });
 
     test('falls back to generic DatabaseException', () {

@@ -326,6 +326,24 @@ AppException _parsePostgrestError(String code, String message) {
       'Retired employment status is not enabled on the server yet. Apply the borrower status database patch, then try again.',
     );
   }
+  if (code == '23514' &&
+      message.toLowerCase().contains('not available for offers in market')) {
+    return const ValidationException(
+      'This category is not available for offers in your current market or plan.',
+    );
+  }
+  if (code == '23514' &&
+      message.toLowerCase().contains('not available for posting in market')) {
+    return const ValidationException(
+      'This category is not available for posting in your current market or plan.',
+    );
+  }
+  if (code == '23514' &&
+      message.toLowerCase().contains('not available in the provider market')) {
+    return const ValidationException(
+      'This service category is not available in your current market or plan.',
+    );
+  }
   if (code == '23514') {
     return const ValidationException(
       'One of the selected values is not enabled on the server yet. Apply the latest database updates, then try again.',
