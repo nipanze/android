@@ -622,41 +622,16 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (hasApprovedRoleProof)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.amber
-                                    .withValues(alpha: isDark ? 0.18 : 0.16),
-                                borderRadius: BorderRadius.circular(7),
-                                border: Border.all(
-                                  color: Colors.amber
-                                      .withValues(alpha: isDark ? 0.65 : 0.55),
-                                ),
-                              ),
-                              child: Text(
-                                item.capabilityName ?? item.capabilitySlug,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color: approvedRoleColor,
-                                      fontWeight: FontWeight.w700,
-                                    ),
-                              ),
-                            )
-                          else
-                            Text(item.capabilityName ?? item.capabilitySlug,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodyMedium
-                                    ?.copyWith(
-                                      color: awaitingRoleApproval
-                                          ? unapprovedWorkColor
-                                          : null,
-                                      fontWeight: FontWeight.w700,
-                                    )),
+                          Text(item.capabilityName ?? item.capabilitySlug,
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                    color: awaitingRoleApproval
+                                        ? unapprovedWorkColor
+                                        : null,
+                                    fontWeight: FontWeight.w700,
+                                  )),
                           if (!isWork &&
                               providerType != ProviderCategoryType.company) ...[
                             const SizedBox(height: 3),
