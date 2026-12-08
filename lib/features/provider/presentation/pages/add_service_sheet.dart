@@ -6218,6 +6218,7 @@ class _QualificationsStepView extends StatefulWidget {
 class _QualificationsStepViewState extends State<_QualificationsStepView> {
   final _amountController = TextEditingController();
   final Map<String, String> _claimStatusOverrides = {};
+  bool _hasChanges = false;
 
   final _experienceOptions = ['Under 1', '1-2', '2-5', '0-10', '10+'];
   final _availabilityOptions = [
@@ -6285,6 +6286,10 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
         ),
       );
 
+  void _markChanged() {
+    if (!_hasChanges) setState(() => _hasChanges = true);
+  }
+
   Future<void> _untickQualification({
     required ProviderServiceRole role,
     required ProviderRoleQualification qualification,
@@ -6315,6 +6320,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
     }
 
     setState(() {
+      _hasChanges = true;
       roleQualifications.remove(qualification.slug);
       if (evidenceDraft != null) widget.evidenceDrafts.remove(evidenceDraft);
     });
@@ -6367,6 +6373,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
         bytes: bytes,
       );
       setState(() {
+        _hasChanges = true;
         if (index == -1) {
           widget.evidenceDrafts.add(draft);
         } else {
@@ -6506,6 +6513,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   final isPendingEvidence = evidenceDraft == null &&
                       existingClaim?['has_evidence'] == true &&
                       existingStatus == 'pending_review';
+                  final hasProof = hasUploadedEvidence;
                   final isChecked = roleQuals.contains(qual.slug) ||
                       evidenceDraft != null ||
                       (existingClaim?['has_evidence'] == true &&
@@ -6543,7 +6551,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   return Column(
                     children: [
                       InkWell(
-                        onTap: isPendingEvidence
+                        onTap: isPendingEvidence || hasProof
                             ? null
                             : isChecked
                                 ? () => _untickQualification(
@@ -6554,9 +6562,10 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                       existingClaim: existingClaim,
                                       evidenceDraft: evidenceDraft,
                                     )
-                                : () => setState(
-                                      () => roleQuals.add(qual.slug),
-                                    ),
+                                : () => setState(() {
+                                      _hasChanges = true;
+                                      roleQuals.add(qual.slug);
+                                    }),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 2, vertical: 12),
@@ -6931,7 +6940,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: _allRequiredProofsReady ? widget.onSave : null,
+            onPressed: _allRequiredProofsReady && _hasChanges
+                ? widget.onSave
+                : null,
             child: const Text(
               'Save work profile',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
