@@ -103,6 +103,10 @@ abstract class IProviderRepository {
     String? categorySlug,
     List<String> removeSlugs = const [],
   });
+  Future<ProviderCapability?> findSavedCapabilityBySlug(
+    String capabilitySlug, {
+    Map<String, dynamic> metadata = const {},
+  });
   Future<void> removeCapability(String providerCapabilityId);
   Future<bool> hasCapability(String capabilitySlug);
   Future<void> setCapabilityPaused({

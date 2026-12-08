@@ -25,6 +25,7 @@ class ProviderRepository implements IProviderRepository {
 
   final SupabaseClient _client;
   final Map<String, List<ProviderCapability>> _capabilityCache = {};
+  final Map<String, Map<String, ProviderCapability>> _lastSavedBySlug = {};
   final Map<String, List<ProviderOpportunity>> _opportunityCache = {};
   final Map<String, ProviderCompanyProfile> _companyProfileCache = {};
   bool? _capabilityProfilesEnabled;
@@ -47,6 +48,7 @@ class ProviderRepository implements IProviderRepository {
 
   void _clearCache() {
     _capabilityCache.clear();
+    _lastSavedBySlug.clear();
     _opportunityCache.clear();
     _companyProfileCache.clear();
     _capabilityProfilesEnabled = null;
@@ -830,7 +832,7 @@ class ProviderRepository implements IProviderRepository {
     List<String> removeSlugs = const [],
   }) async {
     try {
-      await _client.rpc(
+      final response = await _client.rpc(
         RpcNames.saveProviderCapabilities,
         params: {
           'p_items': items,
@@ -839,9 +841,80 @@ class ProviderRepository implements IProviderRepository {
         },
       );
       _clearCache();
+      final uid = _uid;
+      if (uid != null && response is List) {
+        final bySlug = <String, ProviderCapability>{};
+        for (final row in response.whereType<Map>()) {
+          final cap = ProviderCapability.fromMap(
+            Map<String, dynamic>.from(row),
+          );
+          if (cap.capabilitySlug.isNotEmpty) {
+            bySlug[cap.capabilitySlug] = cap;
+          }
+        }
+        if (bySlug.isNotEmpty) {
+          _lastSavedBySlug[uid] = bySlug;
+        }
+      }
     } catch (e) {
       throw parseSupabaseError(e);
     }
+  }
+
+  @override
+  Future<ProviderCapability?> findSavedCapabilityBySlug(
+    String capabilitySlug, {
+    Map<String, dynamic> metadata = const {},
+  }) async {
+    final uid = _uid;
+    if (uid == null) return null;
+
+    final cached = _lastSavedBySlug[uid]?[capabilitySlug];
+    if (cached != null) return cached;
+
+    try {
+      final row = await _client
+          .from(TableNames.providerCapabilities)
+          .select(
+            'id, user_id, capability_slug, identity_type, verification_level, '
+            'is_active, evidence_url, metadata, verified_by, verified_at, created_at',
+          )
+          .eq('user_id', uid)
+          .eq('capability_slug', capabilitySlug)
+          .maybeSingle();
+      if (row != null) {
+        return ProviderCapability.fromMap(Map<String, dynamic>.from(row));
+      }
+    } catch (_) {}
+
+    try {
+      final response = await _client.rpc(
+        RpcNames.saveProviderCapabilities,
+        params: {
+          'p_items': [
+            {
+              'capability_slug': capabilitySlug,
+              'metadata': metadata,
+            }
+          ],
+          'p_category_slug': null,
+          'p_remove_slugs': const <String>[],
+        },
+      );
+      if (response is List) {
+        for (final row in response.whereType<Map>()) {
+          final cap = ProviderCapability.fromMap(
+            Map<String, dynamic>.from(row),
+          );
+          if (cap.capabilitySlug == capabilitySlug) {
+            (_lastSavedBySlug[uid] ??= {})[capabilitySlug] = cap;
+            return cap;
+          }
+        }
+      }
+    } catch (_) {}
+
+    return null;
   }
 
   @override
