@@ -256,6 +256,11 @@ AppException _parsePostgrestError(String code, String message) {
     );
   }
   if (code == 'P0205') {
+    if (message.toLowerCase().contains('jpg, png, or pdf')) {
+      return const ValidationException(
+        'Evidence must be a JPG, PNG, or PDF file no larger than 5 MB.',
+      );
+    }
     return const ValidationException(
       'A company document could not be verified. Replace it and try again.',
     );

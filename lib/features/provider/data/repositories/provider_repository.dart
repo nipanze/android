@@ -501,7 +501,7 @@ class ProviderRepository implements IProviderRepository {
     final safeKey = Uri.encodeComponent(requirementKey.trim());
     final safeName = fileName.replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
     final path =
-        'evidence/$uid/$categorySlug/$safeKey/${DateTime.now().microsecondsSinceEpoch}_$safeName';
+        'evidence/$uid/$categorySlug/company/$safeKey/${DateTime.now().microsecondsSinceEpoch}_$safeName';
     try {
       await _uploadProviderEvidenceObject(
         path: path,

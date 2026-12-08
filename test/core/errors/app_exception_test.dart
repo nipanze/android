@@ -209,6 +209,28 @@ void main() {
       );
     });
 
+    test('maps P0205 evidence size/type and folder errors clearly', () {
+      final typeResult = parseSupabaseError(const PostgrestException(
+        message: 'Evidence must be JPG, PNG, or PDF and no larger than 5 MB.',
+        code: 'P0205',
+      ));
+      expect(typeResult, isA<ValidationException>());
+      expect(
+        typeResult.message,
+        'Evidence must be a JPG, PNG, or PDF file no larger than 5 MB.',
+      );
+
+      final folderResult = parseSupabaseError(const PostgrestException(
+        message: 'Evidence must use the provider capability folder.',
+        code: 'P0205',
+      ));
+      expect(folderResult, isA<ValidationException>());
+      expect(
+        folderResult.message,
+        'A company document could not be verified. Replace it and try again.',
+      );
+    });
+
     test('falls back to generic DatabaseException', () {
       final result = parseSupabaseError(const PostgrestException(
         message: 'some unknown db problem',
