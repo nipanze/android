@@ -1500,6 +1500,10 @@ class _CompanyVerificationSummary extends StatelessWidget {
           .inFilter('category_slug', categories),
       builder: (context, snapshot) {
         final rows = (snapshot.data ?? const <Map<String, dynamic>>[]);
+        final submittedCategories = categories
+            .where((slug) => rows.any((row) => row['category_slug'] == slug))
+            .toList();
+        if (submittedCategories.isEmpty) return const SizedBox.shrink();
         final theme = Theme.of(context);
         return Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -1513,7 +1517,7 @@ class _CompanyVerificationSummary extends StatelessWidget {
                   Text(l10n.companyVerificationTitle,
                       style: theme.textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700)),
-                  for (final slug in categories) ...[
+                  for (final slug in submittedCategories) ...[
                     const SizedBox(height: 6),
                     Builder(builder: (context) {
                       final docs = rows
@@ -1524,9 +1528,7 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           ? l10n.companyVerificationPending
                           : statuses.contains('rejected')
                               ? l10n.companyVerificationRejected
-                              : statuses.contains('approved')
-                                  ? l10n.companyVerificationVerified
-                                  : l10n.companyVerificationNotSubmitted;
+                              : l10n.companyVerificationVerified;
                       final categoryName = capabilities
                               .where((cap) => cap.categorySlug == slug)
                               .map((cap) => cap.categoryName)
