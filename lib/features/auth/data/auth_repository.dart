@@ -56,6 +56,16 @@ class AuthRepository {
             row['is_active'] == true));
   }
 
+  /// Emits whenever this user's subscription rows change in Supabase.
+  /// Consumers should re-fetch the effective plan through the RPC after a change.
+  Stream<void> watchSubscriptionChanges(String userId) {
+    return _client
+        .from('subscriptions')
+        .stream(primaryKey: ['id'])
+        .eq('user_id', userId)
+        .map((_) {});
+  }
+
   Stream<NipanzeUser?> get authStateChanges {
     return _client.auth.onAuthStateChange.asyncMap((event) async {
       final session = event.session;

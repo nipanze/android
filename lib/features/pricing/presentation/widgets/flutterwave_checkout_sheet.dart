@@ -200,14 +200,28 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
         final userId = authState.user.id;
         final client = Supabase.instance.client;
 
-        // Simulate webhook: upsert subscription as 'active'
-        await client.from('subscriptions').upsert({
-          'user_id': userId,
+        // Upgrade the current active row in place. The subscriptions table only
+        // has a partial unique index on active user IDs, so upsert(user_id)
+        // cannot reliably target it as a conflict constraint.
+        final subscriptionUpdate = {
           'plan': _planName.toLowerCase(),
           'status': 'active',
           'amount_minor_units': widget.priceMinorUnits,
-          'updated_at': DateTime.now().toIso8601String(),
-        }, onConflict: 'user_id');
+          'updated_at': DateTime.now().toUtc().toIso8601String(),
+        };
+        final activeSubscription = await client
+            .from('subscriptions')
+            .update(subscriptionUpdate)
+            .eq('user_id', userId)
+            .eq('status', 'active')
+            .select('id')
+            .maybeSingle();
+        if (activeSubscription == null) {
+          await client.from('subscriptions').insert({
+            'user_id': userId,
+            ...subscriptionUpdate,
+          });
+        }
 
         // Touch profile updated_at
         try {

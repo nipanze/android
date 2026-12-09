@@ -35,6 +35,17 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final AuthRepository _authRepository;
   late final StreamSubscription<NipanzeUser?> _subscription;
   StreamSubscription<bool>? _countryAvailabilitySubscription;
+  StreamSubscription<void>? _subscriptionChangesSubscription;
+
+  void _watchSubscriptionChanges(NipanzeUser user) {
+    _subscriptionChangesSubscription?.cancel();
+    _subscriptionChangesSubscription =
+        _authRepository.watchSubscriptionChanges(user.id).listen((_) {
+      add(const AuthProfileRefreshRequested());
+    }, onError: (Object error) {
+      debugPrint('Subscription stream failed: $error');
+    });
+  }
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final user = _authRepository.currentUser;
@@ -50,6 +61,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           user: fullUser,
           needsEmailVerification: !_authRepository.isEmailVerified,
         ));
+        _watchSubscriptionChanges(fullUser);
       } catch (e) {
         // Log error and keep current user details
         debugPrint('Error fetching user profile at start: $e');
@@ -134,7 +146,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         onError: (Object error) =>
             debugPrint('Country availability stream failed: $error'),
       );
+      _watchSubscriptionChanges(user);
     } else {
+      _subscriptionChangesSubscription?.cancel();
+      _subscriptionChangesSubscription = null;
       emit(const AuthUnauthenticated());
     }
   }
@@ -334,6 +349,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   Future<void> close() {
     _subscription.cancel();
     _countryAvailabilitySubscription?.cancel();
+    _subscriptionChangesSubscription?.cancel();
     return super.close();
   }
 }

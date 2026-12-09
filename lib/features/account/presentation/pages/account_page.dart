@@ -17,10 +17,21 @@ import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/widgets/language_selector_sheet.dart';
+import '../../../provider/domain/entities/provider_capability.dart';
+import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/presentation/cubit/capabilities_cubit.dart';
 import '../../../provider/presentation/cubit/capabilities_state.dart';
 import '../../domain/models/user_profile.dart';
 import '../cubit/profile_cubit.dart';
+
+ProviderCategoryType? _accountProviderIdentity(
+  ProviderCapability capability,
+  Map<String, ProviderCategoryType> categoryTypes,
+) {
+  if (capability.isWork) return ProviderCategoryType.individual;
+  return ProviderCategoryType.fromValue(capability.identityType) ??
+      categoryTypes[capability.categorySlug];
+}
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});
@@ -170,8 +181,7 @@ class _AccountView extends StatelessWidget {
                       const SizedBox(height: 8),
 
                       // ── Your Services ────────────────────────────────────
-                      SectionHeader(
-                          AppLocalizations.of(context)!.yourServices),
+                      SectionHeader(AppLocalizations.of(context)!.yourServices),
                       const _YourServicesSection(),
                       const SizedBox(height: 8),
 
@@ -916,10 +926,49 @@ class _YourServicesCard extends StatelessWidget {
 
     return BlocBuilder<CapabilitiesCubit, CapabilitiesState>(
       builder: (context, state) {
-        final capabilities =
-            state is CapabilitiesLoaded ? state.capabilities : const [];
+        final List<ProviderCapability> allCapabilities =
+            state is CapabilitiesLoaded
+                ? state.capabilities
+                : const <ProviderCapability>[];
+        final categoryTypes = state is CapabilitiesLoaded
+            ? state.categoryTypes
+            : const <String, ProviderCategoryType>{};
+        final capabilities = allCapabilities.where((capability) {
+          if (capability.isWork &&
+              capability.metadata['is_role_active'] == false) {
+            return false;
+          }
+          final categorySlug = capability.categorySlug;
+          if (categorySlug == null) return true;
+          final selectedIdentity = categoryTypes[categorySlug];
+          if (selectedIdentity == null) return true;
+          final identity = _accountProviderIdentity(capability, categoryTypes);
+          return identity == null || identity == selectedIdentity;
+        }).toList();
         final isLoading =
             state is CapabilitiesLoading || state is CapabilitiesInitial;
+
+        int cardCount(Iterable<ProviderCapability> items) {
+          final grouped = <String>{};
+          var ungrouped = 0;
+          for (final capability in items) {
+            final identity =
+                _accountProviderIdentity(capability, categoryTypes);
+            if (identity == null) {
+              ungrouped++;
+            } else {
+              grouped.add('${capability.categorySlug}|${identity.name}');
+            }
+          }
+          return grouped.length + ungrouped;
+        }
+
+        final servicesCount = cardCount(capabilities.where((c) => !c.isWork));
+        final jobsCount = cardCount(capabilities.where((c) => c.isWork));
+        final countSummary = [
+          if (servicesCount > 0) l10n.providerSummaryServices(servicesCount),
+          if (jobsCount > 0) l10n.providerSummaryJobs(jobsCount),
+        ].join(' · ');
 
         return Card(
           margin: EdgeInsets.zero,
@@ -968,7 +1017,7 @@ class _YourServicesCard extends StatelessWidget {
                           Text(l10n.providerServicesSubtitle,
                               style: TextStyle(fontSize: 12, color: text2)),
                         ] else ...[
-                          Text(l10n.servicesCount(capabilities.length),
+                          Text(countSummary,
                               style: TextStyle(fontSize: 12, color: text2)),
                           const SizedBox(height: 2),
                           Text(
