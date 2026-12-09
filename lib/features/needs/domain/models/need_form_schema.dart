@@ -1256,6 +1256,27 @@ class NeedFormSchema {
         specification:
             'I need 20 tables, 200 chairs, a portable stage, and a PA system. Please set everything up before the event and collect it afterward.',
       ),
+      NeedFormPreset(
+        label: 'Tent hire',
+        providerCapabilitySlug: 'tent_hire',
+        title: 'I need tents for [event type]',
+        specification:
+            'I need weatherproof tents with seating space for about 100 guests. Please include setup before the event and collection afterward.',
+      ),
+      NeedFormPreset(
+        label: 'Lighting hire',
+        providerCapabilitySlug: 'lighting_hire',
+        title: 'I need lighting for [event type]',
+        specification:
+            'I need safe, reliable lighting for the stage and guest area, installed before the event and tested by a technician.',
+      ),
+      NeedFormPreset(
+        label: 'Event transport',
+        providerCapabilitySlug: 'event_transport',
+        title: 'I need transport for [event type]',
+        specification:
+            'I need reliable transport for guests between [pickup area] and [venue] on [date]. Please share vehicle capacity, schedule, and pricing.',
+      ),
     ],
     'music_video': [
       NeedFormPreset(
