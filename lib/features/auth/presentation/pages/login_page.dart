@@ -2,9 +2,10 @@
 //
 // Dedicated Login Page — matching the theme background of the registration mockup.
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -14,8 +15,8 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/services/language_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../bloc/auth_bloc.dart';
 import '../../data/auth_repository.dart';
+import '../bloc/auth_bloc.dart';
 import '../widgets/language_selector_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────

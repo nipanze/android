@@ -1,5 +1,6 @@
 // lib/features/auth/data/auth_repository.dart
 import 'dart:async';
+import '../../../../core/constants/country_constants.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
@@ -9,7 +10,6 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../referrals/data/referral_repository.dart';
 import '../domain/models/nipanze_user.dart';
-import '../../../../core/constants/country_constants.dart';
 
 @lazySingleton
 class AuthRepository {
@@ -28,9 +28,7 @@ class AuthRepository {
             (row as Map<String, dynamic>)['code']?.toString().toUpperCase())
         .whereType<String>()
         .toSet();
-    final active = EastAfricaCountries.all
-        .where((country) => activeCodes.contains(country.code))
-        .toList(growable: false);
+    final active = _countryInfos(activeCodes);
     return active.isEmpty ? [EastAfricaCountries.defaultCountry] : active;
   }
 
@@ -41,11 +39,14 @@ class AuthRepository {
           .map((row) => row['code']?.toString().toUpperCase())
           .whereType<String>()
           .toSet();
-      return EastAfricaCountries.all
-          .where((country) => activeCodes.contains(country.code))
-          .toList(growable: false);
+      return _countryInfos(activeCodes);
     });
   }
+
+  List<CountryInfo> _countryInfos(Set<String> codes) => codes
+      .map(EastAfricaCountries.findByCode)
+      .where((country) => codes.contains(country.code))
+      .toList(growable: false);
 
   Stream<bool> watchCountryAvailability(String countryCode) {
     return _client.from('countries').stream(primaryKey: ['code']).map((rows) =>
