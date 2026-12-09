@@ -81,6 +81,7 @@ class _RegisterPageState extends State<RegisterPage>
   // ── phone step controllers ────────────────────────────────────────────────
   CountryInfo _selectedCountry = EastAfricaCountries.defaultCountry;
   List<CountryInfo> _activeCountries = [EastAfricaCountries.defaultCountry];
+  StreamSubscription<List<CountryInfo>>? _countrySubscription;
   final _phoneController = TextEditingController();
 
   // ── OTP step ─────────────────────────────────────────────────────────────
@@ -130,6 +131,11 @@ class _RegisterPageState extends State<RegisterPage>
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _referralCubit = getIt<ReferralCubit>();
     _loadActiveCountries();
+    _countrySubscription =
+        getIt<AuthRepository>().watchActiveCountries().listen(
+              _applyActiveCountries,
+              onError: (Object error) {},
+            );
     _referralCodeController.addListener(_scheduleReferralValidation);
     unawaited(_loadReferralCode());
   }
@@ -150,8 +156,19 @@ class _RegisterPageState extends State<RegisterPage>
     }
   }
 
+  void _applyActiveCountries(List<CountryInfo> countries) {
+    if (!mounted || countries.isEmpty) return;
+    setState(() {
+      _activeCountries = countries;
+      if (!countries.any((country) => country.code == _selectedCountry.code)) {
+        _selectedCountry = countries.first;
+      }
+    });
+  }
+
   @override
   void dispose() {
+    _countrySubscription?.cancel();
     _phoneController.dispose();
     for (final c in _otpControllers) {
       c.dispose();

@@ -4,6 +4,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
@@ -31,6 +32,7 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordCtrl = TextEditingController(text: 'Test1234!');
   bool _obscurePassword = true;
   List<CountryInfo> _activeCountries = [EastAfricaCountries.defaultCountry];
+  StreamSubscription<List<CountryInfo>>? _countrySubscription;
 
   bool _rememberMe = false;
   final _formKey = GlobalKey<FormState>();
@@ -45,6 +47,21 @@ class _LoginPageState extends State<LoginPage> {
       c.addListener(() => setState(() {}));
     }
     _loadActiveCountries();
+    _countrySubscription =
+        getIt<AuthRepository>().watchActiveCountries().listen(
+              _applyActiveCountries,
+              onError: (Object error) {},
+            );
+  }
+
+  void _applyActiveCountries(List<CountryInfo> countries) {
+    if (!mounted || countries.isEmpty) return;
+    setState(() {
+      _activeCountries = countries;
+      if (!countries.any((country) => country.code == _country.code)) {
+        _country = countries.first;
+      }
+    });
   }
 
   Future<void> _loadActiveCountries() async {
@@ -65,6 +82,7 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    _countrySubscription?.cancel();
     _phoneCtrl.dispose();
     _passwordCtrl.dispose();
     super.dispose();

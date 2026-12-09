@@ -34,6 +34,19 @@ class AuthRepository {
     return active.isEmpty ? [EastAfricaCountries.defaultCountry] : active;
   }
 
+  Stream<List<CountryInfo>> watchActiveCountries() {
+    return _client.from('countries').stream(primaryKey: ['code']).map((rows) {
+      final activeCodes = rows
+          .where((row) => row['is_active'] == true)
+          .map((row) => row['code']?.toString().toUpperCase())
+          .whereType<String>()
+          .toSet();
+      return EastAfricaCountries.all
+          .where((country) => activeCodes.contains(country.code))
+          .toList(growable: false);
+    });
+  }
+
   Stream<bool> watchCountryAvailability(String countryCode) {
     return _client.from('countries').stream(primaryKey: ['code']).map((rows) =>
         rows.any((row) =>
