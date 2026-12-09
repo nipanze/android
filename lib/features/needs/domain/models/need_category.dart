@@ -341,12 +341,14 @@ class NeedCategory {
     ),
     NeedCategory(
       slug: 'financial_services',
-      name: 'Finance & Investments',
+      name: 'Loans and Financing',
       icon: '💰',
       description:
-          'Loans, forex, savings groups, SACCOs and investment opportunities.',
+          'Personal, business, asset, agricultural, property, education, and lifestyle loans and financing.',
       sortOrder: 18,
       isActive: true,
+      providerVerificationRequired: true,
+      verificationTier: 'C',
     ),
     NeedCategory(
       slug: 'property_real_estate',
@@ -376,11 +378,14 @@ class NeedCategory {
     ),
     NeedCategory(
       slug: 'forex_money_services',
-      name: 'Forex & Money Services',
+      name: 'Forex and Money Services',
       icon: '💱',
-      description: 'Currency exchange, forex services and money transfer.',
+      description:
+          'Peer-to-peer currency exchange, forex services, and money transfer.',
       sortOrder: 22,
       isActive: true,
+      providerVerificationRequired: false,
+      verificationTier: 'C',
     ),
     NeedCategory(
       slug: 'savings_cooperatives',

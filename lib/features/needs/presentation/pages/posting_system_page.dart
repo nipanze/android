@@ -284,8 +284,10 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     _PostingPrompt(
         'Visa', 'Verified only', '🛂', 'Need', 'Verified providers only'),
     _PostingPrompt('Loan', 'Ask lenders', '💰', 'Loan', 'Lenders only',
+        category: 'financial_services',
         searchTerms: 'loans personal business financing borrower'),
     _PostingPrompt('Currency', 'Buy or sell', '💱', 'Forex', 'Matching people',
+        category: 'forex_money_services',
         searchTerms: 'forex currency exchange rates buy sell'),
     _PostingPrompt('Equipment', 'Hire or buy', '🚜', 'Need', 'Everyone',
         category: 'machinery_equipment'),
@@ -348,8 +350,15 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     return '${examples.join(', ')}...';
   }
 
+  bool _isPromptEnabled(_PostingPrompt prompt) {
+    if (_needCategories.isEmpty || prompt.category == null) return true;
+    return _needCategories.any((category) => category.slug == prompt.category);
+  }
+
   List<_PostingPrompt> get _visiblePrompts {
-    if (_search.text.trim().isEmpty) return _popularPrompts;
+    if (_search.text.trim().isEmpty) {
+      return _popularPrompts.where(_isPromptEnabled).toList();
+    }
 
     final results = _matchingPrompts;
     if (_showAllSearchResults || results.length <= 10) {
@@ -360,7 +369,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
 
   List<_PostingPrompt> get _matchingPrompts {
     final query = _search.text.trim().toLowerCase();
-    if (query.isEmpty) return _prompts;
+    if (query.isEmpty) return _prompts.where(_isPromptEnabled).toList();
 
     final presetPrompts = <_PostingPrompt>[];
     final seenPresets = <String>{};
@@ -388,6 +397,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       ..._prompts,
       ...presetPrompts,
     ].where((prompt) {
+      if (!_isPromptEnabled(prompt)) return false;
       return '${prompt.title} ${prompt.subtitle} ${prompt.searchTerms ?? ''}'
           .toLowerCase()
           .contains(query);
@@ -535,11 +545,18 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       return;
     }
     if (prompt.title != 'Driving permit') {
-      if (prompt.title == 'Loan') context.go(AppRoutes.listingCreate);
-      if (prompt.type == 'Forex') context.go(AppRoutes.forexCreate);
+      if (prompt.title == 'Loan') {
+        context.go(AppRoutes.listingCreate);
+        return;
+      }
+      if (prompt.type == 'Forex') {
+        context.go(AppRoutes.forexCreate);
+        return;
+      }
       if (prompt.title == 'Visa') {
         context
             .go('${AppRoutes.needsCreateFull}?category=travel_international');
+        return;
       }
       if (prompt.category != null) {
         context.go('${AppRoutes.needsCreateFull}?category=${prompt.category}');

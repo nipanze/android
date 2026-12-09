@@ -52,7 +52,8 @@ const _providerStyleNeedCategoryLabels = <String, String>{
   'domestic_household': 'Domestic & Household',
   'health_medical': 'Health & Medical',
   'business_investment': 'Business & Investment',
-  'financial_services': 'Finance & Investments',
+  'financial_services': 'Loans and Financing',
+  'forex_money_services': 'Forex and Money Services',
   'property_real_estate': 'Property & Real Estate',
   'traditional_cultural': 'Traditional & Cultural Services',
 };

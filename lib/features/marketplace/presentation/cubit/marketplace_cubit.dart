@@ -422,11 +422,13 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     }
     if (item.forex != null) {
       if (_providerCategorySlugs.contains('financial_services') ||
+          _providerCategorySlugs.contains('forex_money_services') ||
           _providerCategorySlugs.contains('forex') ||
           _providerCategorySlugs.contains('currency_exchange')) {
         return 'You exchange currency';
       }
-      if (_forYouInterestSlugs.contains('forex') ||
+      if (_forYouInterestSlugs.contains('forex_money_services') ||
+          _forYouInterestSlugs.contains('forex') ||
           _forYouInterestSlugs.contains('financial_services')) {
         return 'Based on interests';
       }
@@ -436,10 +438,12 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
       if (_providerCategorySlugs.contains('financial_services')) {
         return 'You lend';
       }
-      if (_forYouInterestSlugs.contains('forex')) {
+      if (_forYouInterestSlugs.contains('forex_money_services') ||
+          _forYouInterestSlugs.contains('forex')) {
         return 'Based on interests';
       }
-      if (_providerCategorySlugs.contains('forex') ||
+      if (_providerCategorySlugs.contains('forex_money_services') ||
+          _providerCategorySlugs.contains('forex') ||
           _providerCategorySlugs.contains('currency_exchange')) {
         return 'You exchange currency';
       }
@@ -460,7 +464,10 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
   String _providerLabelFor(String slug) {
     return switch (slug) {
       'financial_services' => 'You lend',
-      'forex' || 'currency_exchange' => 'You exchange currency',
+      'forex_money_services' ||
+      'forex' ||
+      'currency_exchange' =>
+        'You exchange currency',
       'professional_services' => 'You provide business services',
       'transport_logistics' => 'You provide transport services',
       'technology_digital' => 'You provide technology services',
@@ -492,12 +499,19 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
 
   String? forYouProviderIdentityType(MarketplaceItem item) {
     final categorySlug = item.needs?.categorySlug ??
-        (item.loan != null || item.forex != null ? 'financial_services' : null);
+        (item.loan != null
+            ? 'financial_services'
+            : item.forex != null
+                ? 'forex_money_services'
+                : null);
     if (categorySlug == null) return null;
     if (_providerCategoryFilter == categorySlug) {
       return _providerCategoryFilterIdentityType;
     }
-    return _providerCategoryIdentityTypes[categorySlug];
+    return _providerCategoryIdentityTypes[categorySlug] ??
+        (item.forex != null
+            ? _providerCategoryIdentityTypes['financial_services']
+            : null);
   }
 
   // ── Private helpers ───────────────────────────────────────────────────────
@@ -511,7 +525,12 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     if (categoryFilter != null) {
       interestFiltered = interestFiltered.where((listing) {
         if (categoryFilter == 'financial_services') {
-          return listing.loan != null || listing.forex != null;
+          return listing.loan != null ||
+              listing.needs?.categorySlug == 'financial_services';
+        }
+        if (categoryFilter == 'forex_money_services') {
+          return listing.forex != null ||
+              listing.needs?.categorySlug == 'forex_money_services';
         }
         return listing.needs?.categorySlug == categoryFilter;
       }).toList();
@@ -553,17 +572,22 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     final categorySlug = item.loan != null
         ? 'financial_services'
         : item.forex != null
-            ? 'forex'
+            ? 'forex_money_services'
             : item.needs!.categorySlug;
-    if (_mutedForYouSlugs.contains(categorySlug)) return false;
+    if (_mutedForYouSlugs.contains(categorySlug) ||
+        (item.forex != null && _mutedForYouSlugs.contains('forex'))) {
+      return false;
+    }
     if (item.loan != null) {
       return _iLend ||
           _providerCategorySlugs.contains('financial_services') ||
           _forYouInterestSlugs.contains('financial_services');
     }
     if (item.forex != null) {
-      return _forYouInterestSlugs.contains('forex') ||
+      return _forYouInterestSlugs.contains('forex_money_services') ||
+          _forYouInterestSlugs.contains('forex') ||
           _forYouInterestSlugs.contains('financial_services') ||
+          _providerCategorySlugs.contains('forex_money_services') ||
           _providerCategorySlugs.contains('financial_services');
     }
     final slug = item.needs!.categorySlug;

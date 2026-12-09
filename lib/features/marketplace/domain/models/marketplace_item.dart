@@ -28,6 +28,7 @@ class NeedsListing {
     this.trustReviewCount = 0,
     this.trustCompletedDealsCount = 0,
     this.trustIsRepeatParticipant = false,
+    this.requestType = 'general',
   });
 
   factory NeedsListing.fromMap(Map<String, dynamic> map) {
@@ -77,6 +78,7 @@ class NeedsListing {
           (map['trust_completed_deals_count'] as num?)?.toInt() ?? 0,
       trustIsRepeatParticipant:
           map['trust_is_repeat_participant'] as bool? ?? false,
+      requestType: map['request_type'] as String? ?? 'general',
     );
   }
 
@@ -103,6 +105,7 @@ class NeedsListing {
   final int trustReviewCount;
   final int trustCompletedDealsCount;
   final bool trustIsRepeatParticipant;
+  final String requestType;
 }
 
 class MarketplaceItem {

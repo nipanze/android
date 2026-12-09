@@ -331,6 +331,13 @@ AppException _parsePostgrestError(String code, String message) {
       'Retired employment status is not enabled on the server yet. Apply the borrower status database patch, then try again.',
     );
   }
+  if (code == 'P0001') {
+    final lower = message.toLowerCase();
+    if (lower.contains('is currently disabled in') ||
+        lower.contains('is not available on your current plan')) {
+      return ValidationException(message);
+    }
+  }
   if (code == '23514' &&
       message.toLowerCase().contains('not available for offers in market')) {
     return const ValidationException(

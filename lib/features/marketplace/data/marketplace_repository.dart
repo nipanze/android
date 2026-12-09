@@ -105,7 +105,9 @@ class MarketplaceRepository {
           final data = await (query as PostgrestFilterBuilder)
               .order('listed_at', ascending: false);
           items.addAll((data as List)
-              .map((e) => MarketplaceItem.needs(NeedsListing.fromMap(e))));
+              .map((e) => NeedsListing.fromMap(e as Map<String, dynamic>))
+              .where((need) => need.requestType == 'general')
+              .map(MarketplaceItem.needs));
         } catch (_) {
           // Older deployments may not have the Needs view yet.
         }

@@ -517,6 +517,7 @@ class NeedsRepository {
             .limit(limit);
         final listings = (fallbackRows as List)
             .map((e) => NeedsListing.fromMap(e as Map<String, dynamic>))
+            .where((need) => need.requestType == 'general')
             .toList();
         if (listings.isNotEmpty) {
           _sessionForYouNeeds[country] = listings;
