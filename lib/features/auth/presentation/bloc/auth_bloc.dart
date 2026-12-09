@@ -34,6 +34,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   final AuthRepository _authRepository;
   late final StreamSubscription<NipanzeUser?> _subscription;
+  StreamSubscription<bool>? _countryAvailabilitySubscription;
 
   Future<void> _onStarted(AuthStarted event, Emitter<AuthState> emit) async {
     final user = _authRepository.currentUser;
@@ -118,11 +119,21 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   void _onUserChanged(AuthUserChanged event, Emitter<AuthState> emit) {
     final user = event.user;
+    _countryAvailabilitySubscription?.cancel();
+    _countryAvailabilitySubscription = null;
     if (user != null) {
       emit(AuthAuthenticated(
         user: user,
         needsEmailVerification: !_authRepository.isEmailVerified,
       ));
+      _countryAvailabilitySubscription =
+          _authRepository.watchCountryAvailability(user.country).listen(
+        (isAvailable) {
+          if (!isAvailable) add(const AuthSignOutRequested());
+        },
+        onError: (Object error) =>
+            debugPrint('Country availability stream failed: $error'),
+      );
     } else {
       emit(const AuthUnauthenticated());
     }
@@ -322,6 +333,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   @override
   Future<void> close() {
     _subscription.cancel();
+    _countryAvailabilitySubscription?.cancel();
     return super.close();
   }
 }

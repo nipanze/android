@@ -34,6 +34,14 @@ class AuthRepository {
     return active.isEmpty ? [EastAfricaCountries.defaultCountry] : active;
   }
 
+  Stream<bool> watchCountryAvailability(String countryCode) {
+    return _client.from('countries').stream(primaryKey: ['code']).map((rows) =>
+        rows.any((row) =>
+            row['code']?.toString().toUpperCase() ==
+                countryCode.toUpperCase() &&
+            row['is_active'] == true));
+  }
+
   Stream<NipanzeUser?> get authStateChanges {
     return _client.auth.onAuthStateChange.asyncMap((event) async {
       final session = event.session;
