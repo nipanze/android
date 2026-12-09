@@ -57,11 +57,6 @@ class MarketplaceRepository {
   }) async {
     final cacheKey =
         _cacheKey(district: district, module: module, country: country);
-    final cached = _sessionCache[cacheKey];
-    if (cached != null && cached.isNotEmpty) {
-      return List<MarketplaceItem>.from(cached);
-    }
-
     try {
       final items = <MarketplaceItem>[];
 
@@ -117,6 +112,8 @@ class MarketplaceRepository {
       OfflineService().reportRequestSuccess();
       if (items.isNotEmpty) {
         _sessionCache[cacheKey] = items;
+      } else {
+        _sessionCache.remove(cacheKey);
       }
       return items;
     } catch (e) {

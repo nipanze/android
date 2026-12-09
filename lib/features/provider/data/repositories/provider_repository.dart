@@ -613,6 +613,7 @@ class ProviderRepository implements IProviderRepository {
     try {
       final uid = _uid;
       if (uid == null) return const [];
+      final visibleCategorySlugs = await _getVisibleProviderCategorySlugs(uid);
       if (await capabilityProfilesEnabled()) {
         try {
           final data = await _client
@@ -622,6 +623,7 @@ class ProviderRepository implements IProviderRepository {
               .order('created_at');
           final capabilities = (data as List)
               .map((e) => ProviderCapability.fromMap(e as Map<String, dynamic>))
+              .where((cap) => visibleCategorySlugs.contains(cap.categorySlug))
               .toList();
           final identityRows = await _client
               .from(TableNames.providerCapabilities)
@@ -730,19 +732,23 @@ class ProviderRepository implements IProviderRepository {
         }
       }
 
-      final capabilities = (data as List).map((e) {
-        final nc = e['need_capabilities'] as Map<String, dynamic>?;
-        final cat =
-            nc != null ? nc['need_categories'] as Map<String, dynamic>? : null;
-        return ProviderCapability.fromMap({
-          ...e,
-          'capability_name': nc?['name'],
-          'category_slug': nc?['category_slug'],
-          'verification_policy': nc?['verification_policy'],
-          'category_name': cat?['name'],
-          'category_icon': cat?['icon'],
-        });
-      }).toList();
+      final capabilities = (data as List)
+          .map((e) {
+            final nc = e['need_capabilities'] as Map<String, dynamic>?;
+            final cat = nc != null
+                ? nc['need_categories'] as Map<String, dynamic>?
+                : null;
+            return ProviderCapability.fromMap({
+              ...e,
+              'capability_name': nc?['name'],
+              'category_slug': nc?['category_slug'],
+              'verification_policy': nc?['verification_policy'],
+              'category_name': cat?['name'],
+              'category_icon': cat?['icon'],
+            });
+          })
+          .where((cap) => visibleCategorySlugs.contains(cap.categorySlug))
+          .toList();
       final companyDocuments = await _client
           .from(TableNames.providerCompanyVerificationSubmissions)
           .select('category_slug, status')
@@ -801,6 +807,30 @@ class ProviderRepository implements IProviderRepository {
         return cached;
       }
       throw parseSupabaseError(e);
+    }
+  }
+
+  Future<Set<String>> _getVisibleProviderCategorySlugs(String uid) async {
+    try {
+      final profile = await _client
+          .from(TableNames.profiles)
+          .select('country')
+          .eq('id', uid)
+          .maybeSingle();
+      final country = profile?['country']?.toString().toUpperCase();
+      if (country == null || country.isEmpty) return const {};
+      final rows = await _client.rpc(
+        'get_public_need_categories',
+        params: {'p_country_code': country},
+      ) as List;
+      return rows
+          .whereType<Map>()
+          .map((row) => row['slug']?.toString())
+          .whereType<String>()
+          .toSet();
+    } catch (_) {
+      // The market catalog is authoritative; fail closed if it cannot be read.
+      return const {};
     }
   }
 

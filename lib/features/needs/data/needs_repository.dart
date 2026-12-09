@@ -112,9 +112,9 @@ class NeedsRepository {
           .toList();
       return NeedCategory.sortForDisplay(_dedupeBySlug(loaded));
     } catch (_) {
-      return NeedCategory.sortForDisplay(
-        _dedupeBySlug(NeedCategory.defaultCategories),
-      );
+      // Availability is market controlled. If the backend cannot confirm the
+      // active catalog, do not reintroduce disabled categories from defaults.
+      return const [];
     }
   }
 
@@ -137,6 +137,9 @@ class NeedsRepository {
     final normalized = query.trim().toLowerCase();
     if (normalized.isEmpty) return const [];
     try {
+      final enabledCategorySlugs =
+          (await getCategories()).map((category) => category.slug).toSet();
+      if (enabledCategorySlugs.isEmpty) return const [];
       final rows = await _client.from('v_catalog_search').select();
       final matchingResults = (rows as List).whereType<Map>().map((row) {
         final item = row.cast<String, dynamic>();
@@ -157,6 +160,14 @@ class NeedsRepository {
         }
         return item;
       }).where((row) {
+        final resultType = row['result_type']?.toString();
+        final categorySlug = resultType == 'category'
+            ? row['slug']?.toString()
+            : row['category_slug']?.toString();
+        if (categorySlug == null ||
+            !enabledCategorySlugs.contains(categorySlug)) {
+          return false;
+        }
         final haystack = [
           row['label']?.toString() ?? '',
           row['localized_label']?.toString() ?? '',
@@ -486,11 +497,6 @@ class NeedsRepository {
   /// loaded content instead of an empty screen.
   Future<List<NeedsListing>> getForYouNeeds(
       {String country = 'UG', int limit = 10}) async {
-    final cached = _sessionForYouNeeds[country];
-    if (cached != null && cached.isNotEmpty) {
-      return List<NeedsListing>.from(cached);
-    }
-
     try {
       final data = await _client.rpc(
         RpcNames.getForYouNeeds,
@@ -499,7 +505,11 @@ class NeedsRepository {
       final listings = (data as List)
           .map((e) => NeedsListing.fromMap(e as Map<String, dynamic>))
           .toList();
-      _sessionForYouNeeds[country] = listings;
+      if (listings.isEmpty) {
+        _sessionForYouNeeds.remove(country);
+      } else {
+        _sessionForYouNeeds[country] = listings;
+      }
       OfflineService().reportRequestSuccess();
       return listings;
     } catch (error) {

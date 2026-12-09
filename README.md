@@ -422,6 +422,18 @@ Provider Services is the single place where a user declares what they provide ac
 - **Edit Profile Cleanup**: Income type, employer name, and monthly income are collected contextually in loan requests rather than general profile editing. Bank and professional agent blocks are moved into Provider Services capability metadata.
 - **Database Patch**: Consolidated into `sql/patch.sql` and `sql/merged.sql`.
 
+### Per-market category availability
+
+Category availability is controlled by `need_category_country_settings` through
+the admin market-category control. A disabled category is removed from that
+country's category picker, provider-service list, public Needs/loan/Forex feeds,
+and Activity views; the posting and offer guards reject new activity for it.
+Apply `sql/patch_category_market_control.sql` and
+`sql/patch_per_country_loan_forex_controls.sql` first, then
+`sql/patch_category_market_activity_visibility.sql` to existing databases.
+The app refreshes market feeds before showing session-cached results so a
+successful backend toggle takes effect on the next feed load.
+
 ## 4.2 Loan-only borrower information
 
 - The Needs picker contains only active non-financial categories. Finance provider categories are filtered from Needs and rejected by the server; finance requests cannot be created as Needs.

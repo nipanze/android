@@ -337,7 +337,8 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
           final categorySlug = entry.key == 'photo_video_music_talent'
               ? 'photo_video_talent'
               : entry.key;
-          return !popularCategories.contains(categorySlug);
+          return !popularCategories.contains(categorySlug) &&
+              _needCategories.any((category) => category.slug == categorySlug);
         })
         .expand((entry) => entry.value.map((preset) => preset.label))
         .toList();
@@ -351,7 +352,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   }
 
   bool _isPromptEnabled(_PostingPrompt prompt) {
-    if (_needCategories.isEmpty || prompt.category == null) return true;
+    if (prompt.category == null) return true;
     return _needCategories.any((category) => category.slug == prompt.category);
   }
 
@@ -410,7 +411,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       if (!mounted) return;
       setState(() => _needCategories = categories);
     } catch (_) {
-      // Search remains usable with its local category fallbacks.
+      // Keep the picker closed when market availability cannot be confirmed.
     }
   }
 
