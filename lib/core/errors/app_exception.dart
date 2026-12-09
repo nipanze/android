@@ -405,11 +405,12 @@ AppException _parsePostgrestError(String code, String message) {
     return const PermissionException('Your account is not active.');
   }
   if (message.contains('NIPANZE_LENDER_SUBSCRIPTION_REQUIRED')) {
-    return const SubscriptionRequiredException('Lender');
+    return const SubscriptionRequiredException('Provider');
   }
   if (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') &&
-      message.toLowerCase().contains('lender or pro subscription')) {
-    return const SubscriptionRequiredException('Lender or Pro');
+      (message.toLowerCase().contains('lender or pro subscription') ||
+          message.toLowerCase().contains('provider or pro subscription'))) {
+    return const SubscriptionRequiredException('Provider or Pro');
   }
   if (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') ||
       message.contains('NIPANZE_PROVIDER_SUBSCRIPTION_REQUIRED')) {

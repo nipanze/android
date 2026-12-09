@@ -2,6 +2,7 @@
 import 'package:equatable/equatable.dart';
 
 /// Mirrors subscription_plan_enum in schema.sql (free | lender | pro).
+/// The legacy `lender` database value is displayed publicly as Provider.
 /// 'watchlist' and 'borrower' no longer exist in the v4.1 DB schema.
 enum SubscriptionPlan { free, lender, pro }
 

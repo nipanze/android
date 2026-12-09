@@ -718,14 +718,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nipanze est une plateforme de mise en relation non-dépositaire. Nous ne détenons, déplaçons ni réglons pas les fonds. Toutes les transactions se font directement entre participants.';
 
   @override
-  String get lenderRequired => 'Niveau Prêteur requis';
+  String get lenderRequired => 'L’abonnement Provider est requis';
 
   @override
   String get lenderRequiredSubtitle =>
-      'Faire des offres fait partie du plan Prêteur (également inclus dans Pro). Passez au niveau supérieur pour débloquer le placement d\'offres.';
+      'La publication d’offres est incluse dans l’abonnement Provider (également inclus dans Pro). Passez à l’offre supérieure pour publier des offres.';
 
   @override
-  String get lenderTier => 'Niveau Prêteur';
+  String get lenderTier => 'Offre Provider';
 
   @override
   String get lenderTierDesc =>
@@ -743,7 +743,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Voir les détails des offres auxquelles vous participez';
 
   @override
-  String get chooseLender => 'Choisir Prêteur';
+  String get chooseLender => 'Choisir Provider';
 
   @override
   String get notNow => 'Pas maintenant';
@@ -767,7 +767,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Accès complet au marché, filtres avancés et positionnement prioritaire des demandes.';
 
   @override
-  String get everythingInLender => 'Tout ce qui est dans Prêteur';
+  String get everythingInLender => 'Tout ce qui est inclus dans Provider';
 
   @override
   String get proFeature1 =>
@@ -862,7 +862,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'Votre déblocage de bienvenue a été utilisé. Passez à Prêteur ou Pro pour des déblocages gratuits illimités.';
+      'Votre déblocage de bienvenue a été utilisé. Passez à Provider ou Pro pour des déblocages gratuits illimités.';
 
   @override
   String get whatHappensNext => 'Que se passe-t-il ensuite';

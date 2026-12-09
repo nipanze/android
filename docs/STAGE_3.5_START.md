@@ -112,7 +112,7 @@ All credentials are ready. No setup needed.
 | Email | Role | Subscription | Use For |
 |---|---|---|---|
 | david.mukasa@gmail.com | Borrower | Free | Testing requests |
-| invest@pearlcapital.ug | Lender | Pro | Making offers |
+| invest@pearlcapital.ug | Provider | Pro | Making offers |
 | james.okello@outlook.com | Both | Pro | Both flows |
 | admin1@nipanze.ug | Admin | Free | Admin features |
 

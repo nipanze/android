@@ -68,7 +68,7 @@ class _DealUnlockPageState extends State<DealUnlockPage> {
     }
   }
 
-  /// Returns true if this user unlocks for free (lender/pro subscription).
+  /// Returns true if this user unlocks for free (Provider/Pro subscription).
   bool _isPaidUser(SubscriptionPlan plan) =>
       plan == SubscriptionPlan.lender || plan == SubscriptionPlan.pro;
 

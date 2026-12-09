@@ -11,7 +11,7 @@ import '../../../../l10n/app_localizations.dart';
 
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
-/// Show the Lender plan required bottom sheet matching the Nipanze paywall design.
+/// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
 Future<void> showLenderRequiredSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
@@ -122,7 +122,7 @@ class _LenderRequiredSheet extends StatelessWidget {
 
               const SizedBox(height: 20),
 
-              // ── Lender Plan Card ───────────────────────────────────────────
+              // ── Provider Plan Card ─────────────────────────────────────────
               Container(
                 decoration: BoxDecoration(
                   color: cardBg,

@@ -103,7 +103,7 @@ Example:
 **7. Business Model**
 Revenue is generated through:
 
-* Lender subscriptions (to place bids)
+* Provider subscriptions (stored internally as `lender`) to place offers
 * Optional pay-per-bid model
 * Premium visibility for lenders
 

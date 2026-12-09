@@ -716,14 +716,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'Nipanze منصة وساطة غير حارسة. لا نحتجز أو ننقل أو نسوي الأموال. تتم جميع المعاملات مباشرة بين المشاركين.';
 
   @override
-  String get lenderRequired => 'مستوى المقرض مطلوب';
+  String get lenderRequired => 'خطة Provider مطلوبة';
 
   @override
   String get lenderRequiredSubtitle =>
-      'تقديم العروض هو جزء من خطة المقرض (مضمنة أيضًا في Pro). قم بالترقية لفتح إمكانية تقديم العروض على أي إعلان.';
+      'تقديم العروض جزء من خطة Provider (ومتاحة أيضًا في Pro). قم بالترقية لإرسال عروضك.';
 
   @override
-  String get lenderTier => 'مستوى المقرض';
+  String get lenderTier => 'خطة Provider';
 
   @override
   String get lenderTierDesc =>
@@ -740,7 +740,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lenderFeature2 => 'عرض تفاصيل العرض حيث تشارك';
 
   @override
-  String get chooseLender => 'اختيار المقرض';
+  String get chooseLender => 'اختر Provider';
 
   @override
   String get notNow => 'ليس الآن';
@@ -764,7 +764,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'وصول كامل إلى السوق، تصفية متقدمة وتمركز أولوية للطلبات.';
 
   @override
-  String get everythingInLender => 'كل شيء في خطة المقرض';
+  String get everythingInLender => 'كل مزايا Provider';
 
   @override
   String get proFeature1 => 'اقتراح الفوائد وغرامات التأخير وشروط السداد';
@@ -857,7 +857,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'تم استخدام فتح الترحيب الخاص بك. قم بالترقية إلى المقرض أو Pro للحصول على فتح مجاني غير محدود.';
+      'تم استخدام فتح الترحيب الخاص بك. قم بالترقية إلى Provider أو Pro للحصول على فتح مجاني غير محدود.';
 
   @override
   String get whatHappensNext => 'ماذا يحدث بعد ذلك';

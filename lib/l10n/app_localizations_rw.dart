@@ -717,14 +717,14 @@ class AppLocalizationsRw extends AppLocalizations {
       'Nipanze ni urubuga rwo guhuza abantu. Ntitubika, ntitwimura, cyangwa ntitukemura amafaranga. Ibikorwa byose biba hagati y\'abakoresha ku giti cyabo.';
 
   @override
-  String get lenderRequired => 'Ukeneye konti y\'Umuguriza';
+  String get lenderRequired => 'Ukeneye gahunda ya Provider';
 
   @override
   String get lenderRequiredSubtitle =>
-      'Gutanga ibyifuzo ni igice cy\'ipulani y\'Umuguriza (iboneka no mu Pro). Kuzamura konti ngo ufungure gutanga ibyifuzo.';
+      'Gutanga ibyifuzo biri muri gahunda ya Provider (iboneka no muri Pro). Zamura konti kugira ngo utange ibyifuzo.';
 
   @override
-  String get lenderTier => 'Kirenga cy\'Umuguriza';
+  String get lenderTier => 'Gahunda ya Provider';
 
   @override
   String get lenderTierDesc =>
@@ -741,7 +741,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get lenderFeature2 => 'Reba amakuru arambuye y\'ibyifuzo wajemo';
 
   @override
-  String get chooseLender => 'Hitamo Umuguriza';
+  String get chooseLender => 'Hitamo Provider';
 
   @override
   String get notNow => 'Oya ntabwo ari ubu';
@@ -765,7 +765,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'Kugera ku isoko ryose, uyunguruzo bwa kumenya neza n\'umwanya wa mbere.';
 
   @override
-  String get everythingInLender => 'Ibyose biri mu Muguriza';
+  String get everythingInLender => 'Ibyose biri muri Provider';
 
   @override
   String get proFeature1 =>
@@ -860,7 +860,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'Fursa yawe yo gufungura kubuntu yakoreshejwe. Kuzamura kuri Umuguriza cyangwa Pro ubonereho gufungura bitagira umupaka.';
+      'Fursa yawe yo gufungura kubuntu yakoreshejwe. Zamura kuri Provider cyangwa Pro kugira ngo ufungure nta mipaka.';
 
   @override
   String get whatHappensNext => 'Ikurikira n\'iki';

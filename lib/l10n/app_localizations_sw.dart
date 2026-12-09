@@ -717,14 +717,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Nipanze ni jukwaa la kuoanisha tu. Hatushikili, hatuhamishe, wala hatutatuliwe fedha. Miamala yote hutokea moja kwa moja kati ya washiriki.';
 
   @override
-  String get lenderRequired => 'Kiwango cha Mkopeshi kinahitajika';
+  String get lenderRequired => 'Mpango wa Provider unahitajika';
 
   @override
   String get lenderRequiredSubtitle =>
-      'Kutoa maombi ni sehemu ya mpango wa Mkopeshi (pamoja na Pro). Boresha ili kufungua uwekaji wa dau kwenye orodha yoyote.';
+      'Kutoa ofa ni sehemu ya mpango wa Provider (pia unapatikana kwenye Pro). Boresha ili uweze kutoa ofa.';
 
   @override
-  String get lenderTier => 'Kiwango cha Mkopeshi';
+  String get lenderTier => 'Mpango wa Provider';
 
   @override
   String get lenderTierDesc =>
@@ -741,7 +741,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get lenderFeature2 => 'Ona maelezo ya dau mahali unaposhiriki';
 
   @override
-  String get chooseLender => 'Chagua Mkopeshi';
+  String get chooseLender => 'Chagua Provider';
 
   @override
   String get notNow => 'Sio sasa';
@@ -765,7 +765,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Ufikiaji kamili wa soko, vichungi vya hali ya juu na nafasi ya kwanza ya maombi.';
 
   @override
-  String get everythingInLender => 'Kila kitu kwenye Mkopeshi';
+  String get everythingInLender => 'Kila kitu kwenye Provider';
 
   @override
   String get proFeature1 =>
@@ -861,7 +861,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'Fursa yako ya bure imetumika. Boresha kwenda Mkopeshi au Pro kwa fursa zisizo na kikomo za bure.';
+      'Fursa yako ya bure imetumika. Boresha kwenda Provider au Pro kwa fursa zisizo na kikomo za bure.';
 
   @override
   String get whatHappensNext => 'Nini kinafuata';

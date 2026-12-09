@@ -53,7 +53,7 @@ void main() {
       expect(_base.copyWith(accountStatus: 'suspended').canBorrow, isFalse);
     });
 
-    test('canLend requires lender or pro plan active', () {
+    test('canLend requires Provider or Pro plan active', () {
       expect(_base
           .copyWith(subscriptionPlan: 'lender', subscriptionStatus: 'active')
           .canLend, isTrue);

@@ -11,7 +11,7 @@
 //   Borrower (Both/Pro): james.okello@outlook.com
 //   Borrower (Free):     maria.nakato@gmail.com
 //   Lender (Pro):        invest@pearlcapital.ug
-//   Lender (Lender):     lending@equatorfinance.ug
+//   Lender (Provider):   lending@equatorfinance.ug
 //   KYC pending:         alice.namuli@gmail.com
 
 // ignore_for_file: unused_local_variable, directives_ordering, avoid_print

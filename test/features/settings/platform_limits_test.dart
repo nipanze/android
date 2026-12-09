@@ -76,7 +76,7 @@ void main() {
         );
       });
 
-      test('lender plan limit', () {
+      test('Provider plan limit', () {
         expect(
           limits.maxActiveRequestsFor(SubscriptionPlan.lender),
           limits.maxActiveRequestsLender,

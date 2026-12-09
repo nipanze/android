@@ -43,16 +43,28 @@ void main() {
         code: 'P0001',
       ));
       expect(result, isA<SubscriptionRequiredException>());
+      expect(result.message,
+          'A Provider subscription is required for this action.');
     });
 
-    test('maps lender bid subscription failures to Lender or Pro', () {
+    test('maps legacy lender bid subscription failures to Provider or Pro', () {
       final result = parseSupabaseError(const PostgrestException(
         message:
             'NIPANZE_SUBSCRIPTION_REQUIRED: A Lender or Pro subscription is required to make bids.',
         code: 'P0014',
       ));
       expect(result, isA<SubscriptionRequiredException>());
-      expect(result.message, contains('Lender or Pro'));
+      expect(result.message, contains('Provider or Pro'));
+    });
+
+    test('maps Provider bid subscription failures to Provider or Pro', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_SUBSCRIPTION_REQUIRED: A Provider or Pro subscription is required to make bids.',
+        code: 'P0014',
+      ));
+      expect(result, isA<SubscriptionRequiredException>());
+      expect(result.message, contains('Provider or Pro'));
     });
 
     test('maps blocked offer failures to a clear validation message', () {

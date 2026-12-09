@@ -22,7 +22,7 @@ Goal: add **Needs** as the third module beside Loans and Forex, plus intent-base
 | 6 | Error-code ranges in use: `P0001–P0050`, `P0101–P0146`. | Use `P02xx` for Needs (README already assumes `P0203`). |
 | 7 | 110 sample Needs rows use free-text categories and have `requester_id = NULL`. Many are machinery-like (pumps, mills, ovens, sewing machines) but would default to Products. | Backfill map uses keyword overrides, not just category text. |
 | 8 | Countries: README targets 7 markets (UG/KE/TZ/RW/NG/ZA/EG), but seeds, `subscription_prices`, forex seed 3 and Needs samples still use BI/SS/CD/SO. | Needs stays country-text based, so nothing breaks. Decide whether to keep the samples (see Decisions). |
-| 9 | Plan is called `lender` but will unlock offers for visa agents and truck owners. | Rename display label only; keep the enum. |
+| 9 | The legacy `lender` plan value unlocks offers for providers beyond lending. | Public display name is Provider; retain the enum for compatibility. |
 
 ---
 
@@ -30,7 +30,7 @@ Goal: add **Needs** as the third module beside Loans and Forex, plus intent-base
 
 | # | Decision | Recommendation |
 |---|---|---|
-| D1 | Plan display name for offer-makers | Keep enum `lender`; change UI label to "Offers" (or "Provider"). Zero schema cost. |
+| D1 | Plan display name for offer-makers | Provider. Keep enum `lender` as the legacy internal identifier. |
 | D2 | Locked agreement for Needs? | No for launch. Accept → reveal only. Add `need_agreements` later only if a category needs it. |
 | D3 | Contact-unlock fee | Still open globally. Build Needs unlock so the fee can be added in one place (`unlock_need_contact`). |
 | D4 | Who can unlock | Follow the July patch: **either** party in an accepted deal may unlock. |
@@ -73,7 +73,7 @@ Keep real columns for `title, specification, budget, currency, location, country
 - Review the resulting counts by category before moving on.
 
 **1e. Triggers on `needs_requests`** (mirror Loans/Forex)
-`set_country_from_profile` (BEFORE INSERT, when requester_id present), `require_active_account`, `max_concurrent_needs` (settings `max_active_needs_free/lender/pro`, default 3/8/20), `set_expiry`, `lock_country_on_update`, `updated_at`.
+`set_country_from_profile` (BEFORE INSERT, when requester_id present), `require_active_account`, `max_concurrent_needs` (settings `max_active_needs_free/lender/pro`, default 3/8/20; `lender` is the legacy key for Provider), `set_expiry`, `lock_country_on_update`, `updated_at`.
 
 **1f. Settings rows**
 `needs_free_offers_per_month=3`, `max_active_needs_*`, `needs_enabled_<slug>` per country (default `true` except Travel = `false`).

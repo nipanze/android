@@ -240,7 +240,7 @@ class MarketplaceRepository {
     return LoanOffer.fromMap(map);
   }
 
-  /// Place an offer on a listing. Requires lender/pro subscription.
+  /// Place an offer on a listing. Requires Provider/Pro subscription.
   Future<String> makeOffer({
     required String requestId,
     required int amount,

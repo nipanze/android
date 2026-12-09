@@ -258,7 +258,7 @@ void main() {
         }
       });
 
-      test('canLend is true for lender and pro plans', () {
+      test('canLend is true for Provider and Pro plans', () {
         expect(
           const NipanzeUser(id: 'x', email: '', subscriptionPlan: SubscriptionPlan.free)
               .canLend,

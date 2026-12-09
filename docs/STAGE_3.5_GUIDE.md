@@ -174,7 +174,7 @@ SELECT * FROM contact_reveals WHERE status = 'revealed' LIMIT 1;
    - Password: `Test1234!`
 
 2. **Verify subscription**:
-   - Account tab → "Lender" plan should show as active
+   - Account tab → "Provider" plan should show as active
 
 3. **Make an offer:**
    - Marketplace → Select a listing → "Make an Offer" button

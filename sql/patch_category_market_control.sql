@@ -686,7 +686,7 @@ BEGIN
   END IF;
   IF p_allowed_plans IS NOT NULL
      AND NOT (p_allowed_plans <@ ARRAY['free', 'lender', 'pro']::TEXT[]) THEN
-    RAISE EXCEPTION 'Allowed plans must contain only free, lender, and pro.';
+    RAISE EXCEPTION 'Allowed plans must contain only Free, Provider, and Pro.';
   END IF;
 
   SELECT * INTO v_before

@@ -225,7 +225,7 @@ class _ProRequiredSheet extends StatelessWidget {
 
                     // Feature Checkmark List
                     _buildFeatureItem(checkColor, textPrimary,
-                        l10n?.everythingInLender ?? 'Everything in Lender'),
+                        l10n?.everythingInLender ?? 'Everything in Provider'),
                     const SizedBox(height: 10),
                     _buildFeatureItem(
                         checkColor,

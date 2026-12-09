@@ -774,13 +774,13 @@ void main() {
       expect(e.message, 'This request could not be found.');
     });
 
-    test('lender subscription trigger maps to offer subscription message', () {
+    test('legacy lender subscription trigger maps to Provider message', () {
       final e = parseSupabaseError(const PostgrestException(
         message: 'NIPANZE_LENDER_SUBSCRIPTION_REQUIRED',
       ));
 
       expect(e, isA<SubscriptionRequiredException>());
-      expect(e.message, 'A Lender subscription is required for this action.');
+      expect(e.message, 'A Provider subscription is required for this action.');
     });
 
     test('self offer trigger maps to user-friendly validation message', () {

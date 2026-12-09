@@ -40,12 +40,13 @@ The category inventory follows Nipanze's current marketplace structure. Monetary
 
 ## Subscription plans
 
-The repository already describes Free and paid plan access, including a free monthly cap for offers. Treat the following as the proposed product shape; retain the existing internal plan enum where database compatibility requires it and resolve display names separately.
+The customer-facing subscription plans are **Free**, **Provider**, and **Pro**. The database enum value `lender` is retained as a legacy internal identifier for Provider to preserve existing subscriptions and entitlements; it is not a public plan name. Configured pricing and current entitlements are unchanged. Keep future plan concepts below clearly separate from these existing subscriptions.
 
 | Plan | Audience | Candidate inclusions | Candidate limits / notes |
 |---|---|---|---|
-| Free | Anyone trying the marketplace | Browse all enabled categories, post requests within anti-spam limits, receive and compare offers, maintain a basic profile, use trust and safety tools, save a small watchlist | Small monthly cap on provider offers (current Needs proposal: 3/month); basic active-post cap. Never paywall reports, blocks, or trust context. |
-| Provider | Individuals or small providers | Free features plus higher offer allowance, capability/service profile, portfolio, lead inbox, saved replies, performance summary, response-time tools | Candidate rename for existing “Lender” display plan; do not change enum without migration review. Country pricing and monthly/annual billing. |
+| Free | Anyone trying the marketplace | Existing Free benefits: browse, post within Free limits, receive and accept offers | Existing Free limits and configured pricing remain unchanged. |
+| Provider | Individuals and service providers | Everything in Free; post up to 8 active requests; respond to Needs with full terms; receive alerts for subscribed categories; hold up to 10 active responses; make offers with full terms; see offer details where participating | Existing `lender` enum value and subscription records retained; current Provider pricing and entitlements remain unchanged. |
+| Pro | Advanced marketplace participants | Everything in Provider; post up to 20 active requests; unlimited active responses; priority visibility and first-position responses; advanced filters, response insights, preferred loan terms and Forex rates, and advanced trust insights | Existing Pro pricing and entitlements remain unchanged. |
 | Business | Registered or multi-person providers | Provider features plus multiple service locations, team seats, shared lead inbox, business profile, exports, richer analytics, operating-hours and availability tools | Seats and locations are explicit add-ons or included allowances; no implied verification from business subscription. |
 | Enterprise / Partner | Large networks or institutional partners | Multiple branches, administrator roles, integrations/export options, consolidated analytics, support contact, configurable seat allowance | Contracted pricing and onboarding; only after support and compliance processes exist. |
 
@@ -99,7 +100,7 @@ Do not launch buyer-side success fees, percentage commissions, escrow, stored-va
 
 ## Rollout sequence
 
-1. **Define entitlements:** reconcile current Free and paid limits across Loans, Forex, and Needs; settle the public name for the existing `lender` plan.
+1. **Define entitlements:** reconcile current Free and paid limits across Loans, Forex, and Needs; public name for the legacy `lender` plan is Provider.
 2. **Make billing transparent:** finalize market currencies, price configuration, renewal, cancellation, failed-payment, refund, and tax behavior.
 3. **Launch one provider plan:** offer higher, clearly bounded offer capacity plus provider productivity tools; measure conversion, retention, support load, and spam.
 4. **Test optional promotion:** run a small labeled placement pilot with frequency caps and relevance constraints.
@@ -108,7 +109,6 @@ Do not launch buyer-side success fees, percentage commissions, escrow, stored-va
 
 ## Decisions to resolve before implementation
 
-- What is the user-facing name for the current `lender` paid plan: Provider, Offers, or another name?
 - Which paid plan features already exist in production, and what are the actual country price rows and quotas?
 - Should free users' offer allowance be shared across Loans, Forex, and Needs or tracked separately by module?
 - Is annual billing desirable at launch, or should the first version be monthly only?
