@@ -1143,12 +1143,15 @@ class ProviderRepository implements IProviderRepository {
     try {
       final uid = _uid;
       if (uid == null) return const [];
+      final visibleCategorySlugs = await _getVisibleProviderCategorySlugs(uid);
       final data = await _client.rpc(
         RpcNames.getProviderOpportunities,
         params: {'p_user_id': uid},
       );
       final opportunities = (data as List)
           .map((e) => ProviderOpportunity.fromMap(e as Map<String, dynamic>))
+          .where((opportunity) =>
+              visibleCategorySlugs.contains(opportunity.categorySlug))
           .toList();
       _opportunityCache[uid] = opportunities;
       OfflineService().reportRequestSuccess();

@@ -426,11 +426,12 @@ Provider Services is the single place where a user declares what they provide ac
 
 Category availability is controlled by `need_category_country_settings` through
 the admin market-category control. A disabled category is removed from that
-country's category picker, provider-service list, public Needs/loan/Forex feeds,
-and Activity views; the posting and offer guards reject new activity for it.
+country's category picker, provider-service list, Provider Opportunities,
+public Needs/loan/Forex feeds, search results, and Activity views; the posting
+and offer guards reject new activity for it.
 Apply `sql/patch_category_market_control.sql` and
 `sql/patch_per_country_loan_forex_controls.sql` first, then
-`sql/patch_category_market_activity_visibility.sql` to existing databases.
+`sql/patch_category_market_visibility_surfaces.sql` to existing databases.
 The app refreshes market feeds before showing session-cached results so a
 successful backend toggle takes effect on the next feed load.
 

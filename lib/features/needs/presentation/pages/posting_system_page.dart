@@ -280,9 +280,21 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
 
   static const _prompts = <_PostingPrompt>[
     _PostingPrompt(
-        'Driving permit', 'Licence help', '🪪', 'Need', 'Matching people'),
+      'Driving permit',
+      'Licence help',
+      '🪪',
+      'Need',
+      'Matching people',
+      category: 'professional_services',
+    ),
     _PostingPrompt(
-        'Visa', 'Verified only', '🛂', 'Need', 'Verified providers only'),
+      'Visa',
+      'Verified only',
+      '🛂',
+      'Need',
+      'Verified providers only',
+      category: 'travel_international',
+    ),
     _PostingPrompt('Loan', 'Ask lenders', '💰', 'Loan', 'Lenders only',
         category: 'financial_services',
         searchTerms: 'loans personal business financing borrower'),
