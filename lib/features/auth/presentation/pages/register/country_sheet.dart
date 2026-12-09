@@ -2,12 +2,12 @@
 
 import 'package:flutter/material.dart';
 
-
 import '../../../../../core/constants/country_constants.dart';
 import '../../../../../core/theme/app_theme.dart';
 
 class CountrySheet extends StatefulWidget {
-  const CountrySheet({super.key});
+  const CountrySheet({super.key, required this.countries});
+  final List<CountryInfo> countries;
 
   @override
   State<CountrySheet> createState() => CountrySheetState();
@@ -16,7 +16,7 @@ class CountrySheet extends StatefulWidget {
 class CountrySheetState extends State<CountrySheet> {
   String _query = '';
 
-  List<CountryInfo> get _filtered => EastAfricaCountries.all
+  List<CountryInfo> get _filtered => widget.countries
       .where((c) =>
           c.name.toLowerCase().contains(_query.toLowerCase()) ||
           c.dialCode.contains(_query) ||

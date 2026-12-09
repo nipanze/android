@@ -3,19 +3,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 import '../../../../../core/constants/country_constants.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../l10n/app_localizations.dart';
 import 'shared.dart';
 
 class PhoneEntryScreen extends StatelessWidget {
-  const PhoneEntryScreen({super.key, 
+  const PhoneEntryScreen({
+    super.key,
     required this.formKey,
     required this.selectedCountry,
     required this.controller,
     required this.isLoading,
     required this.onCountryTap,
+    this.canSelectCountry = true,
     required this.onBack,
     required this.onNext,
   });
@@ -25,6 +26,7 @@ class PhoneEntryScreen extends StatelessWidget {
   final TextEditingController controller;
   final bool isLoading;
   final VoidCallback onCountryTap;
+  final bool canSelectCountry;
   final VoidCallback onBack;
   final VoidCallback onNext;
 
@@ -96,7 +98,7 @@ class PhoneEntryScreen extends StatelessWidget {
                         children: [
                           // Country selector chip
                           GestureDetector(
-                            onTap: onCountryTap,
+                            onTap: canSelectCountry ? onCountryTap : null,
                             behavior: HitTestBehavior.opaque,
                             child: Padding(
                               padding: const EdgeInsets.symmetric(vertical: 12),
@@ -117,12 +119,14 @@ class PhoneEntryScreen extends StatelessWidget {
                                       color: titleColor,
                                     ),
                                   ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    size: 20,
-                                    color: subtitleColor,
-                                  ),
+                                  if (canSelectCountry) ...[
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.keyboard_arrow_down_rounded,
+                                      size: 20,
+                                      color: subtitleColor,
+                                    ),
+                                  ],
                                 ],
                               ),
                             ),

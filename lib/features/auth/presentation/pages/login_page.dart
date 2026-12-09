@@ -8,11 +8,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/country_constants.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/services/language_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_bloc.dart';
+import '../../data/auth_repository.dart';
 import '../widgets/language_selector_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -28,6 +30,9 @@ class _LoginPageState extends State<LoginPage> {
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController(text: 'Test1234!');
   bool _obscurePassword = true;
+  List<CountryInfo> _activeCountries = const [
+    EastAfricaCountries.defaultCountry
+  ];
 
   bool _rememberMe = false;
   final _formKey = GlobalKey<FormState>();
@@ -41,6 +46,23 @@ class _LoginPageState extends State<LoginPage> {
     for (final c in [_phoneCtrl, _passwordCtrl]) {
       c.addListener(() => setState(() {}));
     }
+    _loadActiveCountries();
+  }
+
+  Future<void> _loadActiveCountries() async {
+    try {
+      final countries = await getIt<AuthRepository>().getActiveCountries();
+      if (!mounted) return;
+      setState(() {
+        _activeCountries = countries;
+        if (!countries.any((country) => country.code == _country.code)) {
+          _country = countries.first;
+        }
+      });
+    } catch (_) {
+      // Keep login usable with the backend's primary market if availability
+      // cannot be loaded.
+    }
   }
 
   @override
@@ -51,8 +73,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   bool get _canSubmit {
-    return _phoneCtrl.text.trim().length >= 7 &&
-        _passwordCtrl.text.isNotEmpty;
+    return _phoneCtrl.text.trim().length >= 7 && _passwordCtrl.text.isNotEmpty;
   }
 
   void _submit() {
@@ -64,11 +85,12 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _pickCountry() async {
+    if (_activeCountries.length < 2) return;
     final picked = await showModalBottomSheet<CountryInfo>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const _CountrySheet(),
+      builder: (_) => _CountrySheet(countries: _activeCountries),
     );
     if (picked != null && mounted) setState(() => _country = picked);
   }
@@ -347,9 +369,11 @@ class _LoginPageState extends State<LoginPage> {
                       color: titleColor,
                     ),
                   ),
-                  const SizedBox(width: 2),
-                  Icon(Icons.keyboard_arrow_down_rounded,
-                      size: 16, color: subtitleColor),
+                  if (_activeCountries.length > 1) ...[
+                    const SizedBox(width: 2),
+                    Icon(Icons.keyboard_arrow_down_rounded,
+                        size: 16, color: subtitleColor),
+                  ],
                 ],
               ),
             ),
@@ -538,7 +562,8 @@ class _ErrorBanner extends StatelessWidget {
 // Country selector bottom sheet
 // ─────────────────────────────────────────────────────────────────────────────
 class _CountrySheet extends StatefulWidget {
-  const _CountrySheet();
+  const _CountrySheet({required this.countries});
+  final List<CountryInfo> countries;
 
   @override
   State<_CountrySheet> createState() => _CountrySheetState();
@@ -546,7 +571,7 @@ class _CountrySheet extends StatefulWidget {
 
 class _CountrySheetState extends State<_CountrySheet> {
   final _searchCtrl = TextEditingController();
-  List<CountryInfo> _filtered = EastAfricaCountries.all;
+  late List<CountryInfo> _filtered = widget.countries;
 
   @override
   void dispose() {
@@ -557,7 +582,7 @@ class _CountrySheetState extends State<_CountrySheet> {
   void _filter(String q) {
     final lower = q.toLowerCase();
     setState(() {
-      _filtered = EastAfricaCountries.all
+      _filtered = widget.countries
           .where((c) =>
               c.name.toLowerCase().contains(lower) ||
               c.dialCode.contains(lower))

@@ -80,6 +80,9 @@ class _RegisterPageState extends State<RegisterPage>
 
   // ── phone step controllers ────────────────────────────────────────────────
   CountryInfo _selectedCountry = EastAfricaCountries.defaultCountry;
+  List<CountryInfo> _activeCountries = const [
+    EastAfricaCountries.defaultCountry
+  ];
   final _phoneController = TextEditingController();
 
   // ── OTP step ─────────────────────────────────────────────────────────────
@@ -128,8 +131,25 @@ class _RegisterPageState extends State<RegisterPage>
     );
     _fadeAnim = CurvedAnimation(parent: _fadeCtrl, curve: Curves.easeOut);
     _referralCubit = getIt<ReferralCubit>();
+    _loadActiveCountries();
     _referralCodeController.addListener(_scheduleReferralValidation);
     unawaited(_loadReferralCode());
+  }
+
+  Future<void> _loadActiveCountries() async {
+    try {
+      final countries = await getIt<AuthRepository>().getActiveCountries();
+      if (!mounted) return;
+      setState(() {
+        _activeCountries = countries;
+        if (!countries
+            .any((country) => country.code == _selectedCountry.code)) {
+          _selectedCountry = countries.first;
+        }
+      });
+    } catch (_) {
+      // Keep registration usable on the primary market if availability is offline.
+    }
   }
 
   @override
@@ -673,6 +693,7 @@ class _RegisterPageState extends State<RegisterPage>
           controller: _phoneController,
           isLoading: isLoading || _isCheckingPhone,
           onCountryTap: _showCountrySheet,
+          canSelectCountry: _activeCountries.length > 1,
           onBack: () {
             if (context.canPop()) {
               context.pop();
@@ -747,7 +768,7 @@ class _RegisterPageState extends State<RegisterPage>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const CountrySheet(),
+      builder: (_) => CountrySheet(countries: _activeCountries),
     );
     if (picked != null && mounted) {
       setState(() {

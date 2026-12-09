@@ -9,6 +9,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../referrals/data/referral_repository.dart';
 import '../domain/models/nipanze_user.dart';
+import '../../../../core/constants/country_constants.dart';
 
 @lazySingleton
 class AuthRepository {
@@ -16,6 +17,22 @@ class AuthRepository {
 
   final SupabaseClient _client;
   final ReferralRepository _referralRepository;
+
+  /// Countries that the backend currently allows as active markets.
+  /// Unknown database markets are ignored until the app has country metadata.
+  Future<List<CountryInfo>> getActiveCountries() async {
+    final rows =
+        await _client.from('countries').select('code').eq('is_active', true);
+    final activeCodes = (rows as List)
+        .map((row) =>
+            (row as Map<String, dynamic>)['code']?.toString().toUpperCase())
+        .whereType<String>()
+        .toSet();
+    final active = EastAfricaCountries.all
+        .where((country) => activeCodes.contains(country.code))
+        .toList(growable: false);
+    return active.isEmpty ? [EastAfricaCountries.defaultCountry] : active;
+  }
 
   Stream<NipanzeUser?> get authStateChanges {
     return _client.auth.onAuthStateChange.asyncMap((event) async {

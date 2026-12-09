@@ -110,7 +110,13 @@ class NeedsRepository {
                 countryCode: countryCode,
               ))
           .toList();
-      return NeedCategory.sortForDisplay(_dedupeBySlug(loaded));
+      final availableSlugs = {for (final category in loaded) category.slug};
+      final withoutLegacyEventAlias = loaded.where((category) =>
+          category.slug != 'events_celebrations' ||
+          !availableSlugs.contains('events_production'));
+      return NeedCategory.sortForDisplay(
+        _dedupeBySlug(withoutLegacyEventAlias.toList()),
+      );
     } catch (_) {
       // Availability is market controlled. If the backend cannot confirm the
       // active catalog, do not reintroduce disabled categories from defaults.
