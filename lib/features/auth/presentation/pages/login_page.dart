@@ -30,9 +30,7 @@ class _LoginPageState extends State<LoginPage> {
   final _phoneCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController(text: 'Test1234!');
   bool _obscurePassword = true;
-  List<CountryInfo> _activeCountries = const [
-    EastAfricaCountries.defaultCountry
-  ];
+  List<CountryInfo> _activeCountries = [EastAfricaCountries.defaultCountry];
 
   bool _rememberMe = false;
   final _formKey = GlobalKey<FormState>();

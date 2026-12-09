@@ -80,9 +80,7 @@ class _RegisterPageState extends State<RegisterPage>
 
   // ── phone step controllers ────────────────────────────────────────────────
   CountryInfo _selectedCountry = EastAfricaCountries.defaultCountry;
-  List<CountryInfo> _activeCountries = const [
-    EastAfricaCountries.defaultCountry
-  ];
+  List<CountryInfo> _activeCountries = [EastAfricaCountries.defaultCountry];
   final _phoneController = TextEditingController();
 
   // ── OTP step ─────────────────────────────────────────────────────────────
