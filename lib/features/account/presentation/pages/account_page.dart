@@ -864,11 +864,12 @@ class _StatChip extends StatelessWidget {
                 style: Theme.of(context)
                     .textTheme
                     .labelLarge
-                    ?.copyWith(fontSize: 14)),
+                    ?.copyWith(fontSize: 14, fontWeight: FontWeight.w700)),
             const SizedBox(height: 1),
             Text(subtitle,
                 style: TextStyle(
                   fontSize: 10.5,
+                  fontWeight: FontWeight.w400,
                   color: isDark ? AppColors.text2Dark : AppColors.text2Light,
                 )),
           ],
