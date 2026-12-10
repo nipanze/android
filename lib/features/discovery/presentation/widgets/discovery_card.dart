@@ -175,7 +175,8 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                     Flexible(
                       child: TextButton.icon(
                         style: TextButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 8),
                           minimumSize: const Size(48, 48),
                         ),
                         onPressed: () => _explore(template),
@@ -196,7 +197,8 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                     const SizedBox(width: 8),
                     FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 8),
                         minimumSize: const Size(48, 48),
                         textStyle: Theme.of(context).textTheme.labelMedium,
                       ),
@@ -216,7 +218,8 @@ class _DiscoveryCardViewState extends State<_DiscoveryCardView> {
                   alignment: Alignment.centerRight,
                   child: FilledButton.tonalIcon(
                     style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 8),
                       minimumSize: const Size(48, 48),
                       textStyle: Theme.of(context).textTheme.labelMedium,
                     ),
@@ -399,6 +402,7 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
   @override
   Widget build(BuildContext context) {
     final bottom = MediaQuery.viewInsetsOf(context).bottom;
+    final l10n = AppLocalizations.of(context)!;
     final planType = widget.template.planType;
     final showDestination = planType == 'travel';
 
@@ -410,7 +414,7 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Make a plan',
+              l10n.makePlan,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge
@@ -421,16 +425,16 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
               controller: _titleController,
               onChanged: (_) => setState(() {}),
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(labelText: 'Plan name'),
+              decoration: InputDecoration(labelText: l10n.savedPlanName),
             ),
             const SizedBox(height: 10),
             if (showDestination) ...[
               TextField(
                 controller: _destinationController,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Destination',
-                  hintText: 'e.g. Dubai, Nairobi, Makkah',
+                decoration: InputDecoration(
+                  labelText: l10n.savedPlanDestination,
+                  hintText: l10n.savedPlanDestinationHint,
                 ),
               ),
               const SizedBox(height: 10),
@@ -440,17 +444,17 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
               textInputAction: TextInputAction.next,
               decoration: InputDecoration(
                 labelText: showDestination
-                    ? 'Starting location'
-                    : 'Preferred location',
+                    ? l10n.savedPlanStartingLocation
+                    : l10n.savedPlanPreferredLocation,
               ),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _timeframeController,
               textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Approximate timeframe',
-                hintText: 'e.g. December, next quarter, soon',
+              decoration: InputDecoration(
+                labelText: l10n.savedPlanTimeframe,
+                hintText: l10n.savedPlanTimeframeHint,
               ),
             ),
             const SizedBox(height: 10),
@@ -458,7 +462,7 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
               onPressed: _pickDate,
               icon: const Icon(Icons.event_outlined, size: 18),
               label: Text(_expectedDate == null
-                  ? 'Add expected date'
+                  ? l10n.savedPlanAddDate
                   : _formatDate(_expectedDate!)),
             ),
             const SizedBox(height: 10),
@@ -468,23 +472,24 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
               maxLines: 3,
               decoration: InputDecoration(
                 labelText: planType == 'travel'
-                    ? 'Assistance needed'
-                    : 'What would be useful?',
+                    ? l10n.savedPlanAssistanceNeeded
+                    : l10n.savedPlanWhatWouldHelp,
               ),
             ),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
               initialValue: _reminder,
-              decoration: const InputDecoration(labelText: 'Reminder'),
-              items: const [
-                DropdownMenuItem(value: 'none', child: Text('No reminder')),
+              decoration: InputDecoration(labelText: l10n.savedPlanReminder),
+              items: [
+                DropdownMenuItem(
+                    value: 'none', child: Text(l10n.savedPlanNoReminder)),
                 DropdownMenuItem(
                   value: 'one_week_before',
-                  child: Text('One week before'),
+                  child: Text(l10n.savedPlanOneWeekBefore),
                 ),
                 DropdownMenuItem(
                   value: 'one_month_before',
-                  child: Text('One month before'),
+                  child: Text(l10n.savedPlanOneMonthBefore),
                 ),
               ],
               onChanged: (value) {
@@ -497,7 +502,7 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancel'),
+                    child: Text(l10n.savedPlanCancel),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -506,7 +511,7 @@ class _PlanDetailsSheetState extends State<_PlanDetailsSheet> {
                     onPressed: _titleController.text.trim().isEmpty
                         ? null
                         : () => Navigator.of(context).pop(_draft()),
-                    child: const Text('Save'),
+                    child: Text(l10n.savedPlanSave),
                   ),
                 ),
               ],

@@ -1734,6 +1734,12 @@ abstract class AppLocalizations {
   /// **'Trust score'**
   String get trustScore;
 
+  /// No description provided for @trustScoreNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get trustScoreNew;
+
   /// No description provided for @completeDealsToBuild.
   ///
   /// In en, this message translates to:
@@ -7825,6 +7831,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Role removed. Select it again to restore your answers.'**
   String get providerRoleRemoved;
+
+  /// No description provided for @makePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a plan'**
+  String get makePlan;
+
+  /// No description provided for @findInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Find interests'**
+  String get findInterests;
+
+  /// No description provided for @selectedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selectedCount(int count);
+
+  /// No description provided for @savedPlanDestinationHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Dubai, Nairobi, Makkah'**
+  String get savedPlanDestinationHint;
+
+  /// No description provided for @savedPlanTimeframeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. December, next quarter, soon'**
+  String get savedPlanTimeframeHint;
 }
 
 class _AppLocalizationsDelegate

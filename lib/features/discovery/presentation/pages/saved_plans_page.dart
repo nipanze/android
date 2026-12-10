@@ -139,16 +139,16 @@ class _SavedPlansViewState extends State<_SavedPlansView> {
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w700))),
-                    Text('${_interests.length} selected',
+                    Text(l10n.selectedCount(_interests.length),
                         style: Theme.of(context).textTheme.bodySmall),
                   ]),
                   const SizedBox(height: 8),
                   TextField(
                     onChanged: (value) =>
                         setState(() => _interestQuery = value.trim()),
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       prefixIcon: Icon(Icons.search_rounded),
-                      hintText: 'Find interests',
+                      hintText: l10n.findInterests,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),

@@ -250,14 +250,15 @@ class AppLocalizationsSw extends AppLocalizations {
   String get marketplaceNeeded => 'Inahitajika';
 
   @override
-  String get declareCapabilityToBidTitle => 'Service Capability Required';
+  String get declareCapabilityToBidTitle =>
+      'Taja huduma kabla ya kutoa pendekezo';
 
   @override
   String get declareCapabilityToBidMessage =>
-      'To submit an offer on this request, you must first declare that you offer services in this category.';
+      'Ili kutuma pendekezo kwa ombi hili, thibitisha kwanza kuwa unatoa huduma katika kundi hili.';
 
   @override
-  String get declareServiceNow => 'Add Service & Continue';
+  String get declareServiceNow => 'Ongeza huduma uendelee';
 
   @override
   String get postServiceAction => 'Toa Huduma';
@@ -940,6 +941,9 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get trustScore => 'Alama ya uaminifu';
+
+  @override
+  String get trustScoreNew => 'Mpya';
 
   @override
   String get completeDealsToBuild =>
@@ -3119,13 +3123,13 @@ class AppLocalizationsSw extends AppLocalizations {
   String get discoveryBusinessTitle => 'Unapanga jambo la baadaye?';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'Panga safari ukitumia Nipanze';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'Gundua nafasi za kazi';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'Gundua chaguo za kifedha';
 
   @override
   String get discoveryBusinessQuestion =>
@@ -3201,7 +3205,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get discoverySkip => 'Ruka';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'Tuma ombi';
 
   @override
   String get discoveryExploreOpportunities => 'Chunguza fursa';
@@ -4392,4 +4396,22 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'Jukumu limeondolewa. Lichague tena ili kurejesha majibu yako.';
+
+  @override
+  String get makePlan => 'Tengeneza mpango';
+
+  @override
+  String get findInterests => 'Tafuta mambo yanayokuvutia';
+
+  @override
+  String selectedCount(int count) {
+    return '$count zimechaguliwa';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'Mfano: Dubai, Nairobi, Makka';
+
+  @override
+  String get savedPlanTimeframeHint =>
+      'Mfano: Desemba, robo mwaka ijayo, hivi karibuni';
 }

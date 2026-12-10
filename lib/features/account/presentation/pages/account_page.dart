@@ -1320,7 +1320,9 @@ class _TrustPanel extends StatelessWidget {
                         textAlign: TextAlign.center),
                     const SizedBox(height: 4),
                     Text(
-                      hasScore ? '${profile.trustReliabilityScore}' : 'New',
+                      hasScore
+                          ? '${profile.trustReliabilityScore}'
+                          : l10n.trustScoreNew,
                       style: TextStyle(
                           fontSize: hasScore ? 22 : 18,
                           fontWeight: FontWeight.w700,

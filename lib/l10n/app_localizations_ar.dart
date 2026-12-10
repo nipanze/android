@@ -251,14 +251,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marketplaceNeeded => 'مطلوب';
 
   @override
-  String get declareCapabilityToBidTitle => 'Service Capability Required';
+  String get declareCapabilityToBidTitle => 'يلزم تحديد الخدمة قبل تقديم العرض';
 
   @override
   String get declareCapabilityToBidMessage =>
-      'To submit an offer on this request, you must first declare that you offer services in this category.';
+      'لتقديم عرض على هذا الطلب، يجب أولًا أن تحدد أنك تقدم خدمات ضمن هذه الفئة.';
 
   @override
-  String get declareServiceNow => 'Add Service & Continue';
+  String get declareServiceNow => 'أضف خدمة وتابع';
 
   @override
   String get postServiceAction => 'قدّم خدمة';
@@ -933,6 +933,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trustScore => 'درجة الثقة';
+
+  @override
+  String get trustScoreNew => 'جديد';
 
   @override
   String get completeDealsToBuild => 'أكمل الصفقات لبناء درجتك';
@@ -3094,13 +3097,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discoveryBusinessTitle => 'هل تخطط لشيء في المستقبل؟';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'خطط لرحلتك مع Nipanze';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'استكشف الفرص المهنية';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'استكشف خيارات التمويل';
 
   @override
   String get discoveryBusinessQuestion =>
@@ -3176,7 +3179,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discoverySkip => 'تخطي';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'انشر طلبًا';
 
   @override
   String get discoveryExploreOpportunities => 'استكشف الفرص';
@@ -4373,4 +4376,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'تمت إزالة الدور. اختره مجددًا لاستعادة إجاباتك.';
+
+  @override
+  String get makePlan => 'أنشئ خطة';
+
+  @override
+  String get findInterests => 'ابحث عن الاهتمامات';
+
+  @override
+  String selectedCount(int count) {
+    return 'تم اختيار $count';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'مثال: دبي، نيروبي، مكة';
+
+  @override
+  String get savedPlanTimeframeHint => 'مثال: ديسمبر، الربع القادم، قريبًا';
 }

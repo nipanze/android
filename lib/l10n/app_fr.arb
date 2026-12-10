@@ -452,6 +452,7 @@
   "howTrustWorks": "Comment fonctionne la confiance",
   "trustExplanation": "Les signaux de confiance reflètent uniquement l'activité réalisée via Nipanze. Ils n'évaluent ni n'impliquent le comportement de remboursement hors plateforme.",
   "trustScore": "Score de confiance",
+  "trustScoreNew": "Nouveau",
   "completeDealsToBuild": "Complétez des transactions pour augmenter votre score",
   "noReviewsYet": "Pas encore d'avis",
   "successfulDeals": "{count} transactions réussies",
@@ -1852,5 +1853,18 @@
   "providerRoleRemovalAnswersKept": "Vos réponses sont conservées. Sélectionnez à nouveau le rôle pour les retrouver.",
   "providerRoleKeep": "Conserver le rôle",
   "providerRoleRemove": "Supprimer le rôle",
-  "providerRoleRemoved": "Rôle supprimé. Sélectionnez-le à nouveau pour retrouver vos réponses."
+  "providerRoleRemoved": "Rôle supprimé. Sélectionnez-le à nouveau pour retrouver vos réponses.",
+  "declareCapabilityToBidTitle": "Service requis pour faire une offre",
+  "declareCapabilityToBidMessage": "Pour répondre à cette demande, indiquez d’abord que vous proposez des services dans cette catégorie.",
+  "declareServiceNow": "Ajouter un service et continuer",
+  "discoveryTravelTitle": "Préparez un voyage avec Nipanze",
+  "discoveryEducationTitle": "Explorez les possibilités de carrière",
+  "discoveryFinancialTitle": "Explorez les options financières",
+  "discoveryPostRequest": "Publier une demande",
+  "makePlan": "Créer un plan",
+  "findInterests": "Rechercher des centres d’intérêt",
+  "selectedCount": "{count} sélectionnés",
+  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "savedPlanDestinationHint": "Ex. : Dubaï, Nairobi, La Mecque",
+  "savedPlanTimeframeHint": "Ex. : décembre, prochain trimestre, bientôt"
 }

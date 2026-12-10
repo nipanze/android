@@ -179,7 +179,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get saveToWatchlist => 'Save to watchlist';
 
   @override
-  String get months => 'months';
+  String get months => 'bilood';
 
   @override
   String daysLeft(int count) {
@@ -568,7 +568,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get individualPersonalAccountLabel => 'Individual / Personal account';
 
   @override
-  String get bankLabel => 'Bank';
+  String get bankLabel => 'Bangiga';
 
   @override
   String get forexExchangeCompanyLabel => 'Forex exchange company';
@@ -669,25 +669,25 @@ class AppLocalizationsSo extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'Requests';
+  String get statListings => 'Codsiyo';
 
   @override
-  String get statListingsSubtitle => 'Active Loans and Needs';
+  String get statListingsSubtitle => 'Amaah iyo baahiyo firfircoon';
 
   @override
-  String get statOffers => 'Offers';
+  String get statOffers => 'Dalabyo';
 
   @override
-  String get statOffersSubtitle => 'Offers made';
+  String get statOffersSubtitle => 'Dalabyada la gudbiyey';
 
   @override
-  String get statMatches => 'Matches';
+  String get statMatches => 'Is-waafajin';
 
   @override
-  String get statMatchesSubtitle => 'Successful matches';
+  String get statMatchesSubtitle => 'Is-waafajin guulaysatay';
 
   @override
-  String get trustReputation => 'Trust & Reputation';
+  String get trustReputation => 'Kalsooni iyo Sumcad';
 
   @override
   String get subscription => 'Isdiiwaangelin';
@@ -696,7 +696,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get upgradeToPro => 'U cusboonaysii Pro';
 
   @override
-  String get viewPlansUpgrade => 'View plans & upgrade';
+  String get viewPlansUpgrade => 'Eeg qorshayaasha oo u dallac';
 
   @override
   String get adminDashboard => 'Admin dashboard';
@@ -825,102 +825,102 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get unlockDealTitle => 'Unlock deal';
+  String get unlockDealTitle => 'Fur heshiiska';
 
   @override
-  String get unlockDealAndContact => 'Unlock deal & contact';
+  String get unlockDealAndContact => 'Fur heshiiska iyo xiriirka';
 
   @override
-  String get dealAgreementLocked => 'Deal agreement locked';
+  String get dealAgreementLocked => 'Heshiiska waa xiran yahay';
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'Both Requester and Provider have confirmed the deal. You can now unlock contact details to connect directly.';
+      'Codsadaha iyo bixiyuhu labaduba way xaqiijiyeen heshiiska. Hadda waad furi kartaa faahfaahinta xiriirka si aad toos ula xiriirto.';
 
   @override
   String includedInPlan(String plan) {
-    return 'Included in your $plan plan';
+    return 'Waxa ku jira qorshahaaga $plan';
   }
 
   @override
   String get unlimitedUnlocksSubtitle =>
-      'Unlimited contact unlocks at no extra fee.';
+      'Fur xiriirro aan xad lahayn adigoon bixin lacag dheeraad ah.';
 
   @override
   String welcomeGiftUnlocks(int count) {
-    return '🎁 Welcome gift — $count free unlock(s) remaining';
+    return '🎁 Hadiyadda soo dhoweynta — waxaa kuu hadhay $count furitaan oo bilaash ah';
   }
 
   @override
   String get welcomeGiftSubtitle =>
-      'This deal uses one of your free unlocks. Additional unlocks cost UGX 5,000.';
+      'Heshiiskani wuxuu isticmaalayaa mid ka mid ah furitaannadaada bilaashka ah. Furitaan dheeraad ah wuxuu ku kacayaa UGX 5,000.';
 
   @override
-  String get unlockFeeApplies => 'UGX 5,000 unlock fee applies';
+  String get unlockFeeApplies => 'Lacagta furitaanku waa UGX 5,000';
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'Your welcome unlock has been used. Upgrade to Provider or Pro for unlimited free unlocks.';
+      'Waxaad isticmaashay furitaankii soo dhoweynta. U dallac qorshaha Bixiye ama Pro si aad u hesho furitaanno bilaash ah oo aan xad lahayn.';
 
   @override
-  String get whatHappensNext => 'What happens next';
+  String get whatHappensNext => 'Maxaa xiga?';
 
   @override
-  String get step1Title => 'Contact details revealed';
+  String get step1Title => 'Faahfaahinta xiriirka waa la muujiyey';
 
   @override
   String get step1Desc =>
-      'Legal name, phone, and email of both parties will be shared.';
+      'Magaca sharciga ah, taleefanka iyo iimaylka labada dhinac ayaa la wadaagayaa.';
 
   @override
-  String get step2Title => 'Direct connection';
+  String get step2Title => 'Xiriir toos ah';
 
   @override
   String get step2Desc =>
-      'You can now contact your partner outside the Nipanze platform.';
+      'Hadda waxaad lammaanahaaga kala xiriiri kartaa meel ka baxsan Nipanze.';
 
   @override
-  String get step3Title => 'Complete transaction';
+  String get step3Title => 'Dhammaystir macaamilka';
 
   @override
   String get step3Desc =>
-      'Finalize the loan agreement and exchange funds directly.';
+      'Dhammaystir heshiiska amaahda oo lacagta si toos ah isu dhaafsada.';
 
   @override
   String get disclaimerNonCustodial =>
-      'Nipanze does not hold or move any funds. You and your partner are solely responsible for all financial transactions and dispute resolution.';
+      'Nipanze ma hayso mana dhaqaajiso lacag. Adiga iyo lammaanahaagu ayaa keliya mas\'uul ka ah dhammaan macaamillada maaliyadeed iyo xalinta khilaafaadka.';
 
   @override
-  String get payToUnlock => 'Pay UGX 5,000 to Unlock';
+  String get payToUnlock => 'Bixi UGX 5,000 si aad u furto';
 
   @override
-  String get unlockWithFreeCredit => 'Unlock with Free Credit';
+  String get unlockWithFreeCredit => 'Ku fur dhibco bilaash ah';
 
   @override
-  String get unlockContactDetails => 'Unlock contact details';
+  String get unlockContactDetails => 'Fur faahfaahinta xiriirka';
 
   @override
-  String get upgradeForUnlimited => 'Upgrade for unlimited unlocks';
+  String get upgradeForUnlimited => 'U dallac furitaanno aan xad lahayn';
 
   @override
-  String get contactDetailsRevealed => 'Contact details revealed';
+  String get contactDetailsRevealed => 'Faahfaahinta xiriirka waa la muujiyey';
 
   @override
   String get connectionSuccessful =>
-      'Connection successful. Here are the contact details:';
+      'Xiriirku wuu guulaystay. Waa kuwan faahfaahinta xiriirka:';
 
   @override
-  String get borrower => 'Borrower';
+  String get borrower => 'Amaah-qaate';
 
   @override
   String get lender => 'Adeeg-bixiye';
 
   @override
   String get directContactNotice =>
-      'You can now contact your partner directly to complete the transaction outside of the Nipanze platform.';
+      'Hadda si toos ah ayaad ula xiriiri kartaa lammaanahaaga si aad macaamilka uga dhammaystirto meel ka baxsan Nipanze.';
 
   @override
-  String get done => 'Done';
+  String get done => 'Dhammee';
 
   @override
   String planTitle(String plan) {
@@ -939,6 +939,9 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get trustScore => 'Dhibcaha kalsoonida';
+
+  @override
+  String get trustScoreNew => 'Cusub';
 
   @override
   String get completeDealsToBuild =>
@@ -1200,10 +1203,10 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get validationTitleRequired => 'Enter a title';
+  String get validationTitleRequired => 'Geli cinwaan';
 
   @override
-  String get validationTitleMinLength => 'Use at least 4 characters';
+  String get validationTitleMinLength => 'Isticmaal ugu yaraan 4 xaraf';
 
   @override
   String get validationPurposeRequired => 'Select a purpose';
@@ -1212,10 +1215,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get validationPurposeContinue => 'Select a purpose to continue.';
 
   @override
-  String get validationAmountRequired => 'Enter an amount';
+  String get validationAmountRequired => 'Geli qaddar';
 
   @override
-  String get validationValidNumber => 'Enter a valid number';
+  String get validationValidNumber => 'Geli tiro sax ah';
 
   @override
   String validationMinAmount(String currency, String min) {
@@ -1284,7 +1287,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get reviewAmount => 'Amount';
 
   @override
-  String get reviewDuration => 'Duration';
+  String get reviewDuration => 'Muddada';
 
   @override
   String get reviewPurpose => 'Purpose';
@@ -1315,7 +1318,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Your contact details stay hidden until an offer is accepted and the unlock flow is completed.';
 
   @override
-  String get requestSubmittedTitle => 'Request submitted';
+  String get requestSubmittedTitle => 'Codsiga waa la gudbiyey';
 
   @override
   String get requestSubmittedContent =>
@@ -1323,7 +1326,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get couldNotPublishRequest =>
-      'Could not publish this request. Try again.';
+      'Codsigan lama daabici karin. Mar kale isku day.';
 
   @override
   String get kycGateListing =>
@@ -1331,7 +1334,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get notAllowedListing =>
-      'Your account is not allowed to post a listing.';
+      'Akoonkaaga looma oggola inuu xayeysiis soo geliyo.';
 
   @override
   String infoBannerText(String currency, String min, String max) {
@@ -1434,10 +1437,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get couldNotPublishForex => 'Could not publish this forex request.';
 
   @override
-  String get forexSettlementInPerson => 'In person';
+  String get forexSettlementInPerson => 'Gacanta iskula wareejiya';
 
   @override
-  String get forexSettlementMobileMoney => 'Mobile money';
+  String get forexSettlementMobileMoney => 'Lacagta moobilka';
 
   @override
   String get forexSettlementBankTransfer => 'Bank transfer';
@@ -1458,7 +1461,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get listingDetailTitle => 'Loan details';
 
   @override
-  String get needDetailTitle => 'Need details';
+  String get needDetailTitle => 'Faahfaahinta baahida';
 
   @override
   String get termLabel => 'Muddada';
@@ -1488,19 +1491,19 @@ class AppLocalizationsSo extends AppLocalizations {
   String get notSpecified => 'Lama cayimin';
 
   @override
-  String get verifiedRequester => 'Verified requester';
+  String get verifiedRequester => 'Codsadaha waa la xaqiijiyey';
 
   @override
-  String get timelineLabel => 'Timeline';
+  String get timelineLabel => 'Jadwalka';
 
   @override
-  String get trustLabel => 'Trust';
+  String get trustLabel => 'Kalsooni';
 
   @override
-  String get categoryDetailsLabel => 'CATEGORY DETAILS';
+  String get categoryDetailsLabel => 'FAAHFAAHINTA QAYBTA';
 
   @override
-  String get aboutNeedLabel => 'ABOUT THE NEED';
+  String get aboutNeedLabel => 'KU SAABSAN BAAHIDA';
 
   @override
   String get forexHoldLabel => 'Waxaan haystaa';
@@ -1512,7 +1515,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get nearbyLabel => 'U dhow';
 
   @override
-  String get flexibleLabel => 'Flexible';
+  String get flexibleLabel => 'Waqti dabacsan';
 
   @override
   String offersCount(int count) {
@@ -1520,13 +1523,13 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get offersLabel => 'OFFERS';
+  String get offersLabel => 'DALABYO';
 
   @override
   String get loanRequestTitle => 'Loan request';
 
   @override
-  String get makeAnOffer => 'Make an offer';
+  String get makeAnOffer => 'Gudbi dalab';
 
   @override
   String get makeAnOfferToUnlock => 'Make an offer to unlock full details';
@@ -1573,7 +1576,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get estimatedValueLabel => 'Estimated value';
 
   @override
-  String get locationLabel => 'Location';
+  String get locationLabel => 'Goobta';
 
   @override
   String get offerSubmittedReviewNotice =>
@@ -1907,7 +1910,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get kycGateResubmitCta => 'Re-submit verification';
 
   @override
-  String get kycPageTitle => 'Identity verification';
+  String get kycPageTitle => 'Xaqiijinta aqoonsiga';
 
   @override
   String get kycStatusApproved => 'KYC waa la ansixiyey';
@@ -1931,10 +1934,11 @@ class AppLocalizationsSo extends AppLocalizations {
       'Codsiga waa la diiday. Fadlan mar kale soo geli dukumentiyada oo gudbi.';
 
   @override
-  String get kycStatusExpired => 'Expired';
+  String get kycStatusExpired => 'Wuu dhacay';
 
   @override
-  String get kycStatusExpiredDesc => 'Your KYC has expired. Please re-verify.';
+  String get kycStatusExpiredDesc =>
+      'Xaqiijinta KYC-gaagu way dhacday. Fadlan mar kale xaqiiji.';
 
   @override
   String get providerVerificationRequiredTitle =>
@@ -1969,10 +1973,10 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get kycStatusNotSubmittedDesc =>
-      'Submit documents to unlock listing creation.';
+      'Gudbi dukumiintiyada si aad u furato samaynta liis.';
 
   @override
-  String get kycRejectionReason => 'Rejection reason';
+  String get kycRejectionReason => 'Sababta loo diiday';
 
   @override
   String get kycIdentityVerified => 'Identity verified';
@@ -2036,63 +2040,66 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get kycPendingNotice =>
-      'Documents submitted — admin review in progress. This usually takes 1–2 business days.';
+      'Dukumiintiyada waa la gudbiyey — maamuluhu wuu eegayaa. Badanaa waxay qaadataa 1–2 maalmood oo shaqo.';
 
   @override
-  String get kycRequiredDocs => 'Required documents';
+  String get kycRequiredDocs => 'Dukumiintiyada loo baahan yahay';
 
   @override
   String get kycRequiredDocsSubtitle =>
-      'Upload clear, well-lit photos. All documents are stored securely.';
+      'Soo geli sawirro cad oo iftiin fiican leh. Dukumiintiyada si ammaan ah ayaa loo kaydiyaa.';
 
   @override
-  String get kycDocNationalIdFront => 'National ID — front';
+  String get kycDocNationalIdFront => 'Aqoonsiga qaranka — hore';
 
   @override
   String get kycDocNationalIdFrontSubtitle =>
-      'Clear photo of the front of your Ugandan National ID';
+      'Sawir cad oo dhinaca hore ee aqoonsigaaga qaranka Uganda ah';
 
   @override
-  String get kycDocNationalIdBack => 'National ID — back';
+  String get kycDocNationalIdBack => 'Aqoonsiga qaranka — gadaal';
 
   @override
   String get kycDocNationalIdBackSubtitle =>
-      'Clear photo of the back of your National ID';
+      'Sawir cad oo dhinaca dambe ee aqoonsigaaga qaranka ah';
 
   @override
-  String get kycDocSelfie => 'Selfie with ID';
+  String get kycDocSelfie => 'Sawir adiga iyo aqoonsigaaga';
 
   @override
-  String get kycDocSelfieSubtitle => 'Hold your National ID next to your face';
+  String get kycDocSelfieSubtitle =>
+      'Aqoonsigaaga qaranka ku qabo wejigaaga agtiisa';
 
   @override
-  String get kycDocUploadedTapReplace => 'Uploaded — tap to replace';
+  String get kycDocUploadedTapReplace =>
+      'Waa la soo geliyey — taabo si aad u beddesho';
 
   @override
-  String get kycDocUploadedUnderReview => 'Uploaded — under review';
+  String get kycDocUploadedUnderReview =>
+      'Waa la soo geliyey — dib-u-eegis ayuu ku jiraa';
 
   @override
   String get kycPrivacyNote =>
-      'Your identity is never shown to other marketplace participants. Documents are reviewed by Nipanze admin only.';
+      'Aqoonsigaaga marnaba looma muujinayo dadka kale ee suuqa isticmaala. Dukumiintiyada waxaa eegaya oo keliya maamulka Nipanze.';
 
   @override
-  String get kycSubmitForReview => 'Submit for review';
+  String get kycSubmitForReview => 'U gudbi dib-u-eegis';
 
   @override
   String get kycUploadAllDocs =>
-      'Upload profile picture and all required documents to enable submission.';
+      'Soo geli sawirka astaanta iyo dhammaan dukumiintiyada loo baahan yahay si aad u gudbiso.';
 
   @override
-  String get kycChooseSource => 'Choose source';
+  String get kycChooseSource => 'Dooro halka laga keenayo';
 
   @override
-  String get kycSourceCamera => 'Camera';
+  String get kycSourceCamera => 'Kaamirada';
 
   @override
-  String get kycSourceLibrary => 'Photo library';
+  String get kycSourceLibrary => 'Maktabadda sawirrada';
 
   @override
-  String get kycDismiss => 'Dismiss';
+  String get kycDismiss => 'Xir';
 
   @override
   String get referAndEarn => 'Casuun oo kasbo';
@@ -2169,7 +2176,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get privacyAndVisibility => 'Privacy & Visibility';
 
   @override
-  String get blockedUsers => 'Blocked Users';
+  String get blockedUsers => 'Isticmaalayaasha la xannibay';
 
   @override
   String get blockUser => 'Block User';
@@ -2185,30 +2192,32 @@ class AppLocalizationsSo extends AppLocalizations {
   String get block => 'Block';
 
   @override
-  String get unblock => 'Unblock';
+  String get unblock => 'Ka qaad xannibaadda';
 
   @override
-  String get unblockUserConfirmTitle => 'Unblock this user?';
+  String get unblockUserConfirmTitle =>
+      'Ma ka qaadaysaa xannibaadda isticmaalahan?';
 
   @override
   String get unblockUserConfirmBody =>
-      'Normal marketplace visibility rules will apply again.';
+      'Xeerarka caadiga ah ee muuqashada suuqa ayaa mar kale dhaqan gelaya.';
 
   @override
   String get userBlocked => 'User blocked.';
 
   @override
-  String get userUnblocked => 'User unblocked.';
+  String get userUnblocked => 'Xannibaadda isticmaalaha waa laga qaaday.';
 
   @override
-  String get noBlockedUsers => 'No blocked users';
+  String get noBlockedUsers => 'Ma jiraan isticmaalayaal la xannibay';
 
   @override
-  String get noBlockedUsersSubtitle => 'People you block will appear here.';
+  String get noBlockedUsersSubtitle =>
+      'Dadka aad xannibto halkan ayay ka muuqan doonaan.';
 
   @override
   String blockedOnDate(String date) {
-    return 'Blocked $date';
+    return 'La xannibay $date';
   }
 
   @override
@@ -2439,11 +2448,11 @@ class AppLocalizationsSo extends AppLocalizations {
       'These details are only visible to you.';
 
   @override
-  String get contactInfoLocked => 'Contact Info Locked';
+  String get contactInfoLocked => 'Xogta xiriirka waa xiran tahay';
 
   @override
   String get contactInfoLockedSubtitle =>
-      'Unlock contact details for the opposite party to directly call, email, or WhatsApp.';
+      'Fur faahfaahinta xiriirka dhinaca kale si aad toos ugu wacdo, iimayl ugu dirto ama WhatsApp ula xiriirto.';
 
   @override
   String get oneTimeUnlockFee => 'One-time unlock fee';
@@ -2507,16 +2516,17 @@ class AppLocalizationsSo extends AppLocalizations {
       'Nipanze doesn’t hold funds or mediate the deal.\nConfirm details before you send anything.';
 
   @override
-  String get phoneCopiedToClipboard => 'Phone number copied to clipboard';
+  String get phoneCopiedToClipboard => 'Lambarka taleefanka waa la koobiyeeyey';
 
   @override
-  String get emailCopiedToClipboard => 'Email address copied to clipboard';
+  String get emailCopiedToClipboard => 'Cinwaanka iimaylka waa la koobiyeeyey';
 
   @override
-  String get whatsappCopiedToClipboard => 'WhatsApp number copied to clipboard';
+  String get whatsappCopiedToClipboard =>
+      'Lambarka WhatsApp waa la koobiyeeyey';
 
   @override
-  String get notProvided => 'Not provided';
+  String get notProvided => 'Lama bixin';
 
   @override
   String get viewOppositePartyContact => 'View Opposite Party Contact';
@@ -2529,50 +2539,51 @@ class AppLocalizationsSo extends AppLocalizations {
   String get needsRequestTitle => 'Needs request';
 
   @override
-  String get createNeedsRequestTitle => 'Post a Needs request';
+  String get createNeedsRequestTitle => 'Gudbi codsiga baahida';
 
   @override
-  String get needsTitleLabel => 'Need title';
+  String get needsTitleLabel => 'Cinwaanka baahida';
 
   @override
   String get needsTitleHint => 'e.g. Solar kit for my shop';
 
   @override
   String get needsTitleReplacePrompt =>
-      'Replace the bracketed text with your details.';
+      'Qoraalka qawlada ku jira ku beddel faahfaahintaada.';
 
   @override
   String get clearInput => 'Clear';
 
   @override
-  String get needsCategoryLabel => 'Category';
+  String get needsCategoryLabel => 'Qaybta';
 
   @override
-  String get needsSpecificationLabel => 'Specification';
+  String get needsSpecificationLabel => 'Faahfaahin';
 
   @override
   String get needsSpecificationHint =>
       'Describe what you need, quantity, quality, and any delivery expectations.';
 
   @override
-  String get needsSpecificationRequired => 'Describe what you need';
+  String get needsSpecificationRequired => 'Sharax waxa aad u baahan tahay';
 
   @override
-  String get needsSpecificationMinLength => 'Use at least 12 characters';
+  String get needsSpecificationMinLength => 'Isticmaal ugu yaraan 12 xaraf';
 
   @override
   String needsBudgetLabel(String currency) {
-    return 'Budget ($currency)';
+    return 'Miisaaniyad ($currency)';
   }
 
   @override
-  String get needsBudgetHint => 'e.g. 500000';
+  String get needsBudgetHint => 'Tusaale: 500000';
 
   @override
-  String get needsBudgetHelper => 'Enter 0 if you want providers to quote.';
+  String get needsBudgetHelper =>
+      'Geli 0 haddii aad rabto in bixiyeyaashu qiime kuu soo jeediyaan.';
 
   @override
-  String get needsLocationRequired => 'Select a location';
+  String get needsLocationRequired => 'Dooro goob';
 
   @override
   String get needsCustomLocationLabel => 'Enter custom location';
@@ -2582,83 +2593,83 @@ class AppLocalizationsSo extends AppLocalizations {
       'e.g. Jinja, Fort Portal, or local area';
 
   @override
-  String get needsUrgencyLabel => 'Urgency';
+  String get needsUrgencyLabel => 'Degdegga';
 
   @override
-  String get needsPublishBtn => 'Publish Needs request';
+  String get needsPublishBtn => 'Baahi codsi ah daabac';
 
   @override
-  String get needsPreviewBtn => 'Preview request';
+  String get needsPreviewBtn => 'Eeg codsiga';
 
   @override
-  String get needsPreviewTitle => 'Review your request';
+  String get needsPreviewTitle => 'Dib u eeg codsigaaga';
 
   @override
-  String get needsPreviewEdit => 'Edit';
+  String get needsPreviewEdit => 'Wax ka beddel';
 
   @override
   String get needsRequestSubmittedContent =>
-      'Your Needs request is now live on the marketplace. Providers can review it and respond.';
+      'Codsigaaga baahidu hadda suuqa ayuu ka muuqdaa. Bixiyeyaashu way eegi karaan oo ka jawaabi karaan.';
 
   @override
   String needsBudgetPreview(String currency, String amount) {
-    return 'Budget: $currency $amount';
+    return 'Miisaaniyad: $currency $amount';
   }
 
   @override
-  String get needsCategoryBusinessEquipment => 'Business equipment';
+  String get needsCategoryBusinessEquipment => 'Qalabka ganacsiga';
 
   @override
-  String get needsCategoryInventory => 'Inventory';
+  String get needsCategoryInventory => 'Alaab kayd ah';
 
   @override
-  String get needsCategoryAgriculture => 'Agriculture';
+  String get needsCategoryAgriculture => 'Beeraha';
 
   @override
-  String get needsCategoryEducation => 'Education';
+  String get needsCategoryEducation => 'Waxbarasho';
 
   @override
-  String get needsCategoryHealth => 'Health';
+  String get needsCategoryHealth => 'Caafimaad';
 
   @override
-  String get needsCategoryHomeEnergy => 'Home & energy';
+  String get needsCategoryHomeEnergy => 'Guri iyo tamar';
 
   @override
-  String get needsCategoryCommunity => 'Community';
+  String get needsCategoryCommunity => 'Bulsho';
 
   @override
-  String get needsCategoryTechnology => 'Technology';
+  String get needsCategoryTechnology => 'Teknoolojiyad';
 
   @override
-  String get needsCategoryTransport => 'Transport';
+  String get needsCategoryTransport => 'Gaadiid';
 
   @override
-  String get needsUrgencyUrgent => 'Urgent';
+  String get needsUrgencyUrgent => 'Degdeg';
 
   @override
-  String get needsUrgencyWithin30Days => 'Within 30 days';
+  String get needsUrgencyWithin30Days => '30 maalmood gudahood';
 
   @override
-  String get needsUrgencyThisMonth => 'This month';
+  String get needsUrgencyThisMonth => 'Bishan gudaheeda';
 
   @override
-  String get needsUrgencyFlexible => 'Flexible';
+  String get needsUrgencyFlexible => 'Waqti dabacsan';
 
   @override
-  String get needsCategoryTravelInternational => 'Travel & International';
+  String get needsCategoryTravelInternational => 'Safar iyo caalami';
 
   @override
-  String get needsCategoryMachineryEquipment => 'Machinery & Equipment';
+  String get needsCategoryMachineryEquipment => 'Mashiinno iyo qalab';
 
   @override
-  String get needsCategoryProfessionalServices => 'Professional Services';
+  String get needsCategoryProfessionalServices => 'Adeegyo xirfadeed';
 
   @override
-  String get needsCategoryTransportLogistics => 'Transport & Logistics';
+  String get needsCategoryTransportLogistics => 'Gaadiid iyo saadka';
 
   @override
   String get needsCategorySpecializedProducts =>
-      'Specialized Products & Procurement';
+      'Alaabooyin gaar ah iyo soo-iibin';
 
   @override
   String get needsMakeOffer => 'Make an Offer';
@@ -2694,7 +2705,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get financialAdvisoryCapability => 'Financial Advisory';
 
   @override
-  String get forexCurrencyExchangeCapability => 'Forex / Currency Exchange';
+  String get forexCurrencyExchangeCapability => 'Sarifka lacagaha qalaad';
 
   @override
   String get loanServicesCapability => 'Loan Services';
@@ -2757,7 +2768,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get addServices => 'Ku dar adeegyo';
 
   @override
-  String get addService => 'Add Service';
+  String get addService => 'Ku dar adeeg';
 
   @override
   String get providerVerified => 'Provider Verified';
@@ -2779,7 +2790,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Ku dar adeegyada aad bixin karto si aad u hesho fursado kugu habboon oo aad dalabyo uga gudbiso Baahiyaha.';
 
   @override
-  String get chooseCategory => 'Choose Category';
+  String get chooseCategory => 'Dooro qaybta';
 
   @override
   String get chooseCapabilities => 'Choose Capabilities';
@@ -2887,116 +2898,116 @@ class AppLocalizationsSo extends AppLocalizations {
       'People are looking for what you provide';
 
   @override
-  String get workProfileTitle => 'Work Profile';
+  String get workProfileTitle => 'Astaanta Shaqada';
 
   @override
   String get workProfileSubtitle =>
-      'Describe jobs you want separately from services you offer.';
+      'Shaqooyinka aad rabto u sharax si gooni ah adeegyada aad bixiso.';
 
   @override
-  String get workProfilesDisabled => 'Work profiles are not enabled yet.';
+  String get workProfilesDisabled => 'Astaamaha shaqada weli lama hawlgelin.';
 
   @override
-  String get addWorkProfile => 'Add work profile';
+  String get addWorkProfile => 'Ku dar astaanta shaqada';
 
   @override
   String get noWorkProfilesYet =>
-      'No work profile yet. Add one if you want people to understand the work you are qualified to do.';
+      'Weli ma jiro astaan shaqo. Ku dar si dadku u ogaadaan shaqada aad u qalanto.';
 
   @override
   String get jobOpportunitiesUnavailable =>
-      'Job matching is not available yet. Your profile is saved for future matching and does not create a verified badge.';
+      'Is-waafajinta shaqadu weli ma diyaarsana. Astaantaada waa la kaydinayaa si mustaqbalka loo waafajiyo, mana abuurayso calaamad la xaqiijiyey.';
 
   @override
-  String get jobRole => 'Job role';
+  String get jobRole => 'Doorka shaqada';
 
   @override
-  String get workTypes => 'Work types';
+  String get workTypes => 'Noocyada shaqada';
 
   @override
-  String get qualifications => 'Qualifications';
+  String get qualifications => 'Aqoonta iyo shahaadooyinka';
 
   @override
-  String get experience => 'Experience';
+  String get experience => 'Khibrad';
 
   @override
-  String get availability => 'Availability';
+  String get availability => 'Goorta aad diyaar tahay';
 
   @override
-  String get fullTime => 'Full-time';
+  String get fullTime => 'Waqti buuxa';
 
   @override
-  String get partTime => 'Part-time';
+  String get partTime => 'Waqti-dhiman';
 
   @override
-  String get contract => 'Contract';
+  String get contract => 'Qandaraas';
 
   @override
-  String get weekends => 'Weekends';
+  String get weekends => 'Dhammaadka usbuuca';
 
   @override
-  String get preferredLocation => 'Preferred location';
+  String get preferredLocation => 'Goobta la doorbidayo';
 
   @override
-  String get flexible => 'Flexible';
+  String get flexible => 'La beddeli karo';
 
   @override
-  String get onsite => 'On site';
+  String get onsite => 'Goobta shaqada';
 
   @override
-  String get remote => 'Remote';
+  String get remote => 'Meel fog';
 
   @override
-  String get hybrid => 'Hybrid';
+  String get hybrid => 'Isku-dhafan';
 
   @override
-  String get expectedPay => 'Expected pay';
+  String get expectedPay => 'Mushaharka la filayo';
 
   @override
-  String get payOpen => 'Pay open';
+  String get payOpen => 'Mushaharka waa laga wada xaajoon karaa';
 
   @override
-  String get per => 'Per';
+  String get per => 'Halkii';
 
   @override
   String get payPeriod => 'Period';
 
   @override
-  String get perHour => 'hour';
+  String get perHour => 'saacaddii';
 
   @override
-  String get perDay => 'day';
+  String get perDay => 'maalintii';
 
   @override
-  String get perWeek => 'week';
+  String get perWeek => 'usbuucii';
 
   @override
-  String get perProject => 'project';
+  String get perProject => 'mashruucii';
 
   @override
   String get languages => 'Luqadaha';
 
   @override
-  String get profileSummary => 'Profile summary';
+  String get profileSummary => 'Soo koobidda astaanta';
 
   @override
-  String get saveWorkProfile => 'Save work profile';
+  String get saveWorkProfile => 'Kaydi astaanta shaqada';
 
   @override
-  String get deactivateWorkProfile => 'Deactivate work profile';
+  String get deactivateWorkProfile => 'Dami astaanta shaqada';
 
   @override
   String get deactivateWorkProfileConfirm =>
-      'This hides the work profile but does not remove your service capabilities.';
+      'Tani waxay qarinaysaa astaanta shaqada, balse kama saaraysaa adeegyada aad bixin karto.';
 
   @override
-  String get deactivate => 'Deactivate';
+  String get deactivate => 'Dami';
 
   @override
-  String get inactive => 'Inactive';
+  String get inactive => 'Aan shaqaynayn';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'Wax ka beddel';
 
   @override
   String get retry => 'Mar kale';
@@ -3106,32 +3117,32 @@ class AppLocalizationsSo extends AppLocalizations {
   String get discoveryQuestionTitle => 'A quick question';
 
   @override
-  String get discoveryBusinessTitle => 'Find business support';
+  String get discoveryBusinessTitle => 'Hel taageerada ganacsiga';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'Safar kula qorshee Nipanze';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'Sahami fursadaha xirfadeed';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'Sahami ikhtiyaarrada maaliyadeed';
 
   @override
   String get discoveryBusinessQuestion =>
-      'Browse equipment, transport, procurement, and business services people offer. Use the + button to post what your business needs.';
+      'Eeg qalabka, gaadiidka, wax-iibsiga iyo adeegyada ganacsi ee dadku bixiyaan. Riix + si aad u baahiso waxa ganacsigaagu u baahan yahay.';
 
   @override
   String get discoveryTravelQuestion =>
-      'Use Nipanze to request travel services or help planning your trip, then connect with providers who can assist.';
+      'Nipanze ka codso adeegyada safarka ama caawimo qorshaynta safarkaaga, dabadeed la xiriir bixiyeyaasha ku caawin kara.';
 
   @override
   String get discoveryEducationQuestion =>
-      'Browse internships and career development requests, then contact the people offering opportunities that interest you.';
+      'Eeg codsiyada tababarka shaqo iyo horumarinta xirfadda, dabadeed la xiriir dadka bixiya fursadaha ku xiise geliya.';
 
   @override
   String get discoveryFinancialQuestion =>
-      'Compare loan offers or find people to exchange currency with on Nipanze.';
+      'Isbarbar dhig dalabyada amaahda ama ka hel Nipanze dad aad lacag kula sarifato.';
 
   @override
   String get discoveryEquipment => 'Equipment';
@@ -3167,148 +3178,148 @@ class AppLocalizationsSo extends AppLocalizations {
   String get discoveryBoth => 'Both';
 
   @override
-  String get discoveryTravelCta => 'Get travel help';
+  String get discoveryTravelCta => 'Hel caawimo safar';
 
   @override
-  String get discoveryEducationCta => 'Browse career opportunities';
+  String get discoveryEducationCta => 'Eeg fursadaha xirfadeed';
 
   @override
-  String get discoveryBusinessCta => 'Find business services';
+  String get discoveryBusinessCta => 'Hel adeegyada ganacsiga';
 
   @override
-  String get discoveryFinancialCta => 'Explore finance options';
+  String get discoveryFinancialCta => 'Sahami ikhtiyaarrada maaliyadeed';
 
   @override
-  String get discoveryOptionsTooltip => 'Discovery options';
+  String get discoveryOptionsTooltip => 'Ikhtiyaarrada sahaminta';
 
   @override
-  String get discoveryHideQuestion => 'Hide this question';
+  String get discoveryHideQuestion => 'Qari su’aashan';
 
   @override
-  String get discoveryFewerQuestions => 'Show fewer like this';
+  String get discoveryFewerQuestions => 'Yaree su’aalaha sidan oo kale ah';
 
   @override
   String get discoverySkip => 'Skip';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'Gudbi codsi';
 
   @override
-  String get discoveryExploreOpportunities => 'Explore opportunities';
+  String get discoveryExploreOpportunities => 'Sahami fursadaha';
 
   @override
-  String get savedPlansTitle => 'Plans & interests';
+  String get savedPlansTitle => 'Qorshayaal iyo danaha';
 
   @override
-  String get savedPlansEmptyTitle => 'No saved plans yet';
+  String get savedPlansEmptyTitle => 'Weli qorshayaal lama kaydin';
 
   @override
   String get savedPlansEmptySubtitle =>
-      'Private plans and interests you save from discovery questions will appear here.';
+      'Qorshayaasha gaarka ah iyo danaha aad ka kaydiso su’aalaha sahaminta ayaa halkan ka muuqan doona.';
 
   @override
-  String get savedInterestsHeading => 'Saved interests';
+  String get savedInterestsHeading => 'Danaha la kaydiyey';
 
   @override
-  String get savedPlansHeading => 'Saved plans';
+  String get savedPlansHeading => 'Qorshayaasha la kaydiyey';
 
   @override
-  String get savedInterestRemove => 'Remove interest';
+  String get savedInterestRemove => 'Ka saar xiisaha';
 
   @override
-  String get savedPlanActions => 'Plan actions';
+  String get savedPlanActions => 'Tallaabooyinka qorshaha';
 
   @override
-  String get savedPlanEdit => 'Edit';
+  String get savedPlanEdit => 'Wax ka beddel';
 
   @override
-  String get savedPlanDelete => 'Delete';
+  String get savedPlanDelete => 'Tirtir';
 
   @override
-  String get savedPlanReminderSet => 'Reminder set';
+  String get savedPlanReminderSet => 'Xusuusin waa la dejiyey';
 
   @override
   String savedPlanUpdated(String date) {
-    return 'Updated $date';
+    return 'La cusboonaysiiyey $date';
   }
 
   @override
-  String get savedPlanTravel => 'Travel';
+  String get savedPlanTravel => 'Safar';
 
   @override
-  String get savedPlanEducationCareer => 'Education & career';
+  String get savedPlanEducationCareer => 'Waxbarasho iyo xirfad';
 
   @override
-  String get savedPlanBusiness => 'Business';
+  String get savedPlanBusiness => 'Ganacsi';
 
   @override
-  String get savedPlanFinancial => 'Financial';
+  String get savedPlanFinancial => 'Maaliyad';
 
   @override
-  String get savedPlanGeneral => 'General';
+  String get savedPlanGeneral => 'Guud';
 
   @override
-  String get savedPlanNoDetails => 'No details added yet';
+  String get savedPlanNoDetails => 'Weli faahfaahin laguma darin';
 
   @override
-  String get savedPlanDeleteTitle => 'Delete plan?';
+  String get savedPlanDeleteTitle => 'Ma tirtiraysaa qorshaha?';
 
   @override
   String get savedPlanDeleteConfirmation =>
-      'This removes the private saved plan from your account.';
+      'Tani waxay akoonkaaga ka saaraysaa qorshaha gaarka ah ee kaydsan.';
 
   @override
-  String get savedPlanCancel => 'Cancel';
+  String get savedPlanCancel => 'Jooji';
 
   @override
-  String get savedPlanEditTitle => 'Edit plan';
+  String get savedPlanEditTitle => 'Wax ka beddel qorshaha';
 
   @override
-  String get savedPlanName => 'Plan name';
+  String get savedPlanName => 'Magaca qorshaha';
 
   @override
-  String get savedPlanDestination => 'Destination';
+  String get savedPlanDestination => 'Meesha loo socdo';
 
   @override
-  String get savedPlanPreferredLocation => 'Preferred location';
+  String get savedPlanPreferredLocation => 'Goobta la doorbidayo';
 
   @override
-  String get savedPlanTimeframe => 'Approximate timeframe';
+  String get savedPlanTimeframe => 'Muddada qiyaasta ah';
 
   @override
-  String get savedPlanAddDate => 'Add expected date';
+  String get savedPlanAddDate => 'Ku dar taariikhda la filayo';
 
   @override
-  String get savedPlanReminder => 'Reminder';
+  String get savedPlanReminder => 'Xusuusin';
 
   @override
-  String get savedPlanNoReminder => 'No reminder';
+  String get savedPlanNoReminder => 'Xusuusin ma jirto';
 
   @override
-  String get savedPlanOneWeekBefore => 'One week before';
+  String get savedPlanOneWeekBefore => 'Hal usbuuc ka hor';
 
   @override
-  String get savedPlanOneMonthBefore => 'One month before';
+  String get savedPlanOneMonthBefore => 'Hal bil ka hor';
 
   @override
-  String get savedPlanSave => 'Save';
+  String get savedPlanSave => 'Kaydi';
 
   @override
-  String get savedPlanStartingLocation => 'Starting location';
+  String get savedPlanStartingLocation => 'Goobta laga bilaabayo';
 
   @override
-  String get savedPlanAssistanceNeeded => 'Assistance needed';
+  String get savedPlanAssistanceNeeded => 'Caawimada loo baahan yahay';
 
   @override
-  String get savedPlanWhatWouldHelp => 'What would be useful?';
+  String get savedPlanWhatWouldHelp => 'Maxaa ku anfici lahaa?';
 
   @override
   String postDurationActiveDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Active for $days days.',
-      one: 'Active for 1 day.',
+      other: 'Wuxuu shaqaynayaa $days maalmood.',
+      one: 'Wuxuu shaqaynayaa 1 maalin.',
     );
     return '$_temp0';
   }
@@ -3329,37 +3340,37 @@ class AppLocalizationsSo extends AppLocalizations {
       'Your request will automatically expire after this period.';
 
   @override
-  String get nationalityUgandan => 'Ugandan';
+  String get nationalityUgandan => 'Ugaandhees';
 
   @override
-  String get nationalityKenyan => 'Kenyan';
+  String get nationalityKenyan => 'Kiiniyaan';
 
   @override
-  String get nationalityTanzanian => 'Tanzanian';
+  String get nationalityTanzanian => 'Tansaaniyaan';
 
   @override
-  String get nationalityRwandan => 'Rwandan';
+  String get nationalityRwandan => 'Ruwaandhees';
 
   @override
-  String get nationalityNigerian => 'Nigerian';
+  String get nationalityNigerian => 'Nayjeeriyaan';
 
   @override
-  String get nationalitySouthAfrican => 'South African';
+  String get nationalitySouthAfrican => 'Koonfur Afrikaan';
 
   @override
-  String get nationalityEgyptian => 'Egyptian';
+  String get nationalityEgyptian => 'Masri';
 
   @override
-  String get nationalityCongoleseDrc => 'Congolese (DRC)';
+  String get nationalityCongoleseDrc => 'Kongoolays (DRC)';
 
   @override
-  String get nationalityBurundian => 'Burundian';
+  String get nationalityBurundian => 'Burundiyaan';
 
   @override
-  String get nationalitySouthSudanese => 'South Sudanese';
+  String get nationalitySouthSudanese => 'Koonfur Suudaaniis';
 
   @override
-  String get nationalitySomali => 'Somali';
+  String get nationalitySomali => 'Soomaali';
 
   @override
   String get iWantJobs => 'I want jobs';
@@ -3415,18 +3426,18 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get noMatchingJobOpportunities =>
-      'No matching job opportunities available yet. Opportunities will appear here as requests are posted.';
+      'Weli ma jiraan fursado shaqo oo kugu habboon. Fursaduhu halkan ayay ka soo muuqan doonaan marka codsiyo la gudbiyo.';
 
   @override
-  String get selectAtLeastOneRole => 'Please select at least one job role';
+  String get selectAtLeastOneRole => 'Fadlan dooro ugu yaraan hal door shaqo';
 
   @override
   String qualificationsDeclared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count qualifications declared',
-      one: '1 qualification declared',
+      other: '$count aqoon ayaa la sheegay',
+      one: '1 aqoon ayaa la sheegay',
     );
     return '$_temp0';
   }
@@ -4081,14 +4092,15 @@ class AppLocalizationsSo extends AppLocalizations {
   String get unsavedRequestSaveDraft => 'Save Draft';
 
   @override
-  String get unsavedRequestSaveTitle => 'Save this request as a draft?';
+  String get unsavedRequestSaveTitle =>
+      'Ma codsigan qabyo ahaan ayaad u kaydinaysaa?';
 
   @override
   String get unsavedRequestResumeMessage =>
-      'You can resume it later from Your drafts.';
+      'Gadaal ayaad uga sii wadi kartaa qabyooyinkaaga.';
 
   @override
-  String get showMore => 'More';
+  String get showMore => 'Wax dheeraad ah';
 
   @override
   String get showLess => 'Less';
@@ -4385,4 +4397,22 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'Doorka waa laga saaray. Mar kale dooro si aad jawaabahaaga u soo celiso.';
+
+  @override
+  String get makePlan => 'Samee qorshe';
+
+  @override
+  String get findInterests => 'Raadi waxyaabaha aad xiisayso';
+
+  @override
+  String selectedCount(int count) {
+    return '$count la doortay';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'Tusaale: Dubai, Nairobi, Makkah';
+
+  @override
+  String get savedPlanTimeframeHint =>
+      'Tusaale: Diseembar, rubuca xiga, dhowaan';
 }

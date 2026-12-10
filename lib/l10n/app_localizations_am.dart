@@ -174,7 +174,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get saveToWatchlist => 'Save to watchlist';
 
   @override
-  String get months => 'months';
+  String get months => 'ወራት';
 
   @override
   String daysLeft(int count) {
@@ -562,7 +562,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get individualPersonalAccountLabel => 'Individual / Personal account';
 
   @override
-  String get bankLabel => 'Bank';
+  String get bankLabel => 'ባንክ';
 
   @override
   String get forexExchangeCompanyLabel => 'Forex exchange company';
@@ -662,25 +662,25 @@ class AppLocalizationsAm extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'Requests';
+  String get statListings => 'ጥያቄዎች';
 
   @override
-  String get statListingsSubtitle => 'Active Loans and Needs';
+  String get statListingsSubtitle => 'ንቁ የብድርና የፍላጎት ጥያቄዎች';
 
   @override
-  String get statOffers => 'Offers';
+  String get statOffers => 'ቅናሾች';
 
   @override
-  String get statOffersSubtitle => 'Offers made';
+  String get statOffersSubtitle => 'የቀረቡ ቅናሾች';
 
   @override
-  String get statMatches => 'Matches';
+  String get statMatches => 'ተዛማጆች';
 
   @override
-  String get statMatchesSubtitle => 'Successful matches';
+  String get statMatchesSubtitle => 'የተሳኩ ተዛማጆች';
 
   @override
-  String get trustReputation => 'Trust & Reputation';
+  String get trustReputation => 'እምነት እና መልካም ስም';
 
   @override
   String get subscription => 'ደንበኝነት';
@@ -689,7 +689,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get upgradeToPro => 'ወደ Pro ያሳድጉ';
 
   @override
-  String get viewPlansUpgrade => 'View plans & upgrade';
+  String get viewPlansUpgrade => 'ዕቅዶችን ይመልከቱ እና ያሳድጉ';
 
   @override
   String get adminDashboard => 'Admin dashboard';
@@ -814,102 +814,97 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get unlockDealTitle => 'Unlock deal';
+  String get unlockDealTitle => 'ስምምነቱን ይክፈቱ';
 
   @override
-  String get unlockDealAndContact => 'Unlock deal & contact';
+  String get unlockDealAndContact => 'ስምምነቱን እና እውቂያውን ይክፈቱ';
 
   @override
-  String get dealAgreementLocked => 'Deal agreement locked';
+  String get dealAgreementLocked => 'የስምምነት ሰነዱ ተቆልፏል';
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'Both Requester and Provider have confirmed the deal. You can now unlock contact details to connect directly.';
+      'ጠያቂውም አቅራቢውም ስምምነቱን አረጋግጠዋል። አሁን በቀጥታ ለመገናኘት የእውቂያ ዝርዝሮችን መክፈት ይችላሉ።';
 
   @override
   String includedInPlan(String plan) {
-    return 'Included in your $plan plan';
+    return 'በ$plan ዕቅድዎ ውስጥ ተካትቷል';
   }
 
   @override
-  String get unlimitedUnlocksSubtitle =>
-      'Unlimited contact unlocks at no extra fee.';
+  String get unlimitedUnlocksSubtitle => 'ያለ ተጨማሪ ክፍያ ያልተገደበ የእውቂያ መክፈቻ።';
 
   @override
   String welcomeGiftUnlocks(int count) {
-    return '🎁 Welcome gift — $count free unlock(s) remaining';
+    return '🎁 የእንኳን ደህና መጡ ስጦታ — $count ነፃ መክፈቻዎች ቀርተዋል';
   }
 
   @override
   String get welcomeGiftSubtitle =>
-      'This deal uses one of your free unlocks. Additional unlocks cost UGX 5,000.';
+      'ይህ ስምምነት ከነፃ መክፈቻዎችዎ አንዱን ይጠቀማል። ተጨማሪ መክፈቻዎች 5,000 UGX ያስከፍላሉ።';
 
   @override
-  String get unlockFeeApplies => 'UGX 5,000 unlock fee applies';
+  String get unlockFeeApplies => 'የመክፈቻ ክፍያ 5,000 UGX ነው';
 
   @override
   String get unlockFeeAppliesSubtitle =>
-      'Your welcome unlock has been used. Upgrade to Provider or Pro for unlimited free unlocks.';
+      'የእንኳን ደህና መጡ ነፃ መክፈቻዎን ተጠቅመዋል። ያልተገደቡ ነፃ መክፈቻዎችን ለማግኘት ወደ አቅራቢ ወይም Pro ያሳድጉ።';
 
   @override
-  String get whatHappensNext => 'What happens next';
+  String get whatHappensNext => 'ቀጥሎ ምን ይሆናል?';
 
   @override
-  String get step1Title => 'Contact details revealed';
+  String get step1Title => 'የእውቂያ ዝርዝሮች ይታያሉ';
 
   @override
-  String get step1Desc =>
-      'Legal name, phone, and email of both parties will be shared.';
+  String get step1Desc => 'የሁለቱም ወገኖች ሕጋዊ ስም፣ ስልክ እና ኢሜይል ይጋራሉ።';
 
   @override
-  String get step2Title => 'Direct connection';
+  String get step2Title => 'በቀጥታ መገናኘት';
 
   @override
-  String get step2Desc =>
-      'You can now contact your partner outside the Nipanze platform.';
+  String get step2Desc => 'አሁን ከNipanze ውጭ ከተዋዋይዎ ጋር መገናኘት ይችላሉ።';
 
   @override
-  String get step3Title => 'Complete transaction';
+  String get step3Title => 'ግብይቱን ያጠናቅቁ';
 
   @override
-  String get step3Desc =>
-      'Finalize the loan agreement and exchange funds directly.';
+  String get step3Desc => 'የብድር ስምምነቱን ያጠናቅቁና ገንዘቡን በቀጥታ ይለዋወጡ።';
 
   @override
   String get disclaimerNonCustodial =>
-      'Nipanze does not hold or move any funds. You and your partner are solely responsible for all financial transactions and dispute resolution.';
+      'Nipanze ገንዘብ አይይዝም ወይም አያንቀሳቅስም። ለሁሉም የገንዘብ ግብይቶችና አለመግባባቶች እርስዎና ተዋዋይዎ ብቻ ኃላፊ ናችሁ።';
 
   @override
-  String get payToUnlock => 'Pay UGX 5,000 to Unlock';
+  String get payToUnlock => 'ለመክፈት 5,000 UGX ይክፈሉ';
 
   @override
-  String get unlockWithFreeCredit => 'Unlock with Free Credit';
+  String get unlockWithFreeCredit => 'በነፃ ክሬዲት ይክፈቱ';
 
   @override
-  String get unlockContactDetails => 'Unlock contact details';
+  String get unlockContactDetails => 'የእውቂያ ዝርዝሮችን ይክፈቱ';
 
   @override
-  String get upgradeForUnlimited => 'Upgrade for unlimited unlocks';
+  String get upgradeForUnlimited => 'ያልተገደቡ መክፈቻዎችን ለማግኘት ያሳድጉ';
 
   @override
-  String get contactDetailsRevealed => 'Contact details revealed';
+  String get contactDetailsRevealed => 'የእውቂያ ዝርዝሮች ታይተዋል';
 
   @override
-  String get connectionSuccessful =>
-      'Connection successful. Here are the contact details:';
+  String get connectionSuccessful => 'ግንኙነቱ ተሳክቷል። የእውቂያ ዝርዝሮቹ እነሆ፦';
 
   @override
-  String get borrower => 'Borrower';
+  String get borrower => 'ተበዳሪ';
 
   @override
   String get lender => 'አቅራቢ';
 
   @override
   String get directContactNotice =>
-      'You can now contact your partner directly to complete the transaction outside of the Nipanze platform.';
+      'ከNipanze ውጭ ግብይቱን ለማጠናቀቅ አሁን በቀጥታ ከተዋዋይዎ ጋር መገናኘት ይችላሉ።';
 
   @override
-  String get done => 'Done';
+  String get done => 'ጨርስ';
 
   @override
   String planTitle(String plan) {
@@ -928,6 +923,9 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get trustScore => 'የእምነት ውጤት';
+
+  @override
+  String get trustScoreNew => 'አዲስ';
 
   @override
   String get completeDealsToBuild => 'የእርስዎን ውጤት ለማሳደግ ውሎችን ያጠናቅቁ';
@@ -1188,10 +1186,10 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get validationTitleRequired => 'Enter a title';
+  String get validationTitleRequired => 'ርዕስ ያስገቡ';
 
   @override
-  String get validationTitleMinLength => 'Use at least 4 characters';
+  String get validationTitleMinLength => 'ቢያንስ 4 ቁምፊዎችን ይጠቀሙ';
 
   @override
   String get validationPurposeRequired => 'Select a purpose';
@@ -1200,10 +1198,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get validationPurposeContinue => 'Select a purpose to continue.';
 
   @override
-  String get validationAmountRequired => 'Enter an amount';
+  String get validationAmountRequired => 'መጠን ያስገቡ';
 
   @override
-  String get validationValidNumber => 'Enter a valid number';
+  String get validationValidNumber => 'ትክክለኛ ቁጥር ያስገቡ';
 
   @override
   String validationMinAmount(String currency, String min) {
@@ -1272,7 +1270,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get reviewAmount => 'Amount';
 
   @override
-  String get reviewDuration => 'Duration';
+  String get reviewDuration => 'ቆይታ';
 
   @override
   String get reviewPurpose => 'Purpose';
@@ -1303,23 +1301,21 @@ class AppLocalizationsAm extends AppLocalizations {
       'Your contact details stay hidden until an offer is accepted and the unlock flow is completed.';
 
   @override
-  String get requestSubmittedTitle => 'Request submitted';
+  String get requestSubmittedTitle => 'ጥያቄው ተልኳል';
 
   @override
   String get requestSubmittedContent =>
       'Your loan request is now live on the marketplace. Providers can review it and make offers.';
 
   @override
-  String get couldNotPublishRequest =>
-      'Could not publish this request. Try again.';
+  String get couldNotPublishRequest => 'ይህን ጥያቄ ማተም አልተቻለም። እንደገና ይሞክሩ።';
 
   @override
   String get kycGateListing =>
       'Complete KYC verification before posting a listing.';
 
   @override
-  String get notAllowedListing =>
-      'Your account is not allowed to post a listing.';
+  String get notAllowedListing => 'መለያዎ ዝርዝር እንዲያትም አልተፈቀደለትም።';
 
   @override
   String infoBannerText(String currency, String min, String max) {
@@ -1422,10 +1418,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get couldNotPublishForex => 'Could not publish this forex request.';
 
   @override
-  String get forexSettlementInPerson => 'In person';
+  String get forexSettlementInPerson => 'በአካል';
 
   @override
-  String get forexSettlementMobileMoney => 'Mobile money';
+  String get forexSettlementMobileMoney => 'በሞባይል ገንዘብ';
 
   @override
   String get forexSettlementBankTransfer => 'Bank transfer';
@@ -1446,7 +1442,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get listingDetailTitle => 'Loan details';
 
   @override
-  String get needDetailTitle => 'Need details';
+  String get needDetailTitle => 'የፍላጎቱ ዝርዝሮች';
 
   @override
   String get termLabel => 'ውል';
@@ -1476,19 +1472,19 @@ class AppLocalizationsAm extends AppLocalizations {
   String get notSpecified => 'አልተገለጸም';
 
   @override
-  String get verifiedRequester => 'Verified requester';
+  String get verifiedRequester => 'ጠያቂው ተረጋግጧል';
 
   @override
-  String get timelineLabel => 'Timeline';
+  String get timelineLabel => 'የጊዜ ሰሌዳ';
 
   @override
-  String get trustLabel => 'Trust';
+  String get trustLabel => 'እምነት';
 
   @override
-  String get categoryDetailsLabel => 'CATEGORY DETAILS';
+  String get categoryDetailsLabel => 'የምድብ ዝርዝሮች';
 
   @override
-  String get aboutNeedLabel => 'ABOUT THE NEED';
+  String get aboutNeedLabel => 'ስለ ፍላጎቱ';
 
   @override
   String get forexHoldLabel => 'ሊይ ያለኝ';
@@ -1500,7 +1496,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get nearbyLabel => 'አቅራቢያ';
 
   @override
-  String get flexibleLabel => 'Flexible';
+  String get flexibleLabel => 'ተለዋዋጭ';
 
   @override
   String offersCount(int count) {
@@ -1508,13 +1504,13 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get offersLabel => 'OFFERS';
+  String get offersLabel => 'ቅናሾች';
 
   @override
   String get loanRequestTitle => 'Loan request';
 
   @override
-  String get makeAnOffer => 'Make an offer';
+  String get makeAnOffer => 'ቅናሽ ያቅርቡ';
 
   @override
   String get makeAnOfferToUnlock => 'Make an offer to unlock full details';
@@ -1561,7 +1557,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get estimatedValueLabel => 'Estimated value';
 
   @override
-  String get locationLabel => 'Location';
+  String get locationLabel => 'አካባቢ';
 
   @override
   String get offerSubmittedReviewNotice =>
@@ -1895,7 +1891,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get kycGateResubmitCta => 'Re-submit verification';
 
   @override
-  String get kycPageTitle => 'Identity verification';
+  String get kycPageTitle => 'የማንነት ማረጋገጫ';
 
   @override
   String get kycStatusApproved => 'KYC ተፈቅዷል';
@@ -1917,10 +1913,10 @@ class AppLocalizationsAm extends AppLocalizations {
       'ማመልከቻው ውድቅ ተደርጓል። እባክዎ ሰነዶቹን እንደገና ይጫኑና ያስገቡ።';
 
   @override
-  String get kycStatusExpired => 'Expired';
+  String get kycStatusExpired => 'ጊዜው አልፏል';
 
   @override
-  String get kycStatusExpiredDesc => 'Your KYC has expired. Please re-verify.';
+  String get kycStatusExpiredDesc => 'የKYC ማረጋገጫዎ ጊዜው አልፏል። እባክዎ እንደገና ያረጋግጡ።';
 
   @override
   String get providerVerificationRequiredTitle => 'ተጨማሪ ማረጋገጫ ያስፈልጋል';
@@ -1952,11 +1948,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get kycStatusNotStarted => 'Not started';
 
   @override
-  String get kycStatusNotSubmittedDesc =>
-      'Submit documents to unlock listing creation.';
+  String get kycStatusNotSubmittedDesc => 'ዝርዝር ማተምን ለመክፈት ሰነዶችን ያስገቡ።';
 
   @override
-  String get kycRejectionReason => 'Rejection reason';
+  String get kycRejectionReason => 'የውድቅ ምክንያት';
 
   @override
   String get kycIdentityVerified => 'Identity verified';
@@ -2020,63 +2015,60 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get kycPendingNotice =>
-      'Documents submitted — admin review in progress. This usually takes 1–2 business days.';
+      'ሰነዶች ቀርበዋል፤ የአስተዳዳሪ ግምገማ በመካሄድ ላይ ነው። ብዙውን ጊዜ 1–2 የሥራ ቀናት ይወስዳል።';
 
   @override
-  String get kycRequiredDocs => 'Required documents';
+  String get kycRequiredDocs => 'የሚያስፈልጉ ሰነዶች';
 
   @override
   String get kycRequiredDocsSubtitle =>
-      'Upload clear, well-lit photos. All documents are stored securely.';
+      'ግልጽና በቂ ብርሃን ያላቸውን ፎቶዎች ይስቀሉ። ሰነዶቹ በደህንነት ይቀመጣሉ።';
 
   @override
-  String get kycDocNationalIdFront => 'National ID — front';
+  String get kycDocNationalIdFront => 'ብሔራዊ መታወቂያ — ፊት';
 
   @override
-  String get kycDocNationalIdFrontSubtitle =>
-      'Clear photo of the front of your Ugandan National ID';
+  String get kycDocNationalIdFrontSubtitle => 'የኡጋንዳ ብሔራዊ መታወቂያዎ ፊት ግልጽ ፎቶ';
 
   @override
-  String get kycDocNationalIdBack => 'National ID — back';
+  String get kycDocNationalIdBack => 'ብሔራዊ መታወቂያ — ጀርባ';
 
   @override
-  String get kycDocNationalIdBackSubtitle =>
-      'Clear photo of the back of your National ID';
+  String get kycDocNationalIdBackSubtitle => 'የብሔራዊ መታወቂያዎ ጀርባ ግልጽ ፎቶ';
 
   @override
-  String get kycDocSelfie => 'Selfie with ID';
+  String get kycDocSelfie => 'ከመታወቂያ ጋር የራስ ፎቶ';
 
   @override
-  String get kycDocSelfieSubtitle => 'Hold your National ID next to your face';
+  String get kycDocSelfieSubtitle => 'ብሔራዊ መታወቂያዎን ከፊትዎ ጎን ይያዙ';
 
   @override
-  String get kycDocUploadedTapReplace => 'Uploaded — tap to replace';
+  String get kycDocUploadedTapReplace => 'ተሰቅሏል — ለመተካት ይንኩ';
 
   @override
-  String get kycDocUploadedUnderReview => 'Uploaded — under review';
+  String get kycDocUploadedUnderReview => 'ተሰቅሏል — በግምገማ ላይ';
 
   @override
   String get kycPrivacyNote =>
-      'Your identity is never shown to other marketplace participants. Documents are reviewed by Nipanze admin only.';
+      'ማንነትዎ ለሌሎች የገበያ ቦታ ተሳታፊዎች ፈጽሞ አይታይም። ሰነዶቹ በNipanze አስተዳዳሪ ብቻ ይገመገማሉ።';
 
   @override
-  String get kycSubmitForReview => 'Submit for review';
+  String get kycSubmitForReview => 'ለግምገማ ያስገቡ';
 
   @override
-  String get kycUploadAllDocs =>
-      'Upload profile picture and all required documents to enable submission.';
+  String get kycUploadAllDocs => 'ለማስገባት የመገለጫ ፎቶዎንና ሁሉንም አስፈላጊ ሰነዶች ይስቀሉ።';
 
   @override
-  String get kycChooseSource => 'Choose source';
+  String get kycChooseSource => 'ምንጭ ይምረጡ';
 
   @override
-  String get kycSourceCamera => 'Camera';
+  String get kycSourceCamera => 'ካሜራ';
 
   @override
-  String get kycSourceLibrary => 'Photo library';
+  String get kycSourceLibrary => 'የፎቶ ማዕከል';
 
   @override
-  String get kycDismiss => 'Dismiss';
+  String get kycDismiss => 'ዝጋ';
 
   @override
   String get referAndEarn => 'ይጋብዙ እና ያግኙ';
@@ -2153,7 +2145,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get privacyAndVisibility => 'Privacy & Visibility';
 
   @override
-  String get blockedUsers => 'Blocked Users';
+  String get blockedUsers => 'የታገዱ ተጠቃሚዎች';
 
   @override
   String get blockUser => 'Block User';
@@ -2169,30 +2161,29 @@ class AppLocalizationsAm extends AppLocalizations {
   String get block => 'Block';
 
   @override
-  String get unblock => 'Unblock';
+  String get unblock => 'እገዳውን አንሳ';
 
   @override
-  String get unblockUserConfirmTitle => 'Unblock this user?';
+  String get unblockUserConfirmTitle => 'የዚህን ተጠቃሚ እገዳ ያንሱ?';
 
   @override
-  String get unblockUserConfirmBody =>
-      'Normal marketplace visibility rules will apply again.';
+  String get unblockUserConfirmBody => 'መደበኛው የገበያ ቦታ ታይነት ደንብ እንደገና ይሠራል።';
 
   @override
   String get userBlocked => 'User blocked.';
 
   @override
-  String get userUnblocked => 'User unblocked.';
+  String get userUnblocked => 'የተጠቃሚው እገዳ ተነስቷል።';
 
   @override
-  String get noBlockedUsers => 'No blocked users';
+  String get noBlockedUsers => 'የታገዱ ተጠቃሚዎች የሉም';
 
   @override
-  String get noBlockedUsersSubtitle => 'People you block will appear here.';
+  String get noBlockedUsersSubtitle => 'የሚያግዷቸው ሰዎች እዚህ ይታያሉ።';
 
   @override
   String blockedOnDate(String date) {
-    return 'Blocked $date';
+    return 'በ$date ታግዷል';
   }
 
   @override
@@ -2422,11 +2413,11 @@ class AppLocalizationsAm extends AppLocalizations {
       'These details are only visible to you.';
 
   @override
-  String get contactInfoLocked => 'Contact Info Locked';
+  String get contactInfoLocked => 'የእውቂያ መረጃው ተቆልፏል';
 
   @override
   String get contactInfoLockedSubtitle =>
-      'Unlock contact details for the opposite party to directly call, email, or WhatsApp.';
+      'ተቃራኒውን ወገን በቀጥታ ለመደወል፣ ኢሜይል ወይም WhatsApp ለመላክ የእውቂያ ዝርዝሮቹን ይክፈቱ።';
 
   @override
   String get oneTimeUnlockFee => 'One-time unlock fee';
@@ -2490,16 +2481,16 @@ class AppLocalizationsAm extends AppLocalizations {
       'Nipanze doesn’t hold funds or mediate the deal.\nConfirm details before you send anything.';
 
   @override
-  String get phoneCopiedToClipboard => 'Phone number copied to clipboard';
+  String get phoneCopiedToClipboard => 'ስልክ ቁጥሩ ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
 
   @override
-  String get emailCopiedToClipboard => 'Email address copied to clipboard';
+  String get emailCopiedToClipboard => 'የኢሜይል አድራሻው ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
 
   @override
-  String get whatsappCopiedToClipboard => 'WhatsApp number copied to clipboard';
+  String get whatsappCopiedToClipboard => 'የWhatsApp ቁጥሩ ወደ ቅንጥብ ሰሌዳ ተቀድቷል';
 
   @override
-  String get notProvided => 'Not provided';
+  String get notProvided => 'አልቀረበም';
 
   @override
   String get viewOppositePartyContact => 'View Opposite Party Contact';
@@ -2512,50 +2503,49 @@ class AppLocalizationsAm extends AppLocalizations {
   String get needsRequestTitle => 'Needs request';
 
   @override
-  String get createNeedsRequestTitle => 'Post a Needs request';
+  String get createNeedsRequestTitle => 'የፍላጎት ጥያቄ ይለጥፉ';
 
   @override
-  String get needsTitleLabel => 'Need title';
+  String get needsTitleLabel => 'የፍላጎት ርዕስ';
 
   @override
   String get needsTitleHint => 'e.g. Solar kit for my shop';
 
   @override
-  String get needsTitleReplacePrompt =>
-      'Replace the bracketed text with your details.';
+  String get needsTitleReplacePrompt => 'በቅንፍ ውስጥ ያለውን ጽሑፍ በዝርዝሮችዎ ይተኩ።';
 
   @override
   String get clearInput => 'Clear';
 
   @override
-  String get needsCategoryLabel => 'Category';
+  String get needsCategoryLabel => 'ምድብ';
 
   @override
-  String get needsSpecificationLabel => 'Specification';
+  String get needsSpecificationLabel => 'ዝርዝር መግለጫ';
 
   @override
   String get needsSpecificationHint =>
       'Describe what you need, quantity, quality, and any delivery expectations.';
 
   @override
-  String get needsSpecificationRequired => 'Describe what you need';
+  String get needsSpecificationRequired => 'የሚያስፈልግዎትን ይግለጹ';
 
   @override
-  String get needsSpecificationMinLength => 'Use at least 12 characters';
+  String get needsSpecificationMinLength => 'ቢያንስ 12 ቁምፊዎችን ይጠቀሙ';
 
   @override
   String needsBudgetLabel(String currency) {
-    return 'Budget ($currency)';
+    return 'በጀት ($currency)';
   }
 
   @override
-  String get needsBudgetHint => 'e.g. 500000';
+  String get needsBudgetHint => 'ለምሳሌ፦ 500000';
 
   @override
-  String get needsBudgetHelper => 'Enter 0 if you want providers to quote.';
+  String get needsBudgetHelper => 'አቅራቢዎች ዋጋ እንዲጠቁሙ ከፈለጉ 0 ያስገቡ።';
 
   @override
-  String get needsLocationRequired => 'Select a location';
+  String get needsLocationRequired => 'አካባቢ ይምረጡ';
 
   @override
   String get needsCustomLocationLabel => 'Enter custom location';
@@ -2565,83 +2555,82 @@ class AppLocalizationsAm extends AppLocalizations {
       'e.g. Jinja, Fort Portal, or local area';
 
   @override
-  String get needsUrgencyLabel => 'Urgency';
+  String get needsUrgencyLabel => 'አስቸኳይነት';
 
   @override
-  String get needsPublishBtn => 'Publish Needs request';
+  String get needsPublishBtn => 'የፍላጎት ጥያቄውን ያትሙ';
 
   @override
-  String get needsPreviewBtn => 'Preview request';
+  String get needsPreviewBtn => 'ጥያቄውን ቅድመ እይታ ይመልከቱ';
 
   @override
-  String get needsPreviewTitle => 'Review your request';
+  String get needsPreviewTitle => 'ጥያቄዎን ይከልሱ';
 
   @override
-  String get needsPreviewEdit => 'Edit';
+  String get needsPreviewEdit => 'አስተካክል';
 
   @override
   String get needsRequestSubmittedContent =>
-      'Your Needs request is now live on the marketplace. Providers can review it and respond.';
+      'የፍላጎት ጥያቄዎ አሁን በገበያ ቦታው ላይ ታይቷል። አቅራቢዎች ገምግመው መልስ ሊሰጡ ይችላሉ።';
 
   @override
   String needsBudgetPreview(String currency, String amount) {
-    return 'Budget: $currency $amount';
+    return 'በጀት፦ $currency $amount';
   }
 
   @override
-  String get needsCategoryBusinessEquipment => 'Business equipment';
+  String get needsCategoryBusinessEquipment => 'መሣሪያዎች ለንግድ';
 
   @override
-  String get needsCategoryInventory => 'Inventory';
+  String get needsCategoryInventory => 'የእቃ ክምችት';
 
   @override
-  String get needsCategoryAgriculture => 'Agriculture';
+  String get needsCategoryAgriculture => 'ግብርና';
 
   @override
-  String get needsCategoryEducation => 'Education';
+  String get needsCategoryEducation => 'ትምህርት';
 
   @override
-  String get needsCategoryHealth => 'Health';
+  String get needsCategoryHealth => 'ጤና';
 
   @override
-  String get needsCategoryHomeEnergy => 'Home & energy';
+  String get needsCategoryHomeEnergy => 'ቤት እና ኃይል';
 
   @override
-  String get needsCategoryCommunity => 'Community';
+  String get needsCategoryCommunity => 'ማህበረሰብ';
 
   @override
-  String get needsCategoryTechnology => 'Technology';
+  String get needsCategoryTechnology => 'ቴክኖሎጂ';
 
   @override
-  String get needsCategoryTransport => 'Transport';
+  String get needsCategoryTransport => 'መጓጓዣ';
 
   @override
-  String get needsUrgencyUrgent => 'Urgent';
+  String get needsUrgencyUrgent => 'አስቸኳይ';
 
   @override
-  String get needsUrgencyWithin30Days => 'Within 30 days';
+  String get needsUrgencyWithin30Days => 'በ30 ቀናት ውስጥ';
 
   @override
-  String get needsUrgencyThisMonth => 'This month';
+  String get needsUrgencyThisMonth => 'በዚህ ወር';
 
   @override
-  String get needsUrgencyFlexible => 'Flexible';
+  String get needsUrgencyFlexible => 'ተለዋዋጭ';
 
   @override
-  String get needsCategoryTravelInternational => 'Travel & International';
+  String get needsCategoryTravelInternational => 'ጉዞ እና ዓለም አቀፍ';
 
   @override
-  String get needsCategoryMachineryEquipment => 'Machinery & Equipment';
+  String get needsCategoryMachineryEquipment => 'ማሽኖች እና መሣሪያዎች';
 
   @override
-  String get needsCategoryProfessionalServices => 'Professional Services';
+  String get needsCategoryProfessionalServices => 'ሙያዊ አገልግሎቶች';
 
   @override
-  String get needsCategoryTransportLogistics => 'Transport & Logistics';
+  String get needsCategoryTransportLogistics => 'መጓጓዣ እና ሎጂስቲክስ';
 
   @override
-  String get needsCategorySpecializedProducts =>
-      'Specialized Products & Procurement';
+  String get needsCategorySpecializedProducts => 'ልዩ ምርቶች እና ግዥ';
 
   @override
   String get needsMakeOffer => 'Make an Offer';
@@ -2676,7 +2665,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get financialAdvisoryCapability => 'Financial Advisory';
 
   @override
-  String get forexCurrencyExchangeCapability => 'Forex / Currency Exchange';
+  String get forexCurrencyExchangeCapability => 'የውጭ ምንዛሬ ልውውጥ';
 
   @override
   String get loanServicesCapability => 'Loan Services';
@@ -2739,7 +2728,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get addServices => 'አገልግሎቶች ጨምር';
 
   @override
-  String get addService => 'Add Service';
+  String get addService => 'አገልግሎት ያክሉ';
 
   @override
   String get providerVerified => 'Provider Verified';
@@ -2761,7 +2750,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'ተስማሚ እድሎችን ለማግኘት ሊያቀርቡት የሚችሉትን ያክሉ፤ በፍላጎቶች ላይም ቅናሾች ያቅርቡ።';
 
   @override
-  String get chooseCategory => 'Choose Category';
+  String get chooseCategory => 'ምድብ ይምረጡ';
 
   @override
   String get chooseCapabilities => 'Choose Capabilities';
@@ -2868,116 +2857,115 @@ class AppLocalizationsAm extends AppLocalizations {
       'People are looking for what you provide';
 
   @override
-  String get workProfileTitle => 'Work Profile';
+  String get workProfileTitle => 'የሥራ መገለጫ';
 
   @override
-  String get workProfileSubtitle =>
-      'Describe jobs you want separately from services you offer.';
+  String get workProfileSubtitle => 'የሚፈልጓቸውን ሥራዎች ከሚያቀርቧቸው አገልግሎቶች ለይተው ይግለጹ።';
 
   @override
-  String get workProfilesDisabled => 'Work profiles are not enabled yet.';
+  String get workProfilesDisabled => 'የሥራ መገለጫዎች ገና አልነቁም።';
 
   @override
-  String get addWorkProfile => 'Add work profile';
+  String get addWorkProfile => 'የሥራ መገለጫ ያክሉ';
 
   @override
   String get noWorkProfilesYet =>
-      'No work profile yet. Add one if you want people to understand the work you are qualified to do.';
+      'ገና የሥራ መገለጫ የለም። ሊሰሩት የሚችሉትን ሥራ ሰዎች እንዲያውቁ አንድ ያክሉ።';
 
   @override
   String get jobOpportunitiesUnavailable =>
-      'Job matching is not available yet. Your profile is saved for future matching and does not create a verified badge.';
+      'የሥራ ማዛመድ ገና አይገኝም። መገለጫዎ ለወደፊት ማዛመድ ይቀመጣል፤ የተረጋገጠ ምልክት ግን አይፈጥርም።';
 
   @override
-  String get jobRole => 'Job role';
+  String get jobRole => 'የሥራ ሚና';
 
   @override
-  String get workTypes => 'Work types';
+  String get workTypes => 'የሥራ አይነቶች';
 
   @override
-  String get qualifications => 'Qualifications';
+  String get qualifications => 'ብቃቶች';
 
   @override
-  String get experience => 'Experience';
+  String get experience => 'ልምድ';
 
   @override
-  String get availability => 'Availability';
+  String get availability => 'መገኘት';
 
   @override
-  String get fullTime => 'Full-time';
+  String get fullTime => 'ሙሉ ጊዜ';
 
   @override
-  String get partTime => 'Part-time';
+  String get partTime => 'ከፊል ጊዜ';
 
   @override
-  String get contract => 'Contract';
+  String get contract => 'ውል';
 
   @override
-  String get weekends => 'Weekends';
+  String get weekends => 'ቅዳሜና እሁድ';
 
   @override
-  String get preferredLocation => 'Preferred location';
+  String get preferredLocation => 'የሚመረጥ አካባቢ';
 
   @override
-  String get flexible => 'Flexible';
+  String get flexible => 'ተለዋዋጭ';
 
   @override
-  String get onsite => 'On site';
+  String get onsite => 'በሥራ ቦታ';
 
   @override
-  String get remote => 'Remote';
+  String get remote => 'ከርቀት';
 
   @override
-  String get hybrid => 'Hybrid';
+  String get hybrid => 'ድብልቅ';
 
   @override
-  String get expectedPay => 'Expected pay';
+  String get expectedPay => 'የሚጠበቀው ክፍያ';
 
   @override
-  String get payOpen => 'Pay open';
+  String get payOpen => 'ክፍያው በውይይት ይወሰናል';
 
   @override
-  String get per => 'Per';
+  String get per => 'በ';
 
   @override
   String get payPeriod => 'Period';
 
   @override
-  String get perHour => 'hour';
+  String get perHour => 'በሰዓት';
 
   @override
-  String get perDay => 'day';
+  String get perDay => 'በቀን';
 
   @override
-  String get perWeek => 'week';
+  String get perWeek => 'በሳምንት';
 
   @override
-  String get perProject => 'project';
+  String get perProject => 'በፕሮጀክት';
 
   @override
   String get languages => 'ቋንቋዎች';
 
   @override
-  String get profileSummary => 'Profile summary';
+  String get profileSummary => 'የመገለጫ ማጠቃለያ';
 
   @override
-  String get saveWorkProfile => 'Save work profile';
+  String get saveWorkProfile => 'የሥራ መገለጫውን አስቀምጥ';
 
   @override
-  String get deactivateWorkProfile => 'Deactivate work profile';
+  String get deactivateWorkProfile => 'የሥራ መገለጫውን አቦዝን';
 
   @override
   String get deactivateWorkProfileConfirm =>
-      'This hides the work profile but does not remove your service capabilities.';
+      'ይህ የሥራ መገለጫውን ይደብቃል፤ የአገልግሎት ችሎታዎችዎን ግን አያስወግድም።';
 
   @override
-  String get deactivate => 'Deactivate';
+  String get deactivate => 'አቦዝን';
 
   @override
-  String get inactive => 'Inactive';
+  String get inactive => 'የቦዘነ';
 
   @override
-  String get edit => 'Edit';
+  String get edit => 'አስተካክል';
 
   @override
   String get retry => 'እንደገና ይሞክሩ';
@@ -3086,32 +3074,32 @@ class AppLocalizationsAm extends AppLocalizations {
   String get discoveryQuestionTitle => 'A quick question';
 
   @override
-  String get discoveryBusinessTitle => 'Find business support';
+  String get discoveryBusinessTitle => 'የንግድ ድጋፍ ያግኙ';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'በNipanze ጉዞ ያቅዱ';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'የሙያ እድሎችን ያስሱ';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'የፋይናንስ አማራጮችን ያስሱ';
 
   @override
   String get discoveryBusinessQuestion =>
-      'Browse equipment, transport, procurement, and business services people offer. Use the + button to post what your business needs.';
+      'ሰዎች የሚያቀርቧቸውን መሣሪያዎች፣ መጓጓዣ፣ ግዥ እና የንግድ አገልግሎቶች ይመልከቱ። ንግድዎ የሚፈልገውን ለመለጠፍ + ይጫኑ።';
 
   @override
   String get discoveryTravelQuestion =>
-      'Use Nipanze to request travel services or help planning your trip, then connect with providers who can assist.';
+      'የጉዞ አገልግሎት ወይም የጉዞ እቅድ እገዛ ለመጠየቅ Nipanzeን ይጠቀሙ፤ ከሚረዱዎት አቅራቢዎች ጋር ይገናኙ።';
 
   @override
   String get discoveryEducationQuestion =>
-      'Browse internships and career development requests, then contact the people offering opportunities that interest you.';
+      'የሥራ ልምምድና የሙያ እድገት ጥያቄዎችን ይመልከቱ፤ የሚስቡዎትን እድሎች ከሚያቀርቡ ሰዎች ጋር ይገናኙ።';
 
   @override
   String get discoveryFinancialQuestion =>
-      'Compare loan offers or find people to exchange currency with on Nipanze.';
+      'የብድር ቅናሾችን ያወዳድሩ ወይም በNipanze ምንዛሬ ለመቀየር ሰዎችን ያግኙ።';
 
   @override
   String get discoveryEquipment => 'Equipment';
@@ -3147,148 +3135,147 @@ class AppLocalizationsAm extends AppLocalizations {
   String get discoveryBoth => 'Both';
 
   @override
-  String get discoveryTravelCta => 'Get travel help';
+  String get discoveryTravelCta => 'የጉዞ እገዛ ያግኙ';
 
   @override
-  String get discoveryEducationCta => 'Browse career opportunities';
+  String get discoveryEducationCta => 'የሥራ እድሎችን ይመልከቱ';
 
   @override
-  String get discoveryBusinessCta => 'Find business services';
+  String get discoveryBusinessCta => 'የንግድ አገልግሎቶችን ያግኙ';
 
   @override
-  String get discoveryFinancialCta => 'Explore finance options';
+  String get discoveryFinancialCta => 'የፋይናንስ አማራጮችን ያስሱ';
 
   @override
-  String get discoveryOptionsTooltip => 'Discovery options';
+  String get discoveryOptionsTooltip => 'የግኝት አማራጮች';
 
   @override
-  String get discoveryHideQuestion => 'Hide this question';
+  String get discoveryHideQuestion => 'ይህን ጥያቄ ደብቅ';
 
   @override
-  String get discoveryFewerQuestions => 'Show fewer like this';
+  String get discoveryFewerQuestions => 'እንደዚህ ያሉ ጥያቄዎችን ቀንስ';
 
   @override
   String get discoverySkip => 'Skip';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'ጥያቄ ይለጥፉ';
 
   @override
-  String get discoveryExploreOpportunities => 'Explore opportunities';
+  String get discoveryExploreOpportunities => 'እድሎችን ያስሱ';
 
   @override
-  String get savedPlansTitle => 'Plans & interests';
+  String get savedPlansTitle => 'ዕቅዶች እና ፍላጎቶች';
 
   @override
-  String get savedPlansEmptyTitle => 'No saved plans yet';
+  String get savedPlansEmptyTitle => 'እስካሁን የተቀመጡ ዕቅዶች የሉም';
 
   @override
   String get savedPlansEmptySubtitle =>
-      'Private plans and interests you save from discovery questions will appear here.';
+      'ከግኝት ጥያቄዎች የሚያስቀምጧቸው የግል ዕቅዶችና ፍላጎቶች እዚህ ይታያሉ።';
 
   @override
-  String get savedInterestsHeading => 'Saved interests';
+  String get savedInterestsHeading => 'የተቀመጡ ፍላጎቶች';
 
   @override
-  String get savedPlansHeading => 'Saved plans';
+  String get savedPlansHeading => 'የተቀመጡ ዕቅዶች';
 
   @override
-  String get savedInterestRemove => 'Remove interest';
+  String get savedInterestRemove => 'ፍላጎቱን አስወግድ';
 
   @override
-  String get savedPlanActions => 'Plan actions';
+  String get savedPlanActions => 'የዕቅድ እርምጃዎች';
 
   @override
-  String get savedPlanEdit => 'Edit';
+  String get savedPlanEdit => 'አስተካክል';
 
   @override
-  String get savedPlanDelete => 'Delete';
+  String get savedPlanDelete => 'ሰርዝ';
 
   @override
-  String get savedPlanReminderSet => 'Reminder set';
+  String get savedPlanReminderSet => 'ማስታወሻ ተዘጋጅቷል';
 
   @override
   String savedPlanUpdated(String date) {
-    return 'Updated $date';
+    return 'በ$date ተዘምኗል';
   }
 
   @override
-  String get savedPlanTravel => 'Travel';
+  String get savedPlanTravel => 'ጉዞ';
 
   @override
-  String get savedPlanEducationCareer => 'Education & career';
+  String get savedPlanEducationCareer => 'ትምህርት እና ሙያ';
 
   @override
-  String get savedPlanBusiness => 'Business';
+  String get savedPlanBusiness => 'ንግድ';
 
   @override
-  String get savedPlanFinancial => 'Financial';
+  String get savedPlanFinancial => 'ፋይናንስ';
 
   @override
-  String get savedPlanGeneral => 'General';
+  String get savedPlanGeneral => 'አጠቃላይ';
 
   @override
-  String get savedPlanNoDetails => 'No details added yet';
+  String get savedPlanNoDetails => 'እስካሁን ዝርዝሮች አልተጨመሩም';
 
   @override
-  String get savedPlanDeleteTitle => 'Delete plan?';
+  String get savedPlanDeleteTitle => 'ዕቅዱን ይሰርዙ?';
 
   @override
-  String get savedPlanDeleteConfirmation =>
-      'This removes the private saved plan from your account.';
+  String get savedPlanDeleteConfirmation => 'ይህ ከመለያዎ የተቀመጠውን የግል ዕቅድ ያስወግዳል።';
 
   @override
-  String get savedPlanCancel => 'Cancel';
+  String get savedPlanCancel => 'ይቅር';
 
   @override
-  String get savedPlanEditTitle => 'Edit plan';
+  String get savedPlanEditTitle => 'ዕቅዱን አስተካክል';
 
   @override
-  String get savedPlanName => 'Plan name';
+  String get savedPlanName => 'የዕቅድ ስም';
 
   @override
-  String get savedPlanDestination => 'Destination';
+  String get savedPlanDestination => 'መድረሻ';
 
   @override
-  String get savedPlanPreferredLocation => 'Preferred location';
+  String get savedPlanPreferredLocation => 'የሚመረጥ አካባቢ';
 
   @override
-  String get savedPlanTimeframe => 'Approximate timeframe';
+  String get savedPlanTimeframe => 'ግምታዊ የጊዜ ማዕቀፍ';
 
   @override
-  String get savedPlanAddDate => 'Add expected date';
+  String get savedPlanAddDate => 'የሚጠበቀውን ቀን ያክሉ';
 
   @override
-  String get savedPlanReminder => 'Reminder';
+  String get savedPlanReminder => 'ማስታወሻ';
 
   @override
-  String get savedPlanNoReminder => 'No reminder';
+  String get savedPlanNoReminder => 'ማስታወሻ የለም';
 
   @override
-  String get savedPlanOneWeekBefore => 'One week before';
+  String get savedPlanOneWeekBefore => 'ከአንድ ሳምንት በፊት';
 
   @override
-  String get savedPlanOneMonthBefore => 'One month before';
+  String get savedPlanOneMonthBefore => 'ከአንድ ወር በፊት';
 
   @override
-  String get savedPlanSave => 'Save';
+  String get savedPlanSave => 'አስቀምጥ';
 
   @override
-  String get savedPlanStartingLocation => 'Starting location';
+  String get savedPlanStartingLocation => 'መነሻ አካባቢ';
 
   @override
-  String get savedPlanAssistanceNeeded => 'Assistance needed';
+  String get savedPlanAssistanceNeeded => 'የሚያስፈልገው እገዛ';
 
   @override
-  String get savedPlanWhatWouldHelp => 'What would be useful?';
+  String get savedPlanWhatWouldHelp => 'ምን ይጠቅማል?';
 
   @override
   String postDurationActiveDays(int days) {
     String _temp0 = intl.Intl.pluralLogic(
       days,
       locale: localeName,
-      other: 'Active for $days days.',
-      one: 'Active for 1 day.',
+      other: 'ለ$days ቀናት ንቁ ነው።',
+      one: 'ለ1 ቀን ንቁ ነው።',
     );
     return '$_temp0';
   }
@@ -3309,37 +3296,37 @@ class AppLocalizationsAm extends AppLocalizations {
       'Your request will automatically expire after this period.';
 
   @override
-  String get nationalityUgandan => 'Ugandan';
+  String get nationalityUgandan => 'ኡጋንዳዊ';
 
   @override
-  String get nationalityKenyan => 'Kenyan';
+  String get nationalityKenyan => 'ኬንያዊ';
 
   @override
-  String get nationalityTanzanian => 'Tanzanian';
+  String get nationalityTanzanian => 'ታንዛኒያዊ';
 
   @override
-  String get nationalityRwandan => 'Rwandan';
+  String get nationalityRwandan => 'ሩዋንዳዊ';
 
   @override
-  String get nationalityNigerian => 'Nigerian';
+  String get nationalityNigerian => 'ናይጄሪያዊ';
 
   @override
-  String get nationalitySouthAfrican => 'South African';
+  String get nationalitySouthAfrican => 'ደቡብ አፍሪካዊ';
 
   @override
-  String get nationalityEgyptian => 'Egyptian';
+  String get nationalityEgyptian => 'ግብፃዊ';
 
   @override
-  String get nationalityCongoleseDrc => 'Congolese (DRC)';
+  String get nationalityCongoleseDrc => 'ኮንጎዊ (DRC)';
 
   @override
-  String get nationalityBurundian => 'Burundian';
+  String get nationalityBurundian => 'ቡሩንዳዊ';
 
   @override
-  String get nationalitySouthSudanese => 'South Sudanese';
+  String get nationalitySouthSudanese => 'ደቡብ ሱዳናዊ';
 
   @override
-  String get nationalitySomali => 'Somali';
+  String get nationalitySomali => 'ሶማሊያዊ';
 
   @override
   String get iWantJobs => 'I want jobs';
@@ -3395,18 +3382,18 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get noMatchingJobOpportunities =>
-      'No matching job opportunities available yet. Opportunities will appear here as requests are posted.';
+      'ገና የሚስማሙ የሥራ እድሎች የሉም። ጥያቄዎች ሲለጠፉ እድሎች እዚህ ይታያሉ።';
 
   @override
-  String get selectAtLeastOneRole => 'Please select at least one job role';
+  String get selectAtLeastOneRole => 'ቢያንስ አንድ የሥራ ሚና ይምረጡ';
 
   @override
   String qualificationsDeclared(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count qualifications declared',
-      one: '1 qualification declared',
+      other: '$count ብቃቶች ታውጇል',
+      one: '1 ብቃት ታውጇል',
     );
     return '$_temp0';
   }
@@ -4052,14 +4039,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get unsavedRequestSaveDraft => 'Save Draft';
 
   @override
-  String get unsavedRequestSaveTitle => 'Save this request as a draft?';
+  String get unsavedRequestSaveTitle => 'ይህን ጥያቄ እንደ ረቂቅ ያስቀምጡ?';
 
   @override
-  String get unsavedRequestResumeMessage =>
-      'You can resume it later from Your drafts.';
+  String get unsavedRequestResumeMessage => 'በኋላ ከረቂቆችዎ መቀጠል ይችላሉ።';
 
   @override
-  String get showMore => 'More';
+  String get showMore => 'ተጨማሪ';
 
   @override
   String get showLess => 'Less';
@@ -4334,4 +4320,21 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerRoleRemoved => 'ሚናው ተወግዷል። መልሶችዎን ለመመለስ እንደገና ይምረጡት።';
+
+  @override
+  String get makePlan => 'ዕቅድ ያዘጋጁ';
+
+  @override
+  String get findInterests => 'ፍላጎቶችን ይፈልጉ';
+
+  @override
+  String selectedCount(int count) {
+    return '$count ተመርጠዋል';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'ለምሳሌ፦ ዱባይ፣ ናይሮቢ፣ መካ';
+
+  @override
+  String get savedPlanTimeframeHint => 'ለምሳሌ፦ ዲሴምበር፣ በሚቀጥለው ሩብ ዓመት፣ በቅርቡ';
 }

@@ -252,14 +252,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get marketplaceNeeded => 'Demandé';
 
   @override
-  String get declareCapabilityToBidTitle => 'Service Capability Required';
+  String get declareCapabilityToBidTitle =>
+      'Service requis pour faire une offre';
 
   @override
   String get declareCapabilityToBidMessage =>
-      'To submit an offer on this request, you must first declare that you offer services in this category.';
+      'Pour répondre à cette demande, indiquez d’abord que vous proposez des services dans cette catégorie.';
 
   @override
-  String get declareServiceNow => 'Add Service & Continue';
+  String get declareServiceNow => 'Ajouter un service et continuer';
 
   @override
   String get postServiceAction => 'Proposer un service';
@@ -942,6 +943,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get trustScore => 'Score de confiance';
+
+  @override
+  String get trustScoreNew => 'Nouveau';
 
   @override
   String get completeDealsToBuild =>
@@ -3152,13 +3156,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get discoveryBusinessTitle => 'Vous préparez quelque chose ?';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'Préparez un voyage avec Nipanze';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'Explorez les possibilités de carrière';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'Explorez les options financières';
 
   @override
   String get discoveryBusinessQuestion =>
@@ -3235,7 +3239,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get discoverySkip => 'Passer';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'Publier une demande';
 
   @override
   String get discoveryExploreOpportunities => 'Explorer les possibilités';
@@ -4434,4 +4438,22 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'Rôle supprimé. Sélectionnez-le à nouveau pour retrouver vos réponses.';
+
+  @override
+  String get makePlan => 'Créer un plan';
+
+  @override
+  String get findInterests => 'Rechercher des centres d’intérêt';
+
+  @override
+  String selectedCount(int count) {
+    return '$count sélectionnés';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'Ex. : Dubaï, Nairobi, La Mecque';
+
+  @override
+  String get savedPlanTimeframeHint =>
+      'Ex. : décembre, prochain trimestre, bientôt';
 }

@@ -507,6 +507,7 @@
   "howTrustWorks": "How trust works",
   "trustExplanation": "Trust signals reflect only activity completed through Nipanze. They do not assess or imply off-platform repayment behaviour.",
   "trustScore": "Trust score",
+  "trustScoreNew": "New",
   "completeDealsToBuild": "Complete deals to build your score",
   "noReviewsYet": "No reviews yet",
   "successfulDeals": "{count} successful deals",
@@ -1946,5 +1947,11 @@
   "providerRoleRemovalAnswersKept": "Your answers are kept. Select the role again to restore them.",
   "providerRoleKeep": "Keep role",
   "providerRoleRemove": "Remove role",
-  "providerRoleRemoved": "Role removed. Select it again to restore your answers."
+  "providerRoleRemoved": "Role removed. Select it again to restore your answers.",
+  "makePlan": "Make a plan",
+  "findInterests": "Find interests",
+  "selectedCount": "{count} selected",
+  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "savedPlanDestinationHint": "e.g. Dubai, Nairobi, Makkah",
+  "savedPlanTimeframeHint": "e.g. December, next quarter, soon"
 }

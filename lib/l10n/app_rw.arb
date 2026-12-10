@@ -452,6 +452,7 @@
   "howTrustWorks": "Uko ikizere gukora",
   "trustExplanation": "Ibyerekana ikizere bigaragaza gusa ibikorwa byakozwe binyuze kuri Nipanze. Ntitubara ibikorwa byo kwishyura hanze y'urubuga.",
   "trustScore": "Amanota y'ikizere",
+  "trustScoreNew": "Bishya",
   "completeDealsToBuild": "Soza amasezerano ngo wubake amanota yawe",
   "noReviewsYet": "Nta bitekerezo biratangwa",
   "successfulDeals": "Amasezerano {count} yagezweho neza",
@@ -1845,5 +1846,18 @@
   "providerRoleRemovalAnswersKept": "Ibisubizo byawe birabikwa. Ongera uhitemo uyu mwanya kugira ngo ubyisubize.",
   "providerRoleKeep": "Gumana uyu mwanya",
   "providerRoleRemove": "Kuraho uyu mwanya",
-  "providerRoleRemoved": "Umwanya wavanyweho. Ongera uwuhitemo kugira ngo ugarure ibisubizo byawe."
+  "providerRoleRemoved": "Umwanya wavanyweho. Ongera uwuhitemo kugira ngo ugarure ibisubizo byawe.",
+  "declareCapabilityToBidTitle": "Serivisi irakenewe kugira ngo utange igiciro",
+  "declareCapabilityToBidMessage": "Kugira ngo utange igiciro kuri iki cyifuzo, banza wemeze ko utanga serivisi muri iki cyiciro.",
+  "declareServiceNow": "Ongeraho serivisi ukomeze",
+  "discoveryTravelTitle": "Tegura urugendo ukoresheje Nipanze",
+  "discoveryEducationTitle": "Shakisha amahirwe y’akazi",
+  "discoveryFinancialTitle": "Shakisha uburyo bw’imari",
+  "discoveryPostRequest": "Tangaza icyifuzo",
+  "makePlan": "Kora gahunda",
+  "findInterests": "Shakisha ibyo ukunda",
+  "selectedCount": "Byatoranyijwe: {count}",
+  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "savedPlanDestinationHint": "Urugero: Dubai, Nairobi, Maka",
+  "savedPlanTimeframeHint": "Urugero: Ukuboza, igihembwe gitaha, vuba"
 }

@@ -936,6 +936,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trustScore => 'Trust score';
 
   @override
+  String get trustScoreNew => 'New';
+
+  @override
   String get completeDealsToBuild => 'Complete deals to build your score';
 
   @override
@@ -4374,4 +4377,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'Role removed. Select it again to restore your answers.';
+
+  @override
+  String get makePlan => 'Make a plan';
+
+  @override
+  String get findInterests => 'Find interests';
+
+  @override
+  String selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'e.g. Dubai, Nairobi, Makkah';
+
+  @override
+  String get savedPlanTimeframeHint => 'e.g. December, next quarter, soon';
 }

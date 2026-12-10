@@ -251,14 +251,15 @@ class AppLocalizationsRw extends AppLocalizations {
   String get marketplaceNeeded => 'Bikenewe';
 
   @override
-  String get declareCapabilityToBidTitle => 'Service Capability Required';
+  String get declareCapabilityToBidTitle =>
+      'Serivisi irakenewe kugira ngo utange igiciro';
 
   @override
   String get declareCapabilityToBidMessage =>
-      'To submit an offer on this request, you must first declare that you offer services in this category.';
+      'Kugira ngo utange igiciro kuri iki cyifuzo, banza wemeze ko utanga serivisi muri iki cyiciro.';
 
   @override
-  String get declareServiceNow => 'Add Service & Continue';
+  String get declareServiceNow => 'Ongeraho serivisi ukomeze';
 
   @override
   String get postServiceAction => 'Tanga serivisi';
@@ -940,6 +941,9 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get trustScore => 'Amanota y\'ikizere';
+
+  @override
+  String get trustScoreNew => 'Bishya';
 
   @override
   String get completeDealsToBuild => 'Soza amasezerano ngo wubake amanota yawe';
@@ -3123,13 +3127,13 @@ class AppLocalizationsRw extends AppLocalizations {
   String get discoveryBusinessTitle => 'Hari icyo uteganya mu gihe kizaza?';
 
   @override
-  String get discoveryTravelTitle => 'Plan a trip with Nipanze';
+  String get discoveryTravelTitle => 'Tegura urugendo ukoresheje Nipanze';
 
   @override
-  String get discoveryEducationTitle => 'Explore career opportunities';
+  String get discoveryEducationTitle => 'Shakisha amahirwe y’akazi';
 
   @override
-  String get discoveryFinancialTitle => 'Explore finance options';
+  String get discoveryFinancialTitle => 'Shakisha uburyo bw’imari';
 
   @override
   String get discoveryBusinessQuestion =>
@@ -3205,7 +3209,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get discoverySkip => 'Simbuka';
 
   @override
-  String get discoveryPostRequest => 'Post a request';
+  String get discoveryPostRequest => 'Tangaza icyifuzo';
 
   @override
   String get discoveryExploreOpportunities => 'Shakisha amahirwe';
@@ -4397,4 +4401,22 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerRoleRemoved =>
       'Umwanya wavanyweho. Ongera uwuhitemo kugira ngo ugarure ibisubizo byawe.';
+
+  @override
+  String get makePlan => 'Kora gahunda';
+
+  @override
+  String get findInterests => 'Shakisha ibyo ukunda';
+
+  @override
+  String selectedCount(int count) {
+    return 'Byatoranyijwe: $count';
+  }
+
+  @override
+  String get savedPlanDestinationHint => 'Urugero: Dubai, Nairobi, Maka';
+
+  @override
+  String get savedPlanTimeframeHint =>
+      'Urugero: Ukuboza, igihembwe gitaha, vuba';
 }

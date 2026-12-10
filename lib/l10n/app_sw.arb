@@ -452,6 +452,7 @@
   "howTrustWorks": "Jinsi uaminifu unavyofanya kazi",
   "trustExplanation": "Ishara za uaminifu zinaonyesha tu shughuli zilizokamilishwa kupitia Nipanze. Hazipimi au kudokeza tabia ya urejeshaji ya nje ya jukwaa.",
   "trustScore": "Alama ya uaminifu",
+  "trustScoreNew": "Mpya",
   "completeDealsToBuild": "Kamilisha mikataba ili kujenga alama yako",
   "noReviewsYet": "Bado hakuna maoni",
   "successfulDeals": "Mikataba {count} iliyofanikiwa",
@@ -1845,5 +1846,18 @@
   "providerRoleRemovalAnswersKept": "Majibu yako yamehifadhiwa. Chagua jukumu tena ili kuyarejesha.",
   "providerRoleKeep": "Hifadhi jukumu",
   "providerRoleRemove": "Ondoa jukumu",
-  "providerRoleRemoved": "Jukumu limeondolewa. Lichague tena ili kurejesha majibu yako."
+  "providerRoleRemoved": "Jukumu limeondolewa. Lichague tena ili kurejesha majibu yako.",
+  "declareCapabilityToBidTitle": "Taja huduma kabla ya kutoa pendekezo",
+  "declareCapabilityToBidMessage": "Ili kutuma pendekezo kwa ombi hili, thibitisha kwanza kuwa unatoa huduma katika kundi hili.",
+  "declareServiceNow": "Ongeza huduma uendelee",
+  "discoveryTravelTitle": "Panga safari ukitumia Nipanze",
+  "discoveryEducationTitle": "Gundua nafasi za kazi",
+  "discoveryFinancialTitle": "Gundua chaguo za kifedha",
+  "discoveryPostRequest": "Tuma ombi",
+  "makePlan": "Tengeneza mpango",
+  "findInterests": "Tafuta mambo yanayokuvutia",
+  "selectedCount": "{count} zimechaguliwa",
+  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "savedPlanDestinationHint": "Mfano: Dubai, Nairobi, Makka",
+  "savedPlanTimeframeHint": "Mfano: Desemba, robo mwaka ijayo, hivi karibuni"
 }

@@ -452,6 +452,7 @@
   "howTrustWorks": "كيف تعمل الثقة",
   "trustExplanation": "تعكس مؤشرات الثقة فقط النشاط المكتمل من خلال Nipanze. ولا تقيم أو تضمن سلوك السداد خارج المنصة.",
   "trustScore": "درجة الثقة",
+  "trustScoreNew": "جديد",
   "completeDealsToBuild": "أكمل الصفقات لبناء درجتك",
   "noReviewsYet": "لا توجد تقييمات بعد",
   "successfulDeals": "{count} صفقات ناجحة",
@@ -1845,5 +1846,18 @@
   "providerRoleRemovalAnswersKept": "تم الاحتفاظ بإجاباتك. اختر الدور مجددًا لاستعادتها.",
   "providerRoleKeep": "الاحتفاظ بالدور",
   "providerRoleRemove": "إزالة الدور",
-  "providerRoleRemoved": "تمت إزالة الدور. اختره مجددًا لاستعادة إجاباتك."
+  "providerRoleRemoved": "تمت إزالة الدور. اختره مجددًا لاستعادة إجاباتك.",
+  "declareCapabilityToBidTitle": "يلزم تحديد الخدمة قبل تقديم العرض",
+  "declareCapabilityToBidMessage": "لتقديم عرض على هذا الطلب، يجب أولًا أن تحدد أنك تقدم خدمات ضمن هذه الفئة.",
+  "declareServiceNow": "أضف خدمة وتابع",
+  "discoveryTravelTitle": "خطط لرحلتك مع Nipanze",
+  "discoveryEducationTitle": "استكشف الفرص المهنية",
+  "discoveryFinancialTitle": "استكشف خيارات التمويل",
+  "discoveryPostRequest": "انشر طلبًا",
+  "makePlan": "أنشئ خطة",
+  "findInterests": "ابحث عن الاهتمامات",
+  "selectedCount": "تم اختيار {count}",
+  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "savedPlanDestinationHint": "مثال: دبي، نيروبي، مكة",
+  "savedPlanTimeframeHint": "مثال: ديسمبر، الربع القادم، قريبًا"
 }
