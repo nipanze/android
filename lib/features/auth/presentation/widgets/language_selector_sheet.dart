@@ -49,7 +49,7 @@ void showLanguageSelectorSheet(BuildContext context) {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
 
             // Header Text
             Text(
@@ -57,22 +57,22 @@ void showLanguageSelectorSheet(BuildContext context) {
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Sora',
-                fontSize: 20,
+                fontSize: 18,
                 fontWeight: FontWeight.w700,
                 color: titleColor,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Text(
               l10n.choosePreferredLanguage,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Inter',
-                fontSize: 14,
+                fontSize: 13,
                 color: subtitleColor,
               ),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
 
             // List of languages
             Flexible(
@@ -93,7 +93,7 @@ void showLanguageSelectorSheet(BuildContext context) {
                       borderRadius: BorderRadius.circular(14),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 14),
+                            horizontal: 16, vertical: 11),
                         decoration: BoxDecoration(
                           color: isSelected
                               ? purpleColor.withValues(alpha: 0.12)
@@ -108,9 +108,9 @@ void showLanguageSelectorSheet(BuildContext context) {
                           children: [
                             Text(
                               lang.flag,
-                              style: const TextStyle(fontSize: 22),
+                              style: const TextStyle(fontSize: 18),
                             ),
-                            const SizedBox(width: 14),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,17 +119,23 @@ void showLanguageSelectorSheet(BuildContext context) {
                                     lang.nativeName,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
-                                      fontSize: 15,
+                                      fontFamilyFallback: const [
+                                        'Noto Sans Ethiopic',
+                                        'Noto Sans Arabic',
+                                      ],
+                                      fontSize: 14,
                                       fontWeight: FontWeight.w700,
                                       color: titleColor,
+                                      height: 1.2,
                                     ),
                                   ),
                                   Text(
                                     lang.name,
                                     style: TextStyle(
                                       fontFamily: 'Inter',
-                                      fontSize: 12.5,
+                                      fontSize: 11.5,
                                       color: subtitleColor,
+                                      height: 1.2,
                                     ),
                                   ),
                                 ],
