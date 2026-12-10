@@ -81,11 +81,7 @@ class _ForexDetailPageState extends State<ForexDetailPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      showDragHandle: true,
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
-      ),
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: Colors.transparent,
       builder: (sheetCtx) => Padding(
         padding: EdgeInsets.only(
           bottom: MediaQuery.of(sheetCtx).viewInsets.bottom,
@@ -540,6 +536,7 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
   final _amountController = TextEditingController();
   final _termsController = TextEditingController();
   bool _submitting = false;
+  bool _showForexHelper = true;
   int _step = 0; // 0 = Enter Terms, 1 = Preview, 2 = Sent
 
   // ── Parsed values ──────────────────────────────────────────────────────────
@@ -1050,52 +1047,54 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
 
   // ── Step bar ───────────────────────────────────────────────────────────────
   Widget _buildStepBar(BuildContext context) {
-    const steps = ['Enter Terms', 'Preview', 'Sent'];
-    return Row(
-      children: List.generate(steps.length * 2 - 1, (i) {
-        if (i.isOdd) {
-          return Expanded(
-            child: Container(
-              height: 2,
-              color: (i ~/ 2) < _step
-                  ? AppColors.accent
-                  : Theme.of(context).dividerColor,
-            ),
-          );
-        }
-        final s = i ~/ 2;
-        final done = s < _step;
-        final active = s == _step;
-        return Container(
-          width: 26,
-          height: 26,
-          decoration: BoxDecoration(
-            color: (done || active)
-                ? AppColors.accent
-                : Theme.of(context).colorScheme.surfaceContainerHighest,
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: (done || active)
-                  ? AppColors.accent
-                  : Theme.of(context).dividerColor,
+    final c = Theme.of(context).colorScheme;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: List.generate(3, (i) => Expanded(
+        child: Padding(
+          padding: EdgeInsets.only(right: i == 2 ? 0 : 6),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(4),
+            child: LinearProgressIndicator(
+              minHeight: 4,
+              value: i < _step ? 1 : i == _step ? 1 : 0,
+              backgroundColor: c.surfaceContainerHighest,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
             ),
           ),
-          child: Center(
-            child: done
-                ? const Icon(Icons.check, size: 13, color: Colors.white)
-                : Text(
-                    '${s + 1}',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: active
-                          ? Colors.white
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-          ),
-        );
-      }),
+        ),
+      ))),
+      const SizedBox(height: 8),
+      Row(children: [
+        Text('Step ${_step + 1} of 3 · ${_step == 0 ? 'Rate and amount' : _step == 1 ? 'Settlement' : 'Sent'}', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
+        const Spacer(),
+        Text(_step == 0 ? 'Next: Settlement' : _step == 1 ? 'Next: Review' : '', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.onSurfaceVariant)),
+      ]),
+    ]);
+  }
+
+  Widget _buildRequesterSummary(BuildContext context) {
+    final listing = widget.listing;
+    if (listing == null) return const SizedBox.shrink();
+    final days = listing.timeRemaining?.inDays;
+    final expiry = days == null ? 'Expiry not set' : days <= 0 ? 'Expires today' : 'Expires in $days days';
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55), border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: .5)), borderRadius: BorderRadius.circular(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Icon(listing.trustIsVerified ? Icons.verified_user_outlined : Icons.person_outline, size: 14, color: listing.trustIsVerified ? Colors.greenAccent : AppColors.accent),
+          const SizedBox(width: 6), Text(listing.trustIsVerified ? 'Verified requester' : 'Requester', style: TextStyle(fontSize: 12, color: listing.trustIsVerified ? Colors.greenAccent : AppColors.accent, fontWeight: FontWeight.w600)),
+          const Spacer(),
+          const Icon(Icons.schedule_rounded, size: 13, color: Colors.amber), const SizedBox(width: 4), Text(expiry, style: const TextStyle(fontSize: 11, color: Colors.amber)),
+        ]),
+        const SizedBox(height: 14),
+        Text('Wants ${listing.currencyHeld}', style: Theme.of(context).textTheme.bodySmall),
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Expanded(child: Text('${listing.currencyNeeded} ${_fmtAmount(listing.amount)}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
+          if (listing.preferredRate != null) Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('Target rate', style: Theme.of(context).textTheme.bodySmall), Text(_fmtRate(listing.preferredRate!), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700))]),
+          const SizedBox(width: 8), Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+        ]),
+      ]),
     );
   }
 
@@ -1453,43 +1452,57 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
-      child: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: 20,
-            right: 20,
-            top: 20,
-            bottom: MediaQuery.of(context).viewInsets.bottom + 24,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.85,
+        ),
+        child: Container(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            16,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header
-              Row(
-                children: [
-                  Text(
-                    l10n?.makeAnOffer ?? 'Make an offer',
-                    style: Theme.of(context)
-                        .textTheme
-                        .titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+              Center(
+                child: Container(
+                  width: 36,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 8),
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                  const Spacer(),
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded),
-                    onPressed: widget.onClose,
-                  ),
-                ],
+                ),
               ),
+              Row(children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l10n?.makeAnOffer ?? 'Make an offer', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    const SizedBox(height: 4),
+                    Row(children: [
+                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)), child: Text('Forex', style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700))),
+                      const SizedBox(width: 6),
+                      Text('${widget.listing?.currencyHeld ?? ''} → ${widget.listing?.currencyNeeded ?? ''}', style: Theme.of(context).textTheme.bodySmall),
+                    ]),
+                  ]),
+                ),
+                IconButton(tooltip: 'Offer guidance', onPressed: () => setState(() => _showForexHelper = !_showForexHelper), icon: const Icon(Icons.info_outline_rounded)),
+              ]),
               const SizedBox(height: 8),
-
-              // Step bar
               _buildStepBar(context),
               const SizedBox(height: 12),
 
               // Beginner tip card
-              Container(
+              if (_showForexHelper) Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
                   color: AppColors.accent.withValues(alpha: 0.08),
@@ -1499,8 +1512,7 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.lightbulb_outline_rounded,
-                        color: AppColors.accent, size: 20),
+                    const Icon(Icons.lightbulb_outline_rounded, color: AppColors.accent, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -1511,13 +1523,13 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
                             ),
                       ),
                     ),
+                    TextButton(onPressed: () => setState(() => _showForexHelper = false), child: const Text('Got it')),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
 
-              // Trust badge
-              _buildTrustBadge(context),
+              _buildRequesterSummary(context),
               const SizedBox(height: 16),
 
               // Fill preferred rate button
@@ -1763,7 +1775,8 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
                   ),
                 ),
               ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

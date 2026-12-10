@@ -1274,7 +1274,7 @@ class MakeOfferSheetState extends State<MakeOfferSheet> {
     final l10n = AppLocalizations.of(context);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.86,
+        maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
       child: Container(
         padding: EdgeInsets.fromLTRB(
