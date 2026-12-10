@@ -3884,6 +3884,12 @@ abstract class AppLocalizations {
   /// **'Referral code'**
   String get referralCodeLabel;
 
+  /// No description provided for @referralCodeOptionalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code (optional)'**
+  String get referralCodeOptionalLabel;
+
   /// No description provided for @applyCode.
   ///
   /// In en, this message translates to:

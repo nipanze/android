@@ -33,14 +33,12 @@ class PhoneEntryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-    final subtitleColor =
-        isDark ? const Color(0xFFADADB8) : const Color(0xFF475569);
-    final cardBgColor =
-        isDark ? const Color(0xFF11131A) : const Color(0xFFF8FAFC);
-    final cardBorderColor =
-        isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0);
+    final theme = Theme.of(context);
+    final titleColor = theme.colorScheme.onSurface;
+    final subtitleColor = theme.colorScheme.onSurfaceVariant;
+    final fieldBgColor = theme.colorScheme.surfaceContainerHighest;
+    final cardBgColor = theme.colorScheme.surface;
+    final cardBorderColor = theme.colorScheme.outline;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -88,7 +86,7 @@ class PhoneEntryScreen extends StatelessWidget {
                     // ── Phone Input Field Card ─────────────────────────────────
                     Container(
                       decoration: BoxDecoration(
-                        color: cardBgColor,
+                        color: fieldBgColor,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: cardBorderColor),
                       ),
@@ -169,9 +167,9 @@ class PhoneEntryScreen extends StatelessWidget {
                                 hintStyle: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 16,
-                                  color: isDark
-                                      ? const Color(0xFF4B5563)
-                                      : const Color(0xFF94A3B8),
+                                  color: theme.brightness == Brightness.dark
+                                      ? AppColors.text3Dark
+                                      : AppColors.text3Light,
                                 ),
                               ),
                               validator: (v) {

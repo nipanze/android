@@ -2144,6 +2144,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get referralCodeLabel => 'Code de parrainage';
 
   @override
+  String get referralCodeOptionalLabel => 'Code de parrainage (facultatif)';
+
+  @override
   String get applyCode => 'Appliquer le code';
 
   @override

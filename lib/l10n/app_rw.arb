@@ -1074,6 +1074,7 @@
   "referralCodeSubtitle": "Niba inshuti yakwitumye kuri Nipanze, injiza kode yayo aha munsi.",
   "referralCodeHint": "urugero: JOHN1234",
   "referralCodeLabel": "Kode y'itumanaho",
+  "referralCodeOptionalLabel": "Kode y'itumanaho (si ngombwa)",
   "applyCode": "Ongera kode",
   "totalReferrals": "Umubare w'itumanaho",
   "registered": "Biyandikishije",

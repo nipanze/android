@@ -2,7 +2,6 @@
 
 import 'package:flutter/material.dart';
 
-
 import '../../../../../core/services/language_service.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../widgets/language_selector_sheet.dart';
@@ -27,7 +26,8 @@ class BackHeader extends StatelessWidget {
 }
 
 class StepProgressHeader extends StatelessWidget {
-  const StepProgressHeader({super.key, 
+  const StepProgressHeader({
+    super.key,
     required this.onBack,
     required this.currentStep,
   });
@@ -73,13 +73,11 @@ class StepProgressHeader extends StatelessWidget {
           valueListenable: LanguageService.instance.notifier,
           builder: (context, _, __) {
             final currentLang = LanguageService.instance.currentLanguage;
-            final cardBgColor =
-                isDark ? const Color(0xFF11131A) : const Color(0xFFF8FAFC);
-            final cardBorderColor =
-                isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0);
-            final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
-            final subtitleColor =
-                isDark ? const Color(0xFFADADB8) : const Color(0xFF475569);
+            final theme = Theme.of(context);
+            final cardBgColor = theme.colorScheme.surface;
+            final cardBorderColor = theme.colorScheme.outline;
+            final titleColor = theme.colorScheme.onSurface;
+            final subtitleColor = theme.colorScheme.onSurfaceVariant;
             return GestureDetector(
               onTap: () => showLanguageSelectorSheet(context),
               child: Container(
@@ -161,4 +159,3 @@ class ButtonLoader extends StatelessWidget {
     );
   }
 }
-

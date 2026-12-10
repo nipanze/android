@@ -231,11 +231,20 @@ class ProfileSetupScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
 
+                      Text(
+                        l10n.referralCodeSubtitle,
+                        style: TextStyle(
+                          color: subtitleColor,
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
                       ProfileField(
-                        label: 'Referral code (optional)',
+                        label: l10n.referralCodeOptionalLabel,
                         controller: referralCodeController,
                         icon: Icons.campaign_outlined,
-                        hintText: 'GAVA1234',
+                        hintText: l10n.referralCodeHint,
                         isDark: isDark,
                         cardBgColor: cardBgColor,
                         cardBorderColor: cardBorderColor,

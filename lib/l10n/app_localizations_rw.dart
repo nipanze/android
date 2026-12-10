@@ -2126,6 +2126,9 @@ class AppLocalizationsRw extends AppLocalizations {
   String get referralCodeLabel => 'Kode y\'itumanaho';
 
   @override
+  String get referralCodeOptionalLabel => 'Kode y\'itumanaho (si ngombwa)';
+
+  @override
   String get applyCode => 'Ongera kode';
 
   @override

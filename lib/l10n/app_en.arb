@@ -1077,6 +1077,7 @@
   "referralCodeSubtitle": "If a friend invited you to Nipanze, enter their referral code below.",
   "referralCodeHint": "e.g. JOHN1234",
   "referralCodeLabel": "Referral code",
+  "referralCodeOptionalLabel": "Referral code (optional)",
   "applyCode": "Apply Code",
   "totalReferrals": "Total referrals",
   "registered": "Registered",

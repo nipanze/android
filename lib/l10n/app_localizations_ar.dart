@@ -2106,6 +2106,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get referralCodeLabel => 'رمز الإحالة';
 
   @override
+  String get referralCodeOptionalLabel => 'رمز الإحالة (اختياري)';
+
+  @override
   String get applyCode => 'تطبيق الرمز';
 
   @override

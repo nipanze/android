@@ -1081,6 +1081,7 @@
   "referralCodeSubtitle": "Si un ami vous a parrainé sur Nipanze, entrez son code ici ci-dessous.",
   "referralCodeHint": "exemple: JOHN1234",
   "referralCodeLabel": "Code de parrainage",
+  "referralCodeOptionalLabel": "Code de parrainage (facultatif)",
   "applyCode": "Appliquer le code",
   "totalReferrals": "Nombre total de parrainages",
   "registered": "Inscrits",

@@ -1074,6 +1074,7 @@
   "referralCodeSubtitle": "Ikiwa rafiki alikualika kwenye Nipanze, weka kodi yao ya rufaa hapa chini.",
   "referralCodeHint": "mfano: JOHN1234",
   "referralCodeLabel": "Kodi ya rufaa",
+  "referralCodeOptionalLabel": "Namba ya rufaa (si lazima)",
   "applyCode": "Weka Kodi",
   "totalReferrals": "Jumla ya rufaa",
   "registered": "Waliosajiliwa",

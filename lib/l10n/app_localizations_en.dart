@@ -2116,6 +2116,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get referralCodeLabel => 'Referral code';
 
   @override
+  String get referralCodeOptionalLabel => 'Referral code (optional)';
+
+  @override
   String get applyCode => 'Apply Code';
 
   @override

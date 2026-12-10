@@ -1074,6 +1074,7 @@
   "referralCodeSubtitle": "إذا قام صديق بدعوتك إلى Nipanze، أدخل رمز إحالة هنا أدناه.",
   "referralCodeHint": "مثال: JOHN1234",
   "referralCodeLabel": "رمز الإحالة",
+  "referralCodeOptionalLabel": "رمز الإحالة (اختياري)",
   "applyCode": "تطبيق الرمز",
   "totalReferrals": "إجمالي الإحالات",
   "registered": "المسجلون",

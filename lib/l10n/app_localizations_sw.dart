@@ -2130,6 +2130,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get referralCodeLabel => 'Kodi ya rufaa';
 
   @override
+  String get referralCodeOptionalLabel => 'Namba ya rufaa (si lazima)';
+
+  @override
   String get applyCode => 'Weka Kodi';
 
   @override

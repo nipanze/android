@@ -21,6 +21,8 @@ import '../../../provider/domain/entities/provider_capability.dart';
 import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/presentation/cubit/capabilities_cubit.dart';
 import '../../../provider/presentation/cubit/capabilities_state.dart';
+import '../../../referrals/domain/models/referral_dashboard.dart';
+import '../../../referrals/presentation/cubit/referral_cubit.dart';
 import '../../domain/models/user_profile.dart';
 import '../cubit/profile_cubit.dart';
 
@@ -208,13 +210,10 @@ class _AccountView extends StatelessWidget {
                       SectionHeader(
                           AppLocalizations.of(context)?.referAndEarn ??
                               'Refer & Earn'),
-                      Card(
-                        child: _ActionRow(
-                          icon: Icons.campaign_outlined,
-                          label: AppLocalizations.of(context)
-                                  ?.invitePeopleAndTrackRewards ??
-                              'Invite people and track rewards',
-                          onTap: () => context.push(AppRoutes.referrals),
+                      BlocProvider(
+                        create: (_) => getIt<ReferralCubit>()..load(),
+                        child: _AccountReferralCard(
+                          onOpen: () => context.push(AppRoutes.referrals),
                         ),
                       ),
 
@@ -1064,6 +1063,230 @@ class _YourServicesCard extends StatelessWidget {
 }
 
 // ── Trust Panel ───────────────────────────────────────────────────────────────
+
+class _AccountReferralCard extends StatelessWidget {
+  const _AccountReferralCard({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return BlocConsumer<ReferralCubit, ReferralState>(
+      listener: (context, state) {
+        if (state is ReferralLoaded &&
+            state.lastAction == ReferralAction.codeCopied) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(content: Text(l10n.referralCodeCopied)),
+            );
+        }
+      },
+      builder: (context, state) {
+        if (state is ReferralLoading || state is ReferralInitial) {
+          return const Card(
+            child: Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(
+                child: SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              ),
+            ),
+          );
+        }
+        if (state is ReferralError) {
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.campaign_outlined),
+              title: Text(l10n.invitePeopleAndTrackRewards),
+              subtitle: Text(state.message),
+              trailing: IconButton(
+                tooltip: l10n.tryAgain,
+                onPressed: () => context.read<ReferralCubit>().load(),
+                icon: const Icon(Icons.refresh_rounded),
+              ),
+            ),
+          );
+        }
+
+        final dashboard = (state as ReferralLoaded).dashboard;
+        return _ReferralSummaryCard(
+          dashboard: dashboard,
+          onOpen: onOpen,
+        );
+      },
+    );
+  }
+}
+
+class _ReferralSummaryCard extends StatelessWidget {
+  const _ReferralSummaryCard({
+    required this.dashboard,
+    required this.onOpen,
+  });
+
+  final ReferralDashboard dashboard;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final marketer = dashboard.marketer;
+    final summary = dashboard.summary;
+    final code = marketer.referralCode;
+    final earnings =
+        '${NumberFormat.decimalPattern().format(summary.totalEarned)} ${summary.currency}';
+
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.invitePeopleAndTrackRewards,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.yourReferralCode,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      SelectableText(
+                        code.isEmpty ? l10n.codeGenerating : code.toUpperCase(),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: code.isEmpty ? 0 : 2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (code.isNotEmpty)
+                  IconButton(
+                    tooltip: l10n.copyCode,
+                    onPressed: () => context.read<ReferralCubit>().copyCode(),
+                    icon: const Icon(Icons.copy_rounded),
+                  )
+                else
+                  IconButton(
+                    tooltip: l10n.tryAgain,
+                    onPressed: () => context.read<ReferralCubit>().load(),
+                    icon: const Icon(Icons.refresh_rounded),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _ReferralAccountMetric(
+                    label: l10n.totalEarned,
+                    value: earnings,
+                    icon: Icons.account_balance_wallet_outlined,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: _ReferralAccountMetric(
+                    label: l10n.qualifiedReferrals,
+                    value: '${summary.qualified}',
+                    icon: Icons.verified_outlined,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: code.isEmpty
+                        ? null
+                        : () => context.read<ReferralCubit>().shareReferral(),
+                    icon: const Icon(Icons.ios_share_rounded, size: 17),
+                    label: Text(l10n.shareLink),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: onOpen,
+                    child: Text(l10n.referralHistory),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReferralAccountMetric extends StatelessWidget {
+  const _ReferralAccountMetric({
+    required this.label,
+    required this.value,
+    required this.icon,
+  });
+
+  final String label;
+  final String value;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: theme.colorScheme.primary, size: 18),
+          const SizedBox(height: 5),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class _TrustPanel extends StatelessWidget {
   const _TrustPanel({required this.profile});

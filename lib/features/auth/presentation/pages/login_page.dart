@@ -116,16 +116,13 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-
-    final cardBg = isDark ? const Color(0xFF11131A) : const Color(0xFFF8FAFC);
-    final inputBg = isDark ? AppColors.bg3Dark : const Color(0xFFF8FAFC);
-    final cardBorder =
-        isDark ? const Color(0xFF27272A) : const Color(0xFFE2E8F0);
-    final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final cardBg = theme.colorScheme.surface;
+    final inputBg = theme.colorScheme.surfaceContainerHighest;
+    final cardBorder = theme.colorScheme.outline;
+    final titleColor = theme.colorScheme.onSurface;
     final subtitleColor =
-        isDark ? const Color(0xFFADADB8) : const Color(0xFF475569);
-    final hintColor = isDark ? AppColors.text3Dark : AppColors.text3Light;
+        theme.textTheme.bodyMedium?.color ?? theme.colorScheme.onSurfaceVariant;
+    final hintColor = theme.hintColor;
     const purpleColor = AppColors.accent;
 
     return Scaffold(
