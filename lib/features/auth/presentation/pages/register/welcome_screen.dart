@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../widgets/legal_notice_link.dart';
 import '../../widgets/live_dot.dart';
 import '../../widgets/starfield_background.dart';
 
@@ -158,16 +159,15 @@ class WelcomeScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             const SizedBox(width: 8),
-                            RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
+                            Expanded(
+                              child: LegalNoticeLink(
+                                text: l10n.termsNotice,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 14,
                                   color: footerTextColor,
                                   height: 1.4,
                                 ),
-                                children: [TextSpan(text: l10n.termsNotice)],
                               ),
                             ),
                           ],

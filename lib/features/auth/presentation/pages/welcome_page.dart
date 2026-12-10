@@ -12,6 +12,7 @@ import '../../../../core/services/language_service.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../widgets/language_selector_sheet.dart';
+import '../widgets/legal_notice_link.dart';
 import '../widgets/live_dot.dart';
 import '../widgets/starfield_background.dart';
 
@@ -419,18 +420,13 @@ class WelcomePage extends StatelessWidget {
                         // Terms footer
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: RichText(
-                            textAlign: TextAlign.center,
-                            text: TextSpan(
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 14,
-                                color: footerTextColor,
-                                height: 1.4,
-                              ),
-                              children: [
-                                TextSpan(text: l10n.termsNotice),
-                              ],
+                          child: LegalNoticeLink(
+                            text: l10n.termsNotice,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14,
+                              color: footerTextColor,
+                              height: 1.4,
                             ),
                           ),
                         ),
