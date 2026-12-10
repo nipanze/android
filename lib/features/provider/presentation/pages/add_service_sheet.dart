@@ -283,34 +283,6 @@ String _financeUiGroupSlug(NeedCapability capability) {
   return 'investment_opportunities';
 }
 
-// Keep the catalog's database slugs while showing the full category names.
-const _providerCategoryLabels = <String, String>{
-  'technology_digital': 'Technology & Digital',
-  'marketing_promotion': 'Marketing & Promotion',
-  'professional_services': 'Business & Professional Services',
-  'education_training': 'Education & Training',
-  'events_production': 'Events & Celebrations',
-  'events_celebrations': 'Events & Celebrations',
-  'weddings_celebrations': 'Events & Celebrations',
-  'photo_video_music_talent': 'Photo, Video, Music & Talent',
-  'photo_video_talent': 'Photo, Video & Talent',
-  'music_video': 'Music & Video',
-  'beauty_fashion_styling': 'Beauty, Fashion, Styling & Wellness',
-  'construction_building': 'Construction & Building',
-  'energy_utilities': 'Energy & Utilities',
-  'transport_logistics': 'Transport & Logistics',
-  'machinery_equipment': 'Machinery & Equipment',
-  'agriculture_agribusiness': 'Agriculture & Agribusiness',
-  'pets_animal_services': 'Pets & Animal Services',
-  'specialized_products': 'Specialized Products & Procurement',
-  'travel_international': 'Travel & International',
-  'domestic_household': 'Domestic & Household',
-  'health_medical': 'Health & Medical',
-  'business_investment': 'Business & Investment',
-  'property_real_estate': 'Property & Real Estate',
-  'traditional_cultural': 'Traditional & Cultural Services',
-};
-
 const _providerCategoryOrder = <String, int>{
   'technology_digital': 0,
   'marketing_promotion': 1,
@@ -344,7 +316,6 @@ const _providerCategoryOrder = <String, int>{
 };
 
 String _providerCategoryName(NeedCategory category, String? localeCode) =>
-    _providerCategoryLabels[category.slug] ??
     category.localizedName(localeCode);
 
 String? _providerSafetyNotice(AppLocalizations l10n, String? slug) =>

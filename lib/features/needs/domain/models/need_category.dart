@@ -80,12 +80,6 @@ class NeedCategory {
 
   String localizedName(String? localeCode) {
     final code = localeCode?.toLowerCase();
-    if (slug == 'events_production' && (code == null || code == 'en')) {
-      return 'Events & Celebrations';
-    }
-    if (slug == 'financial_services' && (code == null || code == 'en')) {
-      return 'Loans & Financing';
-    }
     final map = switch (code) {
       'rw' => {
           'professional_services': 'Serivisi z\'Ubucuruzi',

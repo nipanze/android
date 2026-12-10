@@ -2456,10 +2456,6 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
 
   String _categoryLocalizedName(AppLocalizations l10n, String slug) {
     final localeCode = Localizations.localeOf(context).languageCode;
-    if (localeCode.toLowerCase() == 'en') {
-      final providerStyleName = _providerStyleNeedCategoryLabels[slug];
-      if (providerStyleName != null) return providerStyleName;
-    }
     final defaultCategory = NeedCategory.findBySlug(slug);
     if (localeCode.toLowerCase() == 'en' && defaultCategory.name != slug) {
       return defaultCategory.name;
