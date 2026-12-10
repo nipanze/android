@@ -37,7 +37,7 @@
   "phoneSafeTitle": "ቁጥርዎ ከእኛ ጋር ደህንነቱ የተጠበቀ ነው",
   "phoneSafeSubtitle": "ቁጥርዎን ለማንም አናጋራም።",
   "navMarkets": "ገበያ",
-  "navWatchlist": "የተቆለፉ",
+  "navWatchlist": "የክትትል ዝርዝር",
   "navRequest": "ፍላጎት",
   "navPositions": "እንቅስቃሴ",
   "navAccount": "መለያ",
@@ -1461,9 +1461,9 @@
       }
     }
   },
-  "navHome": "Home",
+  "navHome": "መነሻ",
   "navPost": "Post",
-  "navActivity": "Activity",
+  "navActivity": "እንቅስቃሴ",
   "postChoiceTitle": "ምን መለጠፍ ይፈልጋሉ?",
   "postLoanAction": "ብድር",
   "postLoanSubtitle": "የብድር ጥያቄ ይፍጠሩ",

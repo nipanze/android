@@ -161,23 +161,27 @@ class MainScaffold extends StatelessWidget {
                     ),
                     // 3. Center + Button (TikTok-style prominent button, NO text)
                     Expanded(
-                      child: GestureDetector(
-                        onTap: () {
-                          _navigate(context, AppRoutes.needsCreate);
-                        },
-                        behavior: HitTestBehavior.opaque,
-                        child: Center(
-                          child: Container(
-                            width: 46,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: theme.colorScheme.primary,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Icon(
-                              Icons.add_rounded,
-                              color: theme.colorScheme.onPrimary,
-                              size: 24,
+                      child: Semantics(
+                        button: true,
+                        label: AppLocalizations.of(context)!.homeCreateNeed,
+                        child: GestureDetector(
+                          onTap: () {
+                            _navigate(context, AppRoutes.needsCreate);
+                          },
+                          behavior: HitTestBehavior.opaque,
+                          child: Center(
+                            child: Container(
+                              width: 46,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: theme.colorScheme.primary,
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Icon(
+                                Icons.add_rounded,
+                                color: theme.colorScheme.onPrimary,
+                                size: 24,
+                              ),
                             ),
                           ),
                         ),

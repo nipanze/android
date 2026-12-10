@@ -120,7 +120,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get navMarkets => 'ገበያ';
 
   @override
-  String get navWatchlist => 'የተቆለፉ';
+  String get navWatchlist => 'የክትትል ዝርዝር';
 
   @override
   String get navRequest => 'ፍላጎት';
@@ -3003,13 +3003,13 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get navHome => 'Home';
+  String get navHome => 'መነሻ';
 
   @override
   String get navPost => 'Post';
 
   @override
-  String get navActivity => 'Activity';
+  String get navActivity => 'እንቅስቃሴ';
 
   @override
   String get postChoiceTitle => 'ምን መለጠፍ ይፈልጋሉ?';

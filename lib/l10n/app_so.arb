@@ -37,7 +37,7 @@
   "phoneSafeTitle": "Lambarkaagu waa ammaan",
   "phoneSafeSubtitle": "Lambarkaaga cidna lama wadaagno.",
   "navMarkets": "Suqyada",
-  "navWatchlist": "La ilaalin",
+  "navWatchlist": "Liiska la socodka",
   "navRequest": "Baahida",
   "navPositions": "Waxqabadka",
   "navAccount": "Akoonka",
@@ -1461,9 +1461,9 @@
       }
     }
   },
-  "navHome": "Home",
+  "navHome": "Bogga hore",
   "navPost": "Post",
-  "navActivity": "Activity",
+  "navActivity": "Hawlaha",
   "postChoiceTitle": "Maxaad rabtaa inaad soo geliso?",
   "postLoanAction": "Amaah",
   "postLoanSubtitle": "Samee codsi amaah",

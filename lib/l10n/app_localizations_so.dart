@@ -125,7 +125,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get navMarkets => 'Suqyada';
 
   @override
-  String get navWatchlist => 'La ilaalin';
+  String get navWatchlist => 'Liiska la socodka';
 
   @override
   String get navRequest => 'Baahida';
@@ -3045,13 +3045,13 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get navHome => 'Home';
+  String get navHome => 'Bogga hore';
 
   @override
   String get navPost => 'Post';
 
   @override
-  String get navActivity => 'Activity';
+  String get navActivity => 'Hawlaha';
 
   @override
   String get postChoiceTitle => 'Maxaad rabtaa inaad soo geliso?';
