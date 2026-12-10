@@ -401,7 +401,7 @@
   "proRequired": "Kiwango cha Pro kinahitajika",
   "proRequiredSubtitle": "Vipengele vya hali ya juu kama mapendekezo ya masharti maalum na vichungi vya hali ya juu vimetengwa kwa wanachama wa Pro.",
   "proTier": "Kiwango cha Pro",
-  "proTierDesc": "Ufikiaji kamili wa soko, vichungi vya hali ya juu na nafasi ya kwanza ya maombi.",
+  "proTierDesc": "Mwonekano wa kipaumbele, ulinganishaji bora na utendaji imara sokoni.",
   "everythingInLender": "Kila kitu kwenye Provider",
   "proFeature1": "Pendekeza viwango, ada za kuchelewa na masharti ya marejesho",
   "proFeature2": "Vichungi vya hali ya juu (kipato, ajira, iliyothibitishwa)",
@@ -1026,7 +1026,13 @@
   "kycExpires": "Inaisha tarehe {date}",
   "marketplaceAccessSummary": "Ufikiaji wa soko",
   "marketplaceAccessCount": "{count} kati ya 5",
-  "@marketplaceAccessCount": {"placeholders":{"count":{"type":"int"}}},
+  "@marketplaceAccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "accessLoanRequests": "Maombi ya mikopo",
   "accessForexRequests": "Maombi ya Forex",
   "accessNeedRequests": "Maombi ya mahitaji",
@@ -1539,37 +1545,85 @@
   "providerIdentityRepresentativeName": "Jina la mwakilishi",
   "providerIdentityAuthority": "Nina mamlaka ya kuiwakilisha biashara hii",
   "providerIdentityRepresentedBy": "Inawakilishwa na {name}",
-  "@providerIdentityRepresentedBy": {"placeholders":{"name":{"type":"String"}}},
+  "@providerIdentityRepresentedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityPublicPreview": "Muhtasari wa wasifu wako wa umma",
   "providerIdentityRepresentativeHelper": "Ikiwa tu unaruhusiwa kuiwakilisha biashara hii.",
   "providerCompanyNameRequired": "Inahitajika. Weka jina la kampuni au biashara.",
   "providerCompanyNameFromPreviousStep": "Jina la kampuni kutoka hatua iliyotangulia",
   "providerCompanyNameEdit": "Hariri",
   "providerIdentitySwitchTitle": "Badilisha kuwa {identity}?",
-  "@providerIdentitySwitchTitle": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentitySwitchTitle": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentitySwitchingCategoryBadge": "KUBADILISHA KATIKA KATEGORIA HII",
   "providerIdentitySwitchCategoryBody": "Ni {category} pekee inayobadilika. Kategoria zako nyingine zote zinabaki kama zilivyo.",
-  "@providerIdentitySwitchCategoryBody": {"placeholders":{"category":{"type":"String"}}},
+  "@providerIdentitySwitchCategoryBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityKeptSafeHeader": "Vilivyolindwa",
   "providerIdentityKeptServiceInfo": "Taarifa zako za huduma. Hakuna kitakachofutwa.",
   "providerIdentityKeptDealsReviews": "Mikataba iliyokubaliwa, maoni na historia.",
   "providerIdentityKeptJobRoles": "Majukumu yako binafsi ya kazi yataendelea kutumika.",
   "providerIdentityWhatChangesHeader": "Kinachobadilika",
   "providerIdentityChangeServicesInactive": "Huduma zako za {identity} hapa hazitakuwa amilifu. Unaweza kuzirejesha baadaye.",
-  "@providerIdentityChangeServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeNewOffers": "Ofa mpya zitatumia utambulisho wako wa {identity}.",
-  "@providerIdentityChangeNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeVerification": "Uthibitisho unaweza kuombwa tena. Hauhamishwi kati ya vitambulisho.",
   "providerIdentitySwitchBody": "Hii hubadilisha aina ya utambulisho katika kategoria hii pekee. Kategoria nyingine hazibadiliki.",
   "providerIdentityDataKept": "Taarifa zako za huduma zitahifadhiwa. Hakuna kitakachofutwa.",
   "providerIdentityOldServicesInactive": "Huduma zako za {identity} hapa hazitakuwa amilifu na zinaweza kurejeshwa.",
-  "@providerIdentityOldServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityOldServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityNewOffers": "Ofa mpya zitatumia utambulisho wako wa {identity}.",
-  "@providerIdentityNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityVerificationReset": "Mahitaji ya uthibitisho yanaweza kubadilika. Uthibitisho hauhamishwi.",
   "providerIdentityHistoryKept": "Mikataba iliyokubaliwa, maoni, historia na majukumu binafsi ya kazi vitabaki.",
   "providerIdentityPendingOffers": "Una ofa {count} zinazosubiri. Zitabaki kama zilivyotumwa; unaweza kuziondoa mwenyewe.",
-  "@providerIdentityPendingOffers": {"placeholders":{"count":{"type":"int"}}},
+  "@providerIdentityPendingOffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerIdentityReviewTitle": "Kagua mabadiliko yako",
   "providerIdentityCategory": "Kategoria",
   "providerIdentityNewIdentity": "Utambulisho mpya",
@@ -1837,12 +1891,30 @@
   "homeCreateNeed": "Tengeneza hitaji",
   "homeRetryServices": "Jaribu tena huduma",
   "providerRoleRemovalTitle": "Uondoe {role}?",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "Utaalamu na sifa zake zitafichwa kwa waajiri.",
   "providerRoleRemovalPending": "Ushahidi {count} unaokaguliwa utaondolewa.",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "Beji {count} za Nipanze zilizoidhinishwa hazitaonekana tena.",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "Majibu yako yamehifadhiwa. Chagua jukumu tena ili kuyarejesha.",
   "providerRoleKeep": "Hifadhi jukumu",
   "providerRoleRemove": "Ondoa jukumu",
@@ -1857,7 +1929,25 @@
   "makePlan": "Tengeneza mpango",
   "findInterests": "Tafuta mambo yanayokuvutia",
   "selectedCount": "{count} zimechaguliwa",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "Mfano: Dubai, Nairobi, Makka",
-  "savedPlanTimeframeHint": "Mfano: Desemba, robo mwaka ijayo, hivi karibuni"
+  "savedPlanTimeframeHint": "Mfano: Desemba, robo mwaka ijayo, hivi karibuni",
+  "pricingBrowse": "Vinjari mikopo, Forex na mahitaji",
+  "pricingRequestLimit": "Chapisha hadi maombi {count} yanayotumika",
+  "pricingRespondNeeds": "Jibu mahitaji kwa masharti kamili",
+  "pricingNeedAlerts": "Arifa za mahitaji mapya katika kategoria zako",
+  "pricingResponseLimit": "Hadi majibu {count} yanayotumika kwa wakati mmoja",
+  "pricingUnlimitedResponses": "Majibu yasiyo na kikomo yanayotumika",
+  "pricingFirstResponse": "Jibu lako linaonyeshwa kwanza kwa mwombaji",
+  "pricingAdvancedFilters": "Vichujio vya kina vya mikopo na mahitaji",
+  "pricingResponseInsights": "Taarifa za majibu: yameonekana, yamechaguliwa, yameshinda",
+  "pricingPreferredTerms": "Masharti ya mkopo na kiwango cha Forex unachopendelea",
+  "pricingTrustInsights": "Taarifa za kina za uaminifu",
+  "pricingVerificationDisclaimer": "Uthibitishaji haujajumuishwa kwenye mpango wowote. Beji zilizothibitishwa hutolewa baada ya ushahidi kuidhinishwa."
 }

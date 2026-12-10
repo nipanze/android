@@ -4394,4 +4394,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get savedPlanTimeframeHint => 'e.g. December, next quarter, soon';
+
+  @override
+  String get pricingBrowse => 'Browse Loans, Forex and Needs';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'Post up to $count active requests';
+  }
+
+  @override
+  String get pricingRespondNeeds => 'Respond to Needs with full terms';
+
+  @override
+  String get pricingNeedAlerts => 'Alerts for new Needs in your categories';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'Up to $count active responses at once';
+  }
+
+  @override
+  String get pricingUnlimitedResponses => 'Unlimited active responses';
+
+  @override
+  String get pricingFirstResponse =>
+      'Your response shown first to the requester';
+
+  @override
+  String get pricingAdvancedFilters => 'Advanced filters for Loans and Needs';
+
+  @override
+  String get pricingResponseInsights =>
+      'Response insights: seen, shortlisted, won';
+
+  @override
+  String get pricingPreferredTerms => 'Preferred loan terms and Forex rate';
+
+  @override
+  String get pricingTrustInsights => 'Advanced trust insights';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'Verification is not part of any plan. Verified badges come only from approved proof.';
 }

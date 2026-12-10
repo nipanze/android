@@ -765,7 +765,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get proTierDesc =>
-      'Accès complet au marché, filtres avancés et positionnement prioritaire des demandes.';
+      'Visibilité prioritaire, meilleures correspondances et performances renforcées.';
 
   @override
   String get everythingInLender => 'Tout ce qui est inclus dans Provider';
@@ -4456,4 +4456,51 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get savedPlanTimeframeHint =>
       'Ex. : décembre, prochain trimestre, bientôt';
+
+  @override
+  String get pricingBrowse => 'Parcourir les prêts, le Forex et les besoins';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'Publier jusqu’à $count demandes actives';
+  }
+
+  @override
+  String get pricingRespondNeeds =>
+      'Répondre aux besoins avec des conditions complètes';
+
+  @override
+  String get pricingNeedAlerts =>
+      'Alertes pour les nouveaux besoins dans vos catégories';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'Jusqu’à $count réponses actives à la fois';
+  }
+
+  @override
+  String get pricingUnlimitedResponses => 'Réponses actives illimitées';
+
+  @override
+  String get pricingFirstResponse =>
+      'Votre réponse est affichée en premier au demandeur';
+
+  @override
+  String get pricingAdvancedFilters =>
+      'Filtres avancés pour les prêts et les besoins';
+
+  @override
+  String get pricingResponseInsights =>
+      'Statistiques des réponses : vues, présélectionnées, gagnées';
+
+  @override
+  String get pricingPreferredTerms =>
+      'Conditions de prêt et taux Forex préférés';
+
+  @override
+  String get pricingTrustInsights => 'Informations avancées sur la confiance';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'La vérification n’est incluse dans aucun forfait. Les badges vérifiés nécessitent des preuves approuvées.';
 }

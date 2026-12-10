@@ -401,7 +401,7 @@
   "proRequired": "Niveau Pro requis",
   "proRequiredSubtitle": "Les fonctionnalités avancées comme la proposition de conditions personnalisées et les filtres avancés sont réservées aux abonnés Pro.",
   "proTier": "Niveau Pro",
-  "proTierDesc": "Accès complet au marché, filtres avancés et positionnement prioritaire des demandes.",
+  "proTierDesc": "Visibilité prioritaire, meilleures correspondances et performances renforcées.",
   "everythingInLender": "Tout ce qui est inclus dans Provider",
   "proFeature1": "Suggérer des taux, pénalités de retard et conditions de remboursement",
   "proFeature2": "Filtres avancés (revenu, emploi, vérifié)",
@@ -1033,7 +1033,13 @@
   "kycExpires": "Expire le {date}",
   "marketplaceAccessSummary": "Accès à la marketplace",
   "marketplaceAccessCount": "{count} sur 5",
-  "@marketplaceAccessCount": {"placeholders":{"count":{"type":"int"}}},
+  "@marketplaceAccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "accessLoanRequests": "Demandes de prêt",
   "accessForexRequests": "Demandes Forex",
   "accessNeedRequests": "Demandes de besoin",
@@ -1546,37 +1552,85 @@
   "providerIdentityRepresentativeName": "Nom du représentant",
   "providerIdentityAuthority": "Je suis autorisé à représenter cette entreprise",
   "providerIdentityRepresentedBy": "Représenté par {name}",
-  "@providerIdentityRepresentedBy": {"placeholders":{"name":{"type":"String"}}},
+  "@providerIdentityRepresentedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityPublicPreview": "Aperçu de votre profil public",
   "providerIdentityRepresentativeHelper": "Uniquement si vous êtes autorisé à agir pour cette entreprise.",
   "providerCompanyNameRequired": "Obligatoire. Saisissez le nom de votre entreprise.",
   "providerCompanyNameFromPreviousStep": "Nom de l’entreprise de l’étape précédente",
   "providerCompanyNameEdit": "Modifier",
   "providerIdentitySwitchTitle": "Passer à {identity} ?",
-  "@providerIdentitySwitchTitle": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentitySwitchTitle": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentitySwitchingCategoryBadge": "CHANGEMENT DANS CETTE CATÉGORIE",
   "providerIdentitySwitchCategoryBody": "Seule la catégorie {category} change. Vos autres catégories restent exactement telles quelles.",
-  "@providerIdentitySwitchCategoryBody": {"placeholders":{"category":{"type":"String"}}},
+  "@providerIdentitySwitchCategoryBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityKeptSafeHeader": "Conservé en toute sécurité",
   "providerIdentityKeptServiceInfo": "Vos informations de service. Rien n’est supprimé.",
   "providerIdentityKeptDealsReviews": "Accords acceptés, avis et historique.",
   "providerIdentityKeptJobRoles": "Vos rôles professionnels personnels restent actifs.",
   "providerIdentityWhatChangesHeader": "Ce qui change",
   "providerIdentityChangeServicesInactive": "Vos services {identity} ici deviennent inactifs. Vous pourrez les restaurer plus tard.",
-  "@providerIdentityChangeServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeNewOffers": "Les nouvelles offres utiliseront votre identité {identity}.",
-  "@providerIdentityChangeNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeVerification": "La vérification peut être demandée à nouveau. Elle ne se transfère pas entre identités.",
   "providerIdentitySwitchBody": "Cela ne change que cette catégorie. Vos autres catégories restent inchangées.",
   "providerIdentityDataKept": "Vos informations de service sont conservées. Rien n’est supprimé.",
   "providerIdentityOldServicesInactive": "Vos services {identity} dans cette catégorie deviennent inactifs et pourront être réactivés.",
-  "@providerIdentityOldServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityOldServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityNewOffers": "Les nouvelles offres utiliseront votre identité {identity}.",
-  "@providerIdentityNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityVerificationReset": "Les exigences de vérification peuvent changer. La vérification n’est pas transférée.",
   "providerIdentityHistoryKept": "Les contrats acceptés, avis, historique et rôles professionnels personnels restent inchangés.",
   "providerIdentityPendingOffers": "Vous avez {count} offres en attente. Elles restent envoyées ; vous pouvez les retirer vous-même.",
-  "@providerIdentityPendingOffers": {"placeholders":{"count":{"type":"int"}}},
+  "@providerIdentityPendingOffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerIdentityReviewTitle": "Vérifier votre changement",
   "providerIdentityCategory": "Catégorie",
   "providerIdentityNewIdentity": "Nouvelle identité",
@@ -1844,12 +1898,30 @@
   "homeCreateNeed": "Créer un besoin",
   "homeRetryServices": "Réessayer les services",
   "providerRoleRemovalTitle": "Supprimer {role} ?",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "Ses spécialités et qualifications seront masquées aux employeurs.",
   "providerRoleRemovalPending": "Les {count} justificatifs en cours d’examen seront retirés.",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "Les {count} badges Nipanze approuvés ne seront plus affichés.",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "Vos réponses sont conservées. Sélectionnez à nouveau le rôle pour les retrouver.",
   "providerRoleKeep": "Conserver le rôle",
   "providerRoleRemove": "Supprimer le rôle",
@@ -1864,7 +1936,25 @@
   "makePlan": "Créer un plan",
   "findInterests": "Rechercher des centres d’intérêt",
   "selectedCount": "{count} sélectionnés",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "Ex. : Dubaï, Nairobi, La Mecque",
-  "savedPlanTimeframeHint": "Ex. : décembre, prochain trimestre, bientôt"
+  "savedPlanTimeframeHint": "Ex. : décembre, prochain trimestre, bientôt",
+  "pricingBrowse": "Parcourir les prêts, le Forex et les besoins",
+  "pricingRequestLimit": "Publier jusqu’à {count} demandes actives",
+  "pricingRespondNeeds": "Répondre aux besoins avec des conditions complètes",
+  "pricingNeedAlerts": "Alertes pour les nouveaux besoins dans vos catégories",
+  "pricingResponseLimit": "Jusqu’à {count} réponses actives à la fois",
+  "pricingUnlimitedResponses": "Réponses actives illimitées",
+  "pricingFirstResponse": "Votre réponse est affichée en premier au demandeur",
+  "pricingAdvancedFilters": "Filtres avancés pour les prêts et les besoins",
+  "pricingResponseInsights": "Statistiques des réponses : vues, présélectionnées, gagnées",
+  "pricingPreferredTerms": "Conditions de prêt et taux Forex préférés",
+  "pricingTrustInsights": "Informations avancées sur la confiance",
+  "pricingVerificationDisclaimer": "La vérification n’est incluse dans aucun forfait. Les badges vérifiés nécessitent des preuves approuvées."
 }

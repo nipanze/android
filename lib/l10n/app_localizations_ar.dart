@@ -760,8 +760,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proTier => 'مستوى Pro';
 
   @override
-  String get proTierDesc =>
-      'وصول كامل إلى السوق، تصفية متقدمة وتمركز أولوية للطلبات.';
+  String get proTierDesc => 'ظهور بأولوية ومطابقة أفضل وأداء أقوى في السوق.';
 
   @override
   String get everythingInLender => 'كل مزايا Provider';
@@ -4393,4 +4392,46 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get savedPlanTimeframeHint => 'مثال: ديسمبر، الربع القادم، قريبًا';
+
+  @override
+  String get pricingBrowse => 'تصفح القروض والفوركس والاحتياجات';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'انشر حتى $count طلبات نشطة';
+  }
+
+  @override
+  String get pricingRespondNeeds => 'الرد على الاحتياجات بشروط كاملة';
+
+  @override
+  String get pricingNeedAlerts => 'تنبيهات بالاحتياجات الجديدة في فئاتك';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'حتى $count ردود نشطة في الوقت نفسه';
+  }
+
+  @override
+  String get pricingUnlimitedResponses => 'ردود نشطة غير محدودة';
+
+  @override
+  String get pricingFirstResponse => 'يظهر ردك أولاً لمقدم الطلب';
+
+  @override
+  String get pricingAdvancedFilters => 'فلاتر متقدمة للقروض والاحتياجات';
+
+  @override
+  String get pricingResponseInsights =>
+      'إحصاءات الردود: تمت المشاهدة، أُدرجت في القائمة المختصرة، فازت';
+
+  @override
+  String get pricingPreferredTerms => 'شروط القرض وسعر الفوركس المفضلان';
+
+  @override
+  String get pricingTrustInsights => 'معلومات متقدمة عن الثقة';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'التحقق غير مشمول في أي خطة. لا تُمنح الشارات الموثقة إلا بعد اعتماد الإثبات.';
 }

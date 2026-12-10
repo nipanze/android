@@ -4415,4 +4415,51 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get savedPlanTimeframeHint =>
       'Tusaale: Diseembar, rubuca xiga, dhowaan';
+
+  @override
+  String get pricingBrowse => 'Baadh amaahda, Forex iyo baahiyaha';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'Daabac ilaa $count codsi oo firfircoon';
+  }
+
+  @override
+  String get pricingRespondNeeds => 'Baahiyaha kaga jawaab shuruudo buuxa';
+
+  @override
+  String get pricingNeedAlerts =>
+      'Digniino ku saabsan baahiyo cusub oo qaybahaaga ah';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'Ilaa $count jawaabood oo firfircoon hal mar';
+  }
+
+  @override
+  String get pricingUnlimitedResponses =>
+      'Jawaabo firfircoon oo aan xad lahayn';
+
+  @override
+  String get pricingFirstResponse =>
+      'Jawaabtaada ayaa codsadaha marka hore loo tusayaa';
+
+  @override
+  String get pricingAdvancedFilters =>
+      'Shaandhooyin horumarsan oo amaahda iyo baahiyaha ah';
+
+  @override
+  String get pricingResponseInsights =>
+      'Xogta jawaabaha: la arkay, la xushay, lagu guulaystay';
+
+  @override
+  String get pricingPreferredTerms =>
+      'Shuruudaha amaahda iyo qiimaha Forex ee aad doorbidayso';
+
+  @override
+  String get pricingTrustInsights => 'Xog kalsooni oo horumarsan';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'Xaqiijintu kuma jirto qorshe kasta. Calaamadda la xaqiijiyey waxaa la bixiyaa keliya marka caddaynta la ansixiyo.';
 }

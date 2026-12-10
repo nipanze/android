@@ -148,12 +148,13 @@ class _PricingPageBody extends StatelessWidget {
               // ── Free plan ──────────────────────────────────────────────────
               _PlanCard(
                 plan: SubscriptionPlan.free,
-                price: 'Free',
+                price: l10n?.useFree ?? 'Free',
                 subtitle: l10n?.freePlanSubtitle ??
                     'Browse, watch listings, post basic requests, and accept offers.',
                 features: [
-                  'Browse Loans, Forex and Needs',
-                  'Post up to ${limits.maxActiveRequestsFree} active requests',
+                  l10n?.pricingBrowse ?? 'Browse Loans, Forex and Needs',
+                  l10n?.pricingRequestLimit(limits.maxActiveRequestsFree) ??
+                      'Post up to ${limits.maxActiveRequestsFree} active requests',
                   l10n?.freeFeature3 ?? 'Accept offers received',
                 ],
                 current: current,
@@ -172,10 +173,12 @@ class _PricingPageBody extends StatelessWidget {
                     'For anyone ready to make structured offers across Loans, Forex and Needs.',
                 features: [
                   l10n?.everythingInFree ?? 'Everything in Free',
-                  'Post up to ${limits.maxActiveRequestsLender} active requests',
-                  'Respond to Needs with full terms',
-                  'Alerts for new Needs in your categories',
-                  'Up to ${limits.maxActiveResponsesLender} active responses at once',
+                  l10n?.pricingRequestLimit(limits.maxActiveRequestsLender) ??
+                      'Post up to ${limits.maxActiveRequestsLender} active requests',
+                  l10n?.pricingRespondNeeds ?? 'Respond to Needs with full terms',
+                  l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
+                  l10n?.pricingResponseLimit(limits.maxActiveResponsesLender) ??
+                      'Up to ${limits.maxActiveResponsesLender} active responses at once',
                   l10n?.lenderFeature1 ??
                       'Make offers with full terms (rate, fee, schedule)',
                   l10n?.lenderFeature2 ??
@@ -197,13 +200,14 @@ class _PricingPageBody extends StatelessWidget {
                     'Priority visibility, improved matching and stronger marketplace performance.',
                 features: [
                   l10n?.everythingInLender ?? 'Everything in Provider',
-                  'Post up to ${limits.maxActiveRequestsPro} active requests',
-                  'Unlimited active responses',
-                  'Your response shown first to the requester',
-                  'Advanced filters for Loans and Needs',
-                  'Response insights: seen, shortlisted, won',
-                  'Preferred loan terms and Forex rate',
-                  'Advanced trust insights',
+                  l10n?.pricingRequestLimit(limits.maxActiveRequestsPro) ??
+                      'Post up to ${limits.maxActiveRequestsPro} active requests',
+                  l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
+                  l10n?.pricingFirstResponse ?? 'Your response shown first to the requester',
+                  l10n?.pricingAdvancedFilters ?? 'Advanced filters for Loans and Needs',
+                  l10n?.pricingResponseInsights ?? 'Response insights: seen, shortlisted, won',
+                  l10n?.pricingPreferredTerms ?? 'Preferred loan terms and Forex rate',
+                  l10n?.pricingTrustInsights ?? 'Advanced trust insights',
                 ],
                 current: current,
                 onChoose: () =>
@@ -218,8 +222,9 @@ class _PricingPageBody extends StatelessWidget {
                   color: Theme.of(context).colorScheme.surfaceContainerHighest,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Text(
-                  'Verification is not part of any plan. Verified badges come only from approved proof.',
+                child: Text(
+                  l10n?.pricingVerificationDisclaimer ??
+                      'Verification is not part of any plan. Verified badges come only from approved proof.',
                   textAlign: TextAlign.center,
                 ),
               ),

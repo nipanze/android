@@ -13,13 +13,28 @@ class LegalNoticeLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final termsLabel = l10n.accountTermsTitle == 'Terms of Service'
-        ? 'Terms of Use'
-        : l10n.accountTermsTitle;
-    final privacyLabel = l10n.accountPrivacyTitle;
+    final termsLabel = switch (l10n.localeName) {
+      'en' => 'Terms of Use',
+      'sw' => 'Masharti yetu ya Matumizi',
+      'so' => 'Shuruudaha Isticmaalka',
+      'ar' => 'شروط الاستخدام',
+      'rw' => 'Amategeko y’Imikoreshereze',
+      'fr' => "conditions d'utilisation",
+      'am' => 'የአጠቃቀም ውሎቻችንን',
+      _ => l10n.accountTermsTitle,
+    };
+    final privacyLabel = switch (l10n.localeName) {
+      'sw' => 'Sera yetu ya Faragha',
+      'so' => 'Siyaasadda Asturnaanta',
+      'rw' => 'Politiki y’Ibanga',
+      'fr' => 'politique de confidentialité',
+      'ar' => 'سياسة الخصوصية',
+      'am' => 'የግላዊነት ፖሊሲያችንን',
+      _ => l10n.accountPrivacyTitle,
+    };
     final termsIndex = text.indexOf(termsLabel);
     final privacyIndex = text.indexOf(privacyLabel);
-    if (termsIndex < 0 || privacyIndex < 0) {
+    if (termsIndex < 0 || privacyIndex < 0 || termsIndex > privacyIndex) {
       return Text(text, textAlign: TextAlign.center, style: style);
     }
 

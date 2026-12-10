@@ -1991,12 +1991,30 @@
   "homeCreateNeed": "Abuur Baahi",
   "homeRetryServices": "Mar kale isku day adeegyada",
   "providerRoleRemovalTitle": "Ka saar {role}?",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "Xirfadaha gaarka ah iyo aqoonta shaqada waxay ka qarsoomayaan loo-shaqeeyayaasha.",
   "providerRoleRemovalPending": "{count} caddeyn oo dib-u-eegis ku jirta ayaa laga noqonayaa.",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "{count} calaamadood oo Nipanze la ansixiyey mar dambe lama muujinayo.",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "Jawaabahaaga waa la haynayaa. Dooro doorka mar kale si aad u soo celiso.",
   "providerRoleKeep": "Hay doorka",
   "providerRoleRemove": "Ka saar doorka",
@@ -2004,7 +2022,25 @@
   "makePlan": "Samee qorshe",
   "findInterests": "Raadi waxyaabaha aad xiisayso",
   "selectedCount": "{count} la doortay",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "Tusaale: Dubai, Nairobi, Makkah",
-  "savedPlanTimeframeHint": "Tusaale: Diseembar, rubuca xiga, dhowaan"
+  "savedPlanTimeframeHint": "Tusaale: Diseembar, rubuca xiga, dhowaan",
+  "pricingBrowse": "Baadh amaahda, Forex iyo baahiyaha",
+  "pricingRequestLimit": "Daabac ilaa {count} codsi oo firfircoon",
+  "pricingRespondNeeds": "Baahiyaha kaga jawaab shuruudo buuxa",
+  "pricingNeedAlerts": "Digniino ku saabsan baahiyo cusub oo qaybahaaga ah",
+  "pricingResponseLimit": "Ilaa {count} jawaabood oo firfircoon hal mar",
+  "pricingUnlimitedResponses": "Jawaabo firfircoon oo aan xad lahayn",
+  "pricingFirstResponse": "Jawaabtaada ayaa codsadaha marka hore loo tusayaa",
+  "pricingAdvancedFilters": "Shaandhooyin horumarsan oo amaahda iyo baahiyaha ah",
+  "pricingResponseInsights": "Xogta jawaabaha: la arkay, la xushay, lagu guulaystay",
+  "pricingPreferredTerms": "Shuruudaha amaahda iyo qiimaha Forex ee aad doorbidayso",
+  "pricingTrustInsights": "Xog kalsooni oo horumarsan",
+  "pricingVerificationDisclaimer": "Xaqiijintu kuma jirto qorshe kasta. Calaamadda la xaqiijiyey waxaa la bixiyaa keliya marka caddaynta la ansixiyo."
 }

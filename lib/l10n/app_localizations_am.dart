@@ -753,7 +753,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get proTier => 'Pro ደረጃ';
 
   @override
-  String get proTierDesc => 'ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና የተሻለ የገበያ አፈጻጸም።';
+  String get proTierDesc => 'ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና ጠንካራ የገበያ አፈጻጸም።';
 
   @override
   String get everythingInLender => 'Everything in Provider';
@@ -4337,4 +4337,45 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get savedPlanTimeframeHint => 'ለምሳሌ፦ ዲሴምበር፣ በሚቀጥለው ሩብ ዓመት፣ በቅርቡ';
+
+  @override
+  String get pricingBrowse => 'ብድሮችን፣ Forex እና ፍላጎቶችን ያስሱ';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'እስከ $count ንቁ ጥያቄዎችን ይለጥፉ';
+  }
+
+  @override
+  String get pricingRespondNeeds => 'ለፍላጎቶች ሙሉ ውሎችን በመጠቀም ምላሽ ይስጡ';
+
+  @override
+  String get pricingNeedAlerts => 'በምድቦችዎ ውስጥ ስለሚኖሩ አዳዲስ ፍላጎቶች ማንቂያዎች';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'በአንድ ጊዜ እስከ $count ንቁ ምላሾች';
+  }
+
+  @override
+  String get pricingUnlimitedResponses => 'ያልተገደቡ ንቁ ምላሾች';
+
+  @override
+  String get pricingFirstResponse => 'ምላሽዎ ለጠያቂው መጀመሪያ ይታያል';
+
+  @override
+  String get pricingAdvancedFilters => 'ለብድር እና ፍላጎቶች የላቁ ማጣሪያዎች';
+
+  @override
+  String get pricingResponseInsights => 'የምላሽ መረጃ፦ የታዩ፣ የተመረጡ፣ የተሳኩ';
+
+  @override
+  String get pricingPreferredTerms => 'ተመራጭ የብድር ውሎች እና የForex ተመን';
+
+  @override
+  String get pricingTrustInsights => 'የላቁ የእምነት መረጃዎች';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'ማረጋገጫ በምንም ዕቅድ ውስጥ አይካተትም። የተረጋገጠ ባጅ የሚሰጠው ማስረጃ ከጸደቀ በኋላ ብቻ ነው።';
 }

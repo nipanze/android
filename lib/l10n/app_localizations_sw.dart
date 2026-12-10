@@ -763,7 +763,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get proTierDesc =>
-      'Ufikiaji kamili wa soko, vichungi vya hali ya juu na nafasi ya kwanza ya maombi.';
+      'Mwonekano wa kipaumbele, ulinganishaji bora na utendaji imara sokoni.';
 
   @override
   String get everythingInLender => 'Kila kitu kwenye Provider';
@@ -4414,4 +4414,51 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get savedPlanTimeframeHint =>
       'Mfano: Desemba, robo mwaka ijayo, hivi karibuni';
+
+  @override
+  String get pricingBrowse => 'Vinjari mikopo, Forex na mahitaji';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'Chapisha hadi maombi $count yanayotumika';
+  }
+
+  @override
+  String get pricingRespondNeeds => 'Jibu mahitaji kwa masharti kamili';
+
+  @override
+  String get pricingNeedAlerts =>
+      'Arifa za mahitaji mapya katika kategoria zako';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'Hadi majibu $count yanayotumika kwa wakati mmoja';
+  }
+
+  @override
+  String get pricingUnlimitedResponses =>
+      'Majibu yasiyo na kikomo yanayotumika';
+
+  @override
+  String get pricingFirstResponse =>
+      'Jibu lako linaonyeshwa kwanza kwa mwombaji';
+
+  @override
+  String get pricingAdvancedFilters =>
+      'Vichujio vya kina vya mikopo na mahitaji';
+
+  @override
+  String get pricingResponseInsights =>
+      'Taarifa za majibu: yameonekana, yamechaguliwa, yameshinda';
+
+  @override
+  String get pricingPreferredTerms =>
+      'Masharti ya mkopo na kiwango cha Forex unachopendelea';
+
+  @override
+  String get pricingTrustInsights => 'Taarifa za kina za uaminifu';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'Uthibitishaji haujajumuishwa kwenye mpango wowote. Beji zilizothibitishwa hutolewa baada ya ushahidi kuidhinishwa.';
 }

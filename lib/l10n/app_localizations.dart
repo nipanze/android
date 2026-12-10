@@ -7861,6 +7861,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'e.g. December, next quarter, soon'**
   String get savedPlanTimeframeHint;
+
+  /// No description provided for @pricingBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse Loans, Forex and Needs'**
+  String get pricingBrowse;
+
+  /// No description provided for @pricingRequestLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Post up to {count} active requests'**
+  String pricingRequestLimit(int count);
+
+  /// No description provided for @pricingRespondNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Respond to Needs with full terms'**
+  String get pricingRespondNeeds;
+
+  /// No description provided for @pricingNeedAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Alerts for new Needs in your categories'**
+  String get pricingNeedAlerts;
+
+  /// No description provided for @pricingResponseLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active responses at once'**
+  String pricingResponseLimit(int count);
+
+  /// No description provided for @pricingUnlimitedResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlimited active responses'**
+  String get pricingUnlimitedResponses;
+
+  /// No description provided for @pricingFirstResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Your response shown first to the requester'**
+  String get pricingFirstResponse;
+
+  /// No description provided for @pricingAdvancedFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced filters for Loans and Needs'**
+  String get pricingAdvancedFilters;
+
+  /// No description provided for @pricingResponseInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Response insights: seen, shortlisted, won'**
+  String get pricingResponseInsights;
+
+  /// No description provided for @pricingPreferredTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred loan terms and Forex rate'**
+  String get pricingPreferredTerms;
+
+  /// No description provided for @pricingTrustInsights.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced trust insights'**
+  String get pricingTrustInsights;
+
+  /// No description provided for @pricingVerificationDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification is not part of any plan. Verified badges come only from approved proof.'**
+  String get pricingVerificationDisclaimer;
 }
 
 class _AppLocalizationsDelegate

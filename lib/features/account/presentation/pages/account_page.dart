@@ -192,23 +192,14 @@ class _AccountView extends StatelessWidget {
                       // ── Subscription ──────────────────────────────────────
                       SectionHeader(AppLocalizations.of(context)!.subscription),
                       _SubscriptionCard(profile: profile),
-                      const SizedBox(height: 8),
-                      if (authState is AuthAuthenticated &&
-                          authState.user.subscriptionPlan !=
-                              SubscriptionPlan.pro)
-                        _UpgradeButton(
-                          onTap: () => context.push(AppRoutes.pricing),
-                          label: authState.user.subscriptionPlan ==
-                                  SubscriptionPlan.lender
-                              ? AppLocalizations.of(context)!.upgradeToPro
-                              : AppLocalizations.of(context)!.viewPlansUpgrade,
-                        ),
 
                       SectionHeader(AppLocalizations.of(context)!.referAndEarn),
-                      BlocProvider(
-                        create: (_) => getIt<ReferralCubit>()..load(),
-                        child: _AccountReferralCard(
-                          onOpen: () => context.push(AppRoutes.referrals),
+                      Card(
+                        child: _ActionRow(
+                          icon: Icons.campaign_outlined,
+                          label: AppLocalizations.of(context)!
+                              .invitePeopleAndTrackRewards,
+                          onTap: () => context.push(AppRoutes.referrals),
                         ),
                       ),
 

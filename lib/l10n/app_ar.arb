@@ -401,7 +401,7 @@
   "proRequired": "مستوى Pro مطلوب",
   "proRequiredSubtitle": "الميزات المتقدمة مثل اقتراحات الشروط المخصصة والتصفية المتقدمة مخصصة لمشتركي Pro.",
   "proTier": "مستوى Pro",
-  "proTierDesc": "وصول كامل إلى السوق، تصفية متقدمة وتمركز أولوية للطلبات.",
+  "proTierDesc": "ظهور بأولوية ومطابقة أفضل وأداء أقوى في السوق.",
   "everythingInLender": "كل مزايا Provider",
   "proFeature1": "اقتراح الفوائد وغرامات التأخير وشروط السداد",
   "proFeature2": "تصفية متقدمة (الدخل، التوظيف، الموثق)",
@@ -1026,7 +1026,13 @@
   "kycExpires": "ينتهي في {date}",
   "marketplaceAccessSummary": "إمكانية الوصول إلى السوق",
   "marketplaceAccessCount": "{count} من 5",
-  "@marketplaceAccessCount": {"placeholders":{"count":{"type":"int"}}},
+  "@marketplaceAccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "accessLoanRequests": "طلبات القروض",
   "accessForexRequests": "طلبات الفوركس",
   "accessNeedRequests": "طلبات الاحتياجات",
@@ -1539,37 +1545,85 @@
   "providerIdentityRepresentativeName": "اسم الممثل",
   "providerIdentityAuthority": "لدي صلاحية تمثيل هذا النشاط التجاري",
   "providerIdentityRepresentedBy": "يمثله {name}",
-  "@providerIdentityRepresentedBy": {"placeholders":{"name":{"type":"String"}}},
+  "@providerIdentityRepresentedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityPublicPreview": "معاينة ملفك العام",
   "providerIdentityRepresentativeHelper": "فقط إذا كان مسموحًا لك بالتصرف نيابةً عن هذا النشاط التجاري.",
   "providerCompanyNameRequired": "مطلوب. أدخل اسم الشركة أو النشاط التجاري.",
   "providerCompanyNameFromPreviousStep": "اسم الشركة من الخطوة السابقة",
   "providerCompanyNameEdit": "تعديل",
   "providerIdentitySwitchTitle": "التبديل إلى {identity}؟",
-  "@providerIdentitySwitchTitle": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentitySwitchTitle": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentitySwitchingCategoryBadge": "التبديل في هذا القسم",
   "providerIdentitySwitchCategoryBody": "يتغير قسم {category} فقط. تبقى أقسامك الأخرى كما هي تمامًا.",
-  "@providerIdentitySwitchCategoryBody": {"placeholders":{"category":{"type":"String"}}},
+  "@providerIdentitySwitchCategoryBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityKeptSafeHeader": "محفوظ بأمان",
   "providerIdentityKeptServiceInfo": "معلومات خدماتك. لن يُحذف أي شيء.",
   "providerIdentityKeptDealsReviews": "الصفقات المقبولة والتقييمات والسجل.",
   "providerIdentityKeptJobRoles": "أدوارك المهنية الشخصية تبقى نشطة.",
   "providerIdentityWhatChangesHeader": "ما الذي يتغير",
   "providerIdentityChangeServicesInactive": "خدماتك كـ {identity} هنا ستصبح غير نشطة. يمكنك استعادتها لاحقًا.",
-  "@providerIdentityChangeServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeNewOffers": "العروض الجديدة ستستخدم هوية {identity} الخاصة بك.",
-  "@providerIdentityChangeNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeVerification": "قد يُطلب منك التحقق مجددًا. لا ينتقل التحقق بين الهويات.",
   "providerIdentitySwitchBody": "سيغيّر هذا القسم الحالي فقط. ستبقى أقسامك الأخرى كما هي.",
   "providerIdentityDataKept": "ستبقى معلومات خدماتك محفوظة. لن يُحذف شيء.",
   "providerIdentityOldServicesInactive": "ستصبح خدمات {identity} هنا غير نشطة ويمكن استعادتها.",
-  "@providerIdentityOldServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityOldServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityNewOffers": "ستستخدم العروض الجديدة هوية {identity}.",
-  "@providerIdentityNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityVerificationReset": "قد تتغير متطلبات التحقق. لا ينتقل التحقق إلى الهوية الجديدة.",
   "providerIdentityHistoryKept": "تبقى الصفقات المقبولة والمراجعات والسجل والأدوار الشخصية كما هي.",
   "providerIdentityPendingOffers": "لديك {count} عروض معلقة. ستبقى كما أُرسلت ويمكنك سحبها بنفسك.",
-  "@providerIdentityPendingOffers": {"placeholders":{"count":{"type":"int"}}},
+  "@providerIdentityPendingOffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerIdentityReviewTitle": "راجع التبديل",
   "providerIdentityCategory": "الفئة",
   "providerIdentityNewIdentity": "الهوية الجديدة",
@@ -1837,12 +1891,30 @@
   "homeCreateNeed": "أنشئ احتياجًا",
   "homeRetryServices": "إعادة محاولة الخدمات",
   "providerRoleRemovalTitle": "إزالة {role}؟",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "ستُخفى تخصصاته ومؤهلاته عن أصحاب العمل.",
   "providerRoleRemovalPending": "سيتم سحب {count} من الأدلة التي لا تزال قيد المراجعة.",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "لن تظهر بعد الآن شارات Nipanze المعتمدة وعددها {count}.",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "تم الاحتفاظ بإجاباتك. اختر الدور مجددًا لاستعادتها.",
   "providerRoleKeep": "الاحتفاظ بالدور",
   "providerRoleRemove": "إزالة الدور",
@@ -1857,7 +1929,25 @@
   "makePlan": "أنشئ خطة",
   "findInterests": "ابحث عن الاهتمامات",
   "selectedCount": "تم اختيار {count}",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "مثال: دبي، نيروبي، مكة",
-  "savedPlanTimeframeHint": "مثال: ديسمبر، الربع القادم، قريبًا"
+  "savedPlanTimeframeHint": "مثال: ديسمبر، الربع القادم، قريبًا",
+  "pricingBrowse": "تصفح القروض والفوركس والاحتياجات",
+  "pricingRequestLimit": "انشر حتى {count} طلبات نشطة",
+  "pricingRespondNeeds": "الرد على الاحتياجات بشروط كاملة",
+  "pricingNeedAlerts": "تنبيهات بالاحتياجات الجديدة في فئاتك",
+  "pricingResponseLimit": "حتى {count} ردود نشطة في الوقت نفسه",
+  "pricingUnlimitedResponses": "ردود نشطة غير محدودة",
+  "pricingFirstResponse": "يظهر ردك أولاً لمقدم الطلب",
+  "pricingAdvancedFilters": "فلاتر متقدمة للقروض والاحتياجات",
+  "pricingResponseInsights": "إحصاءات الردود: تمت المشاهدة، أُدرجت في القائمة المختصرة، فازت",
+  "pricingPreferredTerms": "شروط القرض وسعر الفوركس المفضلان",
+  "pricingTrustInsights": "معلومات متقدمة عن الثقة",
+  "pricingVerificationDisclaimer": "التحقق غير مشمول في أي خطة. لا تُمنح الشارات الموثقة إلا بعد اعتماد الإثبات."
 }

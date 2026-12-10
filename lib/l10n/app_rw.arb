@@ -401,7 +401,7 @@
   "proRequired": "Ukeneye konti ya Pro",
   "proRequiredSubtitle": "Ibyiza byisumbuye nko gutanga amasezerano yihariye n'uyunguruzo byisumbuye biri kuri Pro gusa.",
   "proTier": "Kirenga cya Pro",
-  "proTierDesc": "Kugera ku isoko ryose, uyunguruzo bwa kumenya neza n'umwanya wa mbere.",
+  "proTierDesc": "Kugaragara imbere, guhuza neza n’imikorere myiza ku isoko.",
   "everythingInLender": "Ibyose biri muri Provider",
   "proFeature1": "Tanga ingano y'inyungu, igihano cyo gutinda n'amatariki yo kwishyura",
   "proFeature2": "Uyunguruzo rwihariye (inguano, akazi, kwemezwa)",
@@ -1026,7 +1026,13 @@
   "kycExpires": "Irarangira kuwa {date}",
   "marketplaceAccessSummary": "Uburenganzira ku isoko",
   "marketplaceAccessCount": "{count} kuri 5",
-  "@marketplaceAccessCount": {"placeholders":{"count":{"type":"int"}}},
+  "@marketplaceAccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "accessLoanRequests": "Gusaba inguzanyo",
   "accessForexRequests": "Gusaba Forex",
   "accessNeedRequests": "Gusaba ibyo ukeneye",
@@ -1539,37 +1545,85 @@
   "providerIdentityRepresentativeName": "Izina ry’uhagarariye ikigo",
   "providerIdentityAuthority": "Nemerewe guhagararira ubu bucuruzi",
   "providerIdentityRepresentedBy": "Uhagarariwe na {name}",
-  "@providerIdentityRepresentedBy": {"placeholders":{"name":{"type":"String"}}},
+  "@providerIdentityRepresentedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityPublicPreview": "Igaragazambere ry’umwirondoro rusange",
   "providerIdentityRepresentativeHelper": "Gusa niba wemerewe guhagararira ubu bucuruzi.",
   "providerCompanyNameRequired": "Birakenewe. Andika izina ry’ikigo cyangwa ubucuruzi.",
   "providerCompanyNameFromPreviousStep": "Izina ry’ikigo ryo ku ntambwe ibanza",
   "providerCompanyNameEdit": "Hindura",
   "providerIdentitySwitchTitle": "Hindura ube {identity}?",
-  "@providerIdentitySwitchTitle": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentitySwitchTitle": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentitySwitchingCategoryBadge": "GUHINDURA MURI IKI CYICIRO",
   "providerIdentitySwitchCategoryBody": "{category} gusa niyo ihinduka. Ibindi byiciro byawe biragumana uko bisanzwe biri.",
-  "@providerIdentitySwitchCategoryBody": {"placeholders":{"category":{"type":"String"}}},
+  "@providerIdentitySwitchCategoryBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityKeptSafeHeader": "Ibibitswe neza",
   "providerIdentityKeptServiceInfo": "Amakuru ya serivisi yawe. Nta kintu gisibwa.",
   "providerIdentityKeptDealsReviews": "Amasezerano yemewe, ibitekerezo n’amateka.",
   "providerIdentityKeptJobRoles": "Imyanya yawe bwite y’akazi irakomeza gukora.",
   "providerIdentityWhatChangesHeader": "Ibihinduka",
   "providerIdentityChangeServicesInactive": "Serivisi zawe za {identity} hano zirahagarikwa. Ushobora kuzigarura nyuma.",
-  "@providerIdentityChangeServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeNewOffers": "Amasoko mashya azakoresha umwirondoro wawe wa {identity}.",
-  "@providerIdentityChangeNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityChangeNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityChangeVerification": "Igenzura rishobora kongera gusabwa. Ntiryimurwa hagati y’imyirondoro.",
   "providerIdentitySwitchBody": "Ibi bihindura iki cyiciro gusa. Ibindi byiciro ntibihinduka.",
   "providerIdentityDataKept": "Amakuru ya serivisi aragumana. Nta kintu gisibwa.",
   "providerIdentityOldServicesInactive": "Serivisi za {identity} muri iki cyiciro zirahagarara ariko zishobora kongera gukorwa.",
-  "@providerIdentityOldServicesInactive": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityOldServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityNewOffers": "Amasoko mashya azakoresha umwirondoro wawe wa {identity}.",
-  "@providerIdentityNewOffers": {"placeholders":{"identity":{"type":"String"}}},
+  "@providerIdentityNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerIdentityVerificationReset": "Ibisabwa mu igenzura bishobora guhinduka. Igenzura ntiryimurwa.",
   "providerIdentityHistoryKept": "Amasezerano, ibitekerezo, amateka n’imyanya y’akazi bwite bigumana uko biri.",
   "providerIdentityPendingOffers": "Ufite amasoko {count} ategereje. Azaguma uko yoherejwe; ushobora kuyakuraho.",
-  "@providerIdentityPendingOffers": {"placeholders":{"count":{"type":"int"}}},
+  "@providerIdentityPendingOffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerIdentityReviewTitle": "Suzuma ihinduka",
   "providerIdentityCategory": "Icyiciro",
   "providerIdentityNewIdentity": "Umwirondoro mushya",
@@ -1837,12 +1891,30 @@
   "homeCreateNeed": "Shiraho icyifuzo",
   "homeRetryServices": "Ongera ugerageze serivisi",
   "providerRoleRemovalTitle": "Ukureho {role}?",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "Ubuhanga n’impamyabushobozi by’uyu mwanya bizahishwa abakoresha.",
   "providerRoleRemovalPending": "Ibimenyetso {count} biri gusuzumwa bizavanwaho.",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "Ibirango {count} bya Nipanze byemejwe ntibizongera kugaragara.",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "Ibisubizo byawe birabikwa. Ongera uhitemo uyu mwanya kugira ngo ubyisubize.",
   "providerRoleKeep": "Gumana uyu mwanya",
   "providerRoleRemove": "Kuraho uyu mwanya",
@@ -1857,7 +1929,25 @@
   "makePlan": "Kora gahunda",
   "findInterests": "Shakisha ibyo ukunda",
   "selectedCount": "Byatoranyijwe: {count}",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "Urugero: Dubai, Nairobi, Maka",
-  "savedPlanTimeframeHint": "Urugero: Ukuboza, igihembwe gitaha, vuba"
+  "savedPlanTimeframeHint": "Urugero: Ukuboza, igihembwe gitaha, vuba",
+  "pricingBrowse": "Reba inguzanyo, Forex n’ibikenewe",
+  "pricingRequestLimit": "Tangaza ibyifuzo bigera kuri {count} bikora",
+  "pricingRespondNeeds": "Subiza ibikenewe ukoresheje ibisabwa byose",
+  "pricingNeedAlerts": "Menyeshwa ibyifuzo bishya mu byiciro wahisemo",
+  "pricingResponseLimit": "Ibisubizo bigera kuri {count} bikora icyarimwe",
+  "pricingUnlimitedResponses": "Ibisubizo bikora bitagira imipaka",
+  "pricingFirstResponse": "Igisubizo cyawe kigaragarizwa ubanje usaba",
+  "pricingAdvancedFilters": "Akayunguruzo karambuye k’inguzanyo n’ibikenewe",
+  "pricingResponseInsights": "Imibare y’ibisubizo: byarebwe, byatoranyijwe, byatsinze",
+  "pricingPreferredTerms": "Amasezerano y’inguzanyo n’igipimo cya Forex wahisemo",
+  "pricingTrustInsights": "Amakuru arambuye y’icyizere",
+  "pricingVerificationDisclaimer": "Kwemezwa ntibiri muri gahunda iyo ari yo yose. Ikirango cyemejwe gitangwa nyuma yo kwemeza ibimenyetso."
 }

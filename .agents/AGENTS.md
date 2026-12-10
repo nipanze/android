@@ -7,7 +7,7 @@ These rules apply to **every feature, screen, process, and database change** mad
 ## 1. Language, Theme & Currency Verification
 
 * **Localization & RTL**:
-  * Supported languages: **English (`en`)**, **Swahili (`sw`)**, **French (`fr`)**, **Kinyarwanda (`rw`)**, and **Arabic (`ar`)** (with full Right-to-Left / RTL layout support).
+  * Supported languages: **English (`en`)**, **Kiswahili (`sw`)**, **French (`fr`)**, **Kinyarwanda (`rw`)**, **Arabic (`ar`)** (with full Right-to-Left / RTL layout support), **Amharic (`am`)**, and **Somali (`so`)**.
   * Every user-facing screen and notification **must strictly use the localization system** (`AppLocalizations`).
   * Never introduce hardcoded user-facing strings.
   * Verify all UI elements across localized text: page titles, labels, action buttons, placeholders, validation messages, empty states, error/success notifications, and dialogs.
@@ -64,7 +64,7 @@ These rules apply to **every feature, screen, process, and database change** mad
 
 Before marking any task or feature as **complete**, the agent must verify:
 
-- [ ] **Localization**: Screen/process accurately renders in all target languages (`en`, `sw`, `fr`, `rw`, `ar`) without hardcoded text.
+- [ ] **Localization**: Screen/process accurately renders in all target languages (`en`, `sw`, `fr`, `rw`, `ar`, `am`, `so`) without hardcoded text.
 - [ ] **Theme Adaptivity**: Verified UI appearance in both **Light and Dark modes** using dynamic `Theme.of(context)` tokens.
 - [ ] **Currency & Formatting**: Correctly reflects locale-specific currency symbols and number formats.
 - [ ] **Navigation & Deep Links**: Route handlers and fallback lookups resolve parameters (`agreementId`, `offerId`, `requestId`) without failing.

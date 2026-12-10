@@ -763,7 +763,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get proTierDesc =>
-      'Kugera ku isoko ryose, uyunguruzo bwa kumenya neza n\'umwanya wa mbere.';
+      'Kugaragara imbere, guhuza neza n’imikorere myiza ku isoko.';
 
   @override
   String get everythingInLender => 'Ibyose biri muri Provider';
@@ -4419,4 +4419,51 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get savedPlanTimeframeHint =>
       'Urugero: Ukuboza, igihembwe gitaha, vuba';
+
+  @override
+  String get pricingBrowse => 'Reba inguzanyo, Forex n’ibikenewe';
+
+  @override
+  String pricingRequestLimit(int count) {
+    return 'Tangaza ibyifuzo bigera kuri $count bikora';
+  }
+
+  @override
+  String get pricingRespondNeeds =>
+      'Subiza ibikenewe ukoresheje ibisabwa byose';
+
+  @override
+  String get pricingNeedAlerts =>
+      'Menyeshwa ibyifuzo bishya mu byiciro wahisemo';
+
+  @override
+  String pricingResponseLimit(int count) {
+    return 'Ibisubizo bigera kuri $count bikora icyarimwe';
+  }
+
+  @override
+  String get pricingUnlimitedResponses => 'Ibisubizo bikora bitagira imipaka';
+
+  @override
+  String get pricingFirstResponse =>
+      'Igisubizo cyawe kigaragarizwa ubanje usaba';
+
+  @override
+  String get pricingAdvancedFilters =>
+      'Akayunguruzo karambuye k’inguzanyo n’ibikenewe';
+
+  @override
+  String get pricingResponseInsights =>
+      'Imibare y’ibisubizo: byarebwe, byatoranyijwe, byatsinze';
+
+  @override
+  String get pricingPreferredTerms =>
+      'Amasezerano y’inguzanyo n’igipimo cya Forex wahisemo';
+
+  @override
+  String get pricingTrustInsights => 'Amakuru arambuye y’icyizere';
+
+  @override
+  String get pricingVerificationDisclaimer =>
+      'Kwemezwa ntibiri muri gahunda iyo ari yo yose. Ikirango cyemejwe gitangwa nyuma yo kwemeza ibimenyetso.';
 }

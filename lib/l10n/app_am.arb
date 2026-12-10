@@ -411,7 +411,7 @@
   "proRequired": "Pro ደረጃ ያስፈልጋል",
   "proRequiredSubtitle": "እንደ ብጁ የውል ሀሳቦች እና የላቁ ማጣሪያዎች ያሉ ባህሪያት ለPro ተጠቃሚዎች ብቻ ናቸው።",
   "proTier": "Pro ደረጃ",
-  "proTierDesc": "ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና የተሻለ የገበያ አፈጻጸም።",
+  "proTierDesc": "ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና ጠንካራ የገበያ አፈጻጸም።",
   "everythingInLender": "Everything in Provider",
   "proFeature1": "የብድር ውሎች እና የForex ተመን ይጠቁሙ",
   "proFeature2": "ቅድሚያ ያለው ታይነት እና የተሻለ ማዛመድ",
@@ -1991,12 +1991,30 @@
   "homeCreateNeed": "ፍላጎት ፍጠር",
   "homeRetryServices": "አገልግሎቶችን እንደገና ሞክር",
   "providerRoleRemovalTitle": "{role}ን ማስወገድ?",
-  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "@providerRoleRemovalTitle": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
   "providerRoleRemovalHidden": "ልዩ ችሎታዎቹና ብቃቶቹ ከአሠሪዎች ይደበቃሉ።",
   "providerRoleRemovalPending": "በግምገማ ላይ ያሉ {count} ማስረጃዎች ይሰረዛሉ።",
-  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalPending": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalApproved": "የተፈቀዱ {count} የNipanze ምልክቶች ከእይታ ይወገዳሉ።",
-  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "@providerRoleRemovalApproved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "providerRoleRemovalAnswersKept": "መልሶችዎ ይቀመጣሉ። እነሱን ለመመለስ ሚናውን እንደገና ይምረጡ።",
   "providerRoleKeep": "ሚናውን አቆይ",
   "providerRoleRemove": "ሚናውን አስወግድ",
@@ -2004,7 +2022,25 @@
   "makePlan": "ዕቅድ ያዘጋጁ",
   "findInterests": "ፍላጎቶችን ይፈልጉ",
   "selectedCount": "{count} ተመርጠዋል",
-  "@selectedCount": {"placeholders":{"count":{"type":"int"}}},
+  "@selectedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "savedPlanDestinationHint": "ለምሳሌ፦ ዱባይ፣ ናይሮቢ፣ መካ",
-  "savedPlanTimeframeHint": "ለምሳሌ፦ ዲሴምበር፣ በሚቀጥለው ሩብ ዓመት፣ በቅርቡ"
+  "savedPlanTimeframeHint": "ለምሳሌ፦ ዲሴምበር፣ በሚቀጥለው ሩብ ዓመት፣ በቅርቡ",
+  "pricingBrowse": "ብድሮችን፣ Forex እና ፍላጎቶችን ያስሱ",
+  "pricingRequestLimit": "እስከ {count} ንቁ ጥያቄዎችን ይለጥፉ",
+  "pricingRespondNeeds": "ለፍላጎቶች ሙሉ ውሎችን በመጠቀም ምላሽ ይስጡ",
+  "pricingNeedAlerts": "በምድቦችዎ ውስጥ ስለሚኖሩ አዳዲስ ፍላጎቶች ማንቂያዎች",
+  "pricingResponseLimit": "በአንድ ጊዜ እስከ {count} ንቁ ምላሾች",
+  "pricingUnlimitedResponses": "ያልተገደቡ ንቁ ምላሾች",
+  "pricingFirstResponse": "ምላሽዎ ለጠያቂው መጀመሪያ ይታያል",
+  "pricingAdvancedFilters": "ለብድር እና ፍላጎቶች የላቁ ማጣሪያዎች",
+  "pricingResponseInsights": "የምላሽ መረጃ፦ የታዩ፣ የተመረጡ፣ የተሳኩ",
+  "pricingPreferredTerms": "ተመራጭ የብድር ውሎች እና የForex ተመን",
+  "pricingTrustInsights": "የላቁ የእምነት መረጃዎች",
+  "pricingVerificationDisclaimer": "ማረጋገጫ በምንም ዕቅድ ውስጥ አይካተትም። የተረጋገጠ ባጅ የሚሰጠው ማስረጃ ከጸደቀ በኋላ ብቻ ነው።"
 }
