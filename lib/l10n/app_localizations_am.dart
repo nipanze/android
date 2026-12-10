@@ -662,10 +662,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'ጥያቄዎች';
+  String get statListings => 'ንቁ ጥያቄዎች';
 
   @override
-  String get statListingsSubtitle => 'ንቁ የብድርና የፍላጎት ጥያቄዎች';
+  String get statListingsSubtitle => 'ብድሮች እና ፍላጎቶች';
 
   @override
   String get statOffers => 'ቅናሾች';

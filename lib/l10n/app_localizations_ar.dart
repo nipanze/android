@@ -668,10 +668,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get justNow => 'الآن';
 
   @override
-  String get statListings => 'الطلبات';
+  String get statListings => 'الطلبات النشطة';
 
   @override
-  String get statListingsSubtitle => 'طلبات القروض والاحتياجات النشطة';
+  String get statListingsSubtitle => 'القروض والاحتياجات';
 
   @override
   String get statOffers => 'العروض';

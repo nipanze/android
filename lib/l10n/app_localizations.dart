@@ -1263,13 +1263,13 @@ abstract class AppLocalizations {
   /// No description provided for @statListings.
   ///
   /// In en, this message translates to:
-  /// **'Requests'**
+  /// **'Active Requests'**
   String get statListings;
 
   /// No description provided for @statListingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Active Loans and Needs'**
+  /// **'Loans and Needs'**
   String get statListingsSubtitle;
 
   /// No description provided for @statOffers.

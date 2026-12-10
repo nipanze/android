@@ -669,10 +669,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'Codsiyo';
+  String get statListings => 'Codsiyo firfircoon';
 
   @override
-  String get statListingsSubtitle => 'Amaah iyo baahiyo firfircoon';
+  String get statListingsSubtitle => 'Amaah iyo baahiyo';
 
   @override
   String get statOffers => 'Dalabyo';

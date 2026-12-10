@@ -666,10 +666,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'Requests';
+  String get statListings => 'Active Requests';
 
   @override
-  String get statListingsSubtitle => 'Active Loans and Needs';
+  String get statListingsSubtitle => 'Loans and Needs';
 
   @override
   String get statOffers => 'Offers';

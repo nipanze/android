@@ -671,10 +671,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get justNow => 'à l\'instant';
 
   @override
-  String get statListings => 'Demandes';
+  String get statListings => 'Demandes actives';
 
   @override
-  String get statListingsSubtitle => 'Prêts et besoins actifs';
+  String get statListingsSubtitle => 'Prêts et besoins';
 
   @override
   String get statOffers => 'Offres';
