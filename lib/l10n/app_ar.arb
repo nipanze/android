@@ -1834,5 +1834,16 @@
   "homeChooseInterests": "اختر الاهتمامات",
   "homeSavedInterestsSubtitle": "تم حفظ اهتماماتك لاستخدامها في التوصيات المستقبلية.",
   "homeCreateNeed": "أنشئ احتياجًا",
-  "homeRetryServices": "إعادة محاولة الخدمات"
+  "homeRetryServices": "إعادة محاولة الخدمات",
+  "providerRoleRemovalTitle": "إزالة {role}؟",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "ستُخفى تخصصاته ومؤهلاته عن أصحاب العمل.",
+  "providerRoleRemovalPending": "سيتم سحب {count} من الأدلة التي لا تزال قيد المراجعة.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "لن تظهر بعد الآن شارات Nipanze المعتمدة وعددها {count}.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "تم الاحتفاظ بإجاباتك. اختر الدور مجددًا لاستعادتها.",
+  "providerRoleKeep": "الاحتفاظ بالدور",
+  "providerRoleRemove": "إزالة الدور",
+  "providerRoleRemoved": "تمت إزالة الدور. اختره مجددًا لاستعادة إجاباتك."
 }

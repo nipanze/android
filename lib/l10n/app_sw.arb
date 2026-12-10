@@ -1834,5 +1834,16 @@
   "homeChooseInterests": "Chagua mambo yanayokuvutia",
   "homeSavedInterestsSubtitle": "Mambo yanayokuvutia yamehifadhiwa kwa mapendekezo yajayo.",
   "homeCreateNeed": "Tengeneza hitaji",
-  "homeRetryServices": "Jaribu tena huduma"
+  "homeRetryServices": "Jaribu tena huduma",
+  "providerRoleRemovalTitle": "Uondoe {role}?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "Utaalamu na sifa zake zitafichwa kwa waajiri.",
+  "providerRoleRemovalPending": "Ushahidi {count} unaokaguliwa utaondolewa.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "Beji {count} za Nipanze zilizoidhinishwa hazitaonekana tena.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "Majibu yako yamehifadhiwa. Chagua jukumu tena ili kuyarejesha.",
+  "providerRoleKeep": "Hifadhi jukumu",
+  "providerRoleRemove": "Ondoa jukumu",
+  "providerRoleRemoved": "Jukumu limeondolewa. Lichague tena ili kurejesha majibu yako."
 }

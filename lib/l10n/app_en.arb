@@ -1935,5 +1935,16 @@
   "homeChooseInterests": "Choose interests",
   "homeSavedInterestsSubtitle": "Your interests are saved for future recommendations.",
   "homeCreateNeed": "Create a Need",
-  "homeRetryServices": "Retry services"
+  "homeRetryServices": "Retry services",
+  "providerRoleRemovalTitle": "Remove {role}?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "Its specialties and qualifications are hidden from employers.",
+  "providerRoleRemovalPending": "{count} proof(s) under review will be withdrawn.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "{count} approved Nipanze badge(s) will stop showing.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "Your answers are kept. Select the role again to restore them.",
+  "providerRoleKeep": "Keep role",
+  "providerRoleRemove": "Remove role",
+  "providerRoleRemoved": "Role removed. Select it again to restore your answers."
 }

@@ -1834,5 +1834,16 @@
   "homeChooseInterests": "Hitamo ibyo ukunda",
   "homeSavedInterestsSubtitle": "Ibyo ukunda byabitswe kugira ngo bizagufashe kubona ibyifuzo bizaza.",
   "homeCreateNeed": "Shiraho icyifuzo",
-  "homeRetryServices": "Ongera ugerageze serivisi"
+  "homeRetryServices": "Ongera ugerageze serivisi",
+  "providerRoleRemovalTitle": "Ukureho {role}?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "Ubuhanga n’impamyabushobozi by’uyu mwanya bizahishwa abakoresha.",
+  "providerRoleRemovalPending": "Ibimenyetso {count} biri gusuzumwa bizavanwaho.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "Ibirango {count} bya Nipanze byemejwe ntibizongera kugaragara.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "Ibisubizo byawe birabikwa. Ongera uhitemo uyu mwanya kugira ngo ubyisubize.",
+  "providerRoleKeep": "Gumana uyu mwanya",
+  "providerRoleRemove": "Kuraho uyu mwanya",
+  "providerRoleRemoved": "Umwanya wavanyweho. Ongera uwuhitemo kugira ngo ugarure ibisubizo byawe."
 }

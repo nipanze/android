@@ -4340,4 +4340,37 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'إعادة محاولة الخدمات';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return 'إزالة $role؟';
+  }
+
+  @override
+  String get providerRoleRemovalHidden =>
+      'ستُخفى تخصصاته ومؤهلاته عن أصحاب العمل.';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return 'سيتم سحب $count من الأدلة التي لا تزال قيد المراجعة.';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return 'لن تظهر بعد الآن شارات Nipanze المعتمدة وعددها $count.';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'تم الاحتفاظ بإجاباتك. اختر الدور مجددًا لاستعادتها.';
+
+  @override
+  String get providerRoleKeep => 'الاحتفاظ بالدور';
+
+  @override
+  String get providerRoleRemove => 'إزالة الدور';
+
+  @override
+  String get providerRoleRemoved =>
+      'تمت إزالة الدور. اختره مجددًا لاستعادة إجاباتك.';
 }

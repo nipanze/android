@@ -645,6 +645,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     BuildContext context,
     ProviderCapability capability,
   ) async {
+    final l10n = AppLocalizations.of(context)!;
     final roleSlug = capability.metadata['role_id']?.toString() ??
         capability.capabilitySlug.replaceFirst('work_', '');
     final claims = capability.roleQualificationClaims
@@ -693,7 +694,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Remove ${capability.capabilityName ?? roleSlug}?',
+                  l10n.providerRoleRemovalTitle(
+                      capability.capabilityName ?? roleSlug),
                   style: Theme.of(sheetContext)
                       .textTheme
                       .titleLarge
@@ -702,24 +704,24 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 const SizedBox(height: 12),
                 _workRoleRemovalNote(
                   Icons.visibility_off_outlined,
-                  'Its specialties and qualifications are hidden from employers.',
+                  l10n.providerRoleRemovalHidden,
                   Theme.of(sheetContext).colorScheme.onSurfaceVariant,
                 ),
                 if (pendingCount > 0)
                   _workRoleRemovalNote(
                     Icons.schedule_rounded,
-                    '$pendingCount proof${pendingCount == 1 ? '' : 's'} under review ${pendingCount == 1 ? 'is' : 'are'} withdrawn.',
+                    l10n.providerRoleRemovalPending(pendingCount),
                     Colors.amber.shade800,
                   ),
                 if (approvedCount > 0)
                   _workRoleRemovalNote(
                     Icons.verified_outlined,
-                    '$approvedCount approved Nipanze badge${approvedCount == 1 ? '' : 's'} ${approvedCount == 1 ? 'stops' : 'stop'} showing.',
+                    l10n.providerRoleRemovalApproved(approvedCount),
                     Colors.amber.shade800,
                   ),
                 _workRoleRemovalNote(
                   Icons.check_rounded,
-                  'Your answers are kept. Tick the role again to restore them.',
+                  l10n.providerRoleRemovalAnswersKept,
                   AppColors.success,
                 ),
                 const SizedBox(height: 12),
@@ -734,7 +736,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                       ),
                     ),
                     onPressed: () => Navigator.pop(sheetContext, false),
-                    child: const Text('Keep role'),
+                    child: Text(l10n.providerRoleKeep),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -751,7 +753,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                       ),
                     ),
                     onPressed: () => Navigator.pop(sheetContext, true),
-                    child: const Text('Remove role'),
+                    child: Text(l10n.providerRoleRemove),
                   ),
                 ),
               ],
@@ -792,8 +794,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       await context.read<CapabilitiesCubit>().loadWithOpportunities();
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Role removed. Tick it again to restore your answers.'),
+        SnackBar(
+          content: Text(l10n.providerRoleRemoved),
         ),
       );
     } catch (error) {

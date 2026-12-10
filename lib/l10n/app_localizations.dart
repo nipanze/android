@@ -7777,6 +7777,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry services'**
   String get homeRetryServices;
+
+  /// No description provided for @providerRoleRemovalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {role}?'**
+  String providerRoleRemovalTitle(String role);
+
+  /// No description provided for @providerRoleRemovalHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Its specialties and qualifications are hidden from employers.'**
+  String get providerRoleRemovalHidden;
+
+  /// No description provided for @providerRoleRemovalPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} proof(s) under review will be withdrawn.'**
+  String providerRoleRemovalPending(int count);
+
+  /// No description provided for @providerRoleRemovalApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} approved Nipanze badge(s) will stop showing.'**
+  String providerRoleRemovalApproved(int count);
+
+  /// No description provided for @providerRoleRemovalAnswersKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answers are kept. Select the role again to restore them.'**
+  String get providerRoleRemovalAnswersKept;
+
+  /// No description provided for @providerRoleKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep role'**
+  String get providerRoleKeep;
+
+  /// No description provided for @providerRoleRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove role'**
+  String get providerRoleRemove;
+
+  /// No description provided for @providerRoleRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Role removed. Select it again to restore your answers.'**
+  String get providerRoleRemoved;
 }
 
 class _AppLocalizationsDelegate

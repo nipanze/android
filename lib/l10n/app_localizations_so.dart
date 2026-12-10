@@ -1124,7 +1124,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String amountLabelWithCurrency(String currency) {
-    return 'Amount ($currency)';
+    return 'Qaddarka ($currency)';
   }
 
   @override
@@ -2670,7 +2670,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get needsAcceptOffer => 'Accept Offer';
 
   @override
-  String get providerServicesTitle => 'Provider Services';
+  String get providerServicesTitle => 'Adeegyada Bixiyaha';
 
   @override
   String get providerServicesSubtitle =>
@@ -2772,11 +2772,11 @@ class AppLocalizationsSo extends AppLocalizations {
   String get yourServicesSubtitle => 'Manage the services you offer to others';
 
   @override
-  String get noServicesYet => 'No Services Added Yet';
+  String get noServicesYet => 'Weli Adeegyo Laguma darin';
 
   @override
   String get noServicesYetSubtitle =>
-      'Add what you can offer to receive matching opportunities and make offers on Needs.';
+      'Ku dar adeegyada aad bixin karto si aad u hesho fursado kugu habboon oo aad dalabyo uga gudbiso Baahiyaha.';
 
   @override
   String get chooseCategory => 'Choose Category';
@@ -2861,7 +2861,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Tell businesses about your audience';
 
   @override
-  String get audienceFollowersMembersCount => 'Followers / members count';
+  String get audienceFollowersMembersCount => 'Tirada raacayaasha / xubnaha';
 
   @override
   String get audienceMainLocation => 'Main audience location';
@@ -2876,11 +2876,11 @@ class AppLocalizationsSo extends AppLocalizations {
   String get addSelected => 'Add Selected';
 
   @override
-  String get removeService => 'Remove Service';
+  String get removeService => 'Ka saar adeegga';
 
   @override
   String get removeServiceConfirm =>
-      'Are you sure you want to remove this service from your profile?';
+      'Ma hubtaa inaad adeeggan ka saarayso astaantaada?';
 
   @override
   String get providerOpportunitiesTitle =>
@@ -3451,7 +3451,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerIdentitySwitchSuccess =>
-      'Your provider identity was switched.';
+      'Aqoonsiga bixiyahaaga waa la beddelay.';
 
   @override
   String get providerIdentityCurrent => 'Current';
@@ -3504,57 +3504,57 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String providerIdentitySwitchTitle(String identity) {
-    return 'Switch to $identity?';
+    return 'Ma u beddelaysaa $identity?';
   }
 
   @override
   String get providerIdentitySwitchingCategoryBadge =>
-      'SWITCHING IN THIS CATEGORY';
+      'QAYBTAN AYAA LA BEDDELAYSAA';
 
   @override
   String providerIdentitySwitchCategoryBody(String category) {
-    return 'Only $category changes. Your other categories stay exactly as they are.';
+    return '$category oo keliya ayaa isbeddelaya. Qaybaha kale siday yihiin ayay ahaanayaan.';
   }
 
   @override
-  String get providerIdentityKeptSafeHeader => 'Kept safe';
+  String get providerIdentityKeptSafeHeader => 'Waxyaabaha la ilaalinayo';
 
   @override
   String get providerIdentityKeptServiceInfo =>
-      'Your service information. Nothing is deleted.';
+      'Macluumaadka adeeggaaga. Waxba lama tirtirayo.';
 
   @override
   String get providerIdentityKeptDealsReviews =>
-      'Accepted deals, reviews and history.';
+      'Heshiisyada la aqbalay, qiimaynta iyo taariikhda.';
 
   @override
   String get providerIdentityKeptJobRoles =>
-      'Your personal job roles stay active.';
+      'Doorarkaaga shaqo ee gaarka ahi way sii shaqaynayaan.';
 
   @override
-  String get providerIdentityWhatChangesHeader => 'What changes';
+  String get providerIdentityWhatChangesHeader => 'Waxa isbeddelaya';
 
   @override
   String providerIdentityChangeServicesInactive(String identity) {
-    return 'Your $identity services here become inactive. You can restore them later.';
+    return 'Adeegyadaada $identity ee halkan way damayaan. Mar dambe ayaad dib u hawlgelin kartaa.';
   }
 
   @override
   String providerIdentityChangeNewOffers(String identity) {
-    return 'New offers will use your $identity identity.';
+    return 'Dalabyada cusub waxay adeegsan doonaan aqoonsigaaga $identity.';
   }
 
   @override
   String get providerIdentityChangeVerification =>
-      'Verification may be asked again. It does not carry over between identities.';
+      'Waxaa laga yaabaa in mar kale lagu weydiiyo xaqiijin. Xaqiijintu uma gudubto aqoonsi kale.';
 
   @override
   String get providerIdentitySwitchBody =>
-      'This changes only this category. Your other categories stay as they are.';
+      'Tani waxay beddelaysaa qaybtan oo keliya. Qaybaha kale sidii ay yihiin ayay ahaanayaan.';
 
   @override
   String get providerIdentityDataKept =>
-      'Your service information is kept. Nothing is deleted.';
+      'Macluumaadka adeeggaaga waa la haynayaa. Waxba lama tirtirayo.';
 
   @override
   String providerIdentityOldServicesInactive(String identity) {
@@ -3576,26 +3576,26 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String providerIdentityPendingOffers(int count) {
-    return 'You have $count pending offers. They stay as sent; you can withdraw them yourself.';
+    return 'Waxaad haysataa $count dalab oo sugaya. Sidii loo diray ayay ahaanayaan; adiga ayaa ka noqon kara.';
   }
 
   @override
-  String get providerIdentityReviewTitle => 'Review your switch';
+  String get providerIdentityReviewTitle => 'Dib u eeg beddelkaaga';
 
   @override
   String get providerIdentityCategory => 'Category';
 
   @override
-  String get providerIdentityNewIdentity => 'New identity';
+  String get providerIdentityNewIdentity => 'Aqoonsi cusub';
 
   @override
-  String get providerIdentityPublicName => 'Public name';
+  String get providerIdentityPublicName => 'Magaca dadweynaha';
 
   @override
-  String get providerIdentityReused => 'Reused from your current setup';
+  String get providerIdentityReused => 'Waxaa laga soo qaatay dejintaada hadda';
 
   @override
-  String get providerIdentityNeedsAttention => 'Needs attention';
+  String get providerIdentityNeedsAttention => 'U baahan fiiro gaar ah';
 
   @override
   String get providerIdentityCompanyVerificationStatus =>
@@ -3606,23 +3606,23 @@ class AppLocalizationsSo extends AppLocalizations {
       'No services will be active in this category after the switch.';
 
   @override
-  String get providerIdentityConfirm => 'Confirm switch';
+  String get providerIdentityConfirm => 'Xaqiiji beddelka';
 
   @override
-  String get providerTypeWhatWeOffer => 'Services offered by your company';
+  String get providerTypeWhatWeOffer => 'Adeegyada ay shirkaddaadu bixiso';
 
   @override
-  String get providerTypeWhatRoles => 'What roles do you do?';
+  String get providerTypeWhatRoles => 'Doorarkee ayaad qabataa?';
 
   @override
   String get providerTypeStepOneOfThree => 'STEP 1 OF 3';
 
   @override
   String get providerTypePickRoles =>
-      'Select the roles or expertise you provide. You can add more later.';
+      'Dooro doorarka ama khibradda aad bixiso. Wax badan ayaad gadaal ku dari kartaa.';
 
   @override
-  String get providerTypeNextKind => 'Next: choose your kind';
+  String get providerTypeNextKind => 'Xiga: dooro noocaaga';
 
   @override
   String providerTypeSaveServicesCount(Object count) {
@@ -3630,48 +3630,49 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get providerTypeSelectService => 'Select at least one service';
+  String get providerTypeSelectService => 'Dooro ugu yaraan hal adeeg';
 
   @override
-  String get providerTypeHiddenCompanyOnly => 'Hidden: offered as Company only';
+  String get providerTypeHiddenCompanyOnly =>
+      'Qarsoon: shirkad ahaan oo keliya ayaa loo bixiyaa';
 
   @override
-  String get providerTypeOfferingAs => 'Offering as';
+  String get providerTypeOfferingAs => 'Waxaan u adeegayaa anigoo ah';
 
   @override
-  String get providerTypeOffering => 'Offering in this category';
+  String get providerTypeOffering => 'Waxa qaybtan lagu bixinayo';
 
   @override
-  String get providerTypeTitle => 'Who is offering?';
+  String get providerTypeTitle => 'Yaa adeegga bixinaya?';
 
   @override
   String get providerTypeSubtitle =>
-      'This tells people whether they would deal with you or with your business. You can set it differently for each category.';
+      'Tani waxay dadka u sheegaysaa inay adiga kula macaamilayaan ama ganacsigaaga. Qayb kasta si gaar ah ayaad ugu dejin kartaa.';
 
   @override
   String get providerTypeIndividual => 'Qof gaar ah';
 
   @override
   String get providerTypeIndividualDesc =>
-      'I offer my personal skills directly to clients, as a freelancer or worker.';
+      'Waxaan xirfadahayga gaarka ah si toos ah ugu bixiyaa macaamiisha anigoo ah qof iskii u shaqeysta ama shaqaale.';
 
   @override
   String get providerTypeFinancialIndividualDesc =>
       'I provide financing in my own name under my Individual identity.';
 
   @override
-  String get providerTypeCompany => 'Company / Organization';
+  String get providerTypeCompany => 'Shirkad / Urur';
 
   @override
   String get providerTypeCompanyDesc =>
-      'A registered business, agency, team or institution.';
+      'Ganacsi, wakaalad, koox ama hay\'ad diiwaangashan.';
 
   @override
   String get providerTypeNotVerification =>
-      'Selecting this does not verify you. Verification is separate and only asked where a service requires it.';
+      'Doorashadani kuma xaqiijinayso. Xaqiijintu waa tallaabo gooni ah waxaana la codsadaa oo keliya marka adeeggu u baahdo.';
 
   @override
-  String get providerTypeChooseOne => 'Choose one option to continue';
+  String get providerTypeChooseOne => 'Dooro hal ikhtiyaar si aad u sii wadato';
 
   @override
   String get providerTypeJobsPersonalNote =>
@@ -3682,10 +3683,10 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerTypeCompanyServicesHint =>
-      'Select the services your business offers to clients.';
+      'Dooro adeegyada ganacsigaagu macaamiisha siiyo.';
 
   @override
-  String get providerTypeCompanyRolesHint => 'Optional roles';
+  String get providerTypeCompanyRolesHint => 'Doorarro ikhtiyaari ah';
 
   @override
   String get providerTypeCompanyRolesSubtitle =>
@@ -3895,7 +3896,7 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get companyProfileSaved => 'Company profile saved.';
+  String get companyProfileSaved => 'Astaanta shirkadda waa la kaydiyey.';
 
   @override
   String get providerEvidenceTab => 'Provider evidence';
@@ -3981,10 +3982,11 @@ class AppLocalizationsSo extends AppLocalizations {
       'No evidence is configured for this capability.';
 
   @override
-  String get providerEvidenceSubmitted => 'Evidence submitted for review.';
+  String get providerEvidenceSubmitted =>
+      'Caddeynta waxaa loo diray dib-u-eegis.';
 
   @override
-  String get companyVerificationTitle => 'Company verification';
+  String get companyVerificationTitle => 'Xaqiijinta shirkadda';
 
   @override
   String get companyVerificationIntro =>
@@ -4350,4 +4352,37 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'Mar kale isku day adeegyada';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return 'Ka saar $role?';
+  }
+
+  @override
+  String get providerRoleRemovalHidden =>
+      'Xirfadaha gaarka ah iyo aqoonta shaqada waxay ka qarsoomayaan loo-shaqeeyayaasha.';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return '$count caddeyn oo dib-u-eegis ku jirta ayaa laga noqonayaa.';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return '$count calaamadood oo Nipanze la ansixiyey mar dambe lama muujinayo.';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'Jawaabahaaga waa la haynayaa. Dooro doorka mar kale si aad u soo celiso.';
+
+  @override
+  String get providerRoleKeep => 'Hay doorka';
+
+  @override
+  String get providerRoleRemove => 'Ka saar doorka';
+
+  @override
+  String get providerRoleRemoved =>
+      'Doorka waa laga saaray. Mar kale dooro si aad jawaabahaaga u soo celiso.';
 }

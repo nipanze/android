@@ -1112,7 +1112,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String amountLabelWithCurrency(String currency) {
-    return 'Amount ($currency)';
+    return 'መጠን ($currency)';
   }
 
   @override
@@ -2653,7 +2653,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get needsAcceptOffer => 'Accept Offer';
 
   @override
-  String get providerServicesTitle => 'Provider Services';
+  String get providerServicesTitle => 'አቅራቢ አገልግሎቶች';
 
   @override
   String get providerServicesSubtitle => 'ሰዎች በምን እንደሚረዷቸው ይንገሯቸው።';
@@ -2754,11 +2754,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get yourServicesSubtitle => 'Manage the services you offer to others';
 
   @override
-  String get noServicesYet => 'No Services Added Yet';
+  String get noServicesYet => 'እስካሁን ምንም አገልግሎት አልተጨመረም';
 
   @override
   String get noServicesYetSubtitle =>
-      'Add what you can offer to receive matching opportunities and make offers on Needs.';
+      'ተስማሚ እድሎችን ለማግኘት ሊያቀርቡት የሚችሉትን ያክሉ፤ በፍላጎቶች ላይም ቅናሾች ያቅርቡ።';
 
   @override
   String get chooseCategory => 'Choose Category';
@@ -2843,13 +2843,13 @@ class AppLocalizationsAm extends AppLocalizations {
       'Tell businesses about your audience';
 
   @override
-  String get audienceFollowersMembersCount => 'Followers / members count';
+  String get audienceFollowersMembersCount => 'የተከታዮች / አባላት ብዛት';
 
   @override
-  String get audienceMainLocation => 'Main audience location';
+  String get audienceMainLocation => 'የተመልካቾች ዋና አካባቢ';
 
   @override
-  String get audienceMainInterest => 'Main audience interest / category';
+  String get audienceMainInterest => 'የተመልካቾች ዋና ፍላጎት / ምድብ';
 
   @override
   String get declaredAudience => 'Declared audience';
@@ -2858,11 +2858,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get addSelected => 'Add Selected';
 
   @override
-  String get removeService => 'Remove Service';
+  String get removeService => 'አገልግሎትን አስወግድ';
 
   @override
-  String get removeServiceConfirm =>
-      'Are you sure you want to remove this service from your profile?';
+  String get removeServiceConfirm => 'ይህን አገልግሎት ከመገለጫዎ ማስወገድ እርግጠኛ ነዎት?';
 
   @override
   String get providerOpportunitiesTitle =>
@@ -3428,14 +3427,13 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerIdentityRequiredInfo =>
-      'Enter the display details and confirm representation authority to continue.';
+      'ለመቀጠል የሚታዩ ዝርዝሮችን ያስገቡና የውክልና ሥልጣንዎን ያረጋግጡ።';
 
   @override
-  String get providerIdentitySwitchSuccess =>
-      'Your provider identity was switched.';
+  String get providerIdentitySwitchSuccess => 'የአቅራቢ መለያዎ ተቀይሯል።';
 
   @override
-  String get providerIdentityCurrent => 'Current';
+  String get providerIdentityCurrent => 'አሁን ያለው';
 
   @override
   String get providerIdentityDisplayHeading => 'How should you be shown?';
@@ -3462,7 +3460,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String providerIdentityRepresentedBy(String name) {
-    return 'Represented by $name';
+    return 'በ$name የተወከለ';
   }
 
   @override
@@ -3485,57 +3483,52 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String providerIdentitySwitchTitle(String identity) {
-    return 'Switch to $identity?';
+    return 'ወደ $identity መቀየር ይፈልጋሉ?';
   }
 
   @override
-  String get providerIdentitySwitchingCategoryBadge =>
-      'SWITCHING IN THIS CATEGORY';
+  String get providerIdentitySwitchingCategoryBadge => 'በዚህ ምድብ ውስጥ በመቀየር ላይ';
 
   @override
   String providerIdentitySwitchCategoryBody(String category) {
-    return 'Only $category changes. Your other categories stay exactly as they are.';
+    return '$category ብቻ ይቀየራል። ሌሎች ምድቦችዎ ሳይለወጡ ይቆያሉ።';
   }
 
   @override
-  String get providerIdentityKeptSafeHeader => 'Kept safe';
+  String get providerIdentityKeptSafeHeader => 'የተጠበቁ መረጃዎች';
 
   @override
-  String get providerIdentityKeptServiceInfo =>
-      'Your service information. Nothing is deleted.';
+  String get providerIdentityKeptServiceInfo => 'የአገልግሎት መረጃዎ። ምንም አይሰረዝም።';
 
   @override
-  String get providerIdentityKeptDealsReviews =>
-      'Accepted deals, reviews and history.';
+  String get providerIdentityKeptDealsReviews => 'የተቀበሉ ስምምነቶች፣ ግምገማዎች እና ታሪክ።';
 
   @override
-  String get providerIdentityKeptJobRoles =>
-      'Your personal job roles stay active.';
+  String get providerIdentityKeptJobRoles => 'የግል የሥራ ሚናዎችዎ ንቁ ሆነው ይቆያሉ።';
 
   @override
-  String get providerIdentityWhatChangesHeader => 'What changes';
+  String get providerIdentityWhatChangesHeader => 'የሚለወጠው';
 
   @override
   String providerIdentityChangeServicesInactive(String identity) {
-    return 'Your $identity services here become inactive. You can restore them later.';
+    return 'እዚህ ያሉት የ$identity አገልግሎቶችዎ ይቦዝናሉ። በኋላ እንደገና ማንቃት ይችላሉ።';
   }
 
   @override
   String providerIdentityChangeNewOffers(String identity) {
-    return 'New offers will use your $identity identity.';
+    return 'አዲስ ቅናሾችዎ $identity መለያዎን ይጠቀማሉ።';
   }
 
   @override
   String get providerIdentityChangeVerification =>
-      'Verification may be asked again. It does not carry over between identities.';
+      'ማረጋገጫ እንደገና ሊጠየቅ ይችላል፤ በመለያዎች መካከል አይተላለፍም።';
 
   @override
   String get providerIdentitySwitchBody =>
-      'This changes only this category. Your other categories stay as they are.';
+      'ይህ ለውጥ ይህን ምድብ ብቻ ይነካል። ሌሎች ምድቦችዎ እንዳሉ ይቆያሉ።';
 
   @override
-  String get providerIdentityDataKept =>
-      'Your service information is kept. Nothing is deleted.';
+  String get providerIdentityDataKept => 'የአገልግሎት መረጃዎ ይቀመጣል። ምንም አይሰረዝም።';
 
   @override
   String providerIdentityOldServicesInactive(String identity) {
@@ -3557,26 +3550,26 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String providerIdentityPendingOffers(int count) {
-    return 'You have $count pending offers. They stay as sent; you can withdraw them yourself.';
+    return '$count በመጠባበቅ ላይ ያሉ ቅናሾች አሉዎት። እንደተላኩ ይቆያሉ፤ እርስዎ ራስዎ ማንሳት ይችላሉ።';
   }
 
   @override
-  String get providerIdentityReviewTitle => 'Review your switch';
+  String get providerIdentityReviewTitle => 'የመቀየር ለውጡን ይከልሱ';
 
   @override
   String get providerIdentityCategory => 'Category';
 
   @override
-  String get providerIdentityNewIdentity => 'New identity';
+  String get providerIdentityNewIdentity => 'አዲስ መለያ';
 
   @override
-  String get providerIdentityPublicName => 'Public name';
+  String get providerIdentityPublicName => 'የሚታይ ስም';
 
   @override
-  String get providerIdentityReused => 'Reused from your current setup';
+  String get providerIdentityReused => 'ከአሁኑ ቅንብርዎ የተወሰደ';
 
   @override
-  String get providerIdentityNeedsAttention => 'Needs attention';
+  String get providerIdentityNeedsAttention => 'ትኩረት የሚፈልግ';
 
   @override
   String get providerIdentityCompanyVerificationStatus =>
@@ -3587,23 +3580,23 @@ class AppLocalizationsAm extends AppLocalizations {
       'No services will be active in this category after the switch.';
 
   @override
-  String get providerIdentityConfirm => 'Confirm switch';
+  String get providerIdentityConfirm => 'ለውጡን አረጋግጥ';
 
   @override
-  String get providerTypeWhatWeOffer => 'Services offered by your company';
+  String get providerTypeWhatWeOffer => 'ድርጅትዎ የሚያቀርባቸው አገልግሎቶች';
 
   @override
-  String get providerTypeWhatRoles => 'What roles do you do?';
+  String get providerTypeWhatRoles => 'ምን ሚናዎችን ይወጣሉ?';
 
   @override
   String get providerTypeStepOneOfThree => 'STEP 1 OF 3';
 
   @override
   String get providerTypePickRoles =>
-      'Select the roles or expertise you provide. You can add more later.';
+      'የሚያቀርቧቸውን ሚናዎች ወይም ልዩ እውቀት ይምረጡ። በኋላ ተጨማሪ ማከል ይችላሉ።';
 
   @override
-  String get providerTypeNextKind => 'Next: choose your kind';
+  String get providerTypeNextKind => 'ቀጣይ፦ ዓይነትዎን ይምረጡ';
 
   @override
   String providerTypeSaveServicesCount(Object count) {
@@ -3611,48 +3604,47 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get providerTypeSelectService => 'Select at least one service';
+  String get providerTypeSelectService => 'ቢያንስ አንድ አገልግሎት ይምረጡ';
 
   @override
-  String get providerTypeHiddenCompanyOnly => 'Hidden: offered as Company only';
+  String get providerTypeHiddenCompanyOnly => 'ተደብቋል፦ በኩባንያ ብቻ ይቀርባል';
 
   @override
-  String get providerTypeOfferingAs => 'Offering as';
+  String get providerTypeOfferingAs => 'የሚያቀርበው';
 
   @override
-  String get providerTypeOffering => 'Offering in this category';
+  String get providerTypeOffering => 'በዚህ ምድብ የሚቀርበው';
 
   @override
-  String get providerTypeTitle => 'Who is offering?';
+  String get providerTypeTitle => 'ማን እያቀረበ ነው?';
 
   @override
   String get providerTypeSubtitle =>
-      'This tells people whether they would deal with you or with your business. You can set it differently for each category.';
+      'ሰዎች ከእርስዎ ጋር ወይም ከንግድ ድርጅትዎ ጋር እንደሚሰሩ ይገልጻል። ለእያንዳንዱ ምድብ በተለየ ሁኔታ ማዘጋጀት ይችላሉ።';
 
   @override
   String get providerTypeIndividual => 'ግለሰብ';
 
   @override
   String get providerTypeIndividualDesc =>
-      'I offer my personal skills directly to clients, as a freelancer or worker.';
+      'እንደ ፍሪላንሰር ወይም ሠራተኛ የግል ክህሎቶቼን በቀጥታ ለደንበኞች አቀርባለሁ።';
 
   @override
   String get providerTypeFinancialIndividualDesc =>
       'I provide financing in my own name under my Individual identity.';
 
   @override
-  String get providerTypeCompany => 'Company / Organization';
+  String get providerTypeCompany => 'ኩባንያ / ድርጅት';
 
   @override
-  String get providerTypeCompanyDesc =>
-      'A registered business, agency, team or institution.';
+  String get providerTypeCompanyDesc => 'የተመዘገበ ንግድ፣ ኤጀንሲ፣ ቡድን ወይም ተቋም።';
 
   @override
   String get providerTypeNotVerification =>
-      'Selecting this does not verify you. Verification is separate and only asked where a service requires it.';
+      'ይህን መምረጥ እርስዎን አያረጋግጥም። ማረጋገጫው የተለየ ሂደት ሲሆን አገልግሎት ሲጠይቅ ብቻ ይጠየቃል።';
 
   @override
-  String get providerTypeChooseOne => 'Choose one option to continue';
+  String get providerTypeChooseOne => 'ለመቀጠል አንድ አማራጭ ይምረጡ';
 
   @override
   String get providerTypeJobsPersonalNote =>
@@ -3663,10 +3655,10 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerTypeCompanyServicesHint =>
-      'Select the services your business offers to clients.';
+      'ንግድዎ ለደንበኞች የሚያቀርባቸውን አገልግሎቶች ይምረጡ።';
 
   @override
-  String get providerTypeCompanyRolesHint => 'Optional roles';
+  String get providerTypeCompanyRolesHint => 'አማራጭ ሚናዎች';
 
   @override
   String get providerTypeCompanyRolesSubtitle =>
@@ -3876,7 +3868,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get companyProfileSaved => 'Company profile saved.';
+  String get companyProfileSaved => 'የኩባንያ መገለጫው ተቀምጧል።';
 
   @override
   String get providerEvidenceTab => 'Provider evidence';
@@ -3962,10 +3954,10 @@ class AppLocalizationsAm extends AppLocalizations {
       'No evidence is configured for this capability.';
 
   @override
-  String get providerEvidenceSubmitted => 'Evidence submitted for review.';
+  String get providerEvidenceSubmitted => 'ማስረጃው ለግምገማ ተልኳል።';
 
   @override
-  String get companyVerificationTitle => 'Company verification';
+  String get companyVerificationTitle => 'የኩባንያ ማረጋገጫ';
 
   @override
   String get companyVerificationIntro =>
@@ -4311,4 +4303,35 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'አገልግሎቶችን እንደገና ሞክር';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return '$roleን ማስወገድ?';
+  }
+
+  @override
+  String get providerRoleRemovalHidden => 'ልዩ ችሎታዎቹና ብቃቶቹ ከአሠሪዎች ይደበቃሉ።';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return 'በግምገማ ላይ ያሉ $count ማስረጃዎች ይሰረዛሉ።';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return 'የተፈቀዱ $count የNipanze ምልክቶች ከእይታ ይወገዳሉ።';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'መልሶችዎ ይቀመጣሉ። እነሱን ለመመለስ ሚናውን እንደገና ይምረጡ።';
+
+  @override
+  String get providerRoleKeep => 'ሚናውን አቆይ';
+
+  @override
+  String get providerRoleRemove => 'ሚናውን አስወግድ';
+
+  @override
+  String get providerRoleRemoved => 'ሚናው ተወግዷል። መልሶችዎን ለመመለስ እንደገና ይምረጡት።';
 }

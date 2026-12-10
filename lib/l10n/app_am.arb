@@ -584,7 +584,7 @@
   "purposeLabel": "Purpose",
   "selectPurposeHint": "Select purpose",
   "describePurposeLabel": "Describe your purpose",
-  "amountLabelWithCurrency": "Amount ({currency})",
+  "amountLabelWithCurrency": "መጠን ({currency})",
   "@amountLabelWithCurrency": {
     "placeholders": {
       "currency": {
@@ -1394,9 +1394,9 @@
   "audiencePlatformWhatsApp": "WhatsApp",
   "audiencePlatformOther": "Other",
   "tellBusinessesAboutYourAudience": "Tell businesses about your audience",
-  "audienceFollowersMembersCount": "Followers / members count",
-  "audienceMainLocation": "Main audience location",
-  "audienceMainInterest": "Main audience interest / category",
+  "audienceFollowersMembersCount": "የተከታዮች / አባላት ብዛት",
+  "audienceMainLocation": "የተመልካቾች ዋና አካባቢ",
+  "audienceMainInterest": "የተመልካቾች ዋና ፍላጎት / ምድብ",
   "declaredAudience": "Declared audience",
   "addSelected": "Add Selected",
   "removeService": "አገልግሎትን አስወግድ",
@@ -1633,9 +1633,9 @@
     }
   },
   "providerTypeChange": "Change",
-  "providerIdentityRequiredInfo": "Enter the display details and confirm representation authority to continue.",
+  "providerIdentityRequiredInfo": "ለመቀጠል የሚታዩ ዝርዝሮችን ያስገቡና የውክልና ሥልጣንዎን ያረጋግጡ።",
   "providerIdentitySwitchSuccess": "የአቅራቢ መለያዎ ተቀይሯል።",
-  "providerIdentityCurrent": "Current",
+  "providerIdentityCurrent": "አሁን ያለው",
   "providerIdentityDisplayHeading": "How should you be shown?",
   "providerIdentityDisplayName": "Display name",
   "providerIdentityCompanyName": "Company or business name",
@@ -1643,7 +1643,7 @@
   "providerIdentityCompanyRepresentative": "Company with representative",
   "providerIdentityRepresentativeName": "Representative name",
   "providerIdentityAuthority": "I am authorized to represent this business",
-  "providerIdentityRepresentedBy": "Represented by {name}",
+  "providerIdentityRepresentedBy": "በ{name} የተወከለ",
   "@providerIdentityRepresentedBy": {
     "placeholders": {
       "name": {
@@ -1988,5 +1988,16 @@
   "homeChooseInterests": "ፍላጎቶችን ይምረጡ",
   "homeSavedInterestsSubtitle": "ለወደፊት ምክሮች ፍላጎቶችዎ ተቀምጠዋል።",
   "homeCreateNeed": "ፍላጎት ፍጠር",
-  "homeRetryServices": "አገልግሎቶችን እንደገና ሞክር"
+  "homeRetryServices": "አገልግሎቶችን እንደገና ሞክር",
+  "providerRoleRemovalTitle": "{role}ን ማስወገድ?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "ልዩ ችሎታዎቹና ብቃቶቹ ከአሠሪዎች ይደበቃሉ።",
+  "providerRoleRemovalPending": "በግምገማ ላይ ያሉ {count} ማስረጃዎች ይሰረዛሉ።",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "የተፈቀዱ {count} የNipanze ምልክቶች ከእይታ ይወገዳሉ።",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "መልሶችዎ ይቀመጣሉ። እነሱን ለመመለስ ሚናውን እንደገና ይምረጡ።",
+  "providerRoleKeep": "ሚናውን አቆይ",
+  "providerRoleRemove": "ሚናውን አስወግድ",
+  "providerRoleRemoved": "ሚናው ተወግዷል። መልሶችዎን ለመመለስ እንደገና ይምረጡት።"
 }

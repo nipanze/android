@@ -584,7 +584,7 @@
   "purposeLabel": "Purpose",
   "selectPurposeHint": "Select purpose",
   "describePurposeLabel": "Describe your purpose",
-  "amountLabelWithCurrency": "Amount ({currency})",
+  "amountLabelWithCurrency": "Qaddarka ({currency})",
   "@amountLabelWithCurrency": {
     "placeholders": {
       "currency": {
@@ -1394,7 +1394,7 @@
   "audiencePlatformWhatsApp": "WhatsApp",
   "audiencePlatformOther": "Other",
   "tellBusinessesAboutYourAudience": "Tell businesses about your audience",
-  "audienceFollowersMembersCount": "Followers / members count",
+  "audienceFollowersMembersCount": "Tirada raacayaasha / xubnaha",
   "audienceMainLocation": "Main audience location",
   "audienceMainInterest": "Main audience interest / category",
   "declaredAudience": "Declared audience",
@@ -1988,5 +1988,16 @@
   "homeChooseInterests": "Dooro waxyaabaha aad xiisayso",
   "homeSavedInterestsSubtitle": "Waxyaabaha aad xiisayso waa la kaydiyey si talooyin dambe loogu isticmaalo.",
   "homeCreateNeed": "Abuur Baahi",
-  "homeRetryServices": "Mar kale isku day adeegyada"
+  "homeRetryServices": "Mar kale isku day adeegyada",
+  "providerRoleRemovalTitle": "Ka saar {role}?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "Xirfadaha gaarka ah iyo aqoonta shaqada waxay ka qarsoomayaan loo-shaqeeyayaasha.",
+  "providerRoleRemovalPending": "{count} caddeyn oo dib-u-eegis ku jirta ayaa laga noqonayaa.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "{count} calaamadood oo Nipanze la ansixiyey mar dambe lama muujinayo.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "Jawaabahaaga waa la haynayaa. Dooro doorka mar kale si aad u soo celiso.",
+  "providerRoleKeep": "Hay doorka",
+  "providerRoleRemove": "Ka saar doorka",
+  "providerRoleRemoved": "Doorka waa laga saaray. Mar kale dooro si aad jawaabahaaga u soo celiso."
 }

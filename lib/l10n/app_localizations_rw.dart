@@ -4364,4 +4364,37 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'Ongera ugerageze serivisi';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return 'Ukureho $role?';
+  }
+
+  @override
+  String get providerRoleRemovalHidden =>
+      'Ubuhanga n’impamyabushobozi by’uyu mwanya bizahishwa abakoresha.';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return 'Ibimenyetso $count biri gusuzumwa bizavanwaho.';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return 'Ibirango $count bya Nipanze byemejwe ntibizongera kugaragara.';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'Ibisubizo byawe birabikwa. Ongera uhitemo uyu mwanya kugira ngo ubyisubize.';
+
+  @override
+  String get providerRoleKeep => 'Gumana uyu mwanya';
+
+  @override
+  String get providerRoleRemove => 'Kuraho uyu mwanya';
+
+  @override
+  String get providerRoleRemoved =>
+      'Umwanya wavanyweho. Ongera uwuhitemo kugira ngo ugarure ibisubizo byawe.';
 }

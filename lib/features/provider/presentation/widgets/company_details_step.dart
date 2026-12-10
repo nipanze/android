@@ -591,7 +591,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               Text(l10n.companyDetailsSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 16),
-              Text('How should you be shown?',
+              Text(l10n.providerIdentityDisplayHeading,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 10),
@@ -667,7 +667,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               const SizedBox(height: 14),
-              Text('Company or business name *',
+              Text('${l10n.providerIdentityCompanyName} *',
                   style: theme.textTheme.labelLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -691,7 +691,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         }),
               ),
               const SizedBox(height: 5),
-              Text('Required. Shown publicly as the provider name.',
+              Text(l10n.providerCompanyNameRequired,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 14),
               Container(
@@ -708,14 +708,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Also show me as representative',
+                          Text(l10n.providerIdentityAuthority,
                               style: TextStyle(
                                 color: cardText,
                                 fontWeight: FontWeight.w700,
                               )),
                           const SizedBox(height: 3),
                           Text(
-                            'Only if you are allowed to act for this business.',
+                            l10n.providerIdentityRepresentativeHelper,
                             style: TextStyle(color: cardMuted, height: 1.3),
                           ),
                         ],
@@ -794,7 +794,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text('Representative',
+                            Text(l10n.providerIdentityRepresentativeName,
                                 style: theme.textTheme.bodySmall
                                     ?.copyWith(color: text2)),
                             Text(
@@ -859,12 +859,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         foregroundColor: theme.colorScheme.primary,
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                       ),
-                      child: const Text('Change in Profile'),
+                      child: Text(l10n.providerCompanyNameEdit),
                     ),
                   ),
               ],
               const SizedBox(height: 18),
-              Text('PREVIEW',
+              Text(l10n.providerIdentityPublicPreview,
                   style: theme.textTheme.labelSmall?.copyWith(
                       fontFamily: AppFonts.heading,
                       fontSize: 10,
@@ -908,7 +908,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                               )),
                           if (widget.representativeAuthorized &&
                               widget.representativeName.trim().isNotEmpty)
-                            Text('Represented by ${widget.representativeName}',
+                            Text(
+                                l10n.providerIdentityRepresentedBy(
+                                    widget.representativeName),
                                 style: theme.textTheme.bodySmall
                                     ?.copyWith(color: cardMuted)),
                           if (widget.categoryName.isNotEmpty)
@@ -922,7 +924,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text('Company details',
+              Text(l10n.companyDetailsTitle,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
@@ -936,7 +938,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 maxLength: 40,
                 decoration: InputDecoration(
                   border: OutlineInputBorder(),
-                  hintText: 'For example, your business registration number',
+                  hintText: l10n.companyRegistrationNumber,
                   counterText: '',
                   suffixIcon: _companyIdentityLocked
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
@@ -980,7 +982,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Where do you work?',
+              Text(l10n.companyServiceAreas,
                   style: theme.textTheme.labelLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -996,7 +998,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 onChanged: (_) => _notifyDraftChanged(),
               ),
               const SizedBox(height: 5),
-              Text('District or city only. Your exact address is never shown.',
+              Text(l10n.companyServiceAreasHint,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 20),
               Row(

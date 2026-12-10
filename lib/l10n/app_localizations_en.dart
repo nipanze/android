@@ -4341,4 +4341,37 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'Retry services';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return 'Remove $role?';
+  }
+
+  @override
+  String get providerRoleRemovalHidden =>
+      'Its specialties and qualifications are hidden from employers.';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return '$count proof(s) under review will be withdrawn.';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return '$count approved Nipanze badge(s) will stop showing.';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'Your answers are kept. Select the role again to restore them.';
+
+  @override
+  String get providerRoleKeep => 'Keep role';
+
+  @override
+  String get providerRoleRemove => 'Remove role';
+
+  @override
+  String get providerRoleRemoved =>
+      'Role removed. Select it again to restore your answers.';
 }

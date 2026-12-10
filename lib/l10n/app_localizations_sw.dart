@@ -4359,4 +4359,37 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get homeRetryServices => 'Jaribu tena huduma';
+
+  @override
+  String providerRoleRemovalTitle(String role) {
+    return 'Uondoe $role?';
+  }
+
+  @override
+  String get providerRoleRemovalHidden =>
+      'Utaalamu na sifa zake zitafichwa kwa waajiri.';
+
+  @override
+  String providerRoleRemovalPending(int count) {
+    return 'Ushahidi $count unaokaguliwa utaondolewa.';
+  }
+
+  @override
+  String providerRoleRemovalApproved(int count) {
+    return 'Beji $count za Nipanze zilizoidhinishwa hazitaonekana tena.';
+  }
+
+  @override
+  String get providerRoleRemovalAnswersKept =>
+      'Majibu yako yamehifadhiwa. Chagua jukumu tena ili kuyarejesha.';
+
+  @override
+  String get providerRoleKeep => 'Hifadhi jukumu';
+
+  @override
+  String get providerRoleRemove => 'Ondoa jukumu';
+
+  @override
+  String get providerRoleRemoved =>
+      'Jukumu limeondolewa. Lichague tena ili kurejesha majibu yako.';
 }

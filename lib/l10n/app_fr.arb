@@ -1841,5 +1841,16 @@
   "homeChooseInterests": "Choisir des centres d’intérêt",
   "homeSavedInterestsSubtitle": "Vos centres d’intérêt sont enregistrés pour de futures recommandations.",
   "homeCreateNeed": "Créer un besoin",
-  "homeRetryServices": "Réessayer les services"
+  "homeRetryServices": "Réessayer les services",
+  "providerRoleRemovalTitle": "Supprimer {role} ?",
+  "@providerRoleRemovalTitle": {"placeholders":{"role":{"type":"String"}}},
+  "providerRoleRemovalHidden": "Ses spécialités et qualifications seront masquées aux employeurs.",
+  "providerRoleRemovalPending": "Les {count} justificatifs en cours d’examen seront retirés.",
+  "@providerRoleRemovalPending": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalApproved": "Les {count} badges Nipanze approuvés ne seront plus affichés.",
+  "@providerRoleRemovalApproved": {"placeholders":{"count":{"type":"int"}}},
+  "providerRoleRemovalAnswersKept": "Vos réponses sont conservées. Sélectionnez à nouveau le rôle pour les retrouver.",
+  "providerRoleKeep": "Conserver le rôle",
+  "providerRoleRemove": "Supprimer le rôle",
+  "providerRoleRemoved": "Rôle supprimé. Sélectionnez-le à nouveau pour retrouver vos réponses."
 }

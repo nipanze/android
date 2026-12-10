@@ -1560,6 +1560,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       };
 
   Future<bool> _confirmRoleRemoval(ProviderServiceRole role) async {
+    final l10n = AppLocalizations.of(context)!;
     final claims = _activeProofStates(role.slug);
     if (claims.isEmpty) return true;
     final pendingCount =
@@ -1596,7 +1597,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Text('Remove ${_roleDisplayName(context, role)}?',
+                Text(
+                    l10n.providerRoleRemovalTitle(
+                        _roleDisplayName(context, role)),
                     style: Theme.of(sheetContext)
                         .textTheme
                         .titleLarge
@@ -1604,24 +1607,24 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                 const SizedBox(height: 12),
                 _removalNote(
                   Icons.schedule_rounded,
-                  'Its specialties and qualifications are hidden from employers.',
+                  l10n.providerRoleRemovalHidden,
                   text2,
                 ),
                 if (pendingCount > 0)
                   _removalNote(
                     Icons.schedule_rounded,
-                    '$pendingCount proof${pendingCount == 1 ? '' : 's'} under review ${pendingCount == 1 ? 'is' : 'are'} withdrawn.',
+                    l10n.providerRoleRemovalPending(pendingCount),
                     Colors.amber.shade800,
                   ),
                 if (approvedCount > 0)
                   _removalNote(
                     Icons.verified_outlined,
-                    '$approvedCount approved Nipanze badge${approvedCount == 1 ? '' : 's'} ${approvedCount == 1 ? 'stops' : 'stop'} showing.',
+                    l10n.providerRoleRemovalApproved(approvedCount),
                     Colors.amber.shade800,
                   ),
                 _removalNote(
                   Icons.check_rounded,
-                  'Your answers are kept. Tick the role again to restore them.',
+                  l10n.providerRoleRemovalAnswersKept,
                   AppColors.success,
                 ),
                 const SizedBox(height: 12),
@@ -1635,7 +1638,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                           borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () => Navigator.pop(sheetContext, false),
-                    child: const Text('Keep role'),
+                    child: Text(l10n.providerRoleKeep),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -1650,7 +1653,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                           borderRadius: BorderRadius.circular(12)),
                     ),
                     onPressed: () => Navigator.pop(sheetContext, true),
-                    child: const Text('Remove role'),
+                    child: Text(l10n.providerRoleRemove),
                   ),
                 ),
               ],
@@ -1742,8 +1745,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Role removed. Tick it again to restore your answers.'),
+      SnackBar(
+        content: Text(AppLocalizations.of(context)!.providerRoleRemoved),
       ),
     );
     if (savedCapability != null) {
@@ -6940,9 +6943,8 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: _allRequiredProofsReady && _hasChanges
-                ? widget.onSave
-                : null,
+            onPressed:
+                _allRequiredProofsReady && _hasChanges ? widget.onSave : null,
             child: const Text(
               'Save work profile',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
