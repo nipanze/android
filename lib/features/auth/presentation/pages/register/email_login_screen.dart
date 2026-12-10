@@ -1,13 +1,14 @@
 // lib/features/auth/presentation/pages/register/email_login_screen.dart
 
 import 'package:flutter/material.dart';
-
+import '../../../../../l10n/app_localizations.dart';
 
 import '../../widgets/auth_widgets.dart';
 import 'shared.dart';
 
 class EmailLoginScreen extends StatelessWidget {
-  const EmailLoginScreen({super.key, 
+  const EmailLoginScreen({
+    super.key,
     required this.formKey,
     required this.emailController,
     required this.passwordController,
@@ -35,6 +36,7 @@ class EmailLoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -47,10 +49,10 @@ class EmailLoginScreen extends StatelessWidget {
             const SizedBox(height: 16),
             const AuthBrandMark(),
             const SizedBox(height: 28),
-            Text('Welcome back 👋',
+            Text(l10n.welcomeBack,
                 style: theme.textTheme.displayLarge?.copyWith(fontSize: 26)),
             const SizedBox(height: 6),
-            Text('Login to your account', style: theme.textTheme.bodyMedium),
+            Text(l10n.loginToAccount, style: theme.textTheme.bodyMedium),
             if (errorMsg != null) ...[
               const SizedBox(height: 16),
               ErrorBanner(message: errorMsg!),
@@ -58,21 +60,21 @@ class EmailLoginScreen extends StatelessWidget {
             const SizedBox(height: 28),
             AuthField(
               fieldKey: const Key('email_field'),
-              label: 'Email',
+              label: l10n.email,
               controller: emailController,
               icon: Icons.mail_outline_rounded,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Enter your email';
-                if (!v.contains('@')) return 'Enter a valid email';
+                if (v == null || v.isEmpty) return l10n.authEnterEmail;
+                if (!v.contains('@')) return l10n.authEmailInvalid;
                 return null;
               },
             ),
             const SizedBox(height: 14),
             AuthField(
               fieldKey: const Key('password_field'),
-              label: 'Password',
+              label: l10n.password,
               controller: passwordController,
               icon: Icons.lock_outline_rounded,
               obscureText: obscurePassword,
@@ -88,7 +90,7 @@ class EmailLoginScreen extends StatelessWidget {
                 onPressed: onTogglePassword,
               ),
               validator: (v) {
-                if (v == null || v.isEmpty) return 'Enter your password';
+                if (v == null || v.isEmpty) return l10n.authPasswordRequired;
                 return null;
               },
             ),
@@ -96,30 +98,30 @@ class EmailLoginScreen extends StatelessWidget {
               alignment: Alignment.centerRight,
               child: TextButton(
                 onPressed: onForgotPassword,
-                child: const Text('Forgot password?'),
+                child: Text(l10n.forgotPassword),
               ),
             ),
             ElevatedButton(
               onPressed: isLoading ? null : onSubmit,
-              child: isLoading ? const ButtonLoader() : const Text('Sign in'),
+              child: isLoading ? const ButtonLoader() : Text(l10n.logIn),
             ),
             const SizedBox(height: 20),
             Row(children: [
               Expanded(child: Divider(color: theme.dividerColor)),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text('new here', style: theme.textTheme.bodySmall),
+                child: Text(l10n.authNewHere, style: theme.textTheme.bodySmall),
               ),
               Expanded(child: Divider(color: theme.dividerColor)),
             ]),
             const SizedBox(height: 16),
             AuthSecondaryButton(
-              label: 'Create an account',
+              label: l10n.authCreateAccountCTA,
               onPressed: onCreateAccount,
             ),
             const SizedBox(height: 28),
             Text(
-              'Nipanze is a technology marketplace. We do not hold, pool, or move your funds.',
+              l10n.authFundsDisclaimer,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodySmall?.copyWith(height: 1.6),
             ),

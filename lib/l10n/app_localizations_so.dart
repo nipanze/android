@@ -43,19 +43,20 @@ class AppLocalizationsSo extends AppLocalizations {
   String get createAccount => 'Abuur akoon';
 
   @override
-  String get createAccountSubtitle => 'New to Nipanze? Sign up with phone';
+  String get createAccountSubtitle =>
+      'Ku cusub Nipanze? Iska diiwaangeli telefoonka';
 
   @override
   String get logIn => 'Gal';
 
   @override
-  String get logInSubtitle => 'Already have an account? Sign in';
+  String get logInSubtitle => 'Hore ma u leedahay akoon? Gal';
 
   @override
-  String get welcomeBack => 'Welcome back 👋';
+  String get welcomeBack => 'Soo dhawoow 👋';
 
   @override
-  String get loginToAccount => 'Login to your account';
+  String get loginToAccount => 'Gal akoonkaaga';
 
   @override
   String get phone => 'Taleefan';
@@ -73,34 +74,36 @@ class AppLocalizationsSo extends AppLocalizations {
   String get confirmPassword => 'Xaqiiji furaha sirta ah';
 
   @override
-  String get createPassword => 'Create password';
+  String get createPassword => 'Samee eray sir ah';
 
   @override
-  String get rememberMe => 'Remember me';
+  String get rememberMe => 'I xasuuso';
 
   @override
-  String get forgotPassword => 'Forgot password?';
+  String get forgotPassword => 'Ma illowday erayga sirta ah?';
 
   @override
-  String get dontHaveAccount => 'Don\'t have an account?';
+  String get dontHaveAccount => 'Akoon ma lihid?';
 
   @override
-  String get signUp => 'Sign up';
+  String get signUp => 'Isdiiwaangeli';
 
   @override
-  String get enterPhoneTitle => 'Enter your phone number';
+  String get enterPhoneTitle => 'Geli lambarkaaga telefoonka';
 
   @override
-  String get enterPhoneSubtitle => 'We\'ll send you a verification code';
+  String get enterPhoneSubtitle =>
+      'Waxaan kuu soo diri doonnaa koodh xaqiijin ah';
 
   @override
-  String get sendCode => 'Send Verification Code';
+  String get sendCode => 'Dir koodhka xaqiijinta';
 
   @override
-  String get tellUsAboutYou => 'Tell us about you';
+  String get tellUsAboutYou => 'Wax nooga sheeg naftaada';
 
   @override
-  String get completeProfileSubtitle => 'Create your profile & set a password';
+  String get completeProfileSubtitle =>
+      'Buuxi astaantaada oo samee eray sir ah';
 
   @override
   String get fullName => 'Magaca buuxa';
@@ -110,13 +113,13 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get termsNotice =>
-      'By continuing, you agree to our Terms of Use and Privacy Policy.';
+      'Markaad sii waddo, waxaad aqbashay Shuruudaha Isticmaalka iyo Siyaasadda Asturnaanta.';
 
   @override
-  String get phoneSafeTitle => 'Your number is safe with us';
+  String get phoneSafeTitle => 'Lambarkaagu waa ammaan';
 
   @override
-  String get phoneSafeSubtitle => 'We never share your number with anyone.';
+  String get phoneSafeSubtitle => 'Lambarkaaga cidna lama wadaagno.';
 
   @override
   String get navMarkets => 'Suqyada';
@@ -500,7 +503,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get legal => 'Legal';
 
   @override
-  String get signOut => 'Sign Out';
+  String get signOut => 'Ka bax';
 
   @override
   String get signOutConfirm =>
@@ -603,32 +606,33 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String couldNotSelectImage(String error) {
-    return 'Could not select image: $error';
+    return 'Sawirka lama dooran karin: $error';
   }
 
   @override
-  String get choosePhoto => 'Choose photo';
+  String get choosePhoto => 'Dooro sawir';
 
   @override
-  String get selectPhotoSource => 'Select where to pick your profile photo';
+  String get selectPhotoSource =>
+      'Dooro meesha aad ka soo qaadanayso sawirka astaanta';
 
   @override
-  String get takePhoto => 'Take a photo';
+  String get takePhoto => 'Sawir qaad';
 
   @override
-  String get useCamera => 'Use your camera';
+  String get useCamera => 'Isticmaal kamaradda';
 
   @override
-  String get chooseFromGallery => 'Choose from gallery';
+  String get chooseFromGallery => 'Ka dooro sawirrada';
 
   @override
-  String get pickExistingPhoto => 'Pick an existing photo';
+  String get pickExistingPhoto => 'Dooro sawir hore u jiray';
 
   @override
-  String get removePhoto => 'Remove photo';
+  String get removePhoto => 'Ka saar sawirka';
 
   @override
-  String get removePhotoSubtitle => 'Delete current profile picture';
+  String get removePhotoSubtitle => 'Tirtir sawirka astaanta hadda jira';
 
   @override
   String get identityVerification => 'Identity Verification';
@@ -2106,16 +2110,16 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get referralCodeSubtitle =>
-      'If a friend invited you to Nipanze, enter their referral code below.';
+      'Haddii saaxiib kugu casuumay Nipanze, geli koodhkiisa tixraaca hoose.';
 
   @override
-  String get referralCodeHint => 'e.g. JOHN1234';
+  String get referralCodeHint => 'tusaale JOHN1234';
 
   @override
   String get referralCodeLabel => 'Referral code';
 
   @override
-  String get referralCodeOptionalLabel => 'Referral code (optional)';
+  String get referralCodeOptionalLabel => 'Koodhka tixraaca (ikhtiyaari)';
 
   @override
   String get applyCode => 'Apply Code';
@@ -2301,10 +2305,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get unlockNipanze => 'Unlock Nipanze';
 
   @override
-  String get referralChecking => 'Checking referral code...';
+  String get referralChecking => 'Hubinaya koodhka tixraaca...';
 
   @override
-  String get referralAccepted => 'Referral code accepted.';
+  String get referralAccepted => 'Koodhka tixraaca waa la aqbalay.';
 
   @override
   String get profilePicture => 'Profile Picture';
@@ -2457,7 +2461,7 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get emailAddressLabel => 'Email Address';
+  String get emailAddressLabel => 'Cinwaanka iimaylka';
 
   @override
   String get whatsappLabel => 'WhatsApp';
@@ -4087,4 +4091,157 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get showLess => 'Less';
+
+  @override
+  String get authCheckEmailTitle => 'Hubi iimaylkaaga';
+
+  @override
+  String get authVerificationMessage =>
+      'Waxaan xiriir xaqiijin ah u dirnay iimaylkaaga. Guji xiriirka si aad akoonkaaga u hawlgeliso.';
+
+  @override
+  String get authContinueVerified => 'Waan xaqiijiyey — sii wad';
+
+  @override
+  String get authVerificationResent =>
+      'Iimaylka xaqiijinta mar kale ayaa la diray.';
+
+  @override
+  String get authResendEmail => 'Dib u dir iimaylka';
+
+  @override
+  String get authResetPasswordTitle => 'Dib u deji erayga sirta ah';
+
+  @override
+  String get authEmailSentTitle => 'Iimaylka waa la diray';
+
+  @override
+  String get authResetEmailSentBody =>
+      'Ka eeg sanduuqaaga fariimaha xiriirka dib loogu dejinayo erayga sirta ah.';
+
+  @override
+  String get authBackToSignIn => 'Ku noqo gelitaanka';
+
+  @override
+  String get authResetPasswordBody =>
+      'Geli iimaylkaaga, waxaana kuu soo diri doonnaa xiriir dib-u-dejin ah.';
+
+  @override
+  String get authEnterEmail => 'Geli iimaylkaaga';
+
+  @override
+  String get authEmailInvalid => 'Geli iimayl sax ah';
+
+  @override
+  String get authPasswordRequired => 'Geli eraygaaga sirta ah';
+
+  @override
+  String get authSendResetLink => 'Dir xiriirka dib-u-dejinta';
+
+  @override
+  String get authPhoneInvalid => 'Geli lambar telefoon oo sax ah';
+
+  @override
+  String get authSelectCountry => 'Dooro waddan';
+
+  @override
+  String get authSearchCountry => 'Raadi waddan…';
+
+  @override
+  String get authPhoneRegistered =>
+      'Lambarkan telefoon hore ayaa loo diiwaangeliyey. Fadlan gal akoonkaaga.';
+
+  @override
+  String get authEmailRegistered =>
+      'Cinwaankan iimaylka hore ayaa loo diiwaangeliyey. Isticmaal mid kale ama gal.';
+
+  @override
+  String get authReferralInvalid => 'Koodhka tixraacu sax ma aha.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'Waad ku guulaysatay! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody =>
+      'Akoonkaaga si guul leh ayaa loo sameeyey.';
+
+  @override
+  String get authExploreLoansTitle => 'Baadh codsiyada amaahda';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'Ka hel codsadayaasha iyo adeeg-bixiyeyaasha dalkaaga.';
+
+  @override
+  String get authSafeSecureTitle => 'Ammaan ah oo sugan';
+
+  @override
+  String get authSafeSecureSubtitle =>
+      'Waxaan ilaalinnaa xogtaada iyo macaamilladaada.';
+
+  @override
+  String get authGoMarketplace => 'Aad suuqa';
+
+  @override
+  String get authVerifyNumberTitle => 'Xaqiiji lambarkaaga';
+
+  @override
+  String get authEnterOtpBody => 'Geli koodhka 6-god ah ee loo diray';
+
+  @override
+  String get authDemoOtpNotice =>
+      'Habka tijaabada: OTP-ga caadiga ah waa 123456 (hore ayaa loo buuxiyey).';
+
+  @override
+  String get authOtpNotReceived => 'Miyaadan helin koodhka?';
+
+  @override
+  String get authResendCode => 'Dib u dir koodhka';
+
+  @override
+  String get authVerifyContinue => 'Xaqiiji oo sii wad';
+
+  @override
+  String get authEmailOptional => 'Iimayl (ikhtiyaari)';
+
+  @override
+  String get authRealEmailRequired =>
+      'Geli iimayl sax ah oo heli kara farriinta xaqiijinta';
+
+  @override
+  String get authPasswordMinLength =>
+      'Erayga sirta ahi waa inuu ka koobnaadaa ugu yaraan 8 xaraf';
+
+  @override
+  String get authConfirmPasswordPrompt => 'Xaqiiji eraygaaga sirta ah';
+
+  @override
+  String get authPasswordMismatch => 'Erayada sirta ahi isma laha';
+
+  @override
+  String get authNewHere => 'Halkan ma ku cusub tahay?';
+
+  @override
+  String get authCreateAccountCTA => 'Abuur akoon';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze waa suuq tignoolajiyadeed. Ma hayno, ma ururinno, mana wareejinno lacagtaada.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'Dib u dir $time kadib';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'Gelitaanku wuu fashilmay. Hubi xogta gelitaanka oo mar kale isku day.';
+
+  @override
+  String get authRegistrationFailed =>
+      'Diiwaangelintu way fashilantay. Fadlan mar kale isku day.';
+
+  @override
+  String get authGenericFailure =>
+      'Khalad ayaa dhacay. Fadlan mar kale isku day.';
 }

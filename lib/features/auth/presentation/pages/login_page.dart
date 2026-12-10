@@ -17,6 +17,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../data/auth_repository.dart';
 import '../bloc/auth_bloc.dart';
+import '../widgets/auth_widgets.dart' show localizeAuthError;
 import '../widgets/language_selector_sheet.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -132,7 +133,9 @@ class _LoginPageState extends State<LoginPage> {
         },
         builder: (context, state) {
           final isLoading = state is AuthLoading;
-          final errorMsg = state is AuthError ? state.message : null;
+          final errorMsg = state is AuthError
+              ? localizeAuthError(l10n, state.message)
+              : null;
 
           return SafeArea(
             child: Form(
@@ -237,7 +240,7 @@ class _LoginPageState extends State<LoginPage> {
 
                     // ── Input fields ──────────────────────────────────────
                     _buildPhoneField(inputBg, cardBorder, titleColor,
-                        subtitleColor, hintColor),
+                        subtitleColor, hintColor, l10n),
                     const SizedBox(height: 12),
 
                     _buildPasswordField(
@@ -354,7 +357,7 @@ class _LoginPageState extends State<LoginPage> {
 
   // ── Phone field ──────────────────────────────────────────────────────────
   Widget _buildPhoneField(Color cardBg, Color cardBorder, Color titleColor,
-      Color subtitleColor, Color hintColor) {
+      Color subtitleColor, Color hintColor, AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
         color: cardBg,
@@ -430,7 +433,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
               validator: (v) {
                 if (v == null || v.trim().length < 7) {
-                  return 'Enter a valid phone number';
+                  return l10n.authPhoneInvalid;
                 }
                 return null;
               },
@@ -485,7 +488,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               validator: (v) =>
-                  (v == null || v.isEmpty) ? 'Enter your password' : null,
+                  (v == null || v.isEmpty) ? l10n.authPasswordRequired : null,
             ),
           ),
           GestureDetector(
@@ -606,6 +609,7 @@ class _CountrySheetState extends State<_CountrySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final showSearch = widget.countries.length >= 5;
     final compact = !showSearch;
@@ -633,7 +637,7 @@ class _CountrySheetState extends State<_CountrySheet> {
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Text('Select Country',
+                child: Text(l10n.authSelectCountry,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
               ),
@@ -644,7 +648,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                     controller: _searchCtrl,
                     onChanged: _filter,
                     decoration: InputDecoration(
-                      hintText: 'Search country…',
+                      hintText: l10n.authSearchCountry,
                       prefixIcon: const Icon(Icons.search_rounded, size: 18),
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,

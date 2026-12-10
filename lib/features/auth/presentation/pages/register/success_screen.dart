@@ -2,8 +2,8 @@
 
 import 'package:flutter/material.dart';
 
-
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 class SuccessScreen extends StatelessWidget {
   const SuccessScreen({super.key, required this.onGoToMarketplace});
@@ -11,6 +11,7 @@ class SuccessScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subtitleColor =
@@ -49,7 +50,7 @@ class SuccessScreen extends StatelessWidget {
 
             // ── Title ─────────────────────────────────────────────────────
             Text(
-              "You're in! 🎉",
+              l10n.authRegistrationSuccessTitle,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Sora',
@@ -61,7 +62,7 @@ class SuccessScreen extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              'Your account has been created\nsuccessfully.',
+              l10n.authRegistrationSuccessBody,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Inter',
@@ -77,8 +78,8 @@ class SuccessScreen extends StatelessWidget {
               icon: Icons.people_alt_rounded,
               iconBgColor: AppColors.accent.withValues(alpha: 0.15),
               iconColor: AppColors.accentLight,
-              title: 'Explore loan requests',
-              subtitle: 'Find Requesters and Providers\nin your country.',
+              title: l10n.authExploreLoansTitle,
+              subtitle: l10n.authExploreLoansSubtitle,
               cardBgColor: cardBgColor,
               cardBorderColor: cardBorderColor,
               titleColor: titleColor,
@@ -89,8 +90,8 @@ class SuccessScreen extends StatelessWidget {
               icon: Icons.verified_user_rounded,
               iconBgColor: const Color(0xFF22C55E).withValues(alpha: 0.15),
               iconColor: const Color(0xFF22C55E),
-              title: 'Safe & secure',
-              subtitle: 'We protect your data and\ntransactions.',
+              title: l10n.authSafeSecureTitle,
+              subtitle: l10n.authSafeSecureSubtitle,
               cardBgColor: cardBgColor,
               cardBorderColor: cardBorderColor,
               titleColor: titleColor,
@@ -114,8 +115,8 @@ class SuccessScreen extends StatelessWidget {
                   ),
                   elevation: 0,
                 ),
-                child: const Text(
-                  'Go to Marketplace',
+                child: Text(
+                  l10n.authGoMarketplace,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: 16,
@@ -133,7 +134,8 @@ class SuccessScreen extends StatelessWidget {
 }
 
 class SuccessFeatureCard extends StatelessWidget {
-  const SuccessFeatureCard({super.key, 
+  const SuccessFeatureCard({
+    super.key,
     required this.icon,
     required this.iconBgColor,
     required this.iconColor,

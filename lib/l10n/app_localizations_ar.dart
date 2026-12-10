@@ -4090,4 +4090,152 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get showLess => 'أقل';
+
+  @override
+  String get authCheckEmailTitle => 'تحقق من بريدك الإلكتروني';
+
+  @override
+  String get authVerificationMessage =>
+      'أرسلنا رابط تحقق إلى بريدك الإلكتروني. انقر على الرابط لتفعيل حسابك.';
+
+  @override
+  String get authContinueVerified => 'لقد تحققت — متابعة';
+
+  @override
+  String get authVerificationResent => 'تمت إعادة إرسال رسالة التحقق.';
+
+  @override
+  String get authResendEmail => 'إعادة إرسال البريد الإلكتروني';
+
+  @override
+  String get authResetPasswordTitle => 'إعادة تعيين كلمة المرور';
+
+  @override
+  String get authEmailSentTitle => 'تم إرسال البريد الإلكتروني';
+
+  @override
+  String get authResetEmailSentBody =>
+      'تحقق من صندوق الوارد للعثور على رابط إعادة تعيين كلمة المرور.';
+
+  @override
+  String get authBackToSignIn => 'العودة إلى تسجيل الدخول';
+
+  @override
+  String get authResetPasswordBody =>
+      'أدخل بريدك الإلكتروني وسنرسل إليك رابط إعادة التعيين.';
+
+  @override
+  String get authEnterEmail => 'أدخل بريدك الإلكتروني';
+
+  @override
+  String get authEmailInvalid => 'أدخل بريدًا إلكترونيًا صالحًا';
+
+  @override
+  String get authPasswordRequired => 'أدخل كلمة المرور';
+
+  @override
+  String get authSendResetLink => 'إرسال رابط إعادة التعيين';
+
+  @override
+  String get authPhoneInvalid => 'أدخل رقم هاتف صالحًا';
+
+  @override
+  String get authSelectCountry => 'اختر الدولة';
+
+  @override
+  String get authSearchCountry => 'ابحث عن دولة…';
+
+  @override
+  String get authPhoneRegistered =>
+      'رقم الهاتف هذا مسجل بالفعل. يرجى تسجيل الدخول بدلاً من ذلك.';
+
+  @override
+  String get authEmailRegistered =>
+      'عنوان البريد الإلكتروني هذا مسجل بالفعل. يرجى استخدام بريد آخر أو تسجيل الدخول.';
+
+  @override
+  String get authReferralInvalid => 'رمز الإحالة غير صالح.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'تم التسجيل بنجاح! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody => 'تم إنشاء حسابك بنجاح.';
+
+  @override
+  String get authExploreLoansTitle => 'استكشف طلبات القروض';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'اعثر على طالبي القروض ومقدمي الخدمات في بلدك.';
+
+  @override
+  String get authSafeSecureTitle => 'آمن ومحمي';
+
+  @override
+  String get authSafeSecureSubtitle => 'نحمي بياناتك ومعاملاتك.';
+
+  @override
+  String get authGoMarketplace => 'الانتقال إلى السوق';
+
+  @override
+  String get authVerifyNumberTitle => 'تحقق من رقمك';
+
+  @override
+  String get authEnterOtpBody => 'أدخل الرمز المكوّن من 6 أرقام الذي أُرسل إلى';
+
+  @override
+  String get authDemoOtpNotice =>
+      'وضع تجريبي: رمز OTP الافتراضي هو 123456 (مُعبأ مسبقًا).';
+
+  @override
+  String get authOtpNotReceived => 'لم يصلك الرمز؟';
+
+  @override
+  String get authResendCode => 'إعادة إرسال الرمز';
+
+  @override
+  String get authVerifyContinue => 'تحقق ومتابعة';
+
+  @override
+  String get authEmailOptional => 'البريد الإلكتروني (اختياري)';
+
+  @override
+  String get authRealEmailRequired =>
+      'أدخل بريدًا إلكترونيًا حقيقيًا يمكنه استقبال رسالة التأكيد';
+
+  @override
+  String get authPasswordMinLength =>
+      'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل';
+
+  @override
+  String get authConfirmPasswordPrompt => 'أكد كلمة المرور';
+
+  @override
+  String get authPasswordMismatch => 'كلمتا المرور غير متطابقتين';
+
+  @override
+  String get authNewHere => 'جديد هنا؟';
+
+  @override
+  String get authCreateAccountCTA => 'إنشاء حساب';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze سوق تقني. لا نحتفظ بأموالك أو نجمعها أو نحولها.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'إعادة الإرسال خلال $time';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'تعذر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.';
+
+  @override
+  String get authRegistrationFailed => 'تعذر التسجيل. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get authGenericFailure => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 }

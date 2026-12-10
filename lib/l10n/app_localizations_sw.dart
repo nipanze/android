@@ -112,7 +112,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get termsNotice =>
-      'Kwa kuendelea, unakubaliana na Masharti ya Matumizi na Siasa ya Faragha wetu.';
+      'Kwa kuendelea, unakubali Masharti yetu ya Matumizi na Sera yetu ya Faragha.';
 
   @override
   String get phoneSafeTitle => 'Nambari yako iko salama nasi';
@@ -4103,4 +4103,155 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get showLess => 'Punguza';
+
+  @override
+  String get authCheckEmailTitle => 'Angalia barua pepe yako';
+
+  @override
+  String get authVerificationMessage =>
+      'Tumetuma kiungo cha uthibitishaji kwenye barua pepe yako. Bofya kiungo hicho ili kuwezesha akaunti yako.';
+
+  @override
+  String get authContinueVerified => 'Nimethibitisha — endelea';
+
+  @override
+  String get authVerificationResent =>
+      'Barua pepe ya uthibitishaji imetumwa tena.';
+
+  @override
+  String get authResendEmail => 'Tuma barua pepe tena';
+
+  @override
+  String get authResetPasswordTitle => 'Weka upya nenosiri';
+
+  @override
+  String get authEmailSentTitle => 'Barua pepe imetumwa';
+
+  @override
+  String get authResetEmailSentBody =>
+      'Angalia kikasha chako kwa kiungo cha kuweka upya nenosiri.';
+
+  @override
+  String get authBackToSignIn => 'Rudi kwenye kuingia';
+
+  @override
+  String get authResetPasswordBody =>
+      'Weka barua pepe yako nasi tutakutumia kiungo cha kuweka upya nenosiri.';
+
+  @override
+  String get authEnterEmail => 'Weka barua pepe yako';
+
+  @override
+  String get authEmailInvalid => 'Weka barua pepe sahihi';
+
+  @override
+  String get authPasswordRequired => 'Weka nenosiri lako';
+
+  @override
+  String get authSendResetLink => 'Tuma kiungo cha kuweka upya';
+
+  @override
+  String get authPhoneInvalid => 'Weka nambari sahihi ya simu';
+
+  @override
+  String get authSelectCountry => 'Chagua nchi';
+
+  @override
+  String get authSearchCountry => 'Tafuta nchi…';
+
+  @override
+  String get authPhoneRegistered =>
+      'Nambari hii ya simu tayari imesajiliwa. Tafadhali ingia badala yake.';
+
+  @override
+  String get authEmailRegistered =>
+      'Anwani hii ya barua pepe tayari imesajiliwa. Tumia nyingine au ingia.';
+
+  @override
+  String get authReferralInvalid => 'Msimbo wa rufaa si sahihi.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'Umefanikiwa! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody =>
+      'Akaunti yako imeundwa kwa mafanikio.';
+
+  @override
+  String get authExploreLoansTitle => 'Gundua maombi ya mikopo';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'Pata waombaji na watoa huduma katika nchi yako.';
+
+  @override
+  String get authSafeSecureTitle => 'Salama na salama';
+
+  @override
+  String get authSafeSecureSubtitle => 'Tunalinda data na miamala yako.';
+
+  @override
+  String get authGoMarketplace => 'Nenda sokoni';
+
+  @override
+  String get authVerifyNumberTitle => 'Thibitisha nambari yako';
+
+  @override
+  String get authEnterOtpBody => 'Weka msimbo wa tarakimu 6 uliotumwa kwa';
+
+  @override
+  String get authDemoOtpNotice =>
+      'Hali ya onyesho: OTP ya kawaida ni 123456 (imejazwa tayari).';
+
+  @override
+  String get authOtpNotReceived => 'Hukupokea msimbo?';
+
+  @override
+  String get authResendCode => 'Tuma msimbo tena';
+
+  @override
+  String get authVerifyContinue => 'Thibitisha na uendelee';
+
+  @override
+  String get authEmailOptional => 'Barua pepe (si lazima)';
+
+  @override
+  String get authRealEmailRequired =>
+      'Weka anwani halisi ya barua pepe inayoweza kupokea ujumbe wa uthibitishaji';
+
+  @override
+  String get authPasswordMinLength =>
+      'Nenosiri lazima liwe na angalau herufi 8';
+
+  @override
+  String get authConfirmPasswordPrompt => 'Thibitisha nenosiri lako';
+
+  @override
+  String get authPasswordMismatch => 'Manenosiri hayalingani';
+
+  @override
+  String get authNewHere => 'Mgeni hapa?';
+
+  @override
+  String get authCreateAccountCTA => 'Fungua akaunti';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze ni soko la teknolojia. Hatushikilii, hatuunganishi, wala kuhamisha fedha zako.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'Tuma tena baada ya $time';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'Kuingia kumeshindikana. Angalia taarifa zako za kuingia kisha ujaribu tena.';
+
+  @override
+  String get authRegistrationFailed =>
+      'Usajili umeshindikana. Tafadhali jaribu tena.';
+
+  @override
+  String get authGenericFailure => 'Hitilafu imetokea. Tafadhali jaribu tena.';
 }

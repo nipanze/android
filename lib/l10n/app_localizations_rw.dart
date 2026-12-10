@@ -112,7 +112,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get termsNotice =>
-      'Muri gukomeza, wemeye amabwiriza yacu n\'amatsinda y\'amabwiriza y\'ibanga.';
+      'Uko ukomeza, wemera Amategeko y’Imikoreshereze na Politiki y’Ibanga.';
 
   @override
   String get phoneSafeTitle => 'Numero yawe irinzwe neza';
@@ -4111,4 +4111,153 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get showLess => 'Bike';
+
+  @override
+  String get authCheckEmailTitle => 'Reba imeri yawe';
+
+  @override
+  String get authVerificationMessage =>
+      'Twohereje umurongo wo kwemeza kuri imeri yawe. Kanda kuri uwo murongo kugira ngo ukore konti yawe.';
+
+  @override
+  String get authContinueVerified => 'Nabyemeje — komeza';
+
+  @override
+  String get authVerificationResent => 'Imeri yo kwemeza yongeye koherezwa.';
+
+  @override
+  String get authResendEmail => 'Ongera wohereze imeri';
+
+  @override
+  String get authResetPasswordTitle => 'Ongera ushyireho ijambo ry’ibanga';
+
+  @override
+  String get authEmailSentTitle => 'Imeri yoherejwe';
+
+  @override
+  String get authResetEmailSentBody =>
+      'Reba ubutumwa bwawe ushake umurongo wo kongera gushyiraho ijambo ry’ibanga.';
+
+  @override
+  String get authBackToSignIn => 'Subira ku kwinjira';
+
+  @override
+  String get authResetPasswordBody =>
+      'Andika imeri yawe, tukohereze umurongo wo kongera gushyiraho ijambo ry’ibanga.';
+
+  @override
+  String get authEnterEmail => 'Andika imeri yawe';
+
+  @override
+  String get authEmailInvalid => 'Andika imeri yemewe';
+
+  @override
+  String get authPasswordRequired => 'Andika ijambo ry’ibanga ryawe';
+
+  @override
+  String get authSendResetLink => 'Ohereza umurongo wo kongera gushyiraho';
+
+  @override
+  String get authPhoneInvalid => 'Andika nimero ya telefoni yemewe';
+
+  @override
+  String get authSelectCountry => 'Hitamo igihugu';
+
+  @override
+  String get authSearchCountry => 'Shakisha igihugu…';
+
+  @override
+  String get authPhoneRegistered =>
+      'Iyi nimero ya telefoni isanzwe ifite konti. Injira aho kongera kwiyandikisha.';
+
+  @override
+  String get authEmailRegistered =>
+      'Iyi aderesi ya imeri isanzwe ifite konti. Koresha indi cyangwa winjire.';
+
+  @override
+  String get authReferralInvalid => 'Kode y’ubutumire si yo.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'Urakaza neza! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody => 'Konti yawe yaremwe neza.';
+
+  @override
+  String get authExploreLoansTitle => 'Reba ubusabe bw’inguzanyo';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'Shaka abasaba n’abatanga serivisi mu gihugu cyawe.';
+
+  @override
+  String get authSafeSecureTitle => 'Bitekanye kandi birinzwe';
+
+  @override
+  String get authSafeSecureSubtitle => 'Turinda amakuru yawe n’ibikorwa byawe.';
+
+  @override
+  String get authGoMarketplace => 'Jya ku isoko';
+
+  @override
+  String get authVerifyNumberTitle => 'Emeza nimero yawe';
+
+  @override
+  String get authEnterOtpBody => 'Andika kode y’imibare 6 yohererejwe kuri';
+
+  @override
+  String get authDemoOtpNotice =>
+      'Uburyo bw’igerageza: kode isanzwe ni 123456 (yuzujwe).';
+
+  @override
+  String get authOtpNotReceived => 'Ntabwo wabonye kode?';
+
+  @override
+  String get authResendCode => 'Ongera wohereze kode';
+
+  @override
+  String get authVerifyContinue => 'Emeza ukomeze';
+
+  @override
+  String get authEmailOptional => 'Im eri (si ngombwa)';
+
+  @override
+  String get authRealEmailRequired =>
+      'Andika imeri nyayo ishobora kwakira ubutumwa bwo kwemeza';
+
+  @override
+  String get authPasswordMinLength =>
+      'Ijambo ry’ibanga rigomba nibura kuba rifite inyuguti 8';
+
+  @override
+  String get authConfirmPasswordPrompt => 'Emeza ijambo ry’ibanga ryawe';
+
+  @override
+  String get authPasswordMismatch => 'Amagambo y’ibanga ntahura';
+
+  @override
+  String get authNewHere => 'Ni mushya hano?';
+
+  @override
+  String get authCreateAccountCTA => 'Fungura konti';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze ni urubuga rwa serivisi z’ikoranabuhanga. Ntidufata, ngo duhurize hamwe cyangwa ngo twohereze amafaranga yawe.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'Ongera wohereze mu $time';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'Kwinjira byanze. Reba amakuru yo kwinjira wongere ugerageze.';
+
+  @override
+  String get authRegistrationFailed =>
+      'Kwiyandikisha byanze. Ongera ugerageze.';
+
+  @override
+  String get authGenericFailure => 'Habaye ikosa. Ongera ugerageze.';
 }

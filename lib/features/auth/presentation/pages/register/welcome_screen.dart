@@ -2,14 +2,14 @@
 
 import 'package:flutter/material.dart';
 
-
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../widgets/live_dot.dart';
 import '../../widgets/starfield_background.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key, 
+  const WelcomeScreen({
+    super.key,
     required this.onContinueWithPhone,
     required this.onContinueWithEmail,
     required this.onCreateAccount,
@@ -32,7 +32,6 @@ class WelcomeScreen extends StatelessWidget {
         isDark ? const Color(0xFFADADB8) : const Color(0xFF475569);
     final footerTextColor =
         isDark ? const Color(0xFFD1D5DB) : const Color(0xFF475569);
-    final footerLinkColor = isDark ? AppColors.accentLight : AppColors.accent;
 
     return Container(
       width: double.infinity,
@@ -140,8 +139,8 @@ class WelcomeScreen extends StatelessWidget {
                             elevation: 0,
                           ),
                           icon: const Icon(Icons.phone_rounded, size: 20),
-                          label: const Text(
-                            'Continue with Phone',
+                          label: Text(
+                            l10n.continueWithPhone,
                             style: TextStyle(
                               fontFamily: 'Inter',
                               fontSize: 15,
@@ -168,26 +167,7 @@ class WelcomeScreen extends StatelessWidget {
                                   color: footerTextColor,
                                   height: 1.4,
                                 ),
-                                children: [
-                                  const TextSpan(
-                                      text:
-                                          'By continuing, you agree to our\n'),
-                                  TextSpan(
-                                    text: 'Terms of Use',
-                                    style: TextStyle(
-                                      color: footerLinkColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                  const TextSpan(text: ' and '),
-                                  TextSpan(
-                                    text: 'Privacy Policy',
-                                    style: TextStyle(
-                                      color: footerLinkColor,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
+                                children: [TextSpan(text: l10n.termsNotice)],
                               ),
                             ),
                           ],

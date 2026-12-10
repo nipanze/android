@@ -179,7 +179,7 @@ class PhoneEntryScreen extends StatelessWidget {
                               ),
                               validator: (v) {
                                 if (v == null || v.trim().length < 7) {
-                                  return 'Enter a valid phone number';
+                                  return l10n.authPhoneInvalid;
                                 }
                                 return null;
                               },
@@ -259,12 +259,23 @@ class PhoneEntryScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (referralValidation.message != null) ...[
+                    if (referralValidation.status !=
+                        ReferralValidationStatus.initial) ...[
                       const SizedBox(height: 4),
                       Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          referralValidation.message!,
+                          switch (referralValidation.status) {
+                            ReferralValidationStatus.validating =>
+                              l10n.referralChecking,
+                            ReferralValidationStatus.valid =>
+                              l10n.referralAccepted,
+                            ReferralValidationStatus.invalid =>
+                              l10n.authReferralInvalid,
+                            ReferralValidationStatus.error =>
+                              l10n.authGenericFailure,
+                            ReferralValidationStatus.initial => '',
+                          },
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 11,

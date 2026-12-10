@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_bloc.dart';
 import '../widgets/auth_widgets.dart';
 
@@ -26,13 +27,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Reset password'),
+        title: Text(l10n.authResetPasswordTitle),
       ),
       body: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
@@ -54,11 +56,11 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           color: AppColors.success, size: 30),
                     ),
                     const SizedBox(height: 24),
-                    Text('Email sent',
+                    Text(l10n.authEmailSentTitle,
                         style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 10),
                     Text(
-                      'Check your inbox for a password reset link.',
+                      l10n.authResetEmailSentBody,
                       textAlign: TextAlign.center,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
@@ -66,7 +68,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     // Equal-weight secondary button, matching login/register
                     // instead of a plain OutlinedButton with default styling.
                     AuthSecondaryButton(
-                      label: 'Back to sign in',
+                      label: l10n.authBackToSignIn,
                       onPressed: () => context.pop(),
                     ),
                   ],
@@ -87,7 +89,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const SizedBox(height: 16),
-                    Text('Enter your email and we\'ll send you a reset link.',
+                    Text(l10n.authResetPasswordBody,
                         style: Theme.of(context)
                             .textTheme
                             .bodyMedium
@@ -100,14 +102,14 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                           color: AppColors.danger.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(errorMessage,
+                        child: Text(localizeAuthError(l10n, errorMessage),
                             style: const TextStyle(
                                 color: AppColors.danger, fontSize: 12)),
                       ),
                       const SizedBox(height: 16),
                     ],
                     AuthField(
-                      label: 'Email address',
+                      label: l10n.emailAddressLabel,
                       controller: _emailController,
                       icon: Icons.mail_outline_rounded,
                       keyboardType: TextInputType.emailAddress,
@@ -121,8 +123,8 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                         }
                       },
                       validator: (v) {
-                        if (v == null || v.isEmpty) return 'Enter your email';
-                        if (!v.contains('@')) return 'Enter a valid email';
+                        if (v == null || v.isEmpty) return l10n.authEnterEmail;
+                        if (!v.contains('@')) return l10n.authEmailInvalid;
                         return null;
                       },
                     ),
@@ -145,7 +147,7 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                               child: CircularProgressIndicator(
                                   strokeWidth: 2, color: Colors.white),
                             )
-                          : const Text('Send reset link'),
+                          : Text(l10n.authSendResetLink),
                     ),
                   ],
                 ),

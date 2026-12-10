@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/constants/country_constants.dart';
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../l10n/app_localizations.dart';
 
 class CountrySheet extends StatefulWidget {
   const CountrySheet({super.key, required this.countries});
@@ -25,6 +26,7 @@ class CountrySheetState extends State<CountrySheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final showSearch = widget.countries.length >= 5;
     final compact = !showSearch;
@@ -54,7 +56,7 @@ class CountrySheetState extends State<CountrySheet> {
               Padding(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                child: Text('Select Country',
+                child: Text(l10n.authSelectCountry,
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w700)),
               ),
@@ -66,7 +68,7 @@ class CountrySheetState extends State<CountrySheet> {
                     autofocus: true,
                     onChanged: (v) => setState(() => _query = v),
                     decoration: InputDecoration(
-                      hintText: 'Search country…',
+                      hintText: l10n.authSearchCountry,
                       prefixIcon: const Icon(Icons.search_rounded, size: 18),
                       filled: true,
                       fillColor: theme.colorScheme.surfaceContainerHighest,

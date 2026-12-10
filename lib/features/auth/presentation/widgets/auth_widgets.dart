@@ -9,6 +9,29 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
+
+String localizeAuthError(AppLocalizations l10n, String message) {
+  return switch (message) {
+    'Sign-in failed. Check your credentials and try again.' =>
+      l10n.authSignInFailed,
+    'Registration failed. Please try again.' => l10n.authRegistrationFailed,
+    'This email is already registered. Please log in instead.' =>
+      l10n.authEmailRegistered,
+    'This phone number is already registered. Please log in instead.' =>
+      l10n.authPhoneRegistered,
+    'This email is already registered. Please use another email or log in.' =>
+      l10n.authEmailRegistered,
+    'Invalid email or password.' => l10n.authSignInFailed,
+    'Authentication failed. Please try again.' => l10n.authSignInFailed,
+    'Please verify your email address before signing in.' =>
+      l10n.authCheckEmailTitle,
+    'Too many attempts. Please wait a moment and try again.' =>
+      l10n.authSignInFailed,
+    'Something went wrong. Please try again.' => l10n.authGenericFailure,
+    _ => l10n.authGenericFailure,
+  };
+}
 
 /// Nipanze logo image — switches between the dark and light variant
 /// automatically based on the current [ThemeData.brightness].

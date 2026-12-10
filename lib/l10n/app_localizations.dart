@@ -7327,6 +7327,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Less'**
   String get showLess;
+
+  /// No description provided for @authCheckEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your email'**
+  String get authCheckEmailTitle;
+
+  /// No description provided for @authVerificationMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'We\'ve sent a verification link to your email address. Click the link to activate your account.'**
+  String get authVerificationMessage;
+
+  /// No description provided for @authContinueVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ve verified — continue'**
+  String get authContinueVerified;
+
+  /// No description provided for @authVerificationResent.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification email resent.'**
+  String get authVerificationResent;
+
+  /// No description provided for @authResendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend email'**
+  String get authResendEmail;
+
+  /// No description provided for @authResetPasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get authResetPasswordTitle;
+
+  /// No description provided for @authEmailSentTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent'**
+  String get authEmailSentTitle;
+
+  /// No description provided for @authResetEmailSentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox for a password reset link.'**
+  String get authResetEmailSentBody;
+
+  /// No description provided for @authBackToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to sign in'**
+  String get authBackToSignIn;
+
+  /// No description provided for @authResetPasswordBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email and we\'ll send you a reset link.'**
+  String get authResetPasswordBody;
+
+  /// No description provided for @authEnterEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email'**
+  String get authEnterEmail;
+
+  /// No description provided for @authEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email'**
+  String get authEmailInvalid;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your password'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authSendResetLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Send reset link'**
+  String get authSendResetLink;
+
+  /// No description provided for @authPhoneInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid phone number'**
+  String get authPhoneInvalid;
+
+  /// No description provided for @authSelectCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Country'**
+  String get authSelectCountry;
+
+  /// No description provided for @authSearchCountry.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country…'**
+  String get authSearchCountry;
+
+  /// No description provided for @authPhoneRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone number is already registered. Please log in instead.'**
+  String get authPhoneRegistered;
+
+  /// No description provided for @authEmailRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email address is already registered. Please use another email or log in.'**
+  String get authEmailRegistered;
+
+  /// No description provided for @authReferralInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Referral code is invalid.'**
+  String get authReferralInvalid;
+
+  /// No description provided for @authRegistrationSuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re in! 🎉'**
+  String get authRegistrationSuccessTitle;
+
+  /// No description provided for @authRegistrationSuccessBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been created successfully.'**
+  String get authRegistrationSuccessBody;
+
+  /// No description provided for @authExploreLoansTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore loan requests'**
+  String get authExploreLoansTitle;
+
+  /// No description provided for @authExploreLoansSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find requesters and providers in your country.'**
+  String get authExploreLoansSubtitle;
+
+  /// No description provided for @authSafeSecureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe & secure'**
+  String get authSafeSecureTitle;
+
+  /// No description provided for @authSafeSecureSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We protect your data and transactions.'**
+  String get authSafeSecureSubtitle;
+
+  /// No description provided for @authGoMarketplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Marketplace'**
+  String get authGoMarketplace;
+
+  /// No description provided for @authVerifyNumberTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your number'**
+  String get authVerifyNumberTitle;
+
+  /// No description provided for @authEnterOtpBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code sent to'**
+  String get authEnterOtpBody;
+
+  /// No description provided for @authDemoOtpNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Demo mode: default OTP is 123456 (pre-filled).'**
+  String get authDemoOtpNotice;
+
+  /// No description provided for @authOtpNotReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Didn\'t receive code?'**
+  String get authOtpNotReceived;
+
+  /// No description provided for @authResendCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend Code'**
+  String get authResendCode;
+
+  /// No description provided for @authVerifyContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Continue'**
+  String get authVerifyContinue;
+
+  /// No description provided for @authEmailOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Email (optional)'**
+  String get authEmailOptional;
+
+  /// No description provided for @authRealEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a real email address that can receive confirmation mail'**
+  String get authRealEmailRequired;
+
+  /// No description provided for @authPasswordMinLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters'**
+  String get authPasswordMinLength;
+
+  /// No description provided for @authConfirmPasswordPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your password'**
+  String get authConfirmPasswordPrompt;
+
+  /// No description provided for @authPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match'**
+  String get authPasswordMismatch;
+
+  /// No description provided for @authNewHere.
+  ///
+  /// In en, this message translates to:
+  /// **'New here?'**
+  String get authNewHere;
+
+  /// No description provided for @authCreateAccountCTA.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get authCreateAccountCTA;
+
+  /// No description provided for @authFundsDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Nipanze is a technology marketplace. We do not hold, pool, or move your funds.'**
+  String get authFundsDisclaimer;
+
+  /// No description provided for @authResendCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend in {time}'**
+  String authResendCountdown(String time);
+
+  /// No description provided for @authSignInFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in failed. Check your credentials and try again.'**
+  String get authSignInFailed;
+
+  /// No description provided for @authRegistrationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration failed. Please try again.'**
+  String get authRegistrationFailed;
+
+  /// No description provided for @authGenericFailure.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get authGenericFailure;
 }
 
 class _AppLocalizationsDelegate

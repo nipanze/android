@@ -3,12 +3,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 import '../../../../../core/theme/app_theme.dart';
+import '../../../../../l10n/app_localizations.dart';
 import 'shared.dart';
 
 class OtpScreen extends StatelessWidget {
-  const OtpScreen({super.key, 
+  const OtpScreen({
+    super.key,
     required this.phone,
     required this.isReturningUser,
     required this.controllers,
@@ -34,6 +35,7 @@ class OtpScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
     final subtitleColor =
@@ -57,7 +59,9 @@ class OtpScreen extends StatelessWidget {
 
                   // ── Titles ─────────────────────────────────────────────────
                   Text(
-                    isReturningUser ? 'Welcome back 👋' : 'Verify your number',
+                    isReturningUser
+                        ? l10n.welcomeBack
+                        : l10n.authVerifyNumberTitle,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Sora',
@@ -69,7 +73,7 @@ class OtpScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Enter the 6-digit code sent to',
+                    l10n.authEnterOtpBody,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontFamily: 'Inter',
@@ -99,14 +103,14 @@ class OtpScreen extends StatelessWidget {
                       color: AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.info_outline_rounded,
                             size: 14, color: AppColors.warning),
                         SizedBox(width: 6),
                         Text(
-                          'Demo mode: default OTP is 123456 (pre-filled).',
+                          l10n.authDemoOtpNotice,
                           style: TextStyle(
                             fontFamily: 'Inter',
                             fontSize: 12,
@@ -150,18 +154,12 @@ class OtpScreen extends StatelessWidget {
                         color: subtitleColor,
                       ),
                       children: [
-                        const TextSpan(text: "Didn't receive code? "),
+                        TextSpan(text: '${l10n.authOtpNotReceived} '),
                         if (resendSeconds > 0) ...[
-                          const TextSpan(
-                            text: 'Resend',
-                            style: TextStyle(
-                              color: AppColors.accentLight,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                           TextSpan(
-                            text:
-                                ' in 00:${resendSeconds.toString().padLeft(2, '0')}',
+                            text: l10n.authResendCountdown(
+                              '00:${resendSeconds.toString().padLeft(2, '0')}',
+                            ),
                             style: TextStyle(color: subtitleColor),
                           ),
                         ] else ...[
@@ -169,8 +167,8 @@ class OtpScreen extends StatelessWidget {
                             alignment: PlaceholderAlignment.middle,
                             child: GestureDetector(
                               onTap: onResend,
-                              child: const Text(
-                                'Resend Code',
+                              child: Text(
+                                l10n.authResendCode,
                                 style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 14,
@@ -206,8 +204,8 @@ class OtpScreen extends StatelessWidget {
                       ),
                       child: isLoading
                           ? const ButtonLoader()
-                          : const Text(
-                              'Verify & Continue',
+                          : Text(
+                              l10n.authVerifyContinue,
                               style: TextStyle(
                                 fontFamily: 'Inter',
                                 fontSize: 16,
@@ -229,7 +227,8 @@ class OtpScreen extends StatelessWidget {
 
 // OTP single box with dynamic focus & border highlights
 class OtpBox extends StatelessWidget {
-  const OtpBox({super.key, 
+  const OtpBox({
+    super.key,
     required this.controller,
     required this.focusNode,
     this.nextFocus,

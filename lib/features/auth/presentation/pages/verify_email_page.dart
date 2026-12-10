@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../bloc/auth_bloc.dart';
 
 class VerifyEmailPage extends StatelessWidget {
@@ -14,6 +15,7 @@ class VerifyEmailPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       body: BlocListener<AuthBloc, AuthState>(
         listener: (context, state) {
@@ -40,11 +42,11 @@ class VerifyEmailPage extends StatelessWidget {
                       color: AppColors.accent, size: 32),
                 ),
                 const SizedBox(height: 24),
-                Text('Check your email',
+                Text(l10n.authCheckEmailTitle,
                     style: Theme.of(context).textTheme.headlineMedium),
                 const SizedBox(height: 10),
                 Text(
-                  'We\'ve sent a verification link to your email address. Click the link to activate your account.',
+                  l10n.authVerificationMessage,
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
@@ -58,7 +60,7 @@ class VerifyEmailPage extends StatelessWidget {
                         .read<AuthBloc>()
                         .add(const AuthBypassEmailVerificationRequested());
                   },
-                  child: const Text('I\'ve verified — continue'),
+                  child: Text(l10n.authContinueVerified),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
@@ -66,11 +68,10 @@ class VerifyEmailPage extends StatelessWidget {
                     context.read<AuthBloc>();
                     // Resend via repository — access through BLoC in real implementation
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                          content: Text('Verification email resent.')),
+                      SnackBar(content: Text(l10n.authVerificationResent)),
                     );
                   },
-                  child: const Text('Resend email'),
+                  child: Text(l10n.authResendEmail),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
@@ -79,7 +80,7 @@ class VerifyEmailPage extends StatelessWidget {
                     context.go(AppRoutes.login);
                   },
                   child: Text(
-                    'Sign out',
+                    l10n.signOut,
                     style:
                         TextStyle(color: Theme.of(context).colorScheme.error),
                   ),

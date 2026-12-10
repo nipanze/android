@@ -4144,4 +4144,156 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get showLess => 'Moins';
+
+  @override
+  String get authCheckEmailTitle => 'Vérifiez votre e-mail';
+
+  @override
+  String get authVerificationMessage =>
+      'Nous avons envoyé un lien de vérification à votre adresse e-mail. Cliquez sur le lien pour activer votre compte.';
+
+  @override
+  String get authContinueVerified => 'J’ai vérifié — continuer';
+
+  @override
+  String get authVerificationResent => 'E-mail de vérification renvoyé.';
+
+  @override
+  String get authResendEmail => 'Renvoyer l’e-mail';
+
+  @override
+  String get authResetPasswordTitle => 'Réinitialiser le mot de passe';
+
+  @override
+  String get authEmailSentTitle => 'E-mail envoyé';
+
+  @override
+  String get authResetEmailSentBody =>
+      'Consultez votre boîte de réception pour trouver le lien de réinitialisation du mot de passe.';
+
+  @override
+  String get authBackToSignIn => 'Retour à la connexion';
+
+  @override
+  String get authResetPasswordBody =>
+      'Saisissez votre e-mail et nous vous enverrons un lien de réinitialisation.';
+
+  @override
+  String get authEnterEmail => 'Saisissez votre e-mail';
+
+  @override
+  String get authEmailInvalid => 'Saisissez une adresse e-mail valide';
+
+  @override
+  String get authPasswordRequired => 'Saisissez votre mot de passe';
+
+  @override
+  String get authSendResetLink => 'Envoyer le lien de réinitialisation';
+
+  @override
+  String get authPhoneInvalid => 'Saisissez un numéro de téléphone valide';
+
+  @override
+  String get authSelectCountry => 'Sélectionner un pays';
+
+  @override
+  String get authSearchCountry => 'Rechercher un pays…';
+
+  @override
+  String get authPhoneRegistered =>
+      'Ce numéro de téléphone est déjà enregistré. Veuillez plutôt vous connecter.';
+
+  @override
+  String get authEmailRegistered =>
+      'Cette adresse e-mail est déjà enregistrée. Veuillez en utiliser une autre ou vous connecter.';
+
+  @override
+  String get authReferralInvalid => 'Le code de parrainage n’est pas valide.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'Bienvenue ! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody =>
+      'Votre compte a été créé avec succès.';
+
+  @override
+  String get authExploreLoansTitle => 'Découvrir les demandes de prêt';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'Trouvez des demandeurs et des prestataires dans votre pays.';
+
+  @override
+  String get authSafeSecureTitle => 'Sûr et sécurisé';
+
+  @override
+  String get authSafeSecureSubtitle =>
+      'Nous protégeons vos données et vos transactions.';
+
+  @override
+  String get authGoMarketplace => 'Aller à la marketplace';
+
+  @override
+  String get authVerifyNumberTitle => 'Vérifiez votre numéro';
+
+  @override
+  String get authEnterOtpBody => 'Saisissez le code à 6 chiffres envoyé au';
+
+  @override
+  String get authDemoOtpNotice =>
+      'Mode démo : le code OTP par défaut est 123456 (prérempli).';
+
+  @override
+  String get authOtpNotReceived => 'Vous n’avez pas reçu le code ?';
+
+  @override
+  String get authResendCode => 'Renvoyer le code';
+
+  @override
+  String get authVerifyContinue => 'Vérifier et continuer';
+
+  @override
+  String get authEmailOptional => 'E-mail (facultatif)';
+
+  @override
+  String get authRealEmailRequired =>
+      'Saisissez une adresse e-mail valide pouvant recevoir un e-mail de confirmation';
+
+  @override
+  String get authPasswordMinLength =>
+      'Le mot de passe doit contenir au moins 8 caractères';
+
+  @override
+  String get authConfirmPasswordPrompt => 'Confirmez votre mot de passe';
+
+  @override
+  String get authPasswordMismatch => 'Les mots de passe ne correspondent pas';
+
+  @override
+  String get authNewHere => 'Nouveau ici ?';
+
+  @override
+  String get authCreateAccountCTA => 'Créer un compte';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze est une marketplace technologique. Nous ne détenons, ne mutualisons ni ne transférons vos fonds.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'Renvoyer dans $time';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'Échec de la connexion. Vérifiez vos identifiants et réessayez.';
+
+  @override
+  String get authRegistrationFailed =>
+      'Échec de l’inscription. Veuillez réessayer.';
+
+  @override
+  String get authGenericFailure =>
+      'Une erreur s’est produite. Veuillez réessayer.';
 }

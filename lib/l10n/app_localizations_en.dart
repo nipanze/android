@@ -4088,4 +4088,152 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get showLess => 'Less';
+
+  @override
+  String get authCheckEmailTitle => 'Check your email';
+
+  @override
+  String get authVerificationMessage =>
+      'We\'ve sent a verification link to your email address. Click the link to activate your account.';
+
+  @override
+  String get authContinueVerified => 'I\'ve verified — continue';
+
+  @override
+  String get authVerificationResent => 'Verification email resent.';
+
+  @override
+  String get authResendEmail => 'Resend email';
+
+  @override
+  String get authResetPasswordTitle => 'Reset password';
+
+  @override
+  String get authEmailSentTitle => 'Email sent';
+
+  @override
+  String get authResetEmailSentBody =>
+      'Check your inbox for a password reset link.';
+
+  @override
+  String get authBackToSignIn => 'Back to sign in';
+
+  @override
+  String get authResetPasswordBody =>
+      'Enter your email and we\'ll send you a reset link.';
+
+  @override
+  String get authEnterEmail => 'Enter your email';
+
+  @override
+  String get authEmailInvalid => 'Enter a valid email';
+
+  @override
+  String get authPasswordRequired => 'Enter your password';
+
+  @override
+  String get authSendResetLink => 'Send reset link';
+
+  @override
+  String get authPhoneInvalid => 'Enter a valid phone number';
+
+  @override
+  String get authSelectCountry => 'Select Country';
+
+  @override
+  String get authSearchCountry => 'Search country…';
+
+  @override
+  String get authPhoneRegistered =>
+      'This phone number is already registered. Please log in instead.';
+
+  @override
+  String get authEmailRegistered =>
+      'This email address is already registered. Please use another email or log in.';
+
+  @override
+  String get authReferralInvalid => 'Referral code is invalid.';
+
+  @override
+  String get authRegistrationSuccessTitle => 'You\'re in! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody =>
+      'Your account has been created successfully.';
+
+  @override
+  String get authExploreLoansTitle => 'Explore loan requests';
+
+  @override
+  String get authExploreLoansSubtitle =>
+      'Find requesters and providers in your country.';
+
+  @override
+  String get authSafeSecureTitle => 'Safe & secure';
+
+  @override
+  String get authSafeSecureSubtitle => 'We protect your data and transactions.';
+
+  @override
+  String get authGoMarketplace => 'Go to Marketplace';
+
+  @override
+  String get authVerifyNumberTitle => 'Verify your number';
+
+  @override
+  String get authEnterOtpBody => 'Enter the 6-digit code sent to';
+
+  @override
+  String get authDemoOtpNotice =>
+      'Demo mode: default OTP is 123456 (pre-filled).';
+
+  @override
+  String get authOtpNotReceived => 'Didn\'t receive code?';
+
+  @override
+  String get authResendCode => 'Resend Code';
+
+  @override
+  String get authVerifyContinue => 'Verify & Continue';
+
+  @override
+  String get authEmailOptional => 'Email (optional)';
+
+  @override
+  String get authRealEmailRequired =>
+      'Enter a real email address that can receive confirmation mail';
+
+  @override
+  String get authPasswordMinLength => 'Password must be at least 8 characters';
+
+  @override
+  String get authConfirmPasswordPrompt => 'Confirm your password';
+
+  @override
+  String get authPasswordMismatch => 'Passwords do not match';
+
+  @override
+  String get authNewHere => 'New here?';
+
+  @override
+  String get authCreateAccountCTA => 'Create an account';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze is a technology marketplace. We do not hold, pool, or move your funds.';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'Resend in $time';
+  }
+
+  @override
+  String get authSignInFailed =>
+      'Sign-in failed. Check your credentials and try again.';
+
+  @override
+  String get authRegistrationFailed => 'Registration failed. Please try again.';
+
+  @override
+  String get authGenericFailure => 'Something went wrong. Please try again.';
 }

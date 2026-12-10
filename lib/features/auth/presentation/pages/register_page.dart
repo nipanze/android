@@ -36,6 +36,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../referrals/presentation/cubit/referral_cubit.dart';
 import '../../data/auth_repository.dart';
 import '../bloc/auth_bloc.dart';
+import '../widgets/auth_widgets.dart' show localizeAuthError;
 import 'register/country_sheet.dart';
 import 'register/email_login_screen.dart';
 import 'register/otp_screen.dart';
@@ -215,7 +216,7 @@ class _RegisterPageState extends State<RegisterPage>
     setState(() {
       _referralValidation = const ReferralCodeValidationState(
         status: ReferralValidationStatus.validating,
-        message: 'Checking referral code...',
+        message: AppLocalizations.of(context)!.referralChecking,
       );
     });
 
@@ -284,6 +285,7 @@ class _RegisterPageState extends State<RegisterPage>
   // Phone flow: after user taps "Send Code"
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> _onSendCode() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_phoneFormKey.currentState!.validate()) return;
 
     setState(() => _isCheckingPhone = true);
@@ -299,14 +301,14 @@ class _RegisterPageState extends State<RegisterPage>
     if (resolvedEmail != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'This phone number is already registered. Please log in instead.',
+          content: Text(
+            l10n.authPhoneRegistered,
             style: TextStyle(fontFamily: 'Inter'),
           ),
           backgroundColor: const Color(0xFFDC2626),
           behavior: SnackBarBehavior.floating,
           action: SnackBarAction(
-            label: 'Log In',
+            label: l10n.logIn,
             textColor: Colors.white,
             onPressed: () => context.go(AppRoutes.login),
           ),
@@ -333,6 +335,7 @@ class _RegisterPageState extends State<RegisterPage>
   // Profile setup submit
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> _onProfileSubmit() async {
+    final l10n = AppLocalizations.of(context)!;
     if (!_profileFormKey.currentState!.validate()) return;
 
     final optEmail = _optEmailController.text.trim();
@@ -343,14 +346,14 @@ class _RegisterPageState extends State<RegisterPage>
       if (existingEmail != null) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text(
-              'This email address is already registered. Please use another email or log in.',
+            content: Text(
+              l10n.authEmailRegistered,
               style: TextStyle(fontFamily: 'Inter'),
             ),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
             action: SnackBarAction(
-              label: 'Log In',
+              label: l10n.logIn,
               textColor: Colors.white,
               onPressed: () => context.go(AppRoutes.login),
             ),
@@ -369,7 +372,7 @@ class _RegisterPageState extends State<RegisterPage>
       if (!validation.isValid) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(validation.message ?? 'Referral code is invalid.'),
+            content: Text(l10n.authReferralInvalid),
             backgroundColor: const Color(0xFFDC2626),
             behavior: SnackBarBehavior.floating,
           ),
@@ -394,7 +397,7 @@ class _RegisterPageState extends State<RegisterPage>
   // Avatar picker
   // ─────────────────────────────────────────────────────────────────────────
   Future<void> _pickAvatar() async {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? const Color(0xFF0F101C) : Colors.white;
     final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
@@ -429,7 +432,7 @@ class _RegisterPageState extends State<RegisterPage>
             ),
             const SizedBox(height: 20),
             Text(
-              l10n?.choosePhoto ?? 'Choose photo',
+              l10n.choosePhoto,
               style: TextStyle(
                 fontFamily: 'Sora',
                 fontSize: 18,
@@ -476,13 +479,13 @@ class _RegisterPageState extends State<RegisterPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n?.takePhoto ?? 'Take a photo',
+                          Text(l10n.takePhoto,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: titleColor)),
-                          Text(l10n?.useCamera ?? 'Use your camera',
+                          Text(l10n.useCamera,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12,
@@ -524,15 +527,13 @@ class _RegisterPageState extends State<RegisterPage>
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n?.chooseFromGallery ?? 'Choose from gallery',
+                          Text(l10n.chooseFromGallery,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: titleColor)),
-                          Text(
-                              l10n?.pickExistingPhoto ??
-                                  'Pick an existing photo',
+                          Text(l10n.pickExistingPhoto,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12,
@@ -576,15 +577,13 @@ class _RegisterPageState extends State<RegisterPage>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l10n?.removePhoto ?? 'Remove photo',
+                            Text(l10n.removePhoto,
                                 style: const TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.danger)),
-                            Text(
-                                l10n?.removePhotoSubtitle ??
-                                    'Delete current profile picture',
+                            Text(l10n.removePhotoSubtitle,
                                 style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 12,
@@ -630,8 +629,7 @@ class _RegisterPageState extends State<RegisterPage>
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              l10n?.couldNotSelectImage(e.toString()) ??
-                  'Could not select image: $e',
+              l10n.couldNotSelectImage(e.toString()),
             ),
           ),
         );
@@ -671,8 +669,11 @@ class _RegisterPageState extends State<RegisterPage>
           // Error is displayed inline per-step
         },
         builder: (context, state) {
+          final l10n = AppLocalizations.of(context)!;
           final isLoading = state is AuthLoading;
-          final errorMsg = state is AuthError ? state.message : null;
+          final errorMsg = state is AuthError
+              ? localizeAuthError(l10n, state.message)
+              : null;
 
           final step = _buildStep(isLoading, errorMsg);
           // Welcome screen handles its own SafeArea + full-bleed gradient

@@ -42,19 +42,19 @@ class AppLocalizationsAm extends AppLocalizations {
   String get createAccount => 'መለያ ይፍጠሩ';
 
   @override
-  String get createAccountSubtitle => 'New to Nipanze? Sign up with phone';
+  String get createAccountSubtitle => 'በNipanze አዲስ ነዎት? በስልክ ይመዝገቡ';
 
   @override
   String get logIn => 'ግባ';
 
   @override
-  String get logInSubtitle => 'Already have an account? Sign in';
+  String get logInSubtitle => 'አስቀድሞ መለያ አለዎት? ይግቡ';
 
   @override
-  String get welcomeBack => 'Welcome back 👋';
+  String get welcomeBack => 'እንኳን ደህና መጡ 👋';
 
   @override
-  String get loginToAccount => 'Login to your account';
+  String get loginToAccount => 'ወደ መለያዎ ይግቡ';
 
   @override
   String get phone => 'ስልክ';
@@ -72,34 +72,34 @@ class AppLocalizationsAm extends AppLocalizations {
   String get confirmPassword => 'የይለፍ ቃል ያረጋግጡ';
 
   @override
-  String get createPassword => 'Create password';
+  String get createPassword => 'የይለፍ ቃል ይፍጠሩ';
 
   @override
-  String get rememberMe => 'Remember me';
+  String get rememberMe => 'አስታውሰኝ';
 
   @override
-  String get forgotPassword => 'Forgot password?';
+  String get forgotPassword => 'የይለፍ ቃል ረሱ?';
 
   @override
-  String get dontHaveAccount => 'Don\'t have an account?';
+  String get dontHaveAccount => 'መለያ የለዎትም?';
 
   @override
-  String get signUp => 'Sign up';
+  String get signUp => 'ይመዝገቡ';
 
   @override
-  String get enterPhoneTitle => 'Enter your phone number';
+  String get enterPhoneTitle => 'የስልክ ቁጥርዎን ያስገቡ';
 
   @override
-  String get enterPhoneSubtitle => 'We\'ll send you a verification code';
+  String get enterPhoneSubtitle => 'የማረጋገጫ ኮድ እንልክልዎታለን';
 
   @override
-  String get sendCode => 'Send Verification Code';
+  String get sendCode => 'የማረጋገጫ ኮድ ላክ';
 
   @override
-  String get tellUsAboutYou => 'Tell us about you';
+  String get tellUsAboutYou => 'ስለ እርስዎ ይንገሩን';
 
   @override
-  String get completeProfileSubtitle => 'Create your profile & set a password';
+  String get completeProfileSubtitle => 'መገለጫዎን ይፍጠሩ እና የይለፍ ቃል ያዘጋጁ';
 
   @override
   String get fullName => 'ሙሉ ስም';
@@ -108,14 +108,13 @@ class AppLocalizationsAm extends AppLocalizations {
   String get finish => 'ጨርስ';
 
   @override
-  String get termsNotice =>
-      'By continuing, you agree to our Terms of Use and Privacy Policy.';
+  String get termsNotice => 'በመቀጠል፣ የአጠቃቀም ውሎቻችንን እና የግላዊነት ፖሊሲያችንን ይቀበላሉ።';
 
   @override
-  String get phoneSafeTitle => 'Your number is safe with us';
+  String get phoneSafeTitle => 'ቁጥርዎ ከእኛ ጋር ደህንነቱ የተጠበቀ ነው';
 
   @override
-  String get phoneSafeSubtitle => 'We never share your number with anyone.';
+  String get phoneSafeSubtitle => 'ቁጥርዎን ለማንም አናጋራም።';
 
   @override
   String get navMarkets => 'ገበያ';
@@ -499,7 +498,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get legal => 'Legal';
 
   @override
-  String get signOut => 'Sign Out';
+  String get signOut => 'ውጣ';
 
   @override
   String get signOutConfirm =>
@@ -602,32 +601,32 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String couldNotSelectImage(String error) {
-    return 'Could not select image: $error';
+    return 'ምስሉን መምረጥ አልተቻለም፦ $error';
   }
 
   @override
-  String get choosePhoto => 'Choose photo';
+  String get choosePhoto => 'ፎቶ ይምረጡ';
 
   @override
-  String get selectPhotoSource => 'Select where to pick your profile photo';
+  String get selectPhotoSource => 'የመገለጫ ፎቶዎን ከየት እንደሚመርጡ ይምረጡ';
 
   @override
-  String get takePhoto => 'Take a photo';
+  String get takePhoto => 'ፎቶ አንሳ';
 
   @override
-  String get useCamera => 'Use your camera';
+  String get useCamera => 'ካሜራዎን ይጠቀሙ';
 
   @override
-  String get chooseFromGallery => 'Choose from gallery';
+  String get chooseFromGallery => 'ከጋለሪ ይምረጡ';
 
   @override
-  String get pickExistingPhoto => 'Pick an existing photo';
+  String get pickExistingPhoto => 'አስቀድሞ ያለ ፎቶ ይምረጡ';
 
   @override
-  String get removePhoto => 'Remove photo';
+  String get removePhoto => 'ፎቶ ያስወግዱ';
 
   @override
-  String get removePhotoSubtitle => 'Delete current profile picture';
+  String get removePhotoSubtitle => 'የአሁኑን የመገለጫ ፎቶ ይሰርዙ';
 
   @override
   String get identityVerification => 'Identity Verification';
@@ -2105,16 +2104,16 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get referralCodeSubtitle =>
-      'If a friend invited you to Nipanze, enter their referral code below.';
+      'ጓደኛዎ ወደ Nipanze ከጋበዘዎት፣ ከታች የሪፈራል ኮዱን ያስገቡ።';
 
   @override
-  String get referralCodeHint => 'e.g. JOHN1234';
+  String get referralCodeHint => 'ለምሳሌ JOHN1234';
 
   @override
   String get referralCodeLabel => 'Referral code';
 
   @override
-  String get referralCodeOptionalLabel => 'Referral code (optional)';
+  String get referralCodeOptionalLabel => 'የሪፈራል ኮድ (አማራጭ)';
 
   @override
   String get applyCode => 'Apply Code';
@@ -2300,10 +2299,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get unlockNipanze => 'Unlock Nipanze';
 
   @override
-  String get referralChecking => 'Checking referral code...';
+  String get referralChecking => 'የሪፈራል ኮዱን በማረጋገጥ ላይ...';
 
   @override
-  String get referralAccepted => 'Referral code accepted.';
+  String get referralAccepted => 'የሪፈራል ኮዱ ተቀብሏል።';
 
   @override
   String get profilePicture => 'Profile Picture';
@@ -2456,7 +2455,7 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get emailAddressLabel => 'Email Address';
+  String get emailAddressLabel => 'የኢሜይል አድራሻ';
 
   @override
   String get whatsappLabel => 'WhatsApp';
@@ -4086,4 +4085,146 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get showLess => 'Less';
+
+  @override
+  String get authCheckEmailTitle => 'ኢሜይልዎን ይመልከቱ';
+
+  @override
+  String get authVerificationMessage =>
+      'የማረጋገጫ አገናኝ ወደ ኢሜይልዎ ልከናል። መለያዎን ለማንቃት አገናኙን ይጫኑ።';
+
+  @override
+  String get authContinueVerified => 'አረጋግጫለሁ — ቀጥል';
+
+  @override
+  String get authVerificationResent => 'የማረጋገጫ ኢሜይሉ እንደገና ተልኳል።';
+
+  @override
+  String get authResendEmail => 'ኢሜይሉን እንደገና ላክ';
+
+  @override
+  String get authResetPasswordTitle => 'የይለፍ ቃል ዳግም አስጀምር';
+
+  @override
+  String get authEmailSentTitle => 'ኢሜይል ተልኳል';
+
+  @override
+  String get authResetEmailSentBody =>
+      'የይለፍ ቃልዎን ዳግም ለማስጀመር አገናኙን በገቢ መልዕክት ሳጥንዎ ይፈልጉ።';
+
+  @override
+  String get authBackToSignIn => 'ወደ መግቢያ ተመለስ';
+
+  @override
+  String get authResetPasswordBody =>
+      'ኢሜይልዎን ያስገቡ፤ የዳግም ማስጀመሪያ አገናኝ እንልክልዎታለን።';
+
+  @override
+  String get authEnterEmail => 'ኢሜይልዎን ያስገቡ';
+
+  @override
+  String get authEmailInvalid => 'ትክክለኛ ኢሜይል ያስገቡ';
+
+  @override
+  String get authPasswordRequired => 'የይለፍ ቃልዎን ያስገቡ';
+
+  @override
+  String get authSendResetLink => 'የዳግም ማስጀመሪያ አገናኙን ላክ';
+
+  @override
+  String get authPhoneInvalid => 'ትክክለኛ የስልክ ቁጥር ያስገቡ';
+
+  @override
+  String get authSelectCountry => 'አገር ይምረጡ';
+
+  @override
+  String get authSearchCountry => 'አገር ፈልግ…';
+
+  @override
+  String get authPhoneRegistered => 'ይህ ስልክ ቁጥር አስቀድሞ ተመዝግቧል። እባክዎ ይግቡ።';
+
+  @override
+  String get authEmailRegistered =>
+      'ይህ ኢሜይል አስቀድሞ ተመዝግቧል። ሌላ ኢሜይል ይጠቀሙ ወይም ይግቡ።';
+
+  @override
+  String get authReferralInvalid => 'የሪፈራል ኮዱ ትክክል አይደለም።';
+
+  @override
+  String get authRegistrationSuccessTitle => 'ገብተዋል! 🎉';
+
+  @override
+  String get authRegistrationSuccessBody => 'መለያዎ በተሳካ ሁኔታ ተፈጥሯል።';
+
+  @override
+  String get authExploreLoansTitle => 'የብድር ጥያቄዎችን ይመልከቱ';
+
+  @override
+  String get authExploreLoansSubtitle => 'በአገርዎ ውስጥ ጠያቂዎችን እና አቅራቢዎችን ያግኙ።';
+
+  @override
+  String get authSafeSecureTitle => 'ደህንነቱ የተጠበቀ';
+
+  @override
+  String get authSafeSecureSubtitle => 'ውሂብዎን እና ግብይቶችዎን እንጠብቃለን።';
+
+  @override
+  String get authGoMarketplace => 'ወደ ገበያ ሂድ';
+
+  @override
+  String get authVerifyNumberTitle => 'ቁጥርዎን ያረጋግጡ';
+
+  @override
+  String get authEnterOtpBody => 'ወደዚህ የተላከውን 6 አሃዝ ኮድ ያስገቡ';
+
+  @override
+  String get authDemoOtpNotice => 'የሙከራ ሁነታ፦ ነባሪው OTP 123456 ነው (አስቀድሞ ተሞልቷል)።';
+
+  @override
+  String get authOtpNotReceived => 'ኮዱ አልደረሰዎትም?';
+
+  @override
+  String get authResendCode => 'ኮዱን እንደገና ላክ';
+
+  @override
+  String get authVerifyContinue => 'አረጋግጥ እና ቀጥል';
+
+  @override
+  String get authEmailOptional => 'ኢሜይል (አማራጭ)';
+
+  @override
+  String get authRealEmailRequired => 'የማረጋገጫ መልዕክት ሊቀበል የሚችል ትክክለኛ ኢሜይል ያስገቡ';
+
+  @override
+  String get authPasswordMinLength => 'የይለፍ ቃሉ ቢያንስ 8 ቁምፊዎች ሊኖሩት ይገባል';
+
+  @override
+  String get authConfirmPasswordPrompt => 'የይለፍ ቃልዎን ያረጋግጡ';
+
+  @override
+  String get authPasswordMismatch => 'የይለፍ ቃሎቹ አይዛመዱም';
+
+  @override
+  String get authNewHere => 'አዲስ እዚህ ነዎት?';
+
+  @override
+  String get authCreateAccountCTA => 'መለያ ፍጠር';
+
+  @override
+  String get authFundsDisclaimer =>
+      'Nipanze የቴክኖሎጂ ገበያ ነው። ገንዘብዎን አንይዝም፣ አንሰበስብም ወይም አናንቀሳቅስም።';
+
+  @override
+  String authResendCountdown(String time) {
+    return 'እንደገና ላክ በ$time';
+  }
+
+  @override
+  String get authSignInFailed => 'መግባት አልተሳካም። የመግቢያ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።';
+
+  @override
+  String get authRegistrationFailed => 'ምዝገባው አልተሳካም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get authGenericFailure => 'ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።';
 }

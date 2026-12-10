@@ -46,7 +46,7 @@ class ProfileSetupScreen extends StatelessWidget {
   final Uint8List? avatarBytes;
   final VoidCallback? onPickAvatar;
 
-  bool _isFormValid() {
+  bool _isFormValid(AppLocalizations l10n) {
     if (isReturningUser) {
       return passwordController.text.length >= 8;
     }
@@ -61,20 +61,20 @@ class ProfileSetupScreen extends StatelessWidget {
 
     final email = emailController.text.trim();
     if (email.isNotEmpty) {
-      if (_validateEmail(email) != null) return false;
+      if (_validateEmail(email, l10n) != null) return false;
     }
 
     return true;
   }
 
-  String? _validateEmail(String? value) {
+  String? _validateEmail(String? value, AppLocalizations l10n) {
     final email = value?.trim() ?? '';
     if (email.isEmpty) return null;
     final validShape = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-    if (!validShape) return 'Enter a valid email';
+    if (!validShape) return l10n.authEmailInvalid;
     final lower = email.toLowerCase();
     if (lower.endsWith('.test') || lower.endsWith('@nipanze.test')) {
-      return 'Enter a real email address that can receive confirmation mail';
+      return l10n.authRealEmailRequired;
     }
     return null;
   }
@@ -154,7 +154,7 @@ class ProfileSetupScreen extends StatelessWidget {
                     if (!isReturningUser) ...[
                       // Full Name
                       ProfileField(
-                        label: 'Full name',
+                        label: l10n.fullName,
                         controller: nameController,
                         icon: Icons.person_outline_rounded,
                         hintText: 'John Doe',
@@ -172,7 +172,7 @@ class ProfileSetupScreen extends StatelessWidget {
 
                       // Email (optional)
                       ProfileField(
-                        label: 'Email (optional)',
+                        label: l10n.authEmailOptional,
                         controller: emailController,
                         icon: Icons.mail_outline_rounded,
                         hintText: 'johndoe@gmail.com',
@@ -183,13 +183,13 @@ class ProfileSetupScreen extends StatelessWidget {
                         subtitleColor: subtitleColor,
                         keyboardType: TextInputType.emailAddress,
                         textInputAction: TextInputAction.next,
-                        validator: _validateEmail,
+                        validator: (value) => _validateEmail(value, l10n),
                       ),
                       const SizedBox(height: 14),
 
                       // Password creation
                       ProfileField(
-                        label: 'Create password',
+                        label: l10n.createPassword,
                         controller: passwordController,
                         icon: Icons.lock_outline_rounded,
                         hintText: '••••••••',
@@ -212,7 +212,7 @@ class ProfileSetupScreen extends StatelessWidget {
                         ),
                         validator: (v) {
                           if (v == null || v.length < 8) {
-                            return 'Password must be at least 8 characters';
+                            return l10n.authPasswordMinLength;
                           }
                           return null;
                         },
@@ -221,7 +221,7 @@ class ProfileSetupScreen extends StatelessWidget {
 
                       // Confirm Password
                       ProfileField(
-                        label: 'Confirm password',
+                        label: l10n.confirmPassword,
                         controller: confirmController,
                         icon: Icons.lock_outline_rounded,
                         hintText: '••••••••',
@@ -245,10 +245,10 @@ class ProfileSetupScreen extends StatelessWidget {
                         ),
                         validator: (v) {
                           if (v == null || v.isEmpty) {
-                            return 'Confirm your password';
+                            return l10n.authConfirmPasswordPrompt;
                           }
                           if (v != passwordController.text) {
-                            return 'Passwords do not match';
+                            return l10n.authPasswordMismatch;
                           }
                           return null;
                         },
@@ -256,7 +256,7 @@ class ProfileSetupScreen extends StatelessWidget {
                     ] else ...[
                       // Returning user password field only
                       ProfileField(
-                        label: 'Password',
+                        label: l10n.password,
                         controller: passwordController,
                         icon: Icons.lock_outline_rounded,
                         hintText: '••••••••',
@@ -280,7 +280,7 @@ class ProfileSetupScreen extends StatelessWidget {
                         ),
                         validator: (v) {
                           if (v == null || v.length < 8) {
-                            return 'Password must be at least 8 characters';
+                            return l10n.authPasswordMinLength;
                           }
                           return null;
                         },
@@ -299,7 +299,7 @@ class ProfileSetupScreen extends StatelessWidget {
                         confirmController,
                       ]),
                       builder: (context, _) {
-                        final isValid = _isFormValid();
+                        final isValid = _isFormValid(l10n);
                         return SizedBox(
                           width: double.infinity,
                           height: 54,
