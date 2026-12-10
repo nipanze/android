@@ -81,6 +81,10 @@ class _ForexDetailPageState extends State<ForexDetailPage> {
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+      ),
       backgroundColor: Theme.of(context).colorScheme.surface,
       builder: (sheetCtx) => Padding(
         padding: EdgeInsets.only(
