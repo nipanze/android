@@ -125,11 +125,19 @@ class _NipanzeAppState extends State<NipanzeApp> {
                 },
                 routerConfig: router,
                 builder: (context, child) {
-                  return Stack(
-                    children: [
-                      if (child != null) child,
-                      if (locked) const AppLockScreen(),
-                    ],
+                  final selectedLocale =
+                      locale ?? Localizations.localeOf(context);
+                  final textDirection = selectedLocale.languageCode == 'ar'
+                      ? TextDirection.rtl
+                      : TextDirection.ltr;
+                  return Directionality(
+                    textDirection: textDirection,
+                    child: Stack(
+                      children: [
+                        if (child != null) child,
+                        if (locked) const AppLockScreen(),
+                      ],
+                    ),
                   );
                 },
               ),

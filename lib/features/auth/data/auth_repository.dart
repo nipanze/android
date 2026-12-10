@@ -1,12 +1,12 @@
 // lib/features/auth/data/auth_repository.dart
 import 'dart:async';
-import '../../../../core/constants/country_constants.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
 
+import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/services/language_service.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../referrals/data/referral_repository.dart';
 import '../domain/models/nipanze_user.dart';
@@ -248,6 +248,13 @@ class AuthRepository {
         email: email,
         isEmailVerified: _client.auth.currentUser?.emailConfirmedAt != null,
       );
+    }
+
+    final preferredLocale = data['preferred_locale'] as String?;
+    if (preferredLocale != null &&
+        LanguageService.supportedLanguages
+            .any((language) => language.code == preferredLocale)) {
+      await LanguageService.instance.setLanguage(preferredLocale);
     }
 
     // ── 2. KYC Status (isolated query) ───────────────────────────────────────

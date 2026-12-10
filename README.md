@@ -517,7 +517,7 @@ Every request-creation screen now shows a compact informational widget telling t
 
 ### Widget — `PostDurationInfoCard`
 
-Located at `lib/shared/widgets/post_duration_info_card.dart`. Accepts `durationDays` (int) and `compact` (bool). Uses `Theme.of(context)` colour tokens throughout — no hardcoded hex values. Supports all 5 app locales (`en`, `sw`, `fr`, `rw`, `ar`) and both light and dark themes.
+Located at `lib/shared/widgets/post_duration_info_card.dart`. Accepts `durationDays` (int) and `compact` (bool). Uses `Theme.of(context)` colour tokens throughout — no hardcoded hex values. Supports all 7 app locales (`en`, `sw`, `fr`, `rw`, `ar`, `am`, `so`) and both light and dark themes.
 
 ### No database changes
 
@@ -533,8 +533,14 @@ The card is purely informational. Expiry enforcement remains in the server-side 
 
 ### Tests
 
-- `test/shared/widgets/post_duration_info_card_test.dart` — widget tests across all durations, compact/full modes, dark/light themes, and all 5 locales.
+- `test/shared/widgets/post_duration_info_card_test.dart` — widget tests across all durations, compact/full modes, dark/light themes, and all 7 locales.
 - `test/features/settings/platform_limits_test.dart` — unit tests for `PlatformLimits.durationForNeedsCategory` covering all approved Needs categories, the unknown-slug fallback, custom-map overrides, and `listingDurationDays` / `forexListingDurationDays` defaults.
+
+### Localization
+
+Nipanze uses the Flutter ARB localization system (`lib/l10n/`). Supported locales are English (`en`), Kiswahili (`sw`), French (`fr`), Kinyarwanda (`rw`), Arabic (`ar`), Amharic (`am`), and Somali (`so`). Language choice is independent of country and is stored locally by `LanguageService`; signed-in users also synchronize `preferred_locale` in the `profiles` table. Apply `sql/patch_add_profile_preferred_locale.sql` to enable cross-device restoration.
+
+Arabic uses RTL directionality. Ethiopic and Arabic script fonts are bundled under `assets/fonts/`. Add future locales by adding an ARB resource and one `LanguageService.supportedLanguages` entry; do not add country-based language restrictions.
 
 ## 4.6 Provider Services and Work Profiles
 

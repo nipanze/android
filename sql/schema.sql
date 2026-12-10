@@ -320,6 +320,7 @@ CREATE TABLE profiles (
     employer_name    TEXT,
     monthly_income     BIGINT,
     income_currency    VARCHAR(3) NOT NULL DEFAULT 'UGX',  -- ISO 4217; derived from profiles.country
+    preferred_locale   VARCHAR(5),
     preferred_bank      TEXT,
     institution_type    TEXT CHECK (
         institution_type IS NULL OR

@@ -1,0 +1,1917 @@
+{
+  "@@locale": "so",
+  "appTitle": "Nipanze",
+  "welcomeTitle": "Baahida. Xiriir. Koboc.",
+  "welcomeTagline": "Fiiri liiska deegaanka",
+  "welcomeSubtitle": "Suq aad ku kalsoon tahay oo leh bixiyayaal dhab ah.",
+  "selectLanguage": "Dooro luqadda",
+  "choosePreferredLanguage": "Dooro luqadda aad doorbidayso",
+  "continueWithPhone": "Sii wad taleefanka",
+  "continueWithEmail": "Sii wad iimaylka",
+  "getStartedTitle": "Ka bilow Nipanze",
+  "getStartedSubtitle": "Dooro sida aad rabto inaad ku sii waddo",
+  "createAccount": "Abuur akoon",
+  "createAccountSubtitle": "New to Nipanze? Sign up with phone",
+  "logIn": "Gal",
+  "logInSubtitle": "Already have an account? Sign in",
+  "welcomeBack": "Welcome back 👋",
+  "loginToAccount": "Login to your account",
+  "phone": "Taleefan",
+  "email": "Iimayl",
+  "phoneNumber": "Nambarka taleefanka",
+  "password": "Furaha sirta ah",
+  "confirmPassword": "Xaqiiji furaha sirta ah",
+  "createPassword": "Create password",
+  "rememberMe": "Remember me",
+  "forgotPassword": "Forgot password?",
+  "dontHaveAccount": "Don't have an account?",
+  "signUp": "Sign up",
+  "enterPhoneTitle": "Enter your phone number",
+  "enterPhoneSubtitle": "We'll send you a verification code",
+  "sendCode": "Send Verification Code",
+  "tellUsAboutYou": "Tell us about you",
+  "completeProfileSubtitle": "Create your profile & set a password",
+  "fullName": "Magaca buuxa",
+  "finish": "Dhamee",
+  "termsNotice": "By continuing, you agree to our Terms of Use and Privacy Policy.",
+  "phoneSafeTitle": "Your number is safe with us",
+  "phoneSafeSubtitle": "We never share your number with anyone.",
+  "navMarkets": "Suqyada",
+  "navWatchlist": "La ilaalin",
+  "navRequest": "Baahida",
+  "navPositions": "Waxqabadka",
+  "navAccount": "Akoonka",
+  "marketplaceTitle": "Nipanze",
+  "listingsLive": "{count, plural, one{{count} active listing} other{{count} active listings}}",
+  "@listingsLive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "filtered": "Filtered",
+  "applyingFilters": "Applying filters…",
+  "noListingsFound": "No listings found",
+  "noListingsSubtitle": "Check back soon — new listings appear in real time.",
+  "noMatches": "Natiijo ma jirto",
+  "noMatchesSubtitle": "Wax u dhigma baahidaada lama helin.",
+  "adjustFilters": "Adjust filters",
+  "removeFromWatchlist": "Remove from watchlist",
+  "saveToWatchlist": "Save to watchlist",
+  "months": "months",
+  "daysLeft": "{count}d left",
+  "@daysLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursLeft": "{count}h left",
+  "@hoursLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minutesLeft": "{count}m left",
+  "@minutesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "expired": "Wakhtigiisu dhammaaday",
+  "listingExpiryTitle": "Listing expiry",
+  "listingExpiryTooltip": "Show time remaining",
+  "listingRemainingDaysHours": "{days} days, {hours} hours remaining",
+  "@listingRemainingDaysHours": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "listingRemainingHoursMinutes": "{hours} hours, {minutes} minutes remaining",
+  "@listingRemainingHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "listingRemainingMinutes": "{minutes} minutes remaining",
+  "@listingRemainingMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "listingRemainingSeconds": "{seconds} seconds remaining",
+  "@listingRemainingSeconds": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "openToOffers": "Open to offers",
+  "marketplaceForYou": "For You",
+  "marketplaceAll": "All",
+  "marketplaceLoan": "Loan",
+  "marketplaceLoans": "Loans",
+  "marketplaceForex": "Forex",
+  "marketplaceNeeds": "Baahiyo",
+  "marketplaceNeeded": "La baahan yahay",
+  "declareCapabilityToBidTitle": "Service Capability Required",
+  "declareCapabilityToBidMessage": "To submit an offer on this request, you must first declare that you offer services in this category.",
+  "declareServiceNow": "Add Service & Continue",
+  "postServiceAction": "Offer a Service",
+  "postServiceSubtitle": "List your services and get matched with client requests",
+  "viewDetails": "Eeg faahfaahinta",
+  "proAdvancedFilters": "Pro advanced filters",
+  "today": "Maanta",
+  "weekAgo": "1 week ago",
+  "daysAgo": "{count} days ago",
+  "@daysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "weeksAgo": "{count} weeks ago",
+  "@weeksAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "watchlistTitle": "La ilaalin",
+  "watchlistSubtitle": "Listings you're tracking",
+  "watchlistSaved": "{count} la kaydiyey",
+  "@watchlistSaved": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "watchlistInfoSubscribed": "Free for all users. Get notified when offers change, rates improve, or a listing is closing.",
+  "watchlistInfoFree": "Free for all users. Get notified when offers change, rates improve, or a listing is closing. Subscribe to make offers.",
+  "watchlistError": "Error loading watchlist",
+  "watchlistEmpty": "Ma jiraan liisaska la kaydiyey",
+  "watchlistEmptySubtitle": "Browse the marketplace and tap \"Save to watchlist\" on any listing.",
+  "browseMarketplace": "Daalac suuga",
+  "removedFromWatchlist": "Removed from watchlist",
+  "undo": "Undo",
+  "tryAgain": "Isku day mar kale",
+  "myActivityTitle": "Waxqabadkayga",
+  "myActivitySubtitle": "Manage your listings and offers",
+  "myActivityStats": "{listings} Listings · {offers} Active Offers",
+  "@myActivityStats": {
+    "placeholders": {
+      "listings": {
+        "type": "int"
+      },
+      "offers": {
+        "type": "int"
+      }
+    }
+  },
+  "tabMyRequests": "My Requests",
+  "tabMyOffers": "My Offers",
+  "tabDeals": "Deals",
+  "noDealsYet": "No deals yet",
+  "noDealsSubtitle": "When an offer is accepted by you or a partner, your active deals and contracts will appear here.",
+  "noOffersYet": "No offers yet",
+  "noOffersSubtitle": "Offers you place on listings will appear here.",
+  "browseMarketplaceBtn": "Browse",
+  "activeOffers": "Active Offers",
+  "matchedAccepted": "Matched / Accepted",
+  "history": "History",
+  "withdrawOffer": "Withdraw Offer?",
+  "withdrawConfirm": "Are you sure you want to withdraw your offer for UGX {amount}?",
+  "@withdrawConfirm": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "keepOffer": "Keep Offer",
+  "withdraw": "Withdraw",
+  "myRequestsTitle": "My Requests",
+  "sectionActive": "Active · {count}",
+  "@sectionActive": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionContracted": "Contracted · {count}",
+  "@sectionContracted": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sectionClosed": "Closed · {count}",
+  "@sectionClosed": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noRequests": "No requests yet",
+  "noRequestsSubtitle": "Post a request and receive offers from Providers who can help.",
+  "createRequest": "Create a request",
+  "cancelListing": "Cancel listing?",
+  "cancelListingConfirm": "This will remove \"{title}\" from the marketplace. Any pending offers will be rejected. This cannot be undone.",
+  "@cancelListingConfirm": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "keepIt": "Keep it",
+  "cancelListingBtn": "Cancel listing",
+  "contractNotGenerated": "Contract not yet generated.",
+  "viewOffers": "View offers",
+  "viewContract": "View Deal",
+  "viewListing": "View listing",
+  "offeredAmountLabel": "Offered amount",
+  "statusLabel": "Status",
+  "interestLabel": "Interest",
+  "lateFeeLabel": "Late fee",
+  "lateFeePerMissedInstallment": "{value} per missed installment",
+  "@lateFeePerMissedInstallment": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "repaymentLabel": "Repayment",
+  "totalPayableLabel": "Total payable",
+  "sentDateLabel": "Sent {date}",
+  "@sentDateLabel": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "errorLoadingContract": "Error loading contract: {error}",
+  "@errorLoadingContract": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "listingOfferCount": "{count} {count, plural, one {offer} other {offers}}",
+  "@listingOfferCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accountTitle": "Account",
+  "settingsTitle": "Dejinta",
+  "contactUs": "Contact Us",
+  "community": "Community",
+  "legal": "Legal",
+  "signOut": "Sign Out",
+  "signOutConfirm": "Are you sure you want to sign out of your account?",
+  "cancel": "Jooji",
+  "profileUpdated": "Profile updated.",
+  "profileSaved": "Profile saved.",
+  "editProfile": "Edit Profile",
+  "profileVerificationTitle": "Profile & Verification",
+  "changeProfilePicture": "Change profile picture",
+  "phoneNumberLabel": "Phone Number",
+  "selectRegionLabel": "Select {label}",
+  "@selectRegionLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "incomeTypeLabel": "Income type",
+  "selectIncomeType": "Select income type",
+  "employerBusinessOptionalLabel": "Employer / Business name (optional)",
+  "monthlyIncomeWithCurrency": "Monthly income ({currency})",
+  "@monthlyIncomeWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "bankProfessionalTagLabel": "Bank & Professional Tag",
+  "preferredDepositBankLabel": "Preferred or deposit bank (optional)",
+  "preferredDepositBankHint": "e.g. Equity Bank, Bank of Kigali, Stanbic, KCB",
+  "accountRepresentsLabel": "Account represents",
+  "individualPersonalAccountLabel": "Individual / Personal account",
+  "bankLabel": "Bank",
+  "forexExchangeCompanyLabel": "Forex exchange company",
+  "saccoLabel": "SACCO",
+  "companyLabel": "Company",
+  "bankLoanAgentLabel": "I am a bank loan agent",
+  "bankLoanAgentSubtitle": "Shows a bank-agent tag to Pro users seeking bank loans.",
+  "showProfessionalTagLabel": "Show my professional tag",
+  "showProfessionalTagSubtitle": "Turn off to hide bank, forex company, SACCO, or agent labels on offers.",
+  "saveChanges": "Save changes",
+  "enterFullName": "Enter your full name",
+  "avatarUploadFailed": "Avatar upload failed: {error}",
+  "@avatarUploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotSelectImage": "Could not select image: {error}",
+  "@couldNotSelectImage": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "choosePhoto": "Choose photo",
+  "selectPhotoSource": "Select where to pick your profile photo",
+  "takePhoto": "Take a photo",
+  "useCamera": "Use your camera",
+  "chooseFromGallery": "Choose from gallery",
+  "pickExistingPhoto": "Pick an existing photo",
+  "removePhoto": "Remove photo",
+  "removePhotoSubtitle": "Delete current profile picture",
+  "identityVerification": "Identity Verification",
+  "security": "Security",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "noNotificationsYet": "No notifications yet",
+  "noNotificationsSubtitle": "You'll be notified here when offers arrive, rates change, or contracts are ready.",
+  "todayLabel": "TODAY",
+  "yesterdayLabel": "YESTERDAY",
+  "earlierLabel": "EARLIER",
+  "tapToView": "Tap to view",
+  "justNow": "just now",
+  "statListings": "Requests",
+  "statListingsSubtitle": "Active Loans and Needs",
+  "statOffers": "Offers",
+  "statOffersSubtitle": "Offers made",
+  "statMatches": "Matches",
+  "statMatchesSubtitle": "Successful matches",
+  "trustReputation": "Trust & Reputation",
+  "subscription": "Subscription",
+  "upgradeToPro": "Upgrade to Pro",
+  "viewPlansUpgrade": "View plans & upgrade",
+  "adminDashboard": "Admin dashboard",
+  "memberSince": "Member since {date}",
+  "@memberSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "verified": "La xaqiijiyey",
+  "districtNotSet": "District not set",
+  "nipanzeDisclaimer": "Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur direct between participants.",
+  "lenderRequired": "Provider access required",
+  "lenderRequiredSubtitle": "Making offers is part of the Provider plan (also included in Pro). Upgrade to unlock offer placement across Loans, Forex and Needs.",
+  "lenderTier": "Provider plan",
+  "lenderTierDesc": "For anyone ready to make structured offers and participate on the supply side of Nipanze.",
+  "everythingInFree": "Everything in Free",
+  "lenderFeature1": "Make offers with full terms (rate, fee, schedule)",
+  "lenderFeature2": "See offer detail where you participate",
+  "chooseLender": "Choose Provider",
+  "notNow": "Not now",
+  "paymentSecurityDisclaimer": "Nipanze does not hold or move funds. Subscription changes are confirmed through a secure payment flow.",
+  "proRequired": "Pro tier required",
+  "proRequiredSubtitle": "Advanced features like custom term proposals and advanced filters are reserved for Pro subscribers.",
+  "proTier": "Pro tier",
+  "proTierDesc": "Priority visibility, improved matching and stronger marketplace performance.",
+  "everythingInLender": "Everything in Provider",
+  "proFeature1": "Preferred loan terms and Forex rate",
+  "proFeature2": "Priority visibility and improved matching",
+  "proFeature3": "Verified badge and advanced trust insights",
+  "choosePro": "Choose Pro",
+  "plansAndPricing": "Plans & pricing",
+  "chooseAccessTitle": "Choose the access you need",
+  "chooseAccessSubtitle": "One account can post requests and make offers. Prices match your account region ({flag} {country}).",
+  "@chooseAccessSubtitle": {
+    "placeholders": {
+      "flag": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      }
+    }
+  },
+  "perMonth": "month",
+  "freePlanSubtitle": "Browse, watch listings, post basic requests, and accept offers.",
+  "freeFeature1": "Browse the marketplace",
+  "freeFeature2": "Post up to 2 active loan requests",
+  "freeFeature3": "Accept offers received",
+  "currentPlan": "Current plan",
+  "useFree": "Use Free",
+  "choosePlan": "Choose {plan}",
+  "@choosePlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "planSelectedMessage": "{plan} selected. Secure payment activation will be available shortly.",
+  "@planSelectedMessage": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "unlockDealTitle": "Unlock deal",
+  "unlockDealAndContact": "Unlock deal & contact",
+  "dealAgreementLocked": "Deal agreement locked",
+  "dealAgreementLockedSubtitle": "Both Requester and Provider have confirmed the deal. You can now unlock contact details to connect directly.",
+  "includedInPlan": "Included in your {plan} plan",
+  "@includedInPlan": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "unlimitedUnlocksSubtitle": "Unlimited contact unlocks at no extra fee.",
+  "welcomeGiftUnlocks": "🎁 Welcome gift — {count} free unlock(s) remaining",
+  "@welcomeGiftUnlocks": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "welcomeGiftSubtitle": "This deal uses one of your free unlocks. Additional unlocks cost UGX 5,000.",
+  "unlockFeeApplies": "UGX 5,000 unlock fee applies",
+  "unlockFeeAppliesSubtitle": "Your welcome unlock has been used. Upgrade to Provider or Pro for unlimited free unlocks.",
+  "whatHappensNext": "What happens next",
+  "step1Title": "Contact details revealed",
+  "step1Desc": "Legal name, phone, and email of both parties will be shared.",
+  "step2Title": "Direct connection",
+  "step2Desc": "You can now contact your partner outside the Nipanze platform.",
+  "step3Title": "Complete transaction",
+  "step3Desc": "Finalize the loan agreement and exchange funds directly.",
+  "disclaimerNonCustodial": "Nipanze does not hold or move any funds. You and your partner are solely responsible for all financial transactions and dispute resolution.",
+  "payToUnlock": "Pay UGX 5,000 to Unlock",
+  "unlockWithFreeCredit": "Unlock with Free Credit",
+  "unlockContactDetails": "Unlock contact details",
+  "upgradeForUnlimited": "Upgrade for unlimited unlocks",
+  "contactDetailsRevealed": "Contact details revealed",
+  "connectionSuccessful": "Connection successful. Here are the contact details:",
+  "borrower": "Borrower",
+  "lender": "Provider",
+  "directContactNotice": "You can now contact your partner directly to complete the transaction outside of the Nipanze platform.",
+  "done": "Done",
+  "planTitle": "{plan} plan",
+  "@planTitle": {
+    "placeholders": {
+      "plan": {
+        "type": "String"
+      }
+    }
+  },
+  "nonCustodialAccess": "Non-custodial access",
+  "howTrustWorks": "How trust works",
+  "trustExplanation": "Trust signals reflect only activity completed through Nipanze. They do not assess or imply off-platform repayment behaviour.",
+  "trustScore": "Trust score",
+  "completeDealsToBuild": "Complete deals to build your score",
+  "noReviewsYet": "No reviews yet",
+  "successfulDeals": "{count} successful deals",
+  "@successfulDeals": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repeatParticipant": "Repeat participant",
+  "notRepeatYet": "Not a repeat yet",
+  "phoneVerified": "Phone verified",
+  "phoneNotVerified": "Phone not verified",
+  "publicTrustSignals": "Public trust signals are based only on activity completed through Nipanze.",
+  "advancedFilters": "Advanced Filters",
+  "advancedFiltersBadge": "Pro · Narrow the marketplace feed",
+  "filterReset": "Reset",
+  "filterClear": "Clear",
+  "filterApply": "Apply filters",
+  "filterDone": "Done",
+  "filterEmploymentType": "Employment type",
+  "filterEmploymentSubtitle": "Filter by the borrower's declared employment",
+  "filterIncomeRange": "Monthly income range",
+  "filterIncomeSubtitle": "Coarse brackets — exact income is never shown",
+  "filterQualitySignals": "Listing quality signals",
+  "filterHasSuggestedTerms": "Has suggested terms",
+  "filterHasSuggestedTermsSubtitle": "Only Pro-posted listings that carry a locked interest rate, late fee, and repayment schedule",
+  "filterVerifiedBorrower": "Verified borrower",
+  "filterVerifiedBorrowerSubtitle": "Only requests from KYC-approved account holders",
+  "filterPrivacyNote": "Employer names and exact income are never shown. Income brackets and employment categories are the only signals available, by design.",
+  "empGovEmployee": "Government employee",
+  "empEmployedPrivate": "Employed (private)",
+  "empSelfEmployed": "Self-employed",
+  "empSmallBusinessOwner": "Small business owner",
+  "empBusinessOwner": "Business owner",
+  "empStudent": "Student",
+  "empOther": "Other",
+  "incomeUnder2m": "Under 2M UGX / month",
+  "income2m5m": "2M – 5M UGX / month",
+  "income5m10m": "5M – 10M UGX / month",
+  "incomeOver10m": "Over 10M UGX / month",
+  "iHold": "I hold",
+  "rate": "Rate",
+  "iNeed": "I need",
+  "marketRate": "Market rate",
+  "stepIncomeRepayment": "Income & repayment",
+  "stepReviewPublish": "Review & publish",
+  "requestALoan": "Request a loan",
+  "stepCounter": "Step {current} of {total} · {subtitle}",
+  "@stepCounter": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "subtitle": {
+        "type": "String"
+      }
+    }
+  },
+  "subtitleLoanDetails": "loan details",
+  "subtitleRepaymentContext": "repayment context",
+  "subtitleReview": "review",
+  "panelTheBasics": "The basics",
+  "panelTheNumbers": "The numbers",
+  "panelLocationDetails": "Location and details",
+  "panelRepaymentSource": "Repayment source",
+  "panelAbilityToRepay": "Ability to repay",
+  "panelPreferredTerms": "Preferred terms",
+  "requestTitleLabel": "Request title",
+  "requestTitleHint": "e.g. Delivery van for Kampala route",
+  "purposeLabel": "Purpose",
+  "selectPurposeHint": "Select purpose",
+  "describePurposeLabel": "Describe your purpose",
+  "amountLabelWithCurrency": "Amount ({currency})",
+  "@amountLabelWithCurrency": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "amountHintLoan": "7,000,000",
+  "durationLabel": "Duration",
+  "durationHintMonths": "6 months",
+  "descriptionOptionalLabel": "Description (optional)",
+  "descriptionOptionalHint": "Add any context providers should know",
+  "incomeSourceLabel": "Income source",
+  "incomeSourceHint": "e.g. Salary, shop income, farming, side work",
+  "preferredRepaymentPlanLabel": "Preferred repayment plan",
+  "selectRepaymentPlanHint": "Select repayment plan",
+  "repaymentAmountPerPeriodLabel": "Repayment amount per period ({currency})",
+  "@repaymentAmountPerPeriodLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "repaymentAmountHint": "e.g. 250,000",
+  "repaymentTimelineLabel": "Repayment timeline & schedule",
+  "repaymentTimelineHint": "e.g. Paid by the 5th of every month by 5:00 PM for 8 months",
+  "dueDayLabel": "Due day / frequency",
+  "dueDayHint": "Select due day (e.g. 5th of every month)",
+  "dueCutoffTimeLabel": "Due cutoff time (for late fee timing)",
+  "dueCutoffTimeHint": "Select due time (e.g. 5:00 PM)",
+  "timelineHelperText": "Exact day & cutoff time used for late fee calculations",
+  "suggestedInterestRateLabel": "Suggested interest rate (%)",
+  "suggestedLateFeeLabel": "Suggested late payment fee (%)",
+  "suggestedRepaymentScheduleLabel": "Suggested repayment schedule",
+  "suggestedInstallmentAmountLabel": "Suggested installment amount ({currency})",
+  "@suggestedInstallmentAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "validationTitleRequired": "Enter a title",
+  "validationTitleMinLength": "Use at least 4 characters",
+  "validationPurposeRequired": "Select a purpose",
+  "validationPurposeContinue": "Select a purpose to continue.",
+  "validationAmountRequired": "Enter an amount",
+  "validationValidNumber": "Enter a valid number",
+  "validationMinAmount": "Minimum {currency} {min}",
+  "@validationMinAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      }
+    }
+  },
+  "validationMaxAmount": "Maximum {currency} {max}",
+  "@validationMaxAmount": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "validationDurationRequired": "Enter duration",
+  "validationDurationRange": "1 to 60 months",
+  "validationIncomeSourceRequired": "Enter your repayment source",
+  "validationIncomeSourceDetail": "Add a little more detail",
+  "validationRepaymentPlanRequired": "Select a repayment plan",
+  "validationRepaymentPlanContinue": "Select a repayment plan to continue.",
+  "validationRepaymentAmountRequired": "Enter repayment amount",
+  "validationRepaymentAmountValid": "Enter a valid amount",
+  "validationRepaymentTimelineRequired": "Enter repayment timeline",
+  "validationRepaymentTimelineDetail": "Add a clearer timeline",
+  "validationPercentRange": "Use 0 to 100",
+  "btnContinue": "Continue",
+  "btnPublishToMarketplace": "Publish to marketplace",
+  "btnBack": "Back",
+  "reviewYourRequest": "Review your request",
+  "reviewConfirmDetails": "Confirm the details before publishing to the marketplace.",
+  "reviewTitle": "Title",
+  "reviewAmount": "Amount",
+  "reviewDuration": "Duration",
+  "reviewPurpose": "Purpose",
+  "reviewIncomeSource": "Income source",
+  "reviewPreferredRepaymentPlan": "Preferred repayment plan",
+  "reviewRepaymentAmount": "Repayment amount",
+  "reviewRepaymentTimeline": "Repayment timeline",
+  "reviewDescription": "Description",
+  "reviewLockedTerms": "Locked preferred terms",
+  "reviewPerPeriod": "per period",
+  "reviewContactPrivacyNotice": "Your contact details stay hidden until an offer is accepted and the unlock flow is completed.",
+  "requestSubmittedTitle": "Request submitted",
+  "requestSubmittedContent": "Your loan request is now live on the marketplace. Providers can review it and make offers.",
+  "couldNotPublishRequest": "Could not publish this request. Try again.",
+  "kycGateListing": "Complete KYC verification before posting a listing.",
+  "notAllowedListing": "Your account is not allowed to post a listing.",
+  "infoBannerText": "{currency} {min}-{max} · Up to 60 months · terms lock on publish",
+  "@infoBannerText": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "termsLockedNotice": "Locked when the request is published.",
+  "upgradeToProForTerms": "Upgrade to Pro to suggest interest, late fee, and repayment terms.",
+  "purposeAgri": "Agricultural equipment",
+  "purposeBusiness": "Business expansion",
+  "purposeEdu": "Education / School fees",
+  "purposeMedical": "Emergency medical",
+  "purposeFarming": "Greenhouse / Farming",
+  "purposeHome": "Home improvement",
+  "purposeStock": "Inventory / Stock",
+  "purposeLand": "Land purchase",
+  "purposeLivestock": "Livestock",
+  "purposeEnergy": "Solar / Energy",
+  "purposeVehicle": "Transport / Vehicle",
+  "purposeWater": "Water & Sanitation",
+  "purposeWedding": "Wedding / Event",
+  "purposeOther": "Other",
+  "planMonthly": "Monthly",
+  "planWeekly": "Weekly",
+  "planOneTime": "One-time payment",
+  "createForexRequestTitle": "Create Forex Request",
+  "forexCurrencyHeld": "Currency you hold",
+  "forexCurrencyNeeded": "Currency you need",
+  "forexAmountToExchange": "Amount to exchange",
+  "forexAmountHint": "e.g. 100",
+  "forexPreferredRate": "Preferred exchange rate",
+  "forexRateHint": "e.g. 3700",
+  "forexSettlementPreference": "Settlement preference",
+  "selectSettlementHint": "Select settlement",
+  "forexPublishBtn": "Publish forex request",
+  "kycGateForex": "Complete KYC verification before posting a forex request.",
+  "couldNotPublishForex": "Could not publish this forex request.",
+  "forexSettlementInPerson": "In person",
+  "forexSettlementMobileMoney": "Mobile money",
+  "forexSettlementBankTransfer": "Bank transfer",
+  "forexSettlementOther": "Other",
+  "forexRequestTitle": "Forex details",
+  "myForexRequestsTitle": "My forex requests",
+  "noForexRequestsYet": "No forex requests yet.",
+  "listingDetailTitle": "Loan details",
+  "needDetailTitle": "Need details",
+  "termLabel": "Muddada",
+  "loanTypeLabel": "Nooca amaahda",
+  "aboutRequest": "Ku saabsan dalabka",
+  "loanInstallmentLabel": "Installment",
+  "loanInterestLabel": "Interest",
+  "loanMonthlyFrequency": "every month",
+  "loanWeeklyFrequency": "every week",
+  "loanOneTimeFrequency": "one time",
+  "notSpecified": "Lama cayimin",
+  "verifiedRequester": "Verified requester",
+  "timelineLabel": "Timeline",
+  "trustLabel": "Trust",
+  "categoryDetailsLabel": "CATEGORY DETAILS",
+  "aboutNeedLabel": "ABOUT THE NEED",
+  "forexHoldLabel": "Waxaan haystaa",
+  "forexNeedLabel": "Waxaan baahanahay",
+  "nearbyLabel": "U dhow",
+  "flexibleLabel": "Flexible",
+  "offersCount": "{count} dalab",
+  "@offersCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offersLabel": "OFFERS",
+  "loanRequestTitle": "Loan request",
+  "makeAnOffer": "Make an offer",
+  "makeAnOfferToUnlock": "Make an offer to unlock full details",
+  "onlyYourOfferVisible": "Only your offer is visible here. The full bid book is visible to the borrower.",
+  "securedCollateralLabel": "Secured",
+  "noCollateralLabel": "No collateral",
+  "hasCollateralLabel": "Has collateral",
+  "collateralLabel": "Collateral",
+  "collateralPromptText": "Choose whether this request is backed by an asset.",
+  "collateralDetailsLabel": "Collateral details",
+  "collateralDetailsHint": "e.g. Land title, car, electronics, equipment",
+  "collateralAssetRequired": "Describe the collateral asset",
+  "collateralAssetDetailShort": "Add a little more detail",
+  "collateralValueLabel": "Est. value ({currency})",
+  "@collateralValueLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "estimatedValueLabel": "Estimated value",
+  "locationLabel": "Location",
+  "offerSubmittedReviewNotice": "Offer submitted. You can review your offer above.",
+  "offerCountdownLabel": "{time} left",
+  "@offerCountdownLabel": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "expiredLabel": "Expired",
+  "offerSentSuccessfully": "Offer sent successfully.",
+  "interestRateLabel": "Interest rate (%)",
+  "latePaymentFeeLabel": "Late payment fee (%)",
+  "repaymentScheduleLabel": "Repayment schedule",
+  "monthly": "Monthly",
+  "weekly": "Weekly",
+  "daily": "Daily",
+  "oneTimePayment": "One-time payment",
+  "installmentAmountLabel": "Installment amount ({currency})",
+  "@installmentAmountLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "additionalExpectationsLabel": "Additional expectations",
+  "optionalBorrowerNotesHint": "Optional notes for the borrower",
+  "sendOffer": "Send Offer",
+  "couldNotSendOffer": "Could not send offer.",
+  "rateOfferedLabel": "Rate offered",
+  "amountAvailableLabel": "Amount available",
+  "forexAmountToServe": "Amount to be served",
+  "forexServesLabel": "Serves",
+  "amountToExchangeOut": "Amount to exchange out",
+  "settlementTermsLabel": "Settlement terms",
+  "activeListingLabel": "Active listing",
+  "fundedLabel": "Funded",
+  "userVerificationStatus": "User verification status: {status}",
+  "@userVerificationStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "interestPercent": "{value}% interest",
+  "@interestPercent": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "proposedRepaymentPlanLabel": "Proposed repayment plan",
+  "yourOfferLabel": "Your offer",
+  "lenderNumberLabel": "Provider #{number}",
+  "@lenderNumberLabel": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lenderTextLabel": "Provider #{id}",
+  "@lenderTextLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "fullOfferLabel": "Full offer",
+  "partialOfferLabel": "Partial · {coverage}%",
+  "@partialOfferLabel": {
+    "placeholders": {
+      "coverage": {
+        "type": "int"
+      }
+    }
+  },
+  "vsAskLabel": "{value} vs ask",
+  "@vsAskLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "lenderNotesLabel": "Provider notes",
+  "acceptOfferLabel": "Accept offer",
+  "fullCoverageOfferLabel": "Full coverage offer",
+  "partialCoverageLabel": "Partial coverage · {coverage}%",
+  "@partialCoverageLabel": {
+    "placeholders": {
+      "coverage": {
+        "type": "int"
+      }
+    }
+  },
+  "totalPayablePaymentsLabel": "Total payable ({periods} payments)",
+  "@totalPayablePaymentsLabel": {
+    "placeholders": {
+      "periods": {
+        "type": "int"
+      }
+    }
+  },
+  "borrowingCostLabel": "Borrowing cost: {amount}",
+  "@borrowingCostLabel": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "flutterwaveCheckoutTitle": "Flutterwave Checkout",
+  "orderSummary": "Order Summary",
+  "paymentMethod": "Payment Method",
+  "mobileMoney": "Mobile Money",
+  "creditOrDebitCard": "Credit / Debit Card",
+  "phoneOrAccount": "Phone / Account Number",
+  "enterMobileNumber": "Enter Mobile Money phone number",
+  "payWithFlutterwave": "Pay with Flutterwave",
+  "processingPayment": "Processing Flutterwave Payment…",
+  "paymentSuccessful": "Payment Successful!",
+  "subscriptionActivated": "Your {plan} subscription is now active.",
+  "paymentFailed": "Payment failed. Please try again.",
+  "paymentStep1": "Details",
+  "paymentStep2": "Processing",
+  "paymentStep3": "Done",
+  "paymentProcessingStep1": "Connecting to Flutterwave…",
+  "paymentProcessingStep2": "Verifying payment…",
+  "paymentProcessingStep3": "Activating subscription…",
+  "transactionRef": "Ref: {ref}",
+  "@transactionRef": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "poweredByFlutterwave": "Powered by Flutterwave",
+  "enterMobileNumberForProvider": "{provider} phone number",
+  "@enterMobileNumberForProvider": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "mobileMoneyPromptHint": "You'll receive a {provider} prompt on your phone to approve the payment.",
+  "@mobileMoneyPromptHint": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      }
+    }
+  },
+  "prefilledFromAccount": "Pre-filled from your account",
+  "editPhoneNumber": "Edit",
+  "lockPhoneNumber": "Lock",
+  "liveCalcTitle": "Repayment breakdown",
+  "liveCalcLoanAmount": "Loan amount",
+  "liveCalcPlan": "Repayment plan",
+  "liveCalcDuration": "Duration",
+  "liveCalcInstallment": "Per period installment",
+  "liveCalcTotalPayments": "Total payments",
+  "liveCalcTotalPayback": "Total payback",
+  "liveCalcBorrowingCost": "Borrowing cost",
+  "totalAmountPayableLabel": "Total amount payable",
+  "totalInterestLabel": "Total interest",
+  "liveCalcNoData": "Fill in the fields above to see your repayment breakdown.",
+  "freeTermsBanner": "Leave this blank — providers will propose their own terms. Upgrade to Pro to suggest rates.",
+  "offerReadOnlyNotice": "Review the provider's proposed terms below. Accept or wait for a better offer.",
+  "sponsoredLabel": "Sponsored",
+  "borrowerTermsMissing": "—",
+  "repaymentCalcFormula": "installment × number of payments = total payback",
+  "liveCalcWeeklyNote": "Weekly plan: {months} months × 4 = {count} payments",
+  "@liveCalcWeeklyNote": {
+    "placeholders": {
+      "months": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveCalcMonthlyNote": "{count} monthly payments",
+  "@liveCalcMonthlyNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "liveCalcOneTimeNote": "1 lump-sum payment",
+  "kycGateTitle": "Verify your identity first",
+  "kycGateBody": "To post Loan, Forex or Needs requests and connect with Providers, you need to complete identity verification. It only takes a few minutes.",
+  "kycGatePendingTitle": "Verification in review",
+  "kycGatePendingBody": "Your identity documents are being reviewed. You'll be notified as soon as your account is approved.",
+  "kycGateRejectedTitle": "Verification rejected",
+  "kycGateRejectedBody": "Your KYC submission was not approved. Please re-submit with valid documents.",
+  "kycGateExpiredTitle": "Verification expired",
+  "kycGateExpiredBody": "Your KYC verification has expired. Please re-submit to continue posting requests.",
+  "kycStep1": "Submit your national ID or passport",
+  "kycStep2": "Wait for review (usually within 24 hours)",
+  "kycStep3": "Post requests once approved",
+  "kycGateCta": "Start verification",
+  "kycGateResubmitCta": "Re-submit verification",
+  "kycPageTitle": "Identity verification",
+  "kycStatusApproved": "KYC Approved",
+  "kycStatusApprovedDesc": "Identity verified. You can now create listings.",
+  "kycStatusPending": "Under review",
+  "kycStatusPendingDesc": "Documents submitted. Admin review in progress.",
+  "kycStatusRejected": "Rejected",
+  "kycStatusRejectedDesc": "Submission rejected. Please re-upload and resubmit.",
+  "kycStatusExpired": "Expired",
+  "kycStatusExpiredDesc": "Your KYC has expired. Please re-verify.",
+  "providerVerificationRequiredTitle": "Additional verification required",
+  "providerVerificationRequiredDesc": "This category requires provider verification before you can offer this service.",
+  "identityVerificationRequiredTitle": "Let's keep Nipanze safe",
+  "identityVerificationRequiredDesc": "Verify your identity before you can post or offer on Nipanze.",
+  "startProviderVerificationBtn": "Start Provider Verification",
+  "verifyIdentityBtn": "Verify Identity",
+  "maybeLaterBtn": "Maybe Later",
+  "kycStatusNotSubmitted": "Not submitted",
+  "kycStatusNotStarted": "Not started",
+  "kycStatusNotSubmittedDesc": "Submit documents to unlock listing creation.",
+  "kycRejectionReason": "Rejection reason",
+  "kycIdentityVerified": "Identity verified",
+  "kycExpires": "Expires {date}",
+  "marketplaceAccessSummary": "Marketplace access",
+  "marketplaceAccessCount": "{count} of 5",
+  "@marketplaceAccessCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "accessLoanRequests": "Loan Requests",
+  "accessForexRequests": "Forex Requests",
+  "accessNeedRequests": "Need Requests",
+  "accessMakeOffers": "Make Offers",
+  "accessOfferService": "Offer a Service",
+  "accessUnlocked": "Unlocked",
+  "accessLocked": "Locked",
+  "profilePhotoUploading": "Uploading profile picture",
+  "avatarImageTooLarge": "Choose an image that is 5 MB or smaller.",
+  "avatarImageUnsupported": "Choose a JPG, PNG, or WebP image.",
+  "additionalVerificationTitle": "Additional Verification",
+  "additionalVerificationSubtitle": "These categories require extra verification before you can offer them.",
+  "additionalVerificationEmpty": "No provider categories currently require extra verification.",
+  "manageProviderCapabilities": "Manage Provider Capabilities",
+  "@kycExpires": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "kycPendingNotice": "Documents submitted — admin review in progress. This usually takes 1–2 business days.",
+  "kycRequiredDocs": "Required documents",
+  "kycRequiredDocsSubtitle": "Upload clear, well-lit photos. All documents are stored securely.",
+  "kycDocNationalIdFront": "National ID — front",
+  "kycDocNationalIdFrontSubtitle": "Clear photo of the front of your Ugandan National ID",
+  "kycDocNationalIdBack": "National ID — back",
+  "kycDocNationalIdBackSubtitle": "Clear photo of the back of your National ID",
+  "kycDocSelfie": "Selfie with ID",
+  "kycDocSelfieSubtitle": "Hold your National ID next to your face",
+  "kycDocUploadedTapReplace": "Uploaded — tap to replace",
+  "kycDocUploadedUnderReview": "Uploaded — under review",
+  "kycPrivacyNote": "Your identity is never shown to other marketplace participants. Documents are reviewed by Nipanze admin only.",
+  "kycSubmitForReview": "Submit for review",
+  "kycUploadAllDocs": "Upload profile picture and all required documents to enable submission.",
+  "kycChooseSource": "Choose source",
+  "kycSourceCamera": "Camera",
+  "kycSourceLibrary": "Photo library",
+  "kycDismiss": "Dismiss",
+  "referAndEarn": "Refer & Earn",
+  "yourReferralCode": "Your referral code",
+  "enterCode": "Enter Code",
+  "shareLink": "Share Link",
+  "copyCode": "Copy Code",
+  "enterReferralCode": "Enter referral code",
+  "referralCodeSubtitle": "If a friend invited you to Nipanze, enter their referral code below.",
+  "referralCodeHint": "e.g. JOHN1234",
+  "referralCodeLabel": "Referral code",
+  "referralCodeOptionalLabel": "Referral code (optional)",
+  "applyCode": "Apply Code",
+  "totalReferrals": "Total referrals",
+  "registered": "Registered",
+  "qualified": "Qualified",
+  "pendingRewards": "Pending rewards",
+  "availableRewards": "Available",
+  "totalEarned": "Total earned",
+  "totalPaid": "Total paid",
+  "referralHistory": "Referral history",
+  "noReferralsYet": "No referrals yet",
+  "noReferralsSubtitle": "Shared referrals will appear here after signup.",
+  "referralCodeCopied": "Referral code copied",
+  "referralCodeApplied": "Referral code applied successfully!",
+  "privacyAndVisibility": "Privacy & Visibility",
+  "blockedUsers": "Blocked Users",
+  "blockUser": "Block User",
+  "blockUserConfirmTitle": "Block this user?",
+  "blockUserConfirmBody": "They will no longer be able to see or interact with your future Loan or Forex requests.",
+  "block": "Block",
+  "unblock": "Unblock",
+  "unblockUserConfirmTitle": "Unblock this user?",
+  "unblockUserConfirmBody": "Normal marketplace visibility rules will apply again.",
+  "userBlocked": "User blocked.",
+  "userUnblocked": "User unblocked.",
+  "noBlockedUsers": "No blocked users",
+  "noBlockedUsersSubtitle": "People you block will appear here.",
+  "blockedOnDate": "Blocked {date}",
+  "@blockedOnDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "invitePeopleAndTrackRewards": "Invite people and track rewards",
+  "codeGenerating": "Your code is being generated…",
+  "inviteEarnDescription": "Invite people to Nipanze and earn rewards when they complete the required qualifying actions.",
+  "stepShare": "Share",
+  "stepSignUp": "Sign Up",
+  "stepVerify": "Verify",
+  "stepQualify": "Qualify",
+  "stepEarn": "Earn",
+  "registeredReferrals": "Registered referrals",
+  "verifiedReferrals": "Verified referrals",
+  "qualifiedReferrals": "Qualified referrals",
+  "notYetAvailable": "Not yet available",
+  "readyToClaim": "Ready to claim",
+  "lifetimeRewards": "Lifetime rewards",
+  "alreadyPaid": "Already paid",
+  "qualifiedTooltip": "A qualified referral is someone you invited who completed the actions required for a referral reward.",
+  "subscriptionCurrency": "Subscription Currency",
+  "subscriptionCurrencyDesc": "Your subscription currency is set to {currency} ({country}) based on your registered phone number region ({dialCode}).",
+  "@subscriptionCurrencyDesc": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "country": {
+        "type": "String"
+      },
+      "dialCode": {
+        "type": "String"
+      }
+    }
+  },
+  "subscriptionCurrencyLocked": "Subscription currency is locked to your phone number region for payment compatibility and cannot be changed manually.",
+  "understood": "Understood",
+  "principalLossWarningTitle": "Principal Loss Warning",
+  "belowTargetReturnTitle": "Below Target Return Warning",
+  "sendAnyway": "Send Offer Anyway",
+  "safetyToolkit": "Safety Toolkit",
+  "safetyTips": "Safety tips",
+  "reportListingOrUser": "Report listing or user",
+  "supportAndHelp": "Support & help",
+  "appLock": "App Lock",
+  "appLockDescription": "Require biometrics or device PIN after cold start or 30 seconds in the background.",
+  "unlockNipanze": "Unlock Nipanze",
+  "referralChecking": "Checking referral code...",
+  "referralAccepted": "Referral code accepted.",
+  "profilePicture": "Profile Picture",
+  "profilePictureKycNote": "Required for identity verification. Upload a clear photo of yourself.",
+  "affordabilityWarningTitle": "Repayment may be too low",
+  "affordabilityWarningBody": "Your total repayment of {currency} {total} is {currency} {shortfall} below the requested amount. Providers require a return — consider increasing your installment.",
+  "@affordabilityWarningBody": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      },
+      "shortfall": {
+        "type": "String"
+      }
+    }
+  },
+  "affordabilityDialogTitle": "Publish anyway?",
+  "affordabilityDialogBody": "Your repayment terms appear lower than what most providers will accept. You can still publish, but you may not receive offers. Consider increasing your installment amount.",
+  "paymentScheduleTitle": "PAYMENT SCHEDULE ({count} {count, plural, one {instalment} other {instalments}})",
+  "@paymentScheduleTitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "plusMoreCount": "+{count} more",
+  "@plusMoreCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quickTermGuideLabel": "QUICK TERM GUIDE",
+  "termGuideLow": "💡 Low Interest",
+  "termGuideFair": "🤝 Fair Terms",
+  "termGuideNegotiable": "📊 Negotiable",
+  "offerMeansForYou": "What this offer means for you",
+  "totalRepayableLabel": "Total repayable",
+  "effectiveInterestLabel": "Effective interest",
+  "loanAmountLabel": "Loan amount",
+  "highEffectiveRateWarning": "This offer has a relatively high effective rate. Consider negotiating or waiting for a lower offer.",
+  "allowInstitutionMatchingLabel": "Allow institution matching",
+  "allowInstitutionMatchingSubtitle": "Let verified agents from your bank or institution discover your loan requests for tailored offers.",
+  "filterInstitutionMatches": "Institution matches",
+  "filterInstitutionMatchesSubtitle": "Only opted-in loan requests matching your institution.",
+  "filterInstitutionMatchesIneligible": "Set your institution in Profile → Bank & Professional to enable this filter.",
+  "filterSmartMatchingSection": "Smart matching",
+  "institutionTypeBank": "Bank",
+  "institutionTypeSacco": "SACCO",
+  "institutionTypeMfi": "Microfinance (MFI)",
+  "institutionTypeCreditCompany": "Credit Company",
+  "institutionTypeForex": "Forex exchange",
+  "institutionTypeCompany": "Company",
+  "contactDetailsTitle": "Contact Details",
+  "dealAgreementCreated": "Deal Agreement Created",
+  "dealAgreementCreatedSubtitle": "You can now contact the other party to move forward with your deal.",
+  "contactTheOtherParty": "Contact the Other Party",
+  "detailsOnlyVisibleToYou": "These details are only visible to you.",
+  "contactInfoLocked": "Contact Info Locked",
+  "contactInfoLockedSubtitle": "Unlock contact details for the opposite party to directly call, email, or WhatsApp.",
+  "oneTimeUnlockFee": "One-time unlock fee",
+  "revealsContactInfoNotice": "Reveals contact info for this deal only.",
+  "oppositePartyContact": "Opposite Party Contact",
+  "successfulDealsCount": "{count} Matches",
+  "@successfulDealsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewsCount": "{count} reviews",
+  "@reviewsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emailAddressLabel": "Email Address",
+  "whatsappLabel": "WhatsApp",
+  "callAction": "Call",
+  "emailAction": "Email",
+  "chatAction": "Chat",
+  "safetyFirstTitle": "Safety First",
+  "safetyFirstDesc": "Communicate responsibly. Nipanze is non-custodial and does not mediate or guarantee any transaction.",
+  "goToMyDeals": "Go to My Deals",
+  "backToActivity": "Back to activity",
+  "previewDeal": "Preview Deal",
+  "reachOutToLenderDirectly": "Reach out to the provider directly",
+  "reachOutToBorrowerDirectly": "Reach out to the borrower directly",
+  "nipanzeDisclaimerCardText": "Nipanze doesn’t hold funds or mediate the deal.\nConfirm details before you send anything.",
+  "phoneCopiedToClipboard": "Phone number copied to clipboard",
+  "emailCopiedToClipboard": "Email address copied to clipboard",
+  "whatsappCopiedToClipboard": "WhatsApp number copied to clipboard",
+  "notProvided": "Not provided",
+  "viewOppositePartyContact": "View Opposite Party Contact",
+  "tapToViewContactDetails": "Tap to view contact details for the opposite party.\nFinal terms are solely between borrower and provider.",
+  "needsRequestTitle": "Needs request",
+  "createNeedsRequestTitle": "Post a Needs request",
+  "needsTitleLabel": "Need title",
+  "needsTitleHint": "e.g. Solar kit for my shop",
+  "needsTitleReplacePrompt": "Replace the bracketed text with your details.",
+  "clearInput": "Clear",
+  "needsCategoryLabel": "Category",
+  "needsSpecificationLabel": "Specification",
+  "needsSpecificationHint": "Describe what you need, quantity, quality, and any delivery expectations.",
+  "needsSpecificationRequired": "Describe what you need",
+  "needsSpecificationMinLength": "Use at least 12 characters",
+  "needsBudgetLabel": "Budget ({currency})",
+  "@needsBudgetLabel": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "needsBudgetHint": "e.g. 500000",
+  "needsBudgetHelper": "Enter 0 if you want providers to quote.",
+  "needsLocationRequired": "Select a location",
+  "needsCustomLocationLabel": "Enter custom location",
+  "needsCustomLocationHint": "e.g. Jinja, Fort Portal, or local area",
+  "needsUrgencyLabel": "Urgency",
+  "needsPublishBtn": "Publish Needs request",
+  "needsPreviewBtn": "Preview request",
+  "needsPreviewTitle": "Review your request",
+  "needsPreviewEdit": "Edit",
+  "needsRequestSubmittedContent": "Your Needs request is now live on the marketplace. Providers can review it and respond.",
+  "needsBudgetPreview": "Budget: {currency} {amount}",
+  "@needsBudgetPreview": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "needsCategoryBusinessEquipment": "Business equipment",
+  "needsCategoryInventory": "Inventory",
+  "needsCategoryAgriculture": "Agriculture",
+  "needsCategoryEducation": "Education",
+  "needsCategoryHealth": "Health",
+  "needsCategoryHomeEnergy": "Home & energy",
+  "needsCategoryCommunity": "Community",
+  "needsCategoryTechnology": "Technology",
+  "needsCategoryTransport": "Transport",
+  "needsUrgencyUrgent": "Urgent",
+  "needsUrgencyWithin30Days": "Within 30 days",
+  "needsUrgencyThisMonth": "This month",
+  "needsUrgencyFlexible": "Flexible",
+  "needsCategoryTravelInternational": "Travel & International",
+  "needsCategoryMachineryEquipment": "Machinery & Equipment",
+  "needsCategoryProfessionalServices": "Professional Services",
+  "needsCategoryTransportLogistics": "Transport & Logistics",
+  "needsCategorySpecializedProducts": "Specialized Products & Procurement",
+  "needsMakeOffer": "Make an Offer",
+  "needsProviderOffers": "Provider Offers",
+  "needsAcceptOffer": "Accept Offer",
+  "providerServicesTitle": "Provider Services",
+  "providerServicesSubtitle": "Tell people what you can help them with.",
+  "financialServicesCategory": "Financial Services",
+  "financialServicesDesc": "Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.",
+  "bankLoanAgentCapability": "Bank Loan Agent",
+  "moneyLenderPrivateLenderCapability": "Money Lender / Private Lender",
+  "financialAdvisoryCapability": "Financial Advisory",
+  "forexCurrencyExchangeCapability": "Forex / Currency Exchange",
+  "loanServicesCapability": "Loan Services",
+  "saccoMicrofinanceCapability": "SACCO / Microfinance Services",
+  "otherFinancialServicesCapability": "Other Financial Services",
+  "organisationOptional": "Your Organisation (optional)",
+  "organisationSubtitle": "Add your institution, business or organisation and your role so requesters know who you represent.",
+  "organisationHint": "e.g. Equity Bank, Hans Finance, ABC Forex",
+  "organisationLabel": "Institution / Bank / Organisation",
+  "roleOptional": "Your Role (optional)",
+  "roleHint": "e.g. Independent Loan Provider, Bank Agent",
+  "showProfessionalTagProvider": "Show professional tag",
+  "showProfessionalTagProviderSubtitle": "Display your services, institution and role label on offers.",
+  "allowInstitutionMatchingProvider": "Allow smart matching",
+  "allowInstitutionMatchingProviderSubtitle": "Let relevant requests find your offers.",
+  "allowSmartMatchingProvider": "Allow smart matching",
+  "allowSmartMatchingProviderSubtitle": "Let relevant requests find your offers.",
+  "servicesCount": "{count} services",
+  "@servicesCount": {
+    "description": "Number of capabilities the user has selected",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "zeroServicesAdded": "0 services added",
+  "addServices": "Add services",
+  "addService": "Add Service",
+  "providerVerified": "Provider Verified",
+  "selfDeclared": "Self-declared",
+  "yourServices": "Your Services",
+  "yourServicesSubtitle": "Manage the services you offer to others",
+  "noServicesYet": "No Services Added Yet",
+  "noServicesYetSubtitle": "Add what you can offer to receive matching opportunities and make offers on Needs.",
+  "chooseCategory": "Choose Category",
+  "chooseCapabilities": "Choose Capabilities",
+  "marketingAndPromotion": "Marketing & Promotion",
+  "socialMediaMarketing": "Social Media Marketing",
+  "tiktokPromotion": "TikTok Promotion",
+  "instagramPromotion": "Instagram Promotion",
+  "youtubePromotion": "YouTube Promotion",
+  "facebookPromotion": "Facebook Promotion",
+  "influencerMarketing": "Influencer Marketing",
+  "contentCreation": "Content Creation",
+  "productReviews": "Product Reviews",
+  "eventPromotion": "Event Promotion",
+  "whatsAppCommunityPromotion": "WhatsApp / Community Promotion",
+  "affiliateMarketing": "Affiliate Marketing",
+  "advertisingCampaigns": "Advertising Campaigns",
+  "brandPromotion": "Brand Promotion",
+  "otherMarketingServices": "Other Marketing Services",
+  "iHaveAnAudience": "I Have an Audience",
+  "whereIsYourAudience": "Where is your audience?",
+  "selectAudiencePlatforms": "Select all that apply",
+  "audiencePlatformTikTok": "TikTok",
+  "audiencePlatformInstagram": "Instagram",
+  "audiencePlatformYouTube": "YouTube",
+  "audiencePlatformFacebook": "Facebook",
+  "audiencePlatformWhatsApp": "WhatsApp",
+  "audiencePlatformOther": "Other",
+  "tellBusinessesAboutYourAudience": "Tell businesses about your audience",
+  "audienceFollowersMembersCount": "Followers / members count",
+  "audienceMainLocation": "Main audience location",
+  "audienceMainInterest": "Main audience interest / category",
+  "declaredAudience": "Declared audience",
+  "addSelected": "Add Selected",
+  "removeService": "Remove Service",
+  "removeServiceConfirm": "Are you sure you want to remove this service from your profile?",
+  "providerOpportunitiesTitle": "People are looking for what you provide",
+  "workProfileTitle": "Work Profile",
+  "workProfileSubtitle": "Describe jobs you want separately from services you offer.",
+  "workProfilesDisabled": "Work profiles are not enabled yet.",
+  "addWorkProfile": "Add work profile",
+  "noWorkProfilesYet": "No work profile yet. Add one if you want people to understand the work you are qualified to do.",
+  "jobOpportunitiesUnavailable": "Job matching is not available yet. Your profile is saved for future matching and does not create a verified badge.",
+  "jobRole": "Job role",
+  "workTypes": "Work types",
+  "qualifications": "Qualifications",
+  "experience": "Experience",
+  "availability": "Availability",
+  "fullTime": "Full-time",
+  "partTime": "Part-time",
+  "contract": "Contract",
+  "weekends": "Weekends",
+  "preferredLocation": "Preferred location",
+  "flexible": "Flexible",
+  "onsite": "On site",
+  "remote": "Remote",
+  "hybrid": "Hybrid",
+  "expectedPay": "Expected pay",
+  "payOpen": "Pay open",
+  "per": "Per",
+  "payPeriod": "Period",
+  "perHour": "hour",
+  "perDay": "day",
+  "perWeek": "week",
+  "perProject": "project",
+  "languages": "Luqadaha",
+  "profileSummary": "Profile summary",
+  "saveWorkProfile": "Save work profile",
+  "deactivateWorkProfile": "Deactivate work profile",
+  "deactivateWorkProfileConfirm": "This hides the work profile but does not remove your service capabilities.",
+  "deactivate": "Deactivate",
+  "inactive": "Inactive",
+  "edit": "Edit",
+  "retry": "Mar kale",
+  "requiredField": "Required",
+  "viewOpportunities": "View opportunities",
+  "addYourServices": "Add your services",
+  "canYouHelp": "Can you help people with something?",
+  "youDontProvideThisService": "You don't provide this service yet.",
+  "addCapabilityAction": "Add {capability}",
+  "@addCapabilityAction": {
+    "placeholders": {
+      "capability": {
+        "type": "String"
+      }
+    }
+  },
+  "opportunitiesCount": "{count, plural, =1{1 opportunity} other{{count} opportunities}}",
+  "@opportunitiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "navHome": "Home",
+  "navPost": "Post",
+  "navActivity": "Activity",
+  "postChoiceTitle": "What do you want to post?",
+  "postLoanAction": "Loan",
+  "postLoanSubtitle": "Create a loan request",
+  "postForexAction": "Forex",
+  "postForexSubtitle": "Create a currency exchange request",
+  "postNeedAction": "Qor Baahi",
+  "postNeedSubtitle": "Create a Need",
+  "forYouTitle": "For You",
+  "peopleLookingForServices": "People are looking for what you provide",
+  "addYourServicesPrompt": "Can you help people with something?",
+  "whatCanYouHelpWith": "What can you help people with?",
+  "whatCanYouHelpWithSubtitle": "Tell us what you offer and we'll match you with people looking for it.",
+  "addYourServicesCta": "Add your services",
+  "newCategoriesAvailable": "New categories are available",
+  "newCategoriesAvailableSubtitle": "We've added {categories}. You might have something to offer there.",
+  "@newCategoriesAvailableSubtitle": {
+    "placeholders": {
+      "categories": {}
+    }
+  },
+  "exploreNewCategoriesCta": "Explore new categories",
+  "matchingNeedsSubtitle": "{count, plural, one{# new request matches your services.} other{# new requests match your services.}}",
+  "@matchingNeedsSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seeOpportunitiesCta": "See opportunities",
+  "discoveryQuestionTitle": "A quick question",
+  "discoveryBusinessTitle": "Find business support",
+  "discoveryTravelTitle": "Plan a trip with Nipanze",
+  "discoveryEducationTitle": "Explore career opportunities",
+  "discoveryFinancialTitle": "Explore finance options",
+  "discoveryBusinessQuestion": "Browse equipment, transport, procurement, and business services people offer. Use the + button to post what your business needs.",
+  "discoveryTravelQuestion": "Use Nipanze to request travel services or help planning your trip, then connect with providers who can assist.",
+  "discoveryEducationQuestion": "Browse internships and career development requests, then contact the people offering opportunities that interest you.",
+  "discoveryFinancialQuestion": "Compare loan offers or find people to exchange currency with on Nipanze.",
+  "discoveryEquipment": "Equipment",
+  "discoveryLogistics": "Logistics",
+  "discoveryServices": "Services",
+  "discoveryProcurement": "Procurement",
+  "discoveryYes": "Yes",
+  "discoveryLater": "Maybe later",
+  "discoveryNotNow": "Not now",
+  "discoveryNo": "No",
+  "discoveryLoans": "Loans",
+  "discoveryForex": "Forex",
+  "discoveryBoth": "Both",
+  "discoveryTravelCta": "Get travel help",
+  "discoveryEducationCta": "Browse career opportunities",
+  "discoveryBusinessCta": "Find business services",
+  "discoveryFinancialCta": "Explore finance options",
+  "discoveryOptionsTooltip": "Discovery options",
+  "discoveryHideQuestion": "Hide this question",
+  "discoveryFewerQuestions": "Show fewer like this",
+  "discoverySkip": "Skip",
+  "discoveryPostRequest": "Post a request",
+  "discoveryExploreOpportunities": "Explore opportunities",
+  "savedPlansTitle": "Plans & interests",
+  "savedPlansEmptyTitle": "No saved plans yet",
+  "savedPlansEmptySubtitle": "Private plans and interests you save from discovery questions will appear here.",
+  "savedInterestsHeading": "Saved interests",
+  "savedPlansHeading": "Saved plans",
+  "savedInterestRemove": "Remove interest",
+  "savedPlanActions": "Plan actions",
+  "savedPlanEdit": "Edit",
+  "savedPlanDelete": "Delete",
+  "savedPlanReminderSet": "Reminder set",
+  "savedPlanUpdated": "Updated {date}",
+  "@savedPlanUpdated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "savedPlanTravel": "Travel",
+  "savedPlanEducationCareer": "Education & career",
+  "savedPlanBusiness": "Business",
+  "savedPlanFinancial": "Financial",
+  "savedPlanGeneral": "General",
+  "savedPlanNoDetails": "No details added yet",
+  "savedPlanDeleteTitle": "Delete plan?",
+  "savedPlanDeleteConfirmation": "This removes the private saved plan from your account.",
+  "savedPlanCancel": "Cancel",
+  "savedPlanEditTitle": "Edit plan",
+  "savedPlanName": "Plan name",
+  "savedPlanDestination": "Destination",
+  "savedPlanPreferredLocation": "Preferred location",
+  "savedPlanTimeframe": "Approximate timeframe",
+  "savedPlanAddDate": "Add expected date",
+  "savedPlanReminder": "Reminder",
+  "savedPlanNoReminder": "No reminder",
+  "savedPlanOneWeekBefore": "One week before",
+  "savedPlanOneMonthBefore": "One month before",
+  "savedPlanSave": "Save",
+  "savedPlanStartingLocation": "Starting location",
+  "savedPlanAssistanceNeeded": "Assistance needed",
+  "savedPlanWhatWouldHelp": "What would be useful?",
+  "postDurationActiveDays": "{days, plural, =1{Active for 1 day.} other{Active for {days} days.}}",
+  "@postDurationActiveDays": {
+    "description": "Compact post duration badge label",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "postDurationFullNotice": "{days, plural, =1{Your request will be active for 1 day.} other{Your request will be active for {days} days.}}",
+  "@postDurationFullNotice": {
+    "description": "Full post duration statement",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "postDurationNotice": "Your request will automatically expire after this period.",
+  "nationalityUgandan": "Ugandan",
+  "nationalityKenyan": "Kenyan",
+  "nationalityTanzanian": "Tanzanian",
+  "nationalityRwandan": "Rwandan",
+  "nationalityNigerian": "Nigerian",
+  "nationalitySouthAfrican": "South African",
+  "nationalityEgyptian": "Egyptian",
+  "nationalityCongoleseDrc": "Congolese (DRC)",
+  "nationalityBurundian": "Burundian",
+  "nationalitySouthSudanese": "South Sudanese",
+  "nationalitySomali": "Somali",
+  "@postDurationNotice": {
+    "description": "Supporting note that requests automatically expire"
+  },
+  "iWantJobs": "I want jobs",
+  "iWantJobsSubtitle": "Configure a work-seeking profile for this category",
+  "searchCategories": "Search categories",
+  "searchCatalog": "Search categories, services and roles",
+  "catalogNoMatch": "No match",
+  "requestService": "Request a service",
+  "catalogRequestSubmitted": "Service request submitted",
+  "reportContent": "Report content",
+  "contentReportSubmitted": "Report submitted",
+  "providerSafetyMedical": "Nipanze does not provide medical advice or guarantee care. Procedures require a licensed provider, consent, and an emergency referral facility.",
+  "providerSafetyInvestment": "Nipanze does not hold funds, give investment advice, or guarantee returns.",
+  "providerSafetyTraditional": "Do not claim to cure illness or guarantee outcomes. Traditional healing is subject to local rules.",
+  "providerSafetyWellness": "Massage and spa listings are for therapeutic and wellness services only. Sexual services are prohibited.",
+  "providerSafetyAcademic": "Get guidance and feedback. Submitting someone else's work as your own can get you expelled.",
+  "providerSafetyDomestic": "Never include an exact home address in a public profile or listing.",
+  "noMatchingJobOpportunities": "No matching job opportunities available yet. Opportunities will appear here as requests are posted.",
+  "selectAtLeastOneRole": "Please select at least one job role",
+  "qualificationsDeclared": "{count, plural, =1{1 qualification declared} other{{count} qualifications declared}}",
+  "@qualificationsDeclared": {
+    "description": "Count of declared qualifications",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rolesCount": "{count, plural, =1{1 role} other{{count} roles}}",
+  "@rolesCount": {
+    "description": "Count of job roles",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerTypeChange": "Change",
+  "providerIdentityRequiredInfo": "Enter the display details and confirm representation authority to continue.",
+  "providerIdentitySwitchSuccess": "Your provider identity was switched.",
+  "providerIdentityCurrent": "Current",
+  "providerIdentityDisplayHeading": "How should you be shown?",
+  "providerIdentityDisplayName": "Display name",
+  "providerIdentityCompanyName": "Company or business name",
+  "providerIdentityCompanyOnly": "Company name",
+  "providerIdentityCompanyRepresentative": "Company with representative",
+  "providerIdentityRepresentativeName": "Representative name",
+  "providerIdentityAuthority": "I am authorized to represent this business",
+  "providerIdentityRepresentedBy": "Represented by {name}",
+  "@providerIdentityRepresentedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityPublicPreview": "Preview of your public profile",
+  "providerIdentityRepresentativeHelper": "Only if you are allowed to act for this business.",
+  "providerCompanyNameRequired": "Required. Enter your company or business name.",
+  "providerCompanyNameFromPreviousStep": "Company name from the previous step",
+  "providerCompanyNameEdit": "Edit",
+  "providerIdentitySwitchTitle": "Switch to {identity}?",
+  "@providerIdentitySwitchTitle": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentitySwitchingCategoryBadge": "SWITCHING IN THIS CATEGORY",
+  "providerIdentitySwitchCategoryBody": "Only {category} changes. Your other categories stay exactly as they are.",
+  "@providerIdentitySwitchCategoryBody": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityKeptSafeHeader": "Kept safe",
+  "providerIdentityKeptServiceInfo": "Your service information. Nothing is deleted.",
+  "providerIdentityKeptDealsReviews": "Accepted deals, reviews and history.",
+  "providerIdentityKeptJobRoles": "Your personal job roles stay active.",
+  "providerIdentityWhatChangesHeader": "What changes",
+  "providerIdentityChangeServicesInactive": "Your {identity} services here become inactive. You can restore them later.",
+  "@providerIdentityChangeServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityChangeNewOffers": "New offers will use your {identity} identity.",
+  "@providerIdentityChangeNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityChangeVerification": "Verification may be asked again. It does not carry over between identities.",
+  "providerIdentitySwitchBody": "This changes only this category. Your other categories stay as they are.",
+  "providerIdentityDataKept": "Your service information is kept. Nothing is deleted.",
+  "providerIdentityOldServicesInactive": "Your {identity} services here become inactive and can be restored.",
+  "@providerIdentityOldServicesInactive": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityNewOffers": "New offers will use your {identity} identity.",
+  "@providerIdentityNewOffers": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
+  "providerIdentityVerificationReset": "Verification requirements may change. Verification does not carry over.",
+  "providerIdentityHistoryKept": "Accepted deals, reviews, history, and personal job roles stay as they are.",
+  "providerIdentityPendingOffers": "You have {count} pending offers. They stay as sent; you can withdraw them yourself.",
+  "@providerIdentityPendingOffers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerIdentityReviewTitle": "Review your switch",
+  "providerIdentityCategory": "Category",
+  "providerIdentityNewIdentity": "New identity",
+  "providerIdentityPublicName": "Public name",
+  "providerIdentityReused": "Reused from your current setup",
+  "providerIdentityNeedsAttention": "Needs attention",
+  "providerIdentityCompanyVerificationStatus": "Company verification is separate and does not carry over.",
+  "providerIdentityNoActiveWarning": "No services will be active in this category after the switch.",
+  "providerIdentityConfirm": "Confirm switch",
+  "providerTypeWhatWeOffer": "Services offered by your company",
+  "providerTypeWhatRoles": "What roles do you do?",
+  "providerTypeStepOneOfThree": "STEP 1 OF 3",
+  "providerTypePickRoles": "Select the roles or expertise you provide. You can add more later.",
+  "providerTypeNextKind": "Next: choose your kind",
+  "providerTypeSaveServicesCount": "Save services {count}",
+  "providerTypeSelectService": "Select at least one service",
+  "providerTypeHiddenCompanyOnly": "Hidden: offered as Company only",
+  "providerTypeOfferingAs": "Offering as",
+  "providerTypeOffering": "Offering in this category",
+  "providerTypeTitle": "Who is offering?",
+  "providerTypeSubtitle": "This tells people whether they would deal with you or with your business. You can set it differently for each category.",
+  "providerTypeIndividual": "Individual",
+  "providerTypeIndividualDesc": "I offer my personal skills directly to clients, as a freelancer or worker.",
+  "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",
+  "providerTypeCompany": "Company / Organization",
+  "providerTypeCompanyDesc": "A registered business, agency, team or institution.",
+  "providerTypeNotVerification": "Selecting this does not verify you. Verification is separate and only asked where a service requires it.",
+  "providerTypeChooseOne": "Choose one option to continue",
+  "providerTypeJobsPersonalNote": "Job profiles are personal and are saved under your own name.",
+  "providerTypeStepOneOfTwo": "STEP 1 OF 2",
+  "providerTypeCompanyServicesHint": "Select the services your business offers to clients.",
+  "providerTypeCompanyRolesHint": "Optional roles",
+  "providerTypeCompanyRolesSubtitle": "Tick the roles you work in. These job profiles are personal and saved under your own name. Add machines and qualifications later.",
+  "providerTypeCompanySelectionCount": "{services, plural, =0{No services} =1{1 service} other{{services} services}} · {roles, plural, =0{No roles} =1{1 role} other{{roles} roles}} selected",
+  "companyStepTwoOfTwo": "STEP 2 OF 2",
+  "companyDetailsTitle": "Tell us about your company",
+  "companyDetailsSubtitle": "Everything here is optional. These details are private to you and Nipanze administrators.",
+  "companyName": "Company or business name",
+  "companyRegistrationNumber": "Registration number",
+  "companyRegistrationPrivate": "Visible only to you and Nipanze administrators.",
+  "companyTeamSize": "Team size",
+  "companyYearsInBusiness": "Years in business",
+  "companyServiceAreas": "Where do you work?",
+  "companyServiceAreasHint": "District or city only. Your exact address is never shown. Separate areas with commas.",
+  "companyProofTitle": "Proof for the verified badge",
+  "companyProofIntro": "Reviewed by Nipanze. Uploads alone do not verify you.",
+  "companyNoEvidenceRequirements": "No proof is required for these services right now.",
+  "companyProofNote": "You can save now and add proof later. JPG, PNG, or PDF, up to 5 MB each.",
+  "companyEvidenceNotAdded": "Not uploaded",
+  "companyEvidenceUploaded": "Uploaded",
+  "companyEvidenceUnderReview": "Under review",
+  "companyEvidenceRejected": "Rejected",
+  "companyEvidenceExpired": "Expired",
+  "companyEvidenceApproved": "Approved",
+  "companyEvidenceAdd": "Add proof",
+  "companyEvidenceReplace": "Replace",
+  "companyDocumentRemove": "Remove",
+  "providerEvidenceRemoveConfirm": "Remove this uploaded document? This cannot be undone.",
+  "companyDocumentsTitle": "Upload company documents",
+  "companyDocumentsSubtitle": "Upload business registration, trading licences, certificates, and other relevant company documents.",
+  "companyDocumentTypeLabel": "Document type",
+  "companyDocumentTypeCertificate": "Certificate",
+  "companyDocumentTypeOther": "Other",
+  "companyEvidenceReadError": "Could not read the selected file. Try another file.",
+  "companyEvidenceTooLarge": "Choose a file up to 5 MB.",
+  "companyEvidenceUnsupported": "Choose a JPG, PNG, or PDF file.",
+  "companySave": "Save company profile",
+  "companySelectionCount": "{services, plural, =0{No services} =1{1 service} other{{services} services}} · {roles, plural, =0{No roles} =1{1 role} other{{roles} roles}}",
+  "companyTeamOneToFive": "1–5",
+  "companyTeamSixToTwenty": "6–20",
+  "companyTeamTwentyOneToFifty": "21–50",
+  "companyTeamFiftyPlus": "50+",
+  "companyYearsUnderOne": "Under 1",
+  "companyYearsOneToTwo": "1–2",
+  "companyYearsThreeToFive": "3–5",
+  "companyYearsSixToTen": "6–10",
+  "companyYearsTenPlus": "10+",
+  "providerTypeGroupCount": "{selected} of {total}",
+  "companyPersonalProfile": "Personal profile",
+  "providerTypeJobNeedsDetails": "Add machines and qualifications to get matched.",
+  "providerTypeNextCompanyDetails": "Next: company details",
+  "@providerTypeCompanySelectionCount": {
+    "placeholders": {
+      "services": {
+        "type": "int"
+      },
+      "roles": {
+        "type": "int"
+      }
+    }
+  },
+  "@companySelectionCount": {
+    "placeholders": {
+      "services": {
+        "type": "int"
+      },
+      "roles": {
+        "type": "int"
+      }
+    }
+  },
+  "providerSummaryAll": "All {count}",
+  "@providerSummaryAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerSummaryServices": "Services {count}",
+  "@providerSummaryServices": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerSummaryJobs": "Jobs {count}",
+  "@providerSummaryJobs": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companyProfileSaved": "Company profile saved.",
+  "providerEvidenceTab": "Provider evidence",
+  "providerEvidenceHeader": "Provider capability evidence waiting for review",
+  "providerEvidenceEmpty": "No provider evidence is waiting for review.",
+  "providerEvidenceCapabilities": "capabilities",
+  "providerEvidenceOpenFile": "Open shared evidence file",
+  "providerEvidenceCompanyDetails": "Company details (admin only)",
+  "providerEvidenceApprove": "Approve this capability",
+  "providerEvidenceReject": "Reject",
+  "providerEvidenceRejectReason": "Reject evidence",
+  "providerEvidenceReason": "Reason for rejection",
+  "providerEvidenceReviewSaved": "Evidence review saved.",
+  "providerCapabilityActive": "Active",
+  "providerCapabilityInactive": "Inactive",
+  "providerCapabilityPendingReview": "Pending review",
+  "providerCapabilityRejected": "Rejected",
+  "providerPolicyNoProof": "No proof required",
+  "providerPolicyProofLater": "Add proof to be considered for a Nipanze badge",
+  "providerPolicyProofRequired": "Proof required before it goes live",
+  "providerPolicyNeedsProofTag": "Needs proof",
+  "providerRoleRequiredProofHint": "Upload this proof before saving the role.",
+  "providerRoleRequiredProofIncluded": "Required proof added.",
+  "providerApprovedProofLocked": "Approved proof is kept and cannot be removed or replaced.",
+  "providerWorkPreferencesSharedHint": "Same as your other categories. Change anything.",
+  "providerPolicyUploadDocuments": "Upload documents",
+  "providerEvidenceNoRequirements": "No evidence is configured for this capability.",
+  "providerEvidenceSubmitted": "Evidence submitted for review.",
+  "companyVerificationTitle": "Company verification",
+  "companyVerificationIntro": "Optional. Upload one or both documents for manual review by Nipanze.",
+  "companyVerificationRegistration": "Business registration certificate",
+  "companyVerificationLicence": "Licences or authorization documents",
+  "companyVerificationNotSubmitted": "Not submitted",
+  "companyVerificationPending": "Pending review",
+  "companyVerificationVerified": "Verified",
+  "companyVerificationRejected": "Rejected",
+  "companyVerificationSeparateNote": "A registration certificate does not authorize regulated services. Those are verified separately, per service.",
+  "companyVerificationFileHint": "JPG, PNG or PDF, up to 5 MB each. You can save now and add proof later.",
+  "companyVerificationUpload": "Upload document",
+  "companyVerificationUploaded": "Document submitted",
+  "providerTypeEditCompanyDetails": "Edit company details",
+  "providerTypeOtherGroup": "Other",
+  "providerTypeNoRolesConfigured": "No specific job roles are configured for this category yet.",
+  "providerNoJobRolesAdded": "No job roles added",
+  "providerAvailableForJobs": "Available for jobs",
+  "providerOpenJobsMatch": "{count} open jobs match",
+  "@providerOpenJobsMatch": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "companyLeaveTitle": "Leave company setup?",
+  "companyLeaveSelectionsMessage": "Your selected services and roles have not been saved.",
+  "companyLeaveDetailsMessage": "Your company details and selections have not been saved.",
+  "companyLeaveKeepEditing": "Keep editing",
+  "companyLeaveDiscard": "Discard changes",
+  "unsavedRequestTitle": "Leave this request?",
+  "unsavedRequestMessage": "You have unsaved changes. Save a draft before leaving, or discard them.",
+  "unsavedRequestStay": "Stay",
+  "unsavedRequestDiscard": "Discard",
+  "unsavedRequestSaveDraft": "Save Draft",
+  "unsavedRequestSaveTitle": "Save this request as a draft?",
+  "unsavedRequestResumeMessage": "You can resume it later from Your drafts.",
+  "showMore": "More",
+  "showLess": "Less"
+}

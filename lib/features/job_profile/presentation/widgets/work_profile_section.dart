@@ -958,6 +958,8 @@ class _WorkProfileEditorSheetState extends State<WorkProfileEditorSheet> {
                           ('fr', 'Français'),
                           ('rw', 'Kinyarwanda'),
                           ('ar', 'العربية'),
+                          ('am', 'አማርኛ'),
+                          ('so', 'Soomaali'),
                         ])
                           FilterChip(
                             label: Text(lang.$2),

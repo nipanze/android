@@ -93,6 +93,14 @@ flutter:
         - asset: assets/fonts/Inter-SemiBold.ttf
           weight: 600
 
+    # Script-capable fonts for Ethiopic and Arabic rendering
+    - family: Noto Sans Ethiopic
+      fonts:
+        - asset: assets/fonts/NotoSansEthiopic-Regular.ttf
+    - family: Noto Sans Arabic
+      fonts:
+        - asset: assets/fonts/NotoSansArabic-Regular.ttf
+
     # Sora — headings, screen titles, hero numbers
     - family: Sora
       fonts:
