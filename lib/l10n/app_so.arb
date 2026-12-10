@@ -84,10 +84,10 @@
       }
     }
   },
-  "expired": "Wakhtigiisu dhammaaday",
-  "listingExpiryTitle": "Listing expiry",
-  "listingExpiryTooltip": "Show time remaining",
-  "listingRemainingDaysHours": "{days} days, {hours} hours remaining",
+  "expired": "Waa dhacay",
+  "listingExpiryTitle": "Waqtiga dhammaadka liiska",
+  "listingExpiryTooltip": "Muuji waqtiga haray",
+  "listingRemainingDaysHours": "{days} maalmood iyo {hours} saacadood ayaa haray",
   "@listingRemainingDaysHours": {
     "placeholders": {
       "days": {
@@ -98,7 +98,7 @@
       }
     }
   },
-  "listingRemainingHoursMinutes": "{hours} hours, {minutes} minutes remaining",
+  "listingRemainingHoursMinutes": "{hours} saacadood iyo {minutes} daqiiqo ayaa haray",
   "@listingRemainingHoursMinutes": {
     "placeholders": {
       "hours": {
@@ -109,7 +109,7 @@
       }
     }
   },
-  "listingRemainingMinutes": "{minutes} minutes remaining",
+  "listingRemainingMinutes": "{minutes} daqiiqo ayaa haray",
   "@listingRemainingMinutes": {
     "placeholders": {
       "minutes": {
@@ -117,7 +117,7 @@
       }
     }
   },
-  "listingRemainingSeconds": "{seconds} seconds remaining",
+  "listingRemainingSeconds": "{seconds} ilbiriqsi ayaa haray",
   "@listingRemainingSeconds": {
     "placeholders": {
       "seconds": {
@@ -136,8 +136,8 @@
   "declareCapabilityToBidTitle": "Service Capability Required",
   "declareCapabilityToBidMessage": "To submit an offer on this request, you must first declare that you offer services in this category.",
   "declareServiceNow": "Add Service & Continue",
-  "postServiceAction": "Offer a Service",
-  "postServiceSubtitle": "List your services and get matched with client requests",
+  "postServiceAction": "Bixi adeeg",
+  "postServiceSubtitle": "Liis garee adeegyadaada si lagugu xiro codsiyada macaamiisha",
   "viewDetails": "Eeg faahfaahinta",
   "proAdvancedFilters": "Pro advanced filters",
   "today": "Maanta",
@@ -295,18 +295,18 @@
   },
   "accountTitle": "Account",
   "settingsTitle": "Dejinta",
-  "contactUs": "Contact Us",
-  "community": "Community",
-  "legal": "Legal",
+  "contactUs": "Nala soo xiriir",
+  "community": "Bulshada",
+  "legal": "Arrimaha sharciga",
   "signOut": "Ka bax",
   "signOutConfirm": "Are you sure you want to sign out of your account?",
   "cancel": "Jooji",
   "profileUpdated": "Profile updated.",
-  "profileSaved": "Profile saved.",
+  "profileSaved": "Astaanta waa la kaydiyey.",
   "editProfile": "Edit Profile",
-  "profileVerificationTitle": "Profile & Verification",
-  "changeProfilePicture": "Change profile picture",
-  "phoneNumberLabel": "Phone Number",
+  "profileVerificationTitle": "Astaanta iyo xaqiijinta",
+  "changeProfilePicture": "Beddel sawirka astaanta",
+  "phoneNumberLabel": "Lambarka telefoonka",
   "selectRegionLabel": "Select {label}",
   "@selectRegionLabel": {
     "placeholders": {
@@ -334,14 +334,14 @@
   "bankLabel": "Bank",
   "forexExchangeCompanyLabel": "Forex exchange company",
   "saccoLabel": "SACCO",
-  "companyLabel": "Company",
+  "companyLabel": "Shirkad",
   "bankLoanAgentLabel": "I am a bank loan agent",
   "bankLoanAgentSubtitle": "Shows a bank-agent tag to Pro users seeking bank loans.",
   "showProfessionalTagLabel": "Show my professional tag",
   "showProfessionalTagSubtitle": "Turn off to hide bank, forex company, SACCO, or agent labels on offers.",
-  "saveChanges": "Save changes",
-  "enterFullName": "Enter your full name",
-  "avatarUploadFailed": "Avatar upload failed: {error}",
+  "saveChanges": "Kaydi isbeddellada",
+  "enterFullName": "Geli magacaaga oo buuxa",
+  "avatarUploadFailed": "Soo gelinta sawirka astaanta way fashilantay: {error}",
   "@avatarUploadFailed": {
     "placeholders": {
       "error": {
@@ -365,8 +365,8 @@
   "pickExistingPhoto": "Dooro sawir hore u jiray",
   "removePhoto": "Ka saar sawirka",
   "removePhotoSubtitle": "Tirtir sawirka astaanta hadda jira",
-  "identityVerification": "Identity Verification",
-  "security": "Security",
+  "identityVerification": "Xaqiijinta aqoonsiga",
+  "security": "Amniga",
   "notifications": "Notifications",
   "markAllRead": "Mark all read",
   "noNotificationsYet": "No notifications yet",
@@ -374,7 +374,7 @@
   "todayLabel": "TODAY",
   "yesterdayLabel": "YESTERDAY",
   "earlierLabel": "EARLIER",
-  "tapToView": "Tap to view",
+  "tapToView": "Taabo si aad u aragto",
   "justNow": "just now",
   "statListings": "Requests",
   "statListingsSubtitle": "Active Loans and Needs",
@@ -383,8 +383,8 @@
   "statMatches": "Matches",
   "statMatchesSubtitle": "Successful matches",
   "trustReputation": "Trust & Reputation",
-  "subscription": "Subscription",
-  "upgradeToPro": "Upgrade to Pro",
+  "subscription": "Isdiiwaangelin",
+  "upgradeToPro": "U cusboonaysii Pro",
   "viewPlansUpgrade": "View plans & upgrade",
   "adminDashboard": "Admin dashboard",
   "memberSince": "Member since {date}",
@@ -397,26 +397,26 @@
   },
   "verified": "La xaqiijiyey",
   "districtNotSet": "District not set",
-  "nipanzeDisclaimer": "Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur direct between participants.",
-  "lenderRequired": "Provider access required",
-  "lenderRequiredSubtitle": "Making offers is part of the Provider plan (also included in Pro). Upgrade to unlock offer placement across Loans, Forex and Needs.",
-  "lenderTier": "Provider plan",
-  "lenderTierDesc": "For anyone ready to make structured offers and participate on the supply side of Nipanze.",
-  "everythingInFree": "Everything in Free",
-  "lenderFeature1": "Make offers with full terms (rate, fee, schedule)",
-  "lenderFeature2": "See offer detail where you participate",
-  "chooseLender": "Choose Provider",
+  "nipanzeDisclaimer": "Nipanze waxay isku xirtaa codsadayaasha iyo adeeg-bixiyeyaasha iyadoo aan lacag hayn. Heshiisyadu waa kuwo u dhexeeya isticmaalayaasha.",
+  "lenderRequired": "Gelitaanka adeeg-bixiyaha ayaa loo baahan yahay",
+  "lenderRequiredSubtitle": "Dalab-bixintu waxay ku jirtaa qorshaha Adeeg-bixiyaha (waxayna ku jirtaa Pro). U cusboonaysii si aad dalab uga bixiso Amaah, Forex iyo Baahiyo.",
+  "lenderTier": "Qorshaha Adeeg-bixiyaha",
+  "lenderTierDesc": "Qof kasta oo raba inuu bixiyo dalabyo habaysan kana qaybqaato dhinaca adeeg-bixinta ee Nipanze.",
+  "everythingInFree": "Wax kasta oo ku jira qorshaha Bilaashka",
+  "lenderFeature1": "Bixi dalabyo leh shuruudo buuxa (qiime, khidmad, jadwal)",
+  "lenderFeature2": "Arag faahfaahinta dalabyada aad ka qaybqaadato",
+  "chooseLender": "Dooro adeeg-bixiye",
   "notNow": "Not now",
-  "paymentSecurityDisclaimer": "Nipanze does not hold or move funds. Subscription changes are confirmed through a secure payment flow.",
-  "proRequired": "Pro tier required",
-  "proRequiredSubtitle": "Advanced features like custom term proposals and advanced filters are reserved for Pro subscribers.",
-  "proTier": "Pro tier",
-  "proTierDesc": "Priority visibility, improved matching and stronger marketplace performance.",
+  "paymentSecurityDisclaimer": "Nipanze lacag ma hayso mana wareejiso. Isbeddellada isdiiwaangelinta waxaa lagu xaqiijiyaa hab lacag-bixin oo ammaan ah.",
+  "proRequired": "Qorshaha Pro ayaa loo baahan yahay",
+  "proRequiredSubtitle": "Astaamaha horumarsan sida soo jeedinta shuruudaha gaarka ah iyo shaandhaynta horumarsan waxaa loogu talagalay macaamiisha Pro.",
+  "proTier": "Qorshaha Pro",
+  "proTierDesc": "Muuqaal mudnaan leh, is-waafajin fiican iyo waxqabad suuqa oo xooggan.",
   "everythingInLender": "Everything in Provider",
-  "proFeature1": "Preferred loan terms and Forex rate",
-  "proFeature2": "Priority visibility and improved matching",
-  "proFeature3": "Verified badge and advanced trust insights",
-  "choosePro": "Choose Pro",
+  "proFeature1": "Soo jeedi shuruudaha amaahda iyo qiimaha Forex",
+  "proFeature2": "Muuqaal mudnaan leh iyo is-waafajin fiican",
+  "proFeature3": "Astaanta la xaqiijiyey iyo xog kalsooni oo horumarsan",
+  "choosePro": "Dooro Pro",
   "plansAndPricing": "Plans & pricing",
   "chooseAccessTitle": "Choose the access you need",
   "chooseAccessSubtitle": "One account can post requests and make offers. Prices match your account region ({flag} {country}).",
@@ -430,7 +430,7 @@
       }
     }
   },
-  "perMonth": "month",
+  "perMonth": "bishii",
   "freePlanSubtitle": "Browse, watch listings, post basic requests, and accept offers.",
   "freeFeature1": "Browse the marketplace",
   "freeFeature2": "Post up to 2 active loan requests",
@@ -492,10 +492,10 @@
   "contactDetailsRevealed": "Contact details revealed",
   "connectionSuccessful": "Connection successful. Here are the contact details:",
   "borrower": "Borrower",
-  "lender": "Provider",
+  "lender": "Adeeg-bixiye",
   "directContactNotice": "You can now contact your partner directly to complete the transaction outside of the Nipanze platform.",
   "done": "Done",
-  "planTitle": "{plan} plan",
+  "planTitle": "Qorshaha {plan}",
   "@planTitle": {
     "placeholders": {
       "plan": {
@@ -503,13 +503,13 @@
       }
     }
   },
-  "nonCustodialAccess": "Non-custodial access",
+  "nonCustodialAccess": "Adeeg aan lacag hayn",
   "howTrustWorks": "How trust works",
   "trustExplanation": "Trust signals reflect only activity completed through Nipanze. They do not assess or imply off-platform repayment behaviour.",
-  "trustScore": "Trust score",
-  "completeDealsToBuild": "Complete deals to build your score",
-  "noReviewsYet": "No reviews yet",
-  "successfulDeals": "{count} successful deals",
+  "trustScore": "Dhibcaha kalsoonida",
+  "completeDealsToBuild": "Dhammee heshiisyo si aad dhibcahaaga u kordhiso",
+  "noReviewsYet": "Weli faallooyin ma jiraan",
+  "successfulDeals": "{count} heshiis oo guulaystay",
   "@successfulDeals": {
     "placeholders": {
       "count": {
@@ -517,10 +517,10 @@
       }
     }
   },
-  "repeatParticipant": "Repeat participant",
-  "notRepeatYet": "Not a repeat yet",
-  "phoneVerified": "Phone verified",
-  "phoneNotVerified": "Phone not verified",
+  "repeatParticipant": "Ka qaybgalayaal soo noqnoqda",
+  "notRepeatYet": "Weli ma aha ka qaybgalayaal soo noqnoqda",
+  "phoneVerified": "Telefoonka waa la xaqiijiyey",
+  "phoneNotVerified": "Telefoonka lama xaqiijin",
   "publicTrustSignals": "Public trust signals are based only on activity completed through Nipanze.",
   "advancedFilters": "Advanced Filters",
   "advancedFiltersBadge": "Pro · Narrow the marketplace feed",
@@ -1005,27 +1005,27 @@
   "kycGateCta": "Start verification",
   "kycGateResubmitCta": "Re-submit verification",
   "kycPageTitle": "Identity verification",
-  "kycStatusApproved": "KYC Approved",
-  "kycStatusApprovedDesc": "Identity verified. You can now create listings.",
-  "kycStatusPending": "Under review",
-  "kycStatusPendingDesc": "Documents submitted. Admin review in progress.",
-  "kycStatusRejected": "Rejected",
-  "kycStatusRejectedDesc": "Submission rejected. Please re-upload and resubmit.",
+  "kycStatusApproved": "KYC waa la ansixiyey",
+  "kycStatusApprovedDesc": "Aqoonsiga waa la xaqiijiyey. Hadda waxaad samayn kartaa liisas.",
+  "kycStatusPending": "Dib ayaa loo eegayaa",
+  "kycStatusPendingDesc": "Dukumentiyada waa la gudbiyey. Dib-u-eegista maamulka ayaa socota.",
+  "kycStatusRejected": "Waa la diiday",
+  "kycStatusRejectedDesc": "Codsiga waa la diiday. Fadlan mar kale soo geli dukumentiyada oo gudbi.",
   "kycStatusExpired": "Expired",
   "kycStatusExpiredDesc": "Your KYC has expired. Please re-verify.",
-  "providerVerificationRequiredTitle": "Additional verification required",
-  "providerVerificationRequiredDesc": "This category requires provider verification before you can offer this service.",
-  "identityVerificationRequiredTitle": "Let's keep Nipanze safe",
-  "identityVerificationRequiredDesc": "Verify your identity before you can post or offer on Nipanze.",
-  "startProviderVerificationBtn": "Start Provider Verification",
-  "verifyIdentityBtn": "Verify Identity",
-  "maybeLaterBtn": "Maybe Later",
-  "kycStatusNotSubmitted": "Not submitted",
+  "providerVerificationRequiredTitle": "Xaqiijin dheeraad ah ayaa loo baahan yahay",
+  "providerVerificationRequiredDesc": "Qaybtani waxay u baahan tahay xaqiijinta adeeg-bixiyaha ka hor intaadan adeeggan bixin.",
+  "identityVerificationRequiredTitle": "Aan Nipanze ka dhigno mid ammaan ah",
+  "identityVerificationRequiredDesc": "Xaqiiji aqoonsigaaga ka hor intaadan Nipanze wax ku soo gelin ama dalab ka bixin.",
+  "startProviderVerificationBtn": "Bilow xaqiijinta adeeg-bixiyaha",
+  "verifyIdentityBtn": "Xaqiiji aqoonsiga",
+  "maybeLaterBtn": "Malaha goor dambe",
+  "kycStatusNotSubmitted": "Lama gudbin",
   "kycStatusNotStarted": "Not started",
   "kycStatusNotSubmittedDesc": "Submit documents to unlock listing creation.",
   "kycRejectionReason": "Rejection reason",
   "kycIdentityVerified": "Identity verified",
-  "kycExpires": "Expires {date}",
+  "kycExpires": "Wuxuu dhacayaa {date}",
   "marketplaceAccessSummary": "Marketplace access",
   "marketplaceAccessCount": "{count} of 5",
   "@marketplaceAccessCount": {
@@ -1074,11 +1074,11 @@
   "kycSourceCamera": "Camera",
   "kycSourceLibrary": "Photo library",
   "kycDismiss": "Dismiss",
-  "referAndEarn": "Refer & Earn",
-  "yourReferralCode": "Your referral code",
+  "referAndEarn": "Casuun oo kasbo",
+  "yourReferralCode": "Koodhkaaga tixraaca",
   "enterCode": "Enter Code",
-  "shareLink": "Share Link",
-  "copyCode": "Copy Code",
+  "shareLink": "La wadaag xiriirka",
+  "copyCode": "Nuqul ka samee koodhka",
   "enterReferralCode": "Enter referral code",
   "referralCodeSubtitle": "Haddii saaxiib kugu casuumay Nipanze, geli koodhkiisa tixraaca hoose.",
   "referralCodeHint": "tusaale JOHN1234",
@@ -1090,12 +1090,12 @@
   "qualified": "Qualified",
   "pendingRewards": "Pending rewards",
   "availableRewards": "Available",
-  "totalEarned": "Total earned",
+  "totalEarned": "Wadarta la kasbaday",
   "totalPaid": "Total paid",
-  "referralHistory": "Referral history",
+  "referralHistory": "Taariikhda tixraacyada",
   "noReferralsYet": "No referrals yet",
   "noReferralsSubtitle": "Shared referrals will appear here after signup.",
-  "referralCodeCopied": "Referral code copied",
+  "referralCodeCopied": "Koodhka tixraaca waa la koobiyeeyey",
   "referralCodeApplied": "Referral code applied successfully!",
   "privacyAndVisibility": "Privacy & Visibility",
   "blockedUsers": "Blocked Users",
@@ -1118,8 +1118,8 @@
       }
     }
   },
-  "invitePeopleAndTrackRewards": "Invite people and track rewards",
-  "codeGenerating": "Your code is being generated…",
+  "invitePeopleAndTrackRewards": "Dadka casuun oo la soco abaalmarinnada",
+  "codeGenerating": "Koodhkaaga ayaa la abuurayaa…",
   "inviteEarnDescription": "Invite people to Nipanze and earn rewards when they complete the required qualifying actions.",
   "stepShare": "Share",
   "stepSignUp": "Sign Up",
@@ -1128,14 +1128,14 @@
   "stepEarn": "Earn",
   "registeredReferrals": "Registered referrals",
   "verifiedReferrals": "Verified referrals",
-  "qualifiedReferrals": "Qualified referrals",
+  "qualifiedReferrals": "Tixraacyo u qalma",
   "notYetAvailable": "Not yet available",
   "readyToClaim": "Ready to claim",
   "lifetimeRewards": "Lifetime rewards",
   "alreadyPaid": "Already paid",
   "qualifiedTooltip": "A qualified referral is someone you invited who completed the actions required for a referral reward.",
-  "subscriptionCurrency": "Subscription Currency",
-  "subscriptionCurrencyDesc": "Your subscription currency is set to {currency} ({country}) based on your registered phone number region ({dialCode}).",
+  "subscriptionCurrency": "Lacagta isdiiwaangelinta",
+  "subscriptionCurrencyDesc": "Lacagta isdiiwaangelintaadu waa {currency} ({country}) iyadoo lagu salaynayo gobolka lambarka telefoonkaaga ({dialCode}).",
   "@subscriptionCurrencyDesc": {
     "placeholders": {
       "currency": {
@@ -1149,8 +1149,8 @@
       }
     }
   },
-  "subscriptionCurrencyLocked": "Subscription currency is locked to your phone number region for payment compatibility and cannot be changed manually.",
-  "understood": "Understood",
+  "subscriptionCurrencyLocked": "Lacagta isdiiwaangelinta waxaa go’aamiya gobolka lambarkaaga si lacag-bixintu u shaqayso; gacanta laguma beddeli karo.",
+  "understood": "Waan fahmay",
   "principalLossWarningTitle": "Principal Loss Warning",
   "belowTargetReturnTitle": "Below Target Return Warning",
   "sendAnyway": "Send Offer Anyway",
@@ -1158,8 +1158,8 @@
   "safetyTips": "Safety tips",
   "reportListingOrUser": "Report listing or user",
   "supportAndHelp": "Support & help",
-  "appLock": "App Lock",
-  "appLockDescription": "Require biometrics or device PIN after cold start or 30 seconds in the background.",
+  "appLock": "Qufulka abka",
+  "appLockDescription": "Weydii aqoonsiga faraha ama lambarka sirta ah ee qalabka marka abka dib loo furo ama uu gadaal ku jiray 30 ilbiriqsi.",
   "unlockNipanze": "Unlock Nipanze",
   "referralChecking": "Hubinaya koodhka tixraaca...",
   "referralAccepted": "Koodhka tixraaca waa la aqbalay.",
@@ -1326,8 +1326,8 @@
   "needsMakeOffer": "Make an Offer",
   "needsProviderOffers": "Provider Offers",
   "needsAcceptOffer": "Accept Offer",
-  "providerServicesTitle": "Provider Services",
-  "providerServicesSubtitle": "Tell people what you can help them with.",
+  "providerServicesTitle": "Adeegyada Bixiyaha",
+  "providerServicesSubtitle": "Dadka u sheeg waxa aad ka caawin karto.",
   "financialServicesCategory": "Financial Services",
   "financialServicesDesc": "Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.",
   "bankLoanAgentCapability": "Bank Loan Agent",
@@ -1358,15 +1358,15 @@
       }
     }
   },
-  "zeroServicesAdded": "0 services added",
-  "addServices": "Add services",
+  "zeroServicesAdded": "0 adeeg ayaa lagu daray",
+  "addServices": "Ku dar adeegyo",
   "addService": "Add Service",
   "providerVerified": "Provider Verified",
   "selfDeclared": "Self-declared",
-  "yourServices": "Your Services",
+  "yourServices": "Adeegyadaada",
   "yourServicesSubtitle": "Manage the services you offer to others",
-  "noServicesYet": "No Services Added Yet",
-  "noServicesYetSubtitle": "Add what you can offer to receive matching opportunities and make offers on Needs.",
+  "noServicesYet": "Weli Adeegyo Laguma darin",
+  "noServicesYetSubtitle": "Ku dar adeegyada aad bixin karto si aad u hesho fursado kugu habboon oo aad dalabyo uga gudbiso Baahiyaha.",
   "chooseCategory": "Choose Category",
   "chooseCapabilities": "Choose Capabilities",
   "marketingAndPromotion": "Marketing & Promotion",
@@ -1399,8 +1399,8 @@
   "audienceMainInterest": "Main audience interest / category",
   "declaredAudience": "Declared audience",
   "addSelected": "Add Selected",
-  "removeService": "Remove Service",
-  "removeServiceConfirm": "Are you sure you want to remove this service from your profile?",
+  "removeService": "Ka saar adeegga",
+  "removeServiceConfirm": "Ma hubtaa inaad adeeggan ka saarayso astaantaada?",
   "providerOpportunitiesTitle": "People are looking for what you provide",
   "workProfileTitle": "Work Profile",
   "workProfileSubtitle": "Describe jobs you want separately from services you offer.",
@@ -1463,28 +1463,28 @@
   "navHome": "Home",
   "navPost": "Post",
   "navActivity": "Activity",
-  "postChoiceTitle": "What do you want to post?",
-  "postLoanAction": "Loan",
-  "postLoanSubtitle": "Create a loan request",
-  "postForexAction": "Forex",
-  "postForexSubtitle": "Create a currency exchange request",
-  "postNeedAction": "Qor Baahi",
-  "postNeedSubtitle": "Create a Need",
+  "postChoiceTitle": "Maxaad rabtaa inaad soo geliso?",
+  "postLoanAction": "Amaah",
+  "postLoanSubtitle": "Samee codsi amaah",
+  "postForexAction": "Sarrifka lacagaha",
+  "postForexSubtitle": "Samee codsi sarrif lacag",
+  "postNeedAction": "Baahi",
+  "postNeedSubtitle": "Abuur baahi",
   "forYouTitle": "For You",
-  "peopleLookingForServices": "People are looking for what you provide",
+  "peopleLookingForServices": "Dadku waxay raadinayaan adeegyada aad bixiso",
   "addYourServicesPrompt": "Can you help people with something?",
-  "whatCanYouHelpWith": "What can you help people with?",
-  "whatCanYouHelpWithSubtitle": "Tell us what you offer and we'll match you with people looking for it.",
-  "addYourServicesCta": "Add your services",
-  "newCategoriesAvailable": "New categories are available",
-  "newCategoriesAvailableSubtitle": "We've added {categories}. You might have something to offer there.",
+  "whatCanYouHelpWith": "Maxaad dadka ka caawin kartaa?",
+  "whatCanYouHelpWithSubtitle": "Noo sheeg waxa aad bixiso, waxaanan kugu xiri doonaa dadka u baahan.",
+  "addYourServicesCta": "Ku dar adeegyadaada",
+  "newCategoriesAvailable": "Qaybo cusub ayaa diyaar ah",
+  "newCategoriesAvailableSubtitle": "Waxaan ku darnay {categories}. Waxaa laga yaabaa inaad halkaas wax ka qaban karto.",
   "@newCategoriesAvailableSubtitle": {
     "placeholders": {
       "categories": {}
     }
   },
-  "exploreNewCategoriesCta": "Explore new categories",
-  "matchingNeedsSubtitle": "{count, plural, one{# new request matches your services.} other{# new requests match your services.}}",
+  "exploreNewCategoriesCta": "Baadh qaybaha cusub",
+  "matchingNeedsSubtitle": "{count} codsi cusub ayaa la jaanqaadaya adeegyadaada.",
   "@matchingNeedsSubtitle": {
     "placeholders": {
       "count": {
@@ -1492,7 +1492,7 @@
       }
     }
   },
-  "seeOpportunitiesCta": "See opportunities",
+  "seeOpportunitiesCta": "Eeg fursadaha",
   "discoveryQuestionTitle": "A quick question",
   "discoveryBusinessTitle": "Find business support",
   "discoveryTravelTitle": "Plan a trip with Nipanze",
@@ -1634,7 +1634,7 @@
   },
   "providerTypeChange": "Change",
   "providerIdentityRequiredInfo": "Enter the display details and confirm representation authority to continue.",
-  "providerIdentitySwitchSuccess": "Your provider identity was switched.",
+  "providerIdentitySwitchSuccess": "Aqoonsiga bixiyahaaga waa la beddelay.",
   "providerIdentityCurrent": "Current",
   "providerIdentityDisplayHeading": "How should you be shown?",
   "providerIdentityDisplayName": "Display name",
@@ -1656,7 +1656,7 @@
   "providerCompanyNameRequired": "Required. Enter your company or business name.",
   "providerCompanyNameFromPreviousStep": "Company name from the previous step",
   "providerCompanyNameEdit": "Edit",
-  "providerIdentitySwitchTitle": "Switch to {identity}?",
+  "providerIdentitySwitchTitle": "Ma u beddelaysaa {identity}?",
   "@providerIdentitySwitchTitle": {
     "placeholders": {
       "identity": {
@@ -1664,8 +1664,8 @@
       }
     }
   },
-  "providerIdentitySwitchingCategoryBadge": "SWITCHING IN THIS CATEGORY",
-  "providerIdentitySwitchCategoryBody": "Only {category} changes. Your other categories stay exactly as they are.",
+  "providerIdentitySwitchingCategoryBadge": "QAYBTAN AYAA LA BEDDELAYSAA",
+  "providerIdentitySwitchCategoryBody": "{category} oo keliya ayaa isbeddelaya. Qaybaha kale siday yihiin ayay ahaanayaan.",
   "@providerIdentitySwitchCategoryBody": {
     "placeholders": {
       "category": {
@@ -1673,12 +1673,12 @@
       }
     }
   },
-  "providerIdentityKeptSafeHeader": "Kept safe",
-  "providerIdentityKeptServiceInfo": "Your service information. Nothing is deleted.",
-  "providerIdentityKeptDealsReviews": "Accepted deals, reviews and history.",
-  "providerIdentityKeptJobRoles": "Your personal job roles stay active.",
-  "providerIdentityWhatChangesHeader": "What changes",
-  "providerIdentityChangeServicesInactive": "Your {identity} services here become inactive. You can restore them later.",
+  "providerIdentityKeptSafeHeader": "Waxyaabaha la ilaalinayo",
+  "providerIdentityKeptServiceInfo": "Macluumaadka adeeggaaga. Waxba lama tirtirayo.",
+  "providerIdentityKeptDealsReviews": "Heshiisyada la aqbalay, qiimaynta iyo taariikhda.",
+  "providerIdentityKeptJobRoles": "Doorarkaaga shaqo ee gaarka ahi way sii shaqaynayaan.",
+  "providerIdentityWhatChangesHeader": "Waxa isbeddelaya",
+  "providerIdentityChangeServicesInactive": "Adeegyadaada {identity} ee halkan way damayaan. Mar dambe ayaad dib u hawlgelin kartaa.",
   "@providerIdentityChangeServicesInactive": {
     "placeholders": {
       "identity": {
@@ -1686,7 +1686,7 @@
       }
     }
   },
-  "providerIdentityChangeNewOffers": "New offers will use your {identity} identity.",
+  "providerIdentityChangeNewOffers": "Dalabyada cusub waxay adeegsan doonaan aqoonsigaaga {identity}.",
   "@providerIdentityChangeNewOffers": {
     "placeholders": {
       "identity": {
@@ -1694,9 +1694,9 @@
       }
     }
   },
-  "providerIdentityChangeVerification": "Verification may be asked again. It does not carry over between identities.",
-  "providerIdentitySwitchBody": "This changes only this category. Your other categories stay as they are.",
-  "providerIdentityDataKept": "Your service information is kept. Nothing is deleted.",
+  "providerIdentityChangeVerification": "Waxaa laga yaabaa in mar kale lagu weydiiyo xaqiijin. Xaqiijintu uma gudubto aqoonsi kale.",
+  "providerIdentitySwitchBody": "Tani waxay beddelaysaa qaybtan oo keliya. Qaybaha kale sidii ay yihiin ayay ahaanayaan.",
+  "providerIdentityDataKept": "Macluumaadka adeeggaaga waa la haynayaa. Waxba lama tirtirayo.",
   "providerIdentityOldServicesInactive": "Your {identity} services here become inactive and can be restored.",
   "@providerIdentityOldServicesInactive": {
     "placeholders": {
@@ -1715,7 +1715,7 @@
   },
   "providerIdentityVerificationReset": "Verification requirements may change. Verification does not carry over.",
   "providerIdentityHistoryKept": "Accepted deals, reviews, history, and personal job roles stay as they are.",
-  "providerIdentityPendingOffers": "You have {count} pending offers. They stay as sent; you can withdraw them yourself.",
+  "providerIdentityPendingOffers": "Waxaad haysataa {count} dalab oo sugaya. Sidii loo diray ayay ahaanayaan; adiga ayaa ka noqon kara.",
   "@providerIdentityPendingOffers": {
     "placeholders": {
       "count": {
@@ -1723,38 +1723,38 @@
       }
     }
   },
-  "providerIdentityReviewTitle": "Review your switch",
+  "providerIdentityReviewTitle": "Dib u eeg beddelkaaga",
   "providerIdentityCategory": "Category",
-  "providerIdentityNewIdentity": "New identity",
-  "providerIdentityPublicName": "Public name",
-  "providerIdentityReused": "Reused from your current setup",
-  "providerIdentityNeedsAttention": "Needs attention",
+  "providerIdentityNewIdentity": "Aqoonsi cusub",
+  "providerIdentityPublicName": "Magaca dadweynaha",
+  "providerIdentityReused": "Waxaa laga soo qaatay dejintaada hadda",
+  "providerIdentityNeedsAttention": "U baahan fiiro gaar ah",
   "providerIdentityCompanyVerificationStatus": "Company verification is separate and does not carry over.",
   "providerIdentityNoActiveWarning": "No services will be active in this category after the switch.",
-  "providerIdentityConfirm": "Confirm switch",
-  "providerTypeWhatWeOffer": "Services offered by your company",
-  "providerTypeWhatRoles": "What roles do you do?",
+  "providerIdentityConfirm": "Xaqiiji beddelka",
+  "providerTypeWhatWeOffer": "Adeegyada ay shirkaddaadu bixiso",
+  "providerTypeWhatRoles": "Doorarkee ayaad qabataa?",
   "providerTypeStepOneOfThree": "STEP 1 OF 3",
-  "providerTypePickRoles": "Select the roles or expertise you provide. You can add more later.",
-  "providerTypeNextKind": "Next: choose your kind",
+  "providerTypePickRoles": "Dooro doorarka ama khibradda aad bixiso. Wax badan ayaad gadaal ku dari kartaa.",
+  "providerTypeNextKind": "Xiga: dooro noocaaga",
   "providerTypeSaveServicesCount": "Save services {count}",
-  "providerTypeSelectService": "Select at least one service",
-  "providerTypeHiddenCompanyOnly": "Hidden: offered as Company only",
-  "providerTypeOfferingAs": "Offering as",
-  "providerTypeOffering": "Offering in this category",
-  "providerTypeTitle": "Who is offering?",
-  "providerTypeSubtitle": "This tells people whether they would deal with you or with your business. You can set it differently for each category.",
-  "providerTypeIndividual": "Individual",
-  "providerTypeIndividualDesc": "I offer my personal skills directly to clients, as a freelancer or worker.",
+  "providerTypeSelectService": "Dooro ugu yaraan hal adeeg",
+  "providerTypeHiddenCompanyOnly": "Qarsoon: shirkad ahaan oo keliya ayaa loo bixiyaa",
+  "providerTypeOfferingAs": "Waxaan u adeegayaa anigoo ah",
+  "providerTypeOffering": "Waxa qaybtan lagu bixinayo",
+  "providerTypeTitle": "Yaa adeegga bixinaya?",
+  "providerTypeSubtitle": "Tani waxay dadka u sheegaysaa inay adiga kula macaamilayaan ama ganacsigaaga. Qayb kasta si gaar ah ayaad ugu dejin kartaa.",
+  "providerTypeIndividual": "Qof gaar ah",
+  "providerTypeIndividualDesc": "Waxaan xirfadahayga gaarka ah si toos ah ugu bixiyaa macaamiisha anigoo ah qof iskii u shaqeysta ama shaqaale.",
   "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",
-  "providerTypeCompany": "Company / Organization",
-  "providerTypeCompanyDesc": "A registered business, agency, team or institution.",
-  "providerTypeNotVerification": "Selecting this does not verify you. Verification is separate and only asked where a service requires it.",
-  "providerTypeChooseOne": "Choose one option to continue",
+  "providerTypeCompany": "Shirkad / Urur",
+  "providerTypeCompanyDesc": "Ganacsi, wakaalad, koox ama hay'ad diiwaangashan.",
+  "providerTypeNotVerification": "Doorashadani kuma xaqiijinayso. Xaqiijintu waa tallaabo gooni ah waxaana la codsadaa oo keliya marka adeeggu u baahdo.",
+  "providerTypeChooseOne": "Dooro hal ikhtiyaar si aad u sii wadato",
   "providerTypeJobsPersonalNote": "Job profiles are personal and are saved under your own name.",
   "providerTypeStepOneOfTwo": "STEP 1 OF 2",
-  "providerTypeCompanyServicesHint": "Select the services your business offers to clients.",
-  "providerTypeCompanyRolesHint": "Optional roles",
+  "providerTypeCompanyServicesHint": "Dooro adeegyada ganacsigaagu macaamiisha siiyo.",
+  "providerTypeCompanyRolesHint": "Doorarro ikhtiyaari ah",
   "providerTypeCompanyRolesSubtitle": "Tick the roles you work in. These job profiles are personal and saved under your own name. Add machines and qualifications later.",
   "providerTypeCompanySelectionCount": "{services, plural, =0{No services} =1{1 service} other{{services} services}} · {roles, plural, =0{No roles} =1{1 role} other{{roles} roles}} selected",
   "companyStepTwoOfTwo": "STEP 2 OF 2",
@@ -1832,7 +1832,7 @@
       }
     }
   },
-  "providerSummaryServices": "Services {count}",
+  "providerSummaryServices": "Adeegyo {count}",
   "@providerSummaryServices": {
     "placeholders": {
       "count": {
@@ -1840,7 +1840,7 @@
       }
     }
   },
-  "providerSummaryJobs": "Jobs {count}",
+  "providerSummaryJobs": "Shaqooyin {count}",
   "@providerSummaryJobs": {
     "placeholders": {
       "count": {
@@ -1848,7 +1848,7 @@
       }
     }
   },
-  "companyProfileSaved": "Company profile saved.",
+  "companyProfileSaved": "Astaanta shirkadda waa la kaydiyey.",
   "providerEvidenceTab": "Provider evidence",
   "providerEvidenceHeader": "Provider capability evidence waiting for review",
   "providerEvidenceEmpty": "No provider evidence is waiting for review.",
@@ -1874,8 +1874,8 @@
   "providerWorkPreferencesSharedHint": "Same as your other categories. Change anything.",
   "providerPolicyUploadDocuments": "Upload documents",
   "providerEvidenceNoRequirements": "No evidence is configured for this capability.",
-  "providerEvidenceSubmitted": "Evidence submitted for review.",
-  "companyVerificationTitle": "Company verification",
+  "providerEvidenceSubmitted": "Caddeynta waxaa loo diray dib-u-eegis.",
+  "companyVerificationTitle": "Xaqiijinta shirkadda",
   "companyVerificationIntro": "Optional. Upload one or both documents for manual review by Nipanze.",
   "companyVerificationRegistration": "Business registration certificate",
   "companyVerificationLicence": "Licences or authorization documents",
@@ -1958,5 +1958,35 @@
   "authResendCountdown": "Dib u dir {time} kadib",
   "authSignInFailed": "Gelitaanku wuu fashilmay. Hubi xogta gelitaanka oo mar kale isku day.",
   "authRegistrationFailed": "Diiwaangelintu way fashilantay. Fadlan mar kale isku day.",
-  "authGenericFailure": "Khalad ayaa dhacay. Fadlan mar kale isku day."
+  "authGenericFailure": "Khalad ayaa dhacay. Fadlan mar kale isku day.",
+  "accountPlansInterests": "Qorshayaasha iyo waxyaabaha aad xiisayso",
+  "accountManagePlans": "Maamul waxyaabaha aad xiisayso iyo qorshayaasha",
+  "accountSupportIntro": "Su’aalo ma qabtaa ama caawimo ma u baahan tahay? Iimayl nagala soo xiriir:",
+  "accountSupportResponseTime": "Badanaa waxaan ku jawaabnaa 24 saacadood gudahood.",
+  "accountCommunityIntro": "Ka qaybgal wada sheekaysiga, su’aalo weydii, fikradahana la wadaag isticmaalayaasha kale:",
+  "accountTelegramCommunity": "Bulshada Telegram",
+  "accountDiscordServer": "Seerfarka Discord",
+  "accountTermsTitle": "Shuruudaha Adeegga",
+  "accountTermsBody": "Markaad Nipanze isticmaasho, waxaad aqbashay inay tahay madal dadka isku xirta oo aan lacag hayn. Lacag ma hayno, ma wareejinno, mana maamulno. Macaamil kasta si toos ah ayay uga dhex dhacaan ka qaybgalayaasha, iyaga ayaana masuul ka ah.",
+  "accountPrivacyTitle": "Siyaasadda Asturnaanta",
+  "accountPrivacyBody": "Waxaan ixtiraamnaa asturnaantaada iyo lahaanshaha xogtaada. Waxaan sirgelinnaa aqoonsiyada gaarka ah mana iibinno xogtaada gaarka ah oggolaanshahaaga la’aantiis.",
+  "accountAppLockUnavailable": "Qufulka abka lagama heli karo qalabkan.",
+  "accountPhoneRegionLocked": "Koodhka waddanka ee diiwaangashan ({dialCode}) waa xiran yahay.",
+  "accountEnterRegion": "Geli {region}",
+  "accountKycUploadHint": "Soo geli dukumenti aqoonsi si aad u hesho marin buuxa.",
+  "accountThemeAppearance": "Muuqaalka",
+  "accountThemeAutomatic": "Muuqaal toos ah",
+  "accountThemeLight": "Muuqaal iftiin leh",
+  "accountThemeDark": "Muuqaal mugdi ah",
+  "close": "Xir",
+  "homeEmptyAskTitle": "Codso caawimo",
+  "homeEmptyAskSubtitle": "Soo gudbi codsi oo isbarbar dhig dalabyada adeeg-bixiyeyaasha.",
+  "homeEmptyOfferTitle": "Bixi adeeg",
+  "homeEmptyOfferSubtitle": "Noo sheeg waxa aad qabato si aan kuugu xirno dadka u baahan.",
+  "homeFeedReadyTitle": "Quudintaada ayaa la diyaarinayaa",
+  "homeFeedReadySubtitle": "Dooro waxyaabo aad xiisayso si aan kuugu tusno liisaska kugu habboon.",
+  "homeChooseInterests": "Dooro waxyaabaha aad xiisayso",
+  "homeSavedInterestsSubtitle": "Waxyaabaha aad xiisayso waa la kaydiyey si talooyin dambe loogu isticmaalo.",
+  "homeCreateNeed": "Abuur Baahi",
+  "homeRetryServices": "Mar kale isku day adeegyada"
 }

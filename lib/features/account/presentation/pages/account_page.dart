@@ -172,11 +172,13 @@ class _AccountView extends StatelessWidget {
                           AppLocalizations.of(context)!.trustReputation),
                       if (profile != null) _TrustPanel(profile: profile),
 
-                      const SectionHeader('Plans & interests'),
+                      SectionHeader(
+                          AppLocalizations.of(context)!.accountPlansInterests),
                       Card(
                         child: _ActionRow(
                           icon: Icons.event_note_outlined,
-                          label: 'Manage interests & plans',
+                          label:
+                              AppLocalizations.of(context)!.accountManagePlans,
                           onTap: () => context.push(AppRoutes.accountPlans),
                         ),
                       ),
@@ -188,9 +190,7 @@ class _AccountView extends StatelessWidget {
                       const SizedBox(height: 8),
 
                       // ── Subscription ──────────────────────────────────────
-                      SectionHeader(
-                          AppLocalizations.of(context)?.subscription ??
-                              'Subscription'),
+                      SectionHeader(AppLocalizations.of(context)!.subscription),
                       _SubscriptionCard(profile: profile),
                       const SizedBox(height: 8),
                       if (authState is AuthAuthenticated &&
@@ -200,16 +200,11 @@ class _AccountView extends StatelessWidget {
                           onTap: () => context.push(AppRoutes.pricing),
                           label: authState.user.subscriptionPlan ==
                                   SubscriptionPlan.lender
-                              ? (AppLocalizations.of(context)?.upgradeToPro ??
-                                  'Upgrade to Pro')
-                              : (AppLocalizations.of(context)
-                                      ?.viewPlansUpgrade ??
-                                  'View plans'),
+                              ? AppLocalizations.of(context)!.upgradeToPro
+                              : AppLocalizations.of(context)!.viewPlansUpgrade,
                         ),
 
-                      SectionHeader(
-                          AppLocalizations.of(context)?.referAndEarn ??
-                              'Refer & Earn'),
+                      SectionHeader(AppLocalizations.of(context)!.referAndEarn),
                       BlocProvider(
                         create: (_) => getIt<ReferralCubit>()..load(),
                         child: _AccountReferralCard(
@@ -220,8 +215,7 @@ class _AccountView extends StatelessWidget {
                       const SizedBox(height: 20),
 
                       Text(
-                        AppLocalizations.of(context)?.nipanzeDisclaimer ??
-                            'Nipanze connects Requesters with Providers. Agreements are private between users.',
+                        AppLocalizations.of(context)!.nipanzeDisclaimer,
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               fontSize: 10,
@@ -331,9 +325,7 @@ class _AccountView extends StatelessWidget {
                   // Subscription Currency row – locked to registered phone country code
                   _ActionRow(
                     icon: Icons.monetization_on_outlined,
-                    label:
-                        AppLocalizations.of(sheetCtx)?.subscriptionCurrency ??
-                            'Subscription Currency',
+                    label: AppLocalizations.of(sheetCtx)!.subscriptionCurrency,
                     trailing: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -357,8 +349,7 @@ class _AccountView extends StatelessWidget {
                   Divider(height: 1, color: sheetDivider),
                   _ActionRow(
                     icon: Icons.lock_outline_rounded,
-                    label:
-                        AppLocalizations.of(sheetCtx)?.security ?? 'Security',
+                    label: AppLocalizations.of(sheetCtx)!.security,
                     onTap: () {
                       Navigator.of(sheetCtx).pop();
                       _showSecuritySheet(context);
@@ -416,7 +407,7 @@ class _AccountView extends StatelessWidget {
 
   void _showCurrencyLockedInfoDialog(
       BuildContext context, CountryInfo country) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     showDialog<void>(
       context: context,
@@ -427,7 +418,7 @@ class _AccountView extends StatelessWidget {
                 color: AppColors.accent, size: 20),
             const SizedBox(width: 8),
             Text(
-              l10n?.subscriptionCurrency ?? 'Subscription Currency',
+              l10n.subscriptionCurrency,
               style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ],
@@ -437,15 +428,13 @@ class _AccountView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              l10n?.subscriptionCurrencyDesc(
-                      country.currency, country.name, country.dialCode) ??
-                  'Your subscription currency is set to ${country.currency} (${country.name}) based on your registered phone number region (${country.dialCode}).',
+              l10n.subscriptionCurrencyDesc(
+                  country.currency, country.name, country.dialCode),
               style: const TextStyle(fontSize: 13, height: 1.4),
             ),
             const SizedBox(height: 12),
             Text(
-              l10n?.subscriptionCurrencyLocked ??
-                  'Subscription currency is locked to your phone number region for payment compatibility and cannot be changed manually.',
+              l10n.subscriptionCurrencyLocked,
               style: TextStyle(
                 fontSize: 12,
                 color: isDark ? AppColors.text2Dark : AppColors.text2Light,
@@ -457,7 +446,7 @@ class _AccountView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(l10n?.understood ?? 'Understood'),
+            child: Text(l10n.understood),
           ),
         ],
       ),
@@ -465,15 +454,16 @@ class _AccountView extends StatelessWidget {
   }
 
   void _showContactDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Contact Us'),
-        content: const Column(
+        title: Text(l10n.contactUs),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Have questions or need support? Reach out to us via email:'),
+            Text(l10n.accountSupportIntro),
             SizedBox(height: 12),
             Text(
               'support@nipanze.com',
@@ -481,13 +471,13 @@ class _AccountView extends StatelessWidget {
                   fontWeight: FontWeight.bold, color: AppColors.accent),
             ),
             SizedBox(height: 8),
-            Text('We typically respond within 24 hours.'),
+            Text(l10n.accountSupportResponseTime),
           ],
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -495,23 +485,23 @@ class _AccountView extends StatelessWidget {
   }
 
   void _showCommunityDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Community'),
-        content: const Column(
+        title: Text(l10n.community),
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-                'Join the conversation, ask questions, and share feedback with other users:'),
+            Text(l10n.accountCommunityIntro),
             SizedBox(height: 16),
             Row(
               children: [
                 Icon(Icons.chat_bubble_outline_rounded,
                     color: AppColors.accent),
                 SizedBox(width: 8),
-                Text('Telegram Community',
+                Text(l10n.accountTelegramCommunity,
                     style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
@@ -520,7 +510,7 @@ class _AccountView extends StatelessWidget {
               children: [
                 Icon(Icons.forum_outlined, color: AppColors.purple),
                 SizedBox(width: 8),
-                Text('Discord Server',
+                Text(l10n.accountDiscordServer,
                     style: TextStyle(fontWeight: FontWeight.w600)),
               ],
             ),
@@ -529,7 +519,7 @@ class _AccountView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -537,32 +527,33 @@ class _AccountView extends StatelessWidget {
   }
 
   void _showLegalDialog(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Legal'),
-        content: const SingleChildScrollView(
+        title: Text(l10n.legal),
+        content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Terms of Service',
+                l10n.accountTermsTitle,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               SizedBox(height: 4),
               Text(
-                'By using Nipanze, you agree that Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur directly between participants at their own risk.',
+                l10n.accountTermsBody,
                 style: TextStyle(fontSize: 12),
               ),
               SizedBox(height: 12),
               Text(
-                'Privacy Policy',
+                l10n.accountPrivacyTitle,
                 style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
               ),
               SizedBox(height: 4),
               Text(
-                'We respect your privacy and data ownership. We encrypt all private user identifiers and will never sell your personal data without your consent.',
+                l10n.accountPrivacyBody,
                 style: TextStyle(fontSize: 12),
               ),
             ],
@@ -571,7 +562,7 @@ class _AccountView extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Close'),
+            child: Text(l10n.close),
           ),
         ],
       ),
@@ -587,6 +578,7 @@ class _AccountView extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (sheetCtx) {
+        final l10n = AppLocalizations.of(sheetCtx)!;
         final isDark = Theme.of(sheetCtx).brightness == Brightness.dark;
         final sheetBg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
         final sheetText = isDark ? AppColors.textDark : AppColors.textLight;
@@ -615,7 +607,7 @@ class _AccountView extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(
                           horizontal: 4, vertical: 8),
                       child: Text(
-                        'Security',
+                        l10n.security,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
@@ -627,10 +619,10 @@ class _AccountView extends StatelessWidget {
                     SwitchListTile.adaptive(
                       contentPadding: EdgeInsets.zero,
                       secondary: const Icon(Icons.fingerprint_rounded),
-                      title:
-                          Text('App Lock', style: TextStyle(color: sheetText)),
+                      title: Text(l10n.appLock,
+                          style: TextStyle(color: sheetText)),
                       subtitle: Text(
-                        'Require biometrics or device PIN after cold start or 30 seconds in the background.',
+                        l10n.appLockDescription,
                         style: TextStyle(
                             color: isDark
                                 ? AppColors.text2Dark
@@ -643,10 +635,8 @@ class _AccountView extends StatelessWidget {
                         if (!context.mounted) return;
                         if (!ok) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'App Lock is not available on this device.',
-                              ),
+                            SnackBar(
+                              content: Text(l10n.accountAppLockUnavailable),
                               backgroundColor: AppColors.danger,
                             ),
                           );
@@ -698,6 +688,7 @@ class _ProfileHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryTextColor =
         isDark ? AppColors.text2Dark : AppColors.text2Light;
@@ -1475,7 +1466,7 @@ class _SubscriptionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final authState = context.watch<AuthBloc>().state;
     final authPlan = authState is AuthAuthenticated
         ? authState.user.subscriptionPlan.name.toLowerCase()
@@ -1506,13 +1497,11 @@ class _SubscriptionCard extends StatelessWidget {
         Expanded(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-                l10n?.planTitle(_planLabel(plan)) ?? '${_planLabel(plan)} Plan',
+            Text(l10n.planTitle(_planLabel(plan)),
                 style: TextStyle(
                     fontSize: 14, fontWeight: FontWeight.w600, color: color)),
             const SizedBox(height: 2),
-            Text(l10n?.nonCustodialAccess ?? 'Non-custodial access',
-                style: const TextStyle(fontSize: 11)),
+            Text(l10n.nonCustodialAccess, style: const TextStyle(fontSize: 11)),
           ]),
         ),
         _StatusPill(label: status.toUpperCase(), color: color),
@@ -1641,7 +1630,7 @@ class _ThemeToggleRow extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Appearance',
+                l10n.accountThemeAppearance,
                 style: TextStyle(
                   fontSize: 13,
                   color: isDark ? AppColors.textDark : AppColors.textLight,
@@ -1654,20 +1643,20 @@ class _ThemeToggleRow extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 padding: const EdgeInsets.symmetric(horizontal: 5),
               ),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ThemeMode.system,
-                  tooltip: 'Automatic theme',
+                  tooltip: l10n.accountThemeAutomatic,
                   icon: Icon(Icons.brightness_auto_outlined, size: 14),
                 ),
                 ButtonSegment(
                   value: ThemeMode.light,
-                  tooltip: 'Light theme',
+                  tooltip: l10n.accountThemeLight,
                   icon: Icon(Icons.light_mode_outlined, size: 14),
                 ),
                 ButtonSegment(
                   value: ThemeMode.dark,
-                  tooltip: 'Dark theme',
+                  tooltip: l10n.accountThemeDark,
                   icon: Icon(Icons.dark_mode_outlined, size: 14),
                 ),
               ],

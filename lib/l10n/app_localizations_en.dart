@@ -4236,4 +4236,109 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authGenericFailure => 'Something went wrong. Please try again.';
+
+  @override
+  String get accountPlansInterests => 'Plans & interests';
+
+  @override
+  String get accountManagePlans => 'Manage interests & plans';
+
+  @override
+  String get accountSupportIntro =>
+      'Have questions or need support? Reach out to us via email:';
+
+  @override
+  String get accountSupportResponseTime =>
+      'We typically respond within 24 hours.';
+
+  @override
+  String get accountCommunityIntro =>
+      'Join the conversation, ask questions, and share feedback with other users:';
+
+  @override
+  String get accountTelegramCommunity => 'Telegram Community';
+
+  @override
+  String get accountDiscordServer => 'Discord Server';
+
+  @override
+  String get accountTermsTitle => 'Terms of Service';
+
+  @override
+  String get accountTermsBody =>
+      'By using Nipanze, you agree that Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur directly between participants at their own risk.';
+
+  @override
+  String get accountPrivacyTitle => 'Privacy Policy';
+
+  @override
+  String get accountPrivacyBody =>
+      'We respect your privacy and data ownership. We encrypt private user identifiers and never sell your personal data without your consent.';
+
+  @override
+  String get accountAppLockUnavailable =>
+      'App Lock is not available on this device.';
+
+  @override
+  String accountPhoneRegionLocked(Object dialCode) {
+    return 'Registered country dial code ($dialCode) is locked.';
+  }
+
+  @override
+  String accountEnterRegion(Object region) {
+    return 'Enter $region';
+  }
+
+  @override
+  String get accountKycUploadHint =>
+      'Upload an ID document to unlock full access.';
+
+  @override
+  String get accountThemeAppearance => 'Appearance';
+
+  @override
+  String get accountThemeAutomatic => 'Automatic theme';
+
+  @override
+  String get accountThemeLight => 'Light theme';
+
+  @override
+  String get accountThemeDark => 'Dark theme';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get homeEmptyAskTitle => 'Ask for help';
+
+  @override
+  String get homeEmptyAskSubtitle =>
+      'Post a request and compare offers from providers.';
+
+  @override
+  String get homeEmptyOfferTitle => 'Offer a service';
+
+  @override
+  String get homeEmptyOfferSubtitle =>
+      'Tell us what you do and get matched with people.';
+
+  @override
+  String get homeFeedReadyTitle => 'Your feed is getting ready';
+
+  @override
+  String get homeFeedReadySubtitle =>
+      'Choose a few interests and we will show listings that match you.';
+
+  @override
+  String get homeChooseInterests => 'Choose interests';
+
+  @override
+  String get homeSavedInterestsSubtitle =>
+      'Your interests are saved for future recommendations.';
+
+  @override
+  String get homeCreateNeed => 'Create a Need';
+
+  @override
+  String get homeRetryServices => 'Retry services';
 }

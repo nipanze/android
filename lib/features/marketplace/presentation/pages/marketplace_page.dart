@@ -414,9 +414,10 @@ class _MarketplaceView extends StatelessWidget {
                                     Expanded(
                                       child: _EmptyFeedActionCard(
                                         icon: Icons.add_rounded,
-                                        title: 'Ask for help',
-                                        subtitle:
-                                            'Post a request and compare offers from providers.',
+                                        title: AppLocalizations.of(context)!
+                                            .homeEmptyAskTitle,
+                                        subtitle: AppLocalizations.of(context)!
+                                            .homeEmptyAskSubtitle,
                                         iconColor:
                                             Theme.of(context).brightness ==
                                                     Brightness.dark
@@ -435,9 +436,10 @@ class _MarketplaceView extends StatelessWidget {
                                     Expanded(
                                       child: _EmptyFeedActionCard(
                                         icon: Icons.check_rounded,
-                                        title: 'Offer a service',
-                                        subtitle:
-                                            'Tell us what you do and get matched with people.',
+                                        title: AppLocalizations.of(context)!
+                                            .homeEmptyOfferTitle,
+                                        subtitle: AppLocalizations.of(context)!
+                                            .homeEmptyOfferSubtitle,
                                         iconColor:
                                             Theme.of(context).brightness ==
                                                     Brightness.dark
@@ -488,7 +490,8 @@ class _MarketplaceView extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 18),
                                       Text(
-                                        'Your feed is getting ready',
+                                        AppLocalizations.of(context)!
+                                            .homeFeedReadyTitle,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 20,
@@ -501,7 +504,8 @@ class _MarketplaceView extends StatelessWidget {
                                       ),
                                       const SizedBox(height: 5),
                                       Text(
-                                        'Choose a few interests and we will show listings\nthat match you.',
+                                        AppLocalizations.of(context)!
+                                            .homeFeedReadySubtitle,
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           fontSize: 14,
@@ -529,7 +533,10 @@ class _MarketplaceView extends StatelessWidget {
                                                   BorderRadius.circular(14),
                                             ),
                                           ),
-                                          child: const Text('Choose interests'),
+                                          child: Text(
+                                            AppLocalizations.of(context)!
+                                                .homeChooseInterests,
+                                          ),
                                         ),
                                       ),
                                     ],
@@ -543,7 +550,8 @@ class _MarketplaceView extends StatelessWidget {
                                   subtitle: state.moduleFilter ==
                                               MarketplaceModule.needs &&
                                           state.interestCategorySlugs.isNotEmpty
-                                      ? 'Your interests are saved for future recommendations.'
+                                      ? AppLocalizations.of(context)!
+                                          .homeSavedInterestsSubtitle
                                       : AppLocalizations.of(context)!
                                           .noListingsSubtitle,
                                 ),
@@ -556,7 +564,8 @@ class _MarketplaceView extends StatelessWidget {
                                     onPressed: () =>
                                         context.push(AppRoutes.needsCreate),
                                     icon: const Icon(Icons.add_rounded),
-                                    label: const Text('Create a Need'),
+                                    label: Text(AppLocalizations.of(context)!
+                                        .homeCreateNeed),
                                   ),
                                 ),
                               ],
@@ -1369,7 +1378,8 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
                                     ),
                                     const SizedBox(width: 6),
                                     ActionChip(
-                                      label: const Text('Retry services'),
+                                      label: Text(AppLocalizations.of(context)!
+                                          .homeRetryServices),
                                       avatar: const Icon(
                                         Icons.refresh_rounded,
                                         size: 16,

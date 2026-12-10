@@ -85,9 +85,9 @@
     }
   },
   "expired": "ጊዜው አልፏል",
-  "listingExpiryTitle": "Listing expiry",
-  "listingExpiryTooltip": "Show time remaining",
-  "listingRemainingDaysHours": "{days} days, {hours} hours remaining",
+  "listingExpiryTitle": "የዝርዝር ማብቂያ ጊዜ",
+  "listingExpiryTooltip": "የቀረውን ጊዜ አሳይ",
+  "listingRemainingDaysHours": "{days} ቀናት፣ {hours} ሰዓታት ቀርተዋል",
   "@listingRemainingDaysHours": {
     "placeholders": {
       "days": {
@@ -98,7 +98,7 @@
       }
     }
   },
-  "listingRemainingHoursMinutes": "{hours} hours, {minutes} minutes remaining",
+  "listingRemainingHoursMinutes": "{hours} ሰዓታት፣ {minutes} ደቂቃዎች ቀርተዋል",
   "@listingRemainingHoursMinutes": {
     "placeholders": {
       "hours": {
@@ -109,7 +109,7 @@
       }
     }
   },
-  "listingRemainingMinutes": "{minutes} minutes remaining",
+  "listingRemainingMinutes": "{minutes} ደቂቃዎች ቀርተዋል",
   "@listingRemainingMinutes": {
     "placeholders": {
       "minutes": {
@@ -117,7 +117,7 @@
       }
     }
   },
-  "listingRemainingSeconds": "{seconds} seconds remaining",
+  "listingRemainingSeconds": "{seconds} ሰከንዶች ቀርተዋል",
   "@listingRemainingSeconds": {
     "placeholders": {
       "seconds": {
@@ -136,8 +136,8 @@
   "declareCapabilityToBidTitle": "Service Capability Required",
   "declareCapabilityToBidMessage": "To submit an offer on this request, you must first declare that you offer services in this category.",
   "declareServiceNow": "Add Service & Continue",
-  "postServiceAction": "Offer a Service",
-  "postServiceSubtitle": "List your services and get matched with client requests",
+  "postServiceAction": "አገልግሎት ያቅርቡ",
+  "postServiceSubtitle": "አገልግሎቶችዎን ይዘርዝሩ እና ከደንበኞች ጥያቄዎች ጋር ይዛመዱ",
   "viewDetails": "ዝርዝሮችን ይመልከቱ",
   "proAdvancedFilters": "Pro advanced filters",
   "today": "ዛሬ",
@@ -295,18 +295,18 @@
   },
   "accountTitle": "Account",
   "settingsTitle": "ቅንብሮች",
-  "contactUs": "Contact Us",
-  "community": "Community",
-  "legal": "Legal",
+  "contactUs": "ያግኙን",
+  "community": "ማህበረሰብ",
+  "legal": "ሕጋዊ መረጃ",
   "signOut": "ውጣ",
   "signOutConfirm": "Are you sure you want to sign out of your account?",
   "cancel": "ሰርዝ",
   "profileUpdated": "Profile updated.",
-  "profileSaved": "Profile saved.",
+  "profileSaved": "መገለጫ ተቀምጧል።",
   "editProfile": "Edit Profile",
-  "profileVerificationTitle": "Profile & Verification",
-  "changeProfilePicture": "Change profile picture",
-  "phoneNumberLabel": "Phone Number",
+  "profileVerificationTitle": "መገለጫ እና ማንነት ማረጋገጫ",
+  "changeProfilePicture": "የመገለጫ ምስል ቀይር",
+  "phoneNumberLabel": "የስልክ ቁጥር",
   "selectRegionLabel": "Select {label}",
   "@selectRegionLabel": {
     "placeholders": {
@@ -334,14 +334,14 @@
   "bankLabel": "Bank",
   "forexExchangeCompanyLabel": "Forex exchange company",
   "saccoLabel": "SACCO",
-  "companyLabel": "Company",
+  "companyLabel": "ድርጅት",
   "bankLoanAgentLabel": "I am a bank loan agent",
   "bankLoanAgentSubtitle": "Shows a bank-agent tag to Pro users seeking bank loans.",
   "showProfessionalTagLabel": "Show my professional tag",
   "showProfessionalTagSubtitle": "Turn off to hide bank, forex company, SACCO, or agent labels on offers.",
-  "saveChanges": "Save changes",
-  "enterFullName": "Enter your full name",
-  "avatarUploadFailed": "Avatar upload failed: {error}",
+  "saveChanges": "ለውጦችን አስቀምጥ",
+  "enterFullName": "ሙሉ ስምዎን ያስገቡ",
+  "avatarUploadFailed": "የመገለጫ ምስሉን መጫን አልተሳካም፦ {error}",
   "@avatarUploadFailed": {
     "placeholders": {
       "error": {
@@ -365,8 +365,8 @@
   "pickExistingPhoto": "አስቀድሞ ያለ ፎቶ ይምረጡ",
   "removePhoto": "ፎቶ ያስወግዱ",
   "removePhotoSubtitle": "የአሁኑን የመገለጫ ፎቶ ይሰርዙ",
-  "identityVerification": "Identity Verification",
-  "security": "Security",
+  "identityVerification": "የማንነት ማረጋገጫ",
+  "security": "ደህንነት",
   "notifications": "Notifications",
   "markAllRead": "Mark all read",
   "noNotificationsYet": "No notifications yet",
@@ -374,7 +374,7 @@
   "todayLabel": "TODAY",
   "yesterdayLabel": "YESTERDAY",
   "earlierLabel": "EARLIER",
-  "tapToView": "Tap to view",
+  "tapToView": "ለማየት ይንኩ",
   "justNow": "just now",
   "statListings": "Requests",
   "statListingsSubtitle": "Active Loans and Needs",
@@ -383,8 +383,8 @@
   "statMatches": "Matches",
   "statMatchesSubtitle": "Successful matches",
   "trustReputation": "Trust & Reputation",
-  "subscription": "Subscription",
-  "upgradeToPro": "Upgrade to Pro",
+  "subscription": "ደንበኝነት",
+  "upgradeToPro": "ወደ Pro ያሳድጉ",
   "viewPlansUpgrade": "View plans & upgrade",
   "adminDashboard": "Admin dashboard",
   "memberSince": "Member since {date}",
@@ -397,26 +397,26 @@
   },
   "verified": "የተረጋገጠ",
   "districtNotSet": "District not set",
-  "nipanzeDisclaimer": "Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur direct between participants.",
-  "lenderRequired": "Provider access required",
-  "lenderRequiredSubtitle": "Making offers is part of the Provider plan (also included in Pro). Upgrade to unlock offer placement across Loans, Forex and Needs.",
-  "lenderTier": "Provider plan",
-  "lenderTierDesc": "For anyone ready to make structured offers and participate on the supply side of Nipanze.",
-  "everythingInFree": "Everything in Free",
-  "lenderFeature1": "Make offers with full terms (rate, fee, schedule)",
-  "lenderFeature2": "See offer detail where you participate",
-  "chooseLender": "Choose Provider",
+  "nipanzeDisclaimer": "Nipanze ገንዘብ ሳይይዝ ጠያቂዎችን ከአቅራቢዎች ጋር ያገናኛል። ስምምነቶች በተጠቃሚዎች መካከል ብቻ ናቸው።",
+  "lenderRequired": "የአቅራቢ መዳረሻ ያስፈልጋል",
+  "lenderRequiredSubtitle": "ቅናሾችን ማቅረብ የአቅራቢ ዕቅድ አካል ነው (በPro ውስጥም ተካትቷል)። በብድር፣ Forex እና ፍላጎቶች ላይ ቅናሽ ለማቅረብ ያሳድጉ።",
+  "lenderTier": "የአቅራቢ ዕቅድ",
+  "lenderTierDesc": "በNipanze ላይ የተዋቀሩ ቅናሾችን ለማቅረብ እና በአቅርቦት ዘርፍ ለመሳተፍ ለሚፈልጉ።",
+  "everythingInFree": "በነፃ ዕቅድ ያለው ሁሉ",
+  "lenderFeature1": "ሙሉ ውሎች ያሏቸውን ቅናሾች ያቅርቡ (ወለድ፣ ክፍያ፣ የክፍያ ሰሌዳ)",
+  "lenderFeature2": "ተሳታፊ የሆኑባቸውን የቅናሽ ዝርዝሮች ይመልከቱ",
+  "chooseLender": "አቅራቢ ይምረጡ",
   "notNow": "Not now",
-  "paymentSecurityDisclaimer": "Nipanze does not hold or move funds. Subscription changes are confirmed through a secure payment flow.",
-  "proRequired": "Pro tier required",
-  "proRequiredSubtitle": "Advanced features like custom term proposals and advanced filters are reserved for Pro subscribers.",
-  "proTier": "Pro tier",
-  "proTierDesc": "Priority visibility, improved matching and stronger marketplace performance.",
+  "paymentSecurityDisclaimer": "Nipanze ገንዘብ አይይዝም ወይም አያንቀሳቅስም። የደንበኝነት ለውጦች በደህንነቱ በተጠበቀ የክፍያ ሂደት ይፈጸማሉ።",
+  "proRequired": "Pro ደረጃ ያስፈልጋል",
+  "proRequiredSubtitle": "እንደ ብጁ የውል ሀሳቦች እና የላቁ ማጣሪያዎች ያሉ ባህሪያት ለPro ተጠቃሚዎች ብቻ ናቸው።",
+  "proTier": "Pro ደረጃ",
+  "proTierDesc": "ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና የተሻለ የገበያ አፈጻጸም።",
   "everythingInLender": "Everything in Provider",
-  "proFeature1": "Preferred loan terms and Forex rate",
-  "proFeature2": "Priority visibility and improved matching",
-  "proFeature3": "Verified badge and advanced trust insights",
-  "choosePro": "Choose Pro",
+  "proFeature1": "የብድር ውሎች እና የForex ተመን ይጠቁሙ",
+  "proFeature2": "ቅድሚያ ያለው ታይነት እና የተሻለ ማዛመድ",
+  "proFeature3": "የተረጋገጠ ምልክት እና የተሻሉ የእምነት መረጃዎች",
+  "choosePro": "Pro ይምረጡ",
   "plansAndPricing": "Plans & pricing",
   "chooseAccessTitle": "Choose the access you need",
   "chooseAccessSubtitle": "One account can post requests and make offers. Prices match your account region ({flag} {country}).",
@@ -430,7 +430,7 @@
       }
     }
   },
-  "perMonth": "month",
+  "perMonth": "በወር",
   "freePlanSubtitle": "Browse, watch listings, post basic requests, and accept offers.",
   "freeFeature1": "Browse the marketplace",
   "freeFeature2": "Post up to 2 active loan requests",
@@ -492,10 +492,10 @@
   "contactDetailsRevealed": "Contact details revealed",
   "connectionSuccessful": "Connection successful. Here are the contact details:",
   "borrower": "Borrower",
-  "lender": "Provider",
+  "lender": "አቅራቢ",
   "directContactNotice": "You can now contact your partner directly to complete the transaction outside of the Nipanze platform.",
   "done": "Done",
-  "planTitle": "{plan} plan",
+  "planTitle": "የ{plan} ዕቅድ",
   "@planTitle": {
     "placeholders": {
       "plan": {
@@ -503,13 +503,13 @@
       }
     }
   },
-  "nonCustodialAccess": "Non-custodial access",
+  "nonCustodialAccess": "ገንዘብ ሳይይዝ መድረስ",
   "howTrustWorks": "How trust works",
   "trustExplanation": "Trust signals reflect only activity completed through Nipanze. They do not assess or imply off-platform repayment behaviour.",
-  "trustScore": "Trust score",
-  "completeDealsToBuild": "Complete deals to build your score",
-  "noReviewsYet": "No reviews yet",
-  "successfulDeals": "{count} successful deals",
+  "trustScore": "የእምነት ውጤት",
+  "completeDealsToBuild": "የእርስዎን ውጤት ለማሳደግ ውሎችን ያጠናቅቁ",
+  "noReviewsYet": "ገና ግምገማ የለም",
+  "successfulDeals": "{count} የተሳኩ ውሎች",
   "@successfulDeals": {
     "placeholders": {
       "count": {
@@ -517,10 +517,10 @@
       }
     }
   },
-  "repeatParticipant": "Repeat participant",
-  "notRepeatYet": "Not a repeat yet",
-  "phoneVerified": "Phone verified",
-  "phoneNotVerified": "Phone not verified",
+  "repeatParticipant": "ተደጋጋሚ ተሳታፊ",
+  "notRepeatYet": "ገና ተደጋጋሚ ተሳታፊ አይደለም",
+  "phoneVerified": "ስልክ ተረጋግጧል",
+  "phoneNotVerified": "ስልክ አልተረጋገጠም",
   "publicTrustSignals": "Public trust signals are based only on activity completed through Nipanze.",
   "advancedFilters": "Advanced Filters",
   "advancedFiltersBadge": "Pro · Narrow the marketplace feed",
@@ -1005,27 +1005,27 @@
   "kycGateCta": "Start verification",
   "kycGateResubmitCta": "Re-submit verification",
   "kycPageTitle": "Identity verification",
-  "kycStatusApproved": "KYC Approved",
-  "kycStatusApprovedDesc": "Identity verified. You can now create listings.",
-  "kycStatusPending": "Under review",
-  "kycStatusPendingDesc": "Documents submitted. Admin review in progress.",
-  "kycStatusRejected": "Rejected",
-  "kycStatusRejectedDesc": "Submission rejected. Please re-upload and resubmit.",
+  "kycStatusApproved": "KYC ተፈቅዷል",
+  "kycStatusApprovedDesc": "ማንነትዎ ተረጋግጧል። አሁን ማስታወቂያዎችን መፍጠር ይችላሉ።",
+  "kycStatusPending": "በግምገማ ላይ",
+  "kycStatusPendingDesc": "ሰነዶች ቀርበዋል። የአስተዳዳሪ ግምገማ በሂደት ላይ ነው።",
+  "kycStatusRejected": "ውድቅ ተደርጓል",
+  "kycStatusRejectedDesc": "ማመልከቻው ውድቅ ተደርጓል። እባክዎ ሰነዶቹን እንደገና ይጫኑና ያስገቡ።",
   "kycStatusExpired": "Expired",
   "kycStatusExpiredDesc": "Your KYC has expired. Please re-verify.",
-  "providerVerificationRequiredTitle": "Additional verification required",
-  "providerVerificationRequiredDesc": "This category requires provider verification before you can offer this service.",
-  "identityVerificationRequiredTitle": "Let's keep Nipanze safe",
-  "identityVerificationRequiredDesc": "Verify your identity before you can post or offer on Nipanze.",
-  "startProviderVerificationBtn": "Start Provider Verification",
-  "verifyIdentityBtn": "Verify Identity",
-  "maybeLaterBtn": "Maybe Later",
-  "kycStatusNotSubmitted": "Not submitted",
+  "providerVerificationRequiredTitle": "ተጨማሪ ማረጋገጫ ያስፈልጋል",
+  "providerVerificationRequiredDesc": "ይህን አገልግሎት ከማቅረብዎ በፊት የአቅራቢ ማረጋገጫ ማጠናቀቅ ያስፈልጋል።",
+  "identityVerificationRequiredTitle": "Nipanzeን ደህንነቱ የተጠበቀ እናድርግ",
+  "identityVerificationRequiredDesc": "በNipanze ላይ ለመለጠፍ ወይም ለማቅረብ ማንነትዎን ያረጋግጡ።",
+  "startProviderVerificationBtn": "የአቅራቢ ማረጋገጫ ጀምር",
+  "verifyIdentityBtn": "ማንነትን አረጋግጥ",
+  "maybeLaterBtn": "በኋላ ምናልባት",
+  "kycStatusNotSubmitted": "አልቀረበም",
   "kycStatusNotStarted": "Not started",
   "kycStatusNotSubmittedDesc": "Submit documents to unlock listing creation.",
   "kycRejectionReason": "Rejection reason",
   "kycIdentityVerified": "Identity verified",
-  "kycExpires": "Expires {date}",
+  "kycExpires": "የሚያበቃው {date}",
   "marketplaceAccessSummary": "Marketplace access",
   "marketplaceAccessCount": "{count} of 5",
   "@marketplaceAccessCount": {
@@ -1074,11 +1074,11 @@
   "kycSourceCamera": "Camera",
   "kycSourceLibrary": "Photo library",
   "kycDismiss": "Dismiss",
-  "referAndEarn": "Refer & Earn",
-  "yourReferralCode": "Your referral code",
+  "referAndEarn": "ይጋብዙ እና ያግኙ",
+  "yourReferralCode": "የሪፈራል ኮድዎ",
   "enterCode": "Enter Code",
-  "shareLink": "Share Link",
-  "copyCode": "Copy Code",
+  "shareLink": "አገናኙን አጋራ",
+  "copyCode": "ኮዱን ቅዳ",
   "enterReferralCode": "Enter referral code",
   "referralCodeSubtitle": "ጓደኛዎ ወደ Nipanze ከጋበዘዎት፣ ከታች የሪፈራል ኮዱን ያስገቡ።",
   "referralCodeHint": "ለምሳሌ JOHN1234",
@@ -1090,12 +1090,12 @@
   "qualified": "Qualified",
   "pendingRewards": "Pending rewards",
   "availableRewards": "Available",
-  "totalEarned": "Total earned",
+  "totalEarned": "ጠቅላላ ገቢ",
   "totalPaid": "Total paid",
-  "referralHistory": "Referral history",
+  "referralHistory": "የሪፈራል ታሪክ",
   "noReferralsYet": "No referrals yet",
   "noReferralsSubtitle": "Shared referrals will appear here after signup.",
-  "referralCodeCopied": "Referral code copied",
+  "referralCodeCopied": "የሪፈራል ኮድ ተቀድቷል",
   "referralCodeApplied": "Referral code applied successfully!",
   "privacyAndVisibility": "Privacy & Visibility",
   "blockedUsers": "Blocked Users",
@@ -1118,8 +1118,8 @@
       }
     }
   },
-  "invitePeopleAndTrackRewards": "Invite people and track rewards",
-  "codeGenerating": "Your code is being generated…",
+  "invitePeopleAndTrackRewards": "ሰዎችን ይጋብዙ እና ሽልማቶችን ይከታተሉ",
+  "codeGenerating": "ኮድዎ እየተፈጠረ ነው…",
   "inviteEarnDescription": "Invite people to Nipanze and earn rewards when they complete the required qualifying actions.",
   "stepShare": "Share",
   "stepSignUp": "Sign Up",
@@ -1128,14 +1128,14 @@
   "stepEarn": "Earn",
   "registeredReferrals": "Registered referrals",
   "verifiedReferrals": "Verified referrals",
-  "qualifiedReferrals": "Qualified referrals",
+  "qualifiedReferrals": "ብቁ ሪፈራሎች",
   "notYetAvailable": "Not yet available",
   "readyToClaim": "Ready to claim",
   "lifetimeRewards": "Lifetime rewards",
   "alreadyPaid": "Already paid",
   "qualifiedTooltip": "A qualified referral is someone you invited who completed the actions required for a referral reward.",
-  "subscriptionCurrency": "Subscription Currency",
-  "subscriptionCurrencyDesc": "Your subscription currency is set to {currency} ({country}) based on your registered phone number region ({dialCode}).",
+  "subscriptionCurrency": "የደንበኝነት ምንዛሬ",
+  "subscriptionCurrencyDesc": "የደንበኝነት ምንዛሬዎ በተመዘገበው የስልክ ክልል ({dialCode}) መሠረት {currency} ({country}) ሆኖ ተወስኗል።",
   "@subscriptionCurrencyDesc": {
     "placeholders": {
       "currency": {
@@ -1149,8 +1149,8 @@
       }
     }
   },
-  "subscriptionCurrencyLocked": "Subscription currency is locked to your phone number region for payment compatibility and cannot be changed manually.",
-  "understood": "Understood",
+  "subscriptionCurrencyLocked": "ለክፍያ ተኳኋኝነት ምንዛሬው በስልክዎ ክልል ይወሰናል፤ በእጅ መቀየር አይቻልም።",
+  "understood": "ተረድቻለሁ",
   "principalLossWarningTitle": "Principal Loss Warning",
   "belowTargetReturnTitle": "Below Target Return Warning",
   "sendAnyway": "Send Offer Anyway",
@@ -1158,8 +1158,8 @@
   "safetyTips": "Safety tips",
   "reportListingOrUser": "Report listing or user",
   "supportAndHelp": "Support & help",
-  "appLock": "App Lock",
-  "appLockDescription": "Require biometrics or device PIN after cold start or 30 seconds in the background.",
+  "appLock": "የመተግበሪያ ቁልፍ",
+  "appLockDescription": "መተግበሪያው ከተዘጋ በኋላ ወይም ከ30 ሰከንድ በላይ ከበስተጀርባ ከቆየ ባዮሜትሪክ ወይም የመሣሪያ ፒን ይጠይቅ።",
   "unlockNipanze": "Unlock Nipanze",
   "referralChecking": "የሪፈራል ኮዱን በማረጋገጥ ላይ...",
   "referralAccepted": "የሪፈራል ኮዱ ተቀብሏል።",
@@ -1326,8 +1326,8 @@
   "needsMakeOffer": "Make an Offer",
   "needsProviderOffers": "Provider Offers",
   "needsAcceptOffer": "Accept Offer",
-  "providerServicesTitle": "Provider Services",
-  "providerServicesSubtitle": "Tell people what you can help them with.",
+  "providerServicesTitle": "አቅራቢ አገልግሎቶች",
+  "providerServicesSubtitle": "ሰዎች በምን እንደሚረዷቸው ይንገሯቸው።",
   "financialServicesCategory": "Financial Services",
   "financialServicesDesc": "Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.",
   "bankLoanAgentCapability": "Bank Loan Agent",
@@ -1358,15 +1358,15 @@
       }
     }
   },
-  "zeroServicesAdded": "0 services added",
-  "addServices": "Add services",
+  "zeroServicesAdded": "0 አገልግሎቶች ታክለዋል",
+  "addServices": "አገልግሎቶች ጨምር",
   "addService": "Add Service",
   "providerVerified": "Provider Verified",
   "selfDeclared": "Self-declared",
-  "yourServices": "Your Services",
+  "yourServices": "አገልግሎቶችዎ",
   "yourServicesSubtitle": "Manage the services you offer to others",
-  "noServicesYet": "No Services Added Yet",
-  "noServicesYetSubtitle": "Add what you can offer to receive matching opportunities and make offers on Needs.",
+  "noServicesYet": "እስካሁን ምንም አገልግሎት አልተጨመረም",
+  "noServicesYetSubtitle": "ተስማሚ እድሎችን ለማግኘት ሊያቀርቡት የሚችሉትን ያክሉ፤ በፍላጎቶች ላይም ቅናሾች ያቅርቡ።",
   "chooseCategory": "Choose Category",
   "chooseCapabilities": "Choose Capabilities",
   "marketingAndPromotion": "Marketing & Promotion",
@@ -1399,8 +1399,8 @@
   "audienceMainInterest": "Main audience interest / category",
   "declaredAudience": "Declared audience",
   "addSelected": "Add Selected",
-  "removeService": "Remove Service",
-  "removeServiceConfirm": "Are you sure you want to remove this service from your profile?",
+  "removeService": "አገልግሎትን አስወግድ",
+  "removeServiceConfirm": "ይህን አገልግሎት ከመገለጫዎ ማስወገድ እርግጠኛ ነዎት?",
   "providerOpportunitiesTitle": "People are looking for what you provide",
   "workProfileTitle": "Work Profile",
   "workProfileSubtitle": "Describe jobs you want separately from services you offer.",
@@ -1463,28 +1463,28 @@
   "navHome": "Home",
   "navPost": "Post",
   "navActivity": "Activity",
-  "postChoiceTitle": "What do you want to post?",
-  "postLoanAction": "Loan",
-  "postLoanSubtitle": "Create a loan request",
-  "postForexAction": "Forex",
-  "postForexSubtitle": "Create a currency exchange request",
-  "postNeedAction": "ፍላጎት ይለጥፉ",
-  "postNeedSubtitle": "Create a Need",
+  "postChoiceTitle": "ምን መለጠፍ ይፈልጋሉ?",
+  "postLoanAction": "ብድር",
+  "postLoanSubtitle": "የብድር ጥያቄ ይፍጠሩ",
+  "postForexAction": "የውጭ ምንዛሬ",
+  "postForexSubtitle": "የምንዛሬ ልውውጥ ጥያቄ ይፍጠሩ",
+  "postNeedAction": "ፍላጎት",
+  "postNeedSubtitle": "ፍላጎት ይፍጠሩ",
   "forYouTitle": "For You",
-  "peopleLookingForServices": "People are looking for what you provide",
+  "peopleLookingForServices": "ሰዎች የሚያቀርቡትን እየፈለጉ ነው",
   "addYourServicesPrompt": "Can you help people with something?",
-  "whatCanYouHelpWith": "What can you help people with?",
-  "whatCanYouHelpWithSubtitle": "Tell us what you offer and we'll match you with people looking for it.",
-  "addYourServicesCta": "Add your services",
-  "newCategoriesAvailable": "New categories are available",
-  "newCategoriesAvailableSubtitle": "We've added {categories}. You might have something to offer there.",
+  "whatCanYouHelpWith": "ሰዎችን በምን መርዳት ይችላሉ?",
+  "whatCanYouHelpWithSubtitle": "የሚያቀርቡትን ይንገሩን፤ እርዳታዎን ከሚፈልጉ ሰዎች ጋር እናገናኝዎታለን።",
+  "addYourServicesCta": "አገልግሎቶችዎን ያክሉ",
+  "newCategoriesAvailable": "አዳዲስ ምድቦች አሉ",
+  "newCategoriesAvailableSubtitle": "{categories} አዳዲስ ምድቦችን ጨምረናል። እዚያ ሊያቀርቡት የሚችሉት ነገር ሊኖር ይችላል።",
   "@newCategoriesAvailableSubtitle": {
     "placeholders": {
       "categories": {}
     }
   },
-  "exploreNewCategoriesCta": "Explore new categories",
-  "matchingNeedsSubtitle": "{count, plural, one{# new request matches your services.} other{# new requests match your services.}}",
+  "exploreNewCategoriesCta": "አዳዲስ ምድቦችን ያስሱ",
+  "matchingNeedsSubtitle": "{count} አዲስ ጥያቄዎች ከአገልግሎቶችዎ ጋር ይዛመዳሉ።",
   "@matchingNeedsSubtitle": {
     "placeholders": {
       "count": {
@@ -1492,7 +1492,7 @@
       }
     }
   },
-  "seeOpportunitiesCta": "See opportunities",
+  "seeOpportunitiesCta": "እድሎችን ይመልከቱ",
   "discoveryQuestionTitle": "A quick question",
   "discoveryBusinessTitle": "Find business support",
   "discoveryTravelTitle": "Plan a trip with Nipanze",
@@ -1634,7 +1634,7 @@
   },
   "providerTypeChange": "Change",
   "providerIdentityRequiredInfo": "Enter the display details and confirm representation authority to continue.",
-  "providerIdentitySwitchSuccess": "Your provider identity was switched.",
+  "providerIdentitySwitchSuccess": "የአቅራቢ መለያዎ ተቀይሯል።",
   "providerIdentityCurrent": "Current",
   "providerIdentityDisplayHeading": "How should you be shown?",
   "providerIdentityDisplayName": "Display name",
@@ -1656,7 +1656,7 @@
   "providerCompanyNameRequired": "Required. Enter your company or business name.",
   "providerCompanyNameFromPreviousStep": "Company name from the previous step",
   "providerCompanyNameEdit": "Edit",
-  "providerIdentitySwitchTitle": "Switch to {identity}?",
+  "providerIdentitySwitchTitle": "ወደ {identity} መቀየር ይፈልጋሉ?",
   "@providerIdentitySwitchTitle": {
     "placeholders": {
       "identity": {
@@ -1664,8 +1664,8 @@
       }
     }
   },
-  "providerIdentitySwitchingCategoryBadge": "SWITCHING IN THIS CATEGORY",
-  "providerIdentitySwitchCategoryBody": "Only {category} changes. Your other categories stay exactly as they are.",
+  "providerIdentitySwitchingCategoryBadge": "በዚህ ምድብ ውስጥ በመቀየር ላይ",
+  "providerIdentitySwitchCategoryBody": "{category} ብቻ ይቀየራል። ሌሎች ምድቦችዎ ሳይለወጡ ይቆያሉ።",
   "@providerIdentitySwitchCategoryBody": {
     "placeholders": {
       "category": {
@@ -1673,12 +1673,12 @@
       }
     }
   },
-  "providerIdentityKeptSafeHeader": "Kept safe",
-  "providerIdentityKeptServiceInfo": "Your service information. Nothing is deleted.",
-  "providerIdentityKeptDealsReviews": "Accepted deals, reviews and history.",
-  "providerIdentityKeptJobRoles": "Your personal job roles stay active.",
-  "providerIdentityWhatChangesHeader": "What changes",
-  "providerIdentityChangeServicesInactive": "Your {identity} services here become inactive. You can restore them later.",
+  "providerIdentityKeptSafeHeader": "የተጠበቁ መረጃዎች",
+  "providerIdentityKeptServiceInfo": "የአገልግሎት መረጃዎ። ምንም አይሰረዝም።",
+  "providerIdentityKeptDealsReviews": "የተቀበሉ ስምምነቶች፣ ግምገማዎች እና ታሪክ።",
+  "providerIdentityKeptJobRoles": "የግል የሥራ ሚናዎችዎ ንቁ ሆነው ይቆያሉ።",
+  "providerIdentityWhatChangesHeader": "የሚለወጠው",
+  "providerIdentityChangeServicesInactive": "እዚህ ያሉት የ{identity} አገልግሎቶችዎ ይቦዝናሉ። በኋላ እንደገና ማንቃት ይችላሉ።",
   "@providerIdentityChangeServicesInactive": {
     "placeholders": {
       "identity": {
@@ -1686,7 +1686,7 @@
       }
     }
   },
-  "providerIdentityChangeNewOffers": "New offers will use your {identity} identity.",
+  "providerIdentityChangeNewOffers": "አዲስ ቅናሾችዎ {identity} መለያዎን ይጠቀማሉ።",
   "@providerIdentityChangeNewOffers": {
     "placeholders": {
       "identity": {
@@ -1694,9 +1694,9 @@
       }
     }
   },
-  "providerIdentityChangeVerification": "Verification may be asked again. It does not carry over between identities.",
-  "providerIdentitySwitchBody": "This changes only this category. Your other categories stay as they are.",
-  "providerIdentityDataKept": "Your service information is kept. Nothing is deleted.",
+  "providerIdentityChangeVerification": "ማረጋገጫ እንደገና ሊጠየቅ ይችላል፤ በመለያዎች መካከል አይተላለፍም።",
+  "providerIdentitySwitchBody": "ይህ ለውጥ ይህን ምድብ ብቻ ይነካል። ሌሎች ምድቦችዎ እንዳሉ ይቆያሉ።",
+  "providerIdentityDataKept": "የአገልግሎት መረጃዎ ይቀመጣል። ምንም አይሰረዝም።",
   "providerIdentityOldServicesInactive": "Your {identity} services here become inactive and can be restored.",
   "@providerIdentityOldServicesInactive": {
     "placeholders": {
@@ -1715,7 +1715,7 @@
   },
   "providerIdentityVerificationReset": "Verification requirements may change. Verification does not carry over.",
   "providerIdentityHistoryKept": "Accepted deals, reviews, history, and personal job roles stay as they are.",
-  "providerIdentityPendingOffers": "You have {count} pending offers. They stay as sent; you can withdraw them yourself.",
+  "providerIdentityPendingOffers": "{count} በመጠባበቅ ላይ ያሉ ቅናሾች አሉዎት። እንደተላኩ ይቆያሉ፤ እርስዎ ራስዎ ማንሳት ይችላሉ።",
   "@providerIdentityPendingOffers": {
     "placeholders": {
       "count": {
@@ -1723,38 +1723,38 @@
       }
     }
   },
-  "providerIdentityReviewTitle": "Review your switch",
+  "providerIdentityReviewTitle": "የመቀየር ለውጡን ይከልሱ",
   "providerIdentityCategory": "Category",
-  "providerIdentityNewIdentity": "New identity",
-  "providerIdentityPublicName": "Public name",
-  "providerIdentityReused": "Reused from your current setup",
-  "providerIdentityNeedsAttention": "Needs attention",
+  "providerIdentityNewIdentity": "አዲስ መለያ",
+  "providerIdentityPublicName": "የሚታይ ስም",
+  "providerIdentityReused": "ከአሁኑ ቅንብርዎ የተወሰደ",
+  "providerIdentityNeedsAttention": "ትኩረት የሚፈልግ",
   "providerIdentityCompanyVerificationStatus": "Company verification is separate and does not carry over.",
   "providerIdentityNoActiveWarning": "No services will be active in this category after the switch.",
-  "providerIdentityConfirm": "Confirm switch",
-  "providerTypeWhatWeOffer": "Services offered by your company",
-  "providerTypeWhatRoles": "What roles do you do?",
+  "providerIdentityConfirm": "ለውጡን አረጋግጥ",
+  "providerTypeWhatWeOffer": "ድርጅትዎ የሚያቀርባቸው አገልግሎቶች",
+  "providerTypeWhatRoles": "ምን ሚናዎችን ይወጣሉ?",
   "providerTypeStepOneOfThree": "STEP 1 OF 3",
-  "providerTypePickRoles": "Select the roles or expertise you provide. You can add more later.",
-  "providerTypeNextKind": "Next: choose your kind",
+  "providerTypePickRoles": "የሚያቀርቧቸውን ሚናዎች ወይም ልዩ እውቀት ይምረጡ። በኋላ ተጨማሪ ማከል ይችላሉ።",
+  "providerTypeNextKind": "ቀጣይ፦ ዓይነትዎን ይምረጡ",
   "providerTypeSaveServicesCount": "Save services {count}",
-  "providerTypeSelectService": "Select at least one service",
-  "providerTypeHiddenCompanyOnly": "Hidden: offered as Company only",
-  "providerTypeOfferingAs": "Offering as",
-  "providerTypeOffering": "Offering in this category",
-  "providerTypeTitle": "Who is offering?",
-  "providerTypeSubtitle": "This tells people whether they would deal with you or with your business. You can set it differently for each category.",
-  "providerTypeIndividual": "Individual",
-  "providerTypeIndividualDesc": "I offer my personal skills directly to clients, as a freelancer or worker.",
+  "providerTypeSelectService": "ቢያንስ አንድ አገልግሎት ይምረጡ",
+  "providerTypeHiddenCompanyOnly": "ተደብቋል፦ በኩባንያ ብቻ ይቀርባል",
+  "providerTypeOfferingAs": "የሚያቀርበው",
+  "providerTypeOffering": "በዚህ ምድብ የሚቀርበው",
+  "providerTypeTitle": "ማን እያቀረበ ነው?",
+  "providerTypeSubtitle": "ሰዎች ከእርስዎ ጋር ወይም ከንግድ ድርጅትዎ ጋር እንደሚሰሩ ይገልጻል። ለእያንዳንዱ ምድብ በተለየ ሁኔታ ማዘጋጀት ይችላሉ።",
+  "providerTypeIndividual": "ግለሰብ",
+  "providerTypeIndividualDesc": "እንደ ፍሪላንሰር ወይም ሠራተኛ የግል ክህሎቶቼን በቀጥታ ለደንበኞች አቀርባለሁ።",
   "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",
-  "providerTypeCompany": "Company / Organization",
-  "providerTypeCompanyDesc": "A registered business, agency, team or institution.",
-  "providerTypeNotVerification": "Selecting this does not verify you. Verification is separate and only asked where a service requires it.",
-  "providerTypeChooseOne": "Choose one option to continue",
+  "providerTypeCompany": "ኩባንያ / ድርጅት",
+  "providerTypeCompanyDesc": "የተመዘገበ ንግድ፣ ኤጀንሲ፣ ቡድን ወይም ተቋም።",
+  "providerTypeNotVerification": "ይህን መምረጥ እርስዎን አያረጋግጥም። ማረጋገጫው የተለየ ሂደት ሲሆን አገልግሎት ሲጠይቅ ብቻ ይጠየቃል።",
+  "providerTypeChooseOne": "ለመቀጠል አንድ አማራጭ ይምረጡ",
   "providerTypeJobsPersonalNote": "Job profiles are personal and are saved under your own name.",
   "providerTypeStepOneOfTwo": "STEP 1 OF 2",
-  "providerTypeCompanyServicesHint": "Select the services your business offers to clients.",
-  "providerTypeCompanyRolesHint": "Optional roles",
+  "providerTypeCompanyServicesHint": "ንግድዎ ለደንበኞች የሚያቀርባቸውን አገልግሎቶች ይምረጡ።",
+  "providerTypeCompanyRolesHint": "አማራጭ ሚናዎች",
   "providerTypeCompanyRolesSubtitle": "Tick the roles you work in. These job profiles are personal and saved under your own name. Add machines and qualifications later.",
   "providerTypeCompanySelectionCount": "{services, plural, =0{No services} =1{1 service} other{{services} services}} · {roles, plural, =0{No roles} =1{1 role} other{{roles} roles}} selected",
   "companyStepTwoOfTwo": "STEP 2 OF 2",
@@ -1832,7 +1832,7 @@
       }
     }
   },
-  "providerSummaryServices": "Services {count}",
+  "providerSummaryServices": "አገልግሎቶች {count}",
   "@providerSummaryServices": {
     "placeholders": {
       "count": {
@@ -1840,7 +1840,7 @@
       }
     }
   },
-  "providerSummaryJobs": "Jobs {count}",
+  "providerSummaryJobs": "ስራዎች {count}",
   "@providerSummaryJobs": {
     "placeholders": {
       "count": {
@@ -1848,7 +1848,7 @@
       }
     }
   },
-  "companyProfileSaved": "Company profile saved.",
+  "companyProfileSaved": "የኩባንያ መገለጫው ተቀምጧል።",
   "providerEvidenceTab": "Provider evidence",
   "providerEvidenceHeader": "Provider capability evidence waiting for review",
   "providerEvidenceEmpty": "No provider evidence is waiting for review.",
@@ -1874,8 +1874,8 @@
   "providerWorkPreferencesSharedHint": "Same as your other categories. Change anything.",
   "providerPolicyUploadDocuments": "Upload documents",
   "providerEvidenceNoRequirements": "No evidence is configured for this capability.",
-  "providerEvidenceSubmitted": "Evidence submitted for review.",
-  "companyVerificationTitle": "Company verification",
+  "providerEvidenceSubmitted": "ማስረጃው ለግምገማ ተልኳል።",
+  "companyVerificationTitle": "የኩባንያ ማረጋገጫ",
   "companyVerificationIntro": "Optional. Upload one or both documents for manual review by Nipanze.",
   "companyVerificationRegistration": "Business registration certificate",
   "companyVerificationLicence": "Licences or authorization documents",
@@ -1958,5 +1958,35 @@
   "authResendCountdown": "እንደገና ላክ በ{time}",
   "authSignInFailed": "መግባት አልተሳካም። የመግቢያ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።",
   "authRegistrationFailed": "ምዝገባው አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
-  "authGenericFailure": "ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።"
+  "authGenericFailure": "ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
+  "accountPlansInterests": "ዕቅዶች እና ፍላጎቶች",
+  "accountManagePlans": "ፍላጎቶችን እና ዕቅዶችን አስተዳድር",
+  "accountSupportIntro": "ጥያቄ አለዎት ወይም እገዛ ይፈልጋሉ? በኢሜይል ያግኙን፦",
+  "accountSupportResponseTime": "ብዙውን ጊዜ በ24 ሰዓት ውስጥ እንመልሳለን።",
+  "accountCommunityIntro": "ውይይቱን ይቀላቀሉ፣ ጥያቄዎችን ይጠይቁ እና ከሌሎች ተጠቃሚዎች ጋር አስተያየት ይለዋወጡ፦",
+  "accountTelegramCommunity": "የTelegram ማህበረሰብ",
+  "accountDiscordServer": "የDiscord ሰርቨር",
+  "accountTermsTitle": "የአገልግሎት ውሎች",
+  "accountTermsBody": "Nipanze ን በመጠቀም፣ Nipanze ገንዘብ የማይይዝ የማገናኛ መድረክ መሆኑን ይቀበላሉ። ገንዘብ አንይዝም፣ አናንቀሳቅስም ወይም አናስተካክልም። ሁሉም ግብይቶች በተሳታፊዎች መካከል በቀጥታ እና በራሳቸው ኃላፊነት ይፈጸማሉ።",
+  "accountPrivacyTitle": "የግላዊነት ፖሊሲ",
+  "accountPrivacyBody": "ግላዊነትዎን እና የውሂብዎን ባለቤትነት እናከብራለን። የግል መለያዎችን እናመሰጥራለን፣ ያለ ፈቃድዎም የግል ውሂብዎን አንሸጥም።",
+  "accountAppLockUnavailable": "የመተግበሪያ ቁልፍ በዚህ መሣሪያ ላይ አይገኝም።",
+  "accountPhoneRegionLocked": "የተመዘገበው የአገር መደወያ ኮድ ({dialCode}) ተቆልፏል።",
+  "accountEnterRegion": "{region} ያስገቡ",
+  "accountKycUploadHint": "ሙሉ አገልግሎት ለማግኘት የመታወቂያ ሰነድ ይጫኑ።",
+  "accountThemeAppearance": "ገጽታ",
+  "accountThemeAutomatic": "ራስ-ሰር ገጽታ",
+  "accountThemeLight": "ብሩህ ገጽታ",
+  "accountThemeDark": "ጨለማ ገጽታ",
+  "close": "ዝጋ",
+  "homeEmptyAskTitle": "እገዛ ይጠይቁ",
+  "homeEmptyAskSubtitle": "ጥያቄ ያቅርቡ እና ከአቅራቢዎች የሚመጡ ቅናሾችን ያወዳድሩ።",
+  "homeEmptyOfferTitle": "አገልግሎት ያቅርቡ",
+  "homeEmptyOfferSubtitle": "ምን እንደሚያደርጉ ይንገሩን፤ ከሚፈልጉት ጋር እናገናኝዎታለን።",
+  "homeFeedReadyTitle": "የእርስዎ የይዘት ዝርዝር እየተዘጋጀ ነው",
+  "homeFeedReadySubtitle": "የሚስማሙዎትን ዝርዝሮች እንድናሳይዎ ጥቂት ፍላጎቶችን ይምረጡ።",
+  "homeChooseInterests": "ፍላጎቶችን ይምረጡ",
+  "homeSavedInterestsSubtitle": "ለወደፊት ምክሮች ፍላጎቶችዎ ተቀምጠዋል።",
+  "homeCreateNeed": "ፍላጎት ፍጠር",
+  "homeRetryServices": "አገልግሎቶችን እንደገና ሞክር"
 }

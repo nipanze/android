@@ -7597,6 +7597,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Something went wrong. Please try again.'**
   String get authGenericFailure;
+
+  /// No description provided for @accountPlansInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans & interests'**
+  String get accountPlansInterests;
+
+  /// No description provided for @accountManagePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage interests & plans'**
+  String get accountManagePlans;
+
+  /// No description provided for @accountSupportIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Have questions or need support? Reach out to us via email:'**
+  String get accountSupportIntro;
+
+  /// No description provided for @accountSupportResponseTime.
+  ///
+  /// In en, this message translates to:
+  /// **'We typically respond within 24 hours.'**
+  String get accountSupportResponseTime;
+
+  /// No description provided for @accountCommunityIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the conversation, ask questions, and share feedback with other users:'**
+  String get accountCommunityIntro;
+
+  /// No description provided for @accountTelegramCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Telegram Community'**
+  String get accountTelegramCommunity;
+
+  /// No description provided for @accountDiscordServer.
+  ///
+  /// In en, this message translates to:
+  /// **'Discord Server'**
+  String get accountDiscordServer;
+
+  /// No description provided for @accountTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Service'**
+  String get accountTermsTitle;
+
+  /// No description provided for @accountTermsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'By using Nipanze, you agree that Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur directly between participants at their own risk.'**
+  String get accountTermsBody;
+
+  /// No description provided for @accountPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get accountPrivacyTitle;
+
+  /// No description provided for @accountPrivacyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We respect your privacy and data ownership. We encrypt private user identifiers and never sell your personal data without your consent.'**
+  String get accountPrivacyBody;
+
+  /// No description provided for @accountAppLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'App Lock is not available on this device.'**
+  String get accountAppLockUnavailable;
+
+  /// No description provided for @accountPhoneRegionLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered country dial code ({dialCode}) is locked.'**
+  String accountPhoneRegionLocked(Object dialCode);
+
+  /// No description provided for @accountEnterRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {region}'**
+  String accountEnterRegion(Object region);
+
+  /// No description provided for @accountKycUploadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload an ID document to unlock full access.'**
+  String get accountKycUploadHint;
+
+  /// No description provided for @accountThemeAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get accountThemeAppearance;
+
+  /// No description provided for @accountThemeAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic theme'**
+  String get accountThemeAutomatic;
+
+  /// No description provided for @accountThemeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light theme'**
+  String get accountThemeLight;
+
+  /// No description provided for @accountThemeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme'**
+  String get accountThemeDark;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @homeEmptyAskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for help'**
+  String get homeEmptyAskTitle;
+
+  /// No description provided for @homeEmptyAskSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a request and compare offers from providers.'**
+  String get homeEmptyAskSubtitle;
+
+  /// No description provided for @homeEmptyOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer a service'**
+  String get homeEmptyOfferTitle;
+
+  /// No description provided for @homeEmptyOfferSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us what you do and get matched with people.'**
+  String get homeEmptyOfferSubtitle;
+
+  /// No description provided for @homeFeedReadyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your feed is getting ready'**
+  String get homeFeedReadyTitle;
+
+  /// No description provided for @homeFeedReadySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a few interests and we will show listings that match you.'**
+  String get homeFeedReadySubtitle;
+
+  /// No description provided for @homeChooseInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose interests'**
+  String get homeChooseInterests;
+
+  /// No description provided for @homeSavedInterestsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your interests are saved for future recommendations.'**
+  String get homeSavedInterestsSubtitle;
+
+  /// No description provided for @homeCreateNeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a Need'**
+  String get homeCreateNeed;
+
+  /// No description provided for @homeRetryServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry services'**
+  String get homeRetryServices;
 }
 
 class _AppLocalizationsDelegate

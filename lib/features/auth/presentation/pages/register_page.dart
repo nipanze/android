@@ -214,7 +214,7 @@ class _RegisterPageState extends State<RegisterPage>
     }
 
     setState(() {
-      _referralValidation = const ReferralCodeValidationState(
+      _referralValidation = ReferralCodeValidationState(
         status: ReferralValidationStatus.validating,
         message: AppLocalizations.of(context)!.referralChecking,
       );

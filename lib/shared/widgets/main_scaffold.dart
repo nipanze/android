@@ -64,7 +64,8 @@ class MainScaffold extends StatelessWidget {
       create: (_) => getIt<NotificationCubit>()..load(),
       child: BlocListener<NotificationCubit, NotificationState>(
         listenWhen: (previous, current) {
-          if (previous is! NotificationLoaded || current is! NotificationLoaded) {
+          if (previous is! NotificationLoaded ||
+              current is! NotificationLoaded) {
             return false;
           }
           if (current.notifications.isEmpty) return false;
@@ -79,7 +80,7 @@ class MainScaffold extends StatelessWidget {
           final latest = state.notifications.first;
           final messenger = ScaffoldMessenger.maybeOf(context);
           if (messenger == null) return;
-          final l10n = AppLocalizations.of(context);
+          final l10n = AppLocalizations.of(context)!;
           messenger.hideCurrentSnackBar();
           messenger.showSnackBar(
             SnackBar(
@@ -103,7 +104,7 @@ class MainScaffold extends StatelessWidget {
                 ],
               ),
               action: SnackBarAction(
-                label: l10n?.tapToView ?? 'Tap to view',
+                label: l10n.tapToView,
                 onPressed: () {
                   context.read<NotificationCubit>().markAsRead(latest.id);
                   final route = latest.deepLinkRoute ?? AppRoutes.notifications;
@@ -114,98 +115,98 @@ class MainScaffold extends StatelessWidget {
           );
         },
         child: Scaffold(
-        body: Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(child: child),
-            const OfflineConnectionListener(),
-          ],
-        ),
-        bottomNavigationBar: Container(
-          decoration: BoxDecoration(
-            color: theme.scaffoldBackgroundColor,
-            border: Border(
-              top: BorderSide(
-                color: theme.dividerColor.withValues(alpha: 0.15),
-                width: 1,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              Positioned.fill(child: child),
+              const OfflineConnectionListener(),
+            ],
+          ),
+          bottomNavigationBar: Container(
+            decoration: BoxDecoration(
+              color: theme.scaffoldBackgroundColor,
+              border: Border(
+                top: BorderSide(
+                  color: theme.dividerColor.withValues(alpha: 0.15),
+                  width: 1,
+                ),
               ),
             ),
-          ),
-          child: SafeArea(
-            top: false,
-            child: SizedBox(
-              height: 58,
-              child: Row(
-                children: [
-                  // 1. Home
-                  _buildNavTab(
-                    context,
-                    icon: Icons.home_rounded,
-                    label: AppLocalizations.of(context)!.navHome,
-                    isSelected: currentIndex == 0,
-                    onTap: () {
-                      _navigate(context, AppRoutes.home);
-                    },
-                  ),
-                  // 2. Watchlist
-                  _buildNavTab(
-                    context,
-                    icon: Icons.star_outline_rounded,
-                    selectedIcon: Icons.star_rounded,
-                    label: AppLocalizations.of(context)!.navWatchlist,
-                    isSelected: currentIndex == 1,
-                    onTap: () {
-                      _navigate(context, AppRoutes.watchlist);
-                    },
-                  ),
-                  // 3. Center + Button (TikTok-style prominent button, NO text)
-                  Expanded(
-                    child: GestureDetector(
+            child: SafeArea(
+              top: false,
+              child: SizedBox(
+                height: 58,
+                child: Row(
+                  children: [
+                    // 1. Home
+                    _buildNavTab(
+                      context,
+                      icon: Icons.home_rounded,
+                      label: AppLocalizations.of(context)!.navHome,
+                      isSelected: currentIndex == 0,
                       onTap: () {
-                        _navigate(context, AppRoutes.needsCreate);
+                        _navigate(context, AppRoutes.home);
                       },
-                      behavior: HitTestBehavior.opaque,
-                      child: Center(
-                        child: Container(
-                          width: 46,
-                          height: 32,
-                          decoration: BoxDecoration(
-                            color: theme.colorScheme.primary,
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Icon(
-                            Icons.add_rounded,
-                            color: theme.colorScheme.onPrimary,
-                            size: 24,
+                    ),
+                    // 2. Watchlist
+                    _buildNavTab(
+                      context,
+                      icon: Icons.star_outline_rounded,
+                      selectedIcon: Icons.star_rounded,
+                      label: AppLocalizations.of(context)!.navWatchlist,
+                      isSelected: currentIndex == 1,
+                      onTap: () {
+                        _navigate(context, AppRoutes.watchlist);
+                      },
+                    ),
+                    // 3. Center + Button (TikTok-style prominent button, NO text)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          _navigate(context, AppRoutes.needsCreate);
+                        },
+                        behavior: HitTestBehavior.opaque,
+                        child: Center(
+                          child: Container(
+                            width: 46,
+                            height: 32,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.primary,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Icon(
+                              Icons.add_rounded,
+                              color: theme.colorScheme.onPrimary,
+                              size: 24,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  // 4. Activity
-                  _buildNavTab(
-                    context,
-                    icon: Icons.receipt_long_outlined,
-                    label: AppLocalizations.of(context)!.navActivity,
-                    isSelected: currentIndex == 3,
-                    onTap: () {
-                      _navigate(context, AppRoutes.positions);
-                    },
-                  ),
-                  // 5. Account (with incomplete steps red dot)
-                  _buildNavTabAccount(
-                    context,
-                    isSelected: currentIndex == 4,
-                    onTap: () {
-                      _navigate(context, AppRoutes.account);
-                    },
-                  ),
-                ],
+                    // 4. Activity
+                    _buildNavTab(
+                      context,
+                      icon: Icons.receipt_long_outlined,
+                      label: AppLocalizations.of(context)!.navActivity,
+                      isSelected: currentIndex == 3,
+                      onTap: () {
+                        _navigate(context, AppRoutes.positions);
+                      },
+                    ),
+                    // 5. Account (with incomplete steps red dot)
+                    _buildNavTabAccount(
+                      context,
+                      isSelected: currentIndex == 4,
+                      onTap: () {
+                        _navigate(context, AppRoutes.account);
+                      },
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
       ),
     );
   }

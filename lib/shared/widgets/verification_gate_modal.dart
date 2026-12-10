@@ -82,28 +82,24 @@ class VerificationGateModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final isDark = theme.brightness == Brightness.dark;
 
     final isProviderReq = checkResult.requiresProviderVerification;
 
     final title = customTitle ??
         (isProviderReq
-            ? (l10n?.providerVerificationRequiredTitle ??
-                'Additional verification required')
-            : (l10n?.identityVerificationRequiredTitle ??
-                'Identity verification required'));
+            ? l10n.providerVerificationRequiredTitle
+            : l10n.identityVerificationRequiredTitle);
 
     final message = customMessage ??
         (isProviderReq
-            ? (l10n?.providerVerificationRequiredDesc ??
-                'This category requires provider verification before you can offer this service.')
-            : (l10n?.identityVerificationRequiredDesc ??
-                'Verify your identity before you can post or offer on Nipanze.'));
+            ? l10n.providerVerificationRequiredDesc
+            : l10n.identityVerificationRequiredDesc);
 
     final primaryButtonLabel = isProviderReq
-        ? (l10n?.startProviderVerificationBtn ?? 'Start Provider Verification')
-        : (l10n?.verifyIdentityBtn ?? 'Verify Identity');
+        ? l10n.startProviderVerificationBtn
+        : l10n.verifyIdentityBtn;
 
     final icon = isProviderReq ? Icons.verified_rounded : Icons.badge_outlined;
 
@@ -219,7 +215,7 @@ class VerificationGateModal extends StatelessWidget {
               child: TextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(
-                  l10n?.maybeLaterBtn ?? 'Maybe Later',
+                  l10n.maybeLaterBtn,
                   style: TextStyle(
                     color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                   ),

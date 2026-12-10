@@ -6,7 +6,7 @@ import '../../core/theme/app_theme.dart';
 import '../../l10n/app_localizations.dart';
 
 void showPostChoiceSheet(BuildContext context) {
-  final l10n = AppLocalizations.of(context);
+  final l10n = AppLocalizations.of(context)!;
   final theme = Theme.of(context);
   final isDark = theme.brightness == Brightness.dark;
 
@@ -42,7 +42,7 @@ void showPostChoiceSheet(BuildContext context) {
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
               child: Text(
-                l10n?.postChoiceTitle ?? 'What do you want to post?',
+                l10n.postChoiceTitle,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 18,
@@ -54,8 +54,8 @@ void showPostChoiceSheet(BuildContext context) {
             _PostOptionTile(
               icon: Icons.account_balance_wallet_outlined,
               iconColor: const Color(0xFF1E88E5),
-              title: l10n?.postLoanAction ?? 'Loan',
-              subtitle: l10n?.postLoanSubtitle ?? 'Create a loan request',
+              title: l10n.postLoanAction,
+              subtitle: l10n.postLoanSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 context.go(AppRoutes.listingCreate);
@@ -65,9 +65,8 @@ void showPostChoiceSheet(BuildContext context) {
             _PostOptionTile(
               icon: Icons.currency_exchange_rounded,
               iconColor: const Color(0xFF10B981),
-              title: l10n?.postForexAction ?? 'Forex',
-              subtitle: l10n?.postForexSubtitle ??
-                  'Create a currency exchange request',
+              title: l10n.postForexAction,
+              subtitle: l10n.postForexSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 context.go(AppRoutes.forexCreate);
@@ -77,8 +76,8 @@ void showPostChoiceSheet(BuildContext context) {
             _PostOptionTile(
               icon: Icons.search_rounded,
               iconColor: const Color(0xFFF59E0B),
-              title: l10n?.postNeedAction ?? 'Need',
-              subtitle: l10n?.postNeedSubtitle ?? 'Create a Need',
+              title: l10n.postNeedAction,
+              subtitle: l10n.postNeedSubtitle,
               onTap: () {
                 Navigator.pop(sheetContext);
                 context.go(AppRoutes.needsCreate);
@@ -115,7 +114,7 @@ void showPostChoiceSheet(BuildContext context) {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                l10n?.postServiceAction ?? 'Offer a Service',
+                                l10n.postServiceAction,
                                 style: theme.textTheme.bodyLarge?.copyWith(
                                   fontWeight: FontWeight.w600,
                                   fontSize: 15.5,
@@ -124,8 +123,7 @@ void showPostChoiceSheet(BuildContext context) {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                l10n?.postServiceSubtitle ??
-                                    'List your services and get matched with client requests',
+                                l10n.postServiceSubtitle,
                                 style: theme.textTheme.bodyMedium?.copyWith(
                                   fontSize: 13,
                                   color: isDark

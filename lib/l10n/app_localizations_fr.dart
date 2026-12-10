@@ -4296,4 +4296,109 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get authGenericFailure =>
       'Une erreur s’est produite. Veuillez réessayer.';
+
+  @override
+  String get accountPlansInterests => 'Plans et centres d’intérêt';
+
+  @override
+  String get accountManagePlans => 'Gérer les centres d’intérêt et les plans';
+
+  @override
+  String get accountSupportIntro =>
+      'Vous avez des questions ou besoin d’aide ? Écrivez-nous par e-mail :';
+
+  @override
+  String get accountSupportResponseTime =>
+      'Nous répondons généralement sous 24 heures.';
+
+  @override
+  String get accountCommunityIntro =>
+      'Participez aux échanges, posez des questions et partagez vos commentaires avec les autres utilisateurs :';
+
+  @override
+  String get accountTelegramCommunity => 'Communauté Telegram';
+
+  @override
+  String get accountDiscordServer => 'Serveur Discord';
+
+  @override
+  String get accountTermsTitle => 'Conditions d’utilisation';
+
+  @override
+  String get accountTermsBody =>
+      'En utilisant Nipanze, vous acceptez que Nipanze soit une plateforme de mise en relation sans conservation de fonds. Nous ne détenons, ne transférons ni ne réglons les fonds. Les transactions ont lieu directement entre les participants et à leurs risques.';
+
+  @override
+  String get accountPrivacyTitle => 'Politique de confidentialité';
+
+  @override
+  String get accountPrivacyBody =>
+      'Nous respectons votre vie privée et la propriété de vos données. Nous chiffrons les identifiants privés et ne vendons jamais vos données personnelles sans votre consentement.';
+
+  @override
+  String get accountAppLockUnavailable =>
+      'Le verrouillage de l’application n’est pas disponible sur cet appareil.';
+
+  @override
+  String accountPhoneRegionLocked(Object dialCode) {
+    return 'L’indicatif du pays enregistré ($dialCode) est verrouillé.';
+  }
+
+  @override
+  String accountEnterRegion(Object region) {
+    return 'Saisissez $region';
+  }
+
+  @override
+  String get accountKycUploadHint =>
+      'Téléversez une pièce d’identité pour bénéficier de tous les accès.';
+
+  @override
+  String get accountThemeAppearance => 'Apparence';
+
+  @override
+  String get accountThemeAutomatic => 'Thème automatique';
+
+  @override
+  String get accountThemeLight => 'Thème clair';
+
+  @override
+  String get accountThemeDark => 'Thème sombre';
+
+  @override
+  String get close => 'Fermer';
+
+  @override
+  String get homeEmptyAskTitle => 'Demander de l’aide';
+
+  @override
+  String get homeEmptyAskSubtitle =>
+      'Publiez une demande et comparez les offres des prestataires.';
+
+  @override
+  String get homeEmptyOfferTitle => 'Proposer un service';
+
+  @override
+  String get homeEmptyOfferSubtitle =>
+      'Indiquez votre activité pour être mis en relation avec des personnes.';
+
+  @override
+  String get homeFeedReadyTitle => 'Votre fil d’actualité se prépare';
+
+  @override
+  String get homeFeedReadySubtitle =>
+      'Choisissez quelques centres d’intérêt pour voir les annonces qui vous correspondent.';
+
+  @override
+  String get homeChooseInterests => 'Choisir des centres d’intérêt';
+
+  @override
+  String get homeSavedInterestsSubtitle =>
+      'Vos centres d’intérêt sont enregistrés pour de futures recommandations.';
+
+  @override
+  String get homeCreateNeed => 'Créer un besoin';
+
+  @override
+  String get homeRetryServices => 'Réessayer les services';
 }

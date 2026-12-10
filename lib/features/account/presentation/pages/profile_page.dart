@@ -110,7 +110,7 @@ class _ProfileViewState extends State<_ProfileView> {
   Future<void> _pickAvatar() async {
     final cubit = context.read<ProfileCubit>();
     final cubitState = cubit.state;
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final sheetBg = isDark ? const Color(0xFF0F101C) : Colors.white;
     final titleColor = isDark ? Colors.white : const Color(0xFF0F172A);
@@ -150,7 +150,7 @@ class _ProfileViewState extends State<_ProfileView> {
             ),
             const SizedBox(height: 20),
             Text(
-              l10n?.choosePhoto ?? 'Choose photo',
+              l10n.choosePhoto,
               style: TextStyle(
                 fontFamily: 'Sora',
                 fontSize: 18,
@@ -160,8 +160,7 @@ class _ProfileViewState extends State<_ProfileView> {
             ),
             const SizedBox(height: 6),
             Text(
-              l10n?.selectPhotoSource ??
-                  'Select where to pick your profile photo',
+              l10n.selectPhotoSource,
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 13,
@@ -197,13 +196,13 @@ class _ProfileViewState extends State<_ProfileView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n?.takePhoto ?? 'Take a photo',
+                          Text(l10n.takePhoto,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: titleColor)),
-                          Text(l10n?.useCamera ?? 'Use your camera',
+                          Text(l10n.useCamera,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12,
@@ -245,15 +244,13 @@ class _ProfileViewState extends State<_ProfileView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(l10n?.chooseFromGallery ?? 'Choose from gallery',
+                          Text(l10n.chooseFromGallery,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 15,
                                   fontWeight: FontWeight.w600,
                                   color: titleColor)),
-                          Text(
-                              l10n?.pickExistingPhoto ??
-                                  'Pick an existing photo',
+                          Text(l10n.pickExistingPhoto,
                               style: TextStyle(
                                   fontFamily: 'Inter',
                                   fontSize: 12,
@@ -297,15 +294,13 @@ class _ProfileViewState extends State<_ProfileView> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(l10n?.removePhoto ?? 'Remove photo',
+                            Text(l10n.removePhoto,
                                 style: const TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.danger)),
-                            Text(
-                                l10n?.removePhotoSubtitle ??
-                                    'Delete current profile picture',
+                            Text(l10n.removePhotoSubtitle,
                                 style: TextStyle(
                                     fontFamily: 'Inter',
                                     fontSize: 12,
@@ -353,8 +348,7 @@ class _ProfileViewState extends State<_ProfileView> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              l10n?.couldNotSelectImage(e.toString()) ??
-                  'Could not select image: $e',
+              l10n.couldNotSelectImage(e.toString()),
             ),
           ),
         );
@@ -365,8 +359,7 @@ class _ProfileViewState extends State<_ProfileView> {
   bool get _isReadyToSave =>
       _hasChanges && _nameController.text.trim().isNotEmpty;
 
-  Future<void> _saveProfile(
-      BuildContext context, AppLocalizations? l10n) async {
+  Future<void> _saveProfile(BuildContext context, AppLocalizations l10n) async {
     if (!_formKey.currentState!.validate()) return;
     if (!await ensureOnlineForAction(context)) return;
 
@@ -388,8 +381,7 @@ class _ProfileViewState extends State<_ProfileView> {
           final message = userFacingErrorMessage(uploadErr);
           if (isNetworkErrorMessage(message)) return;
           messenger.showSnackBar(SnackBar(
-            content: Text(l10n?.avatarUploadFailed(message) ??
-                'Avatar upload failed: $message'),
+            content: Text(l10n.avatarUploadFailed(message)),
             backgroundColor: AppColors.danger,
           ));
         }
@@ -413,14 +405,14 @@ class _ProfileViewState extends State<_ProfileView> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
           onPressed: () => context.pop(),
         ),
-        title: const Text('Profile & Verification'),
+        title: Text(l10n.profileVerificationTitle),
       ),
       body: BlocConsumer<ProfileCubit, ProfileCubitState>(
         listener: (context, state) {
@@ -429,7 +421,7 @@ class _ProfileViewState extends State<_ProfileView> {
             if (state.justSaved) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text(l10n?.profileSaved ?? 'Profile saved.'),
+                  content: Text(l10n.profileSaved),
                 ),
               );
               // Refresh AuthBloc so top bars update immediately
@@ -490,7 +482,7 @@ class _ProfileViewState extends State<_ProfileView> {
                     child: TextButton(
                       onPressed: _pickAvatar,
                       child: Text(
-                        l10n?.changeProfilePicture ?? 'Change profile picture',
+                        l10n.changeProfilePicture,
                         style: const TextStyle(fontSize: 12),
                       ),
                     ),
@@ -539,8 +531,8 @@ class _ProfileViewState extends State<_ProfileView> {
                               children: [
                                 Text(
                                   isKycApproved
-                                      ? 'KYC Approved'
-                                      : 'Identity Verification',
+                                      ? l10n.kycStatusApproved
+                                      : l10n.identityVerification,
                                   style: const TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -555,12 +547,12 @@ class _ProfileViewState extends State<_ProfileView> {
                                 const SizedBox(height: 2),
                                 Text(
                                   isKycApproved
-                                      ? 'Identity verified. You can now create listings.'
+                                      ? l10n.kycStatusApprovedDesc
                                       : (kycStatus == 'pending'
-                                          ? 'Your identity verification is being reviewed.'
+                                          ? l10n.kycStatusPendingDesc
                                           : kycStatus == 'rejected'
-                                              ? 'Verification needs attention. Review the documents below.'
-                                              : 'Upload ID document for full access.'),
+                                              ? l10n.kycStatusRejectedDesc
+                                              : l10n.accountKycUploadHint),
                                   style: TextStyle(
                                     fontSize: 11,
                                     color: isKycApproved
@@ -577,7 +569,9 @@ class _ProfileViewState extends State<_ProfileView> {
                                   Padding(
                                     padding: const EdgeInsets.only(top: 2),
                                     child: Text(
-                                      'Expires ${DateFormat('dd/MM/yyyy').format(loadedState!.profile.kycExpiresAt!)}',
+                                      l10n.kycExpires(DateFormat('dd/MM/yyyy')
+                                          .format(loadedState!
+                                              .profile.kycExpiresAt!)),
                                       style: TextStyle(
                                         fontSize: 9,
                                         color: isDark
@@ -589,7 +583,7 @@ class _ProfileViewState extends State<_ProfileView> {
                               ],
                             ),
                           ),
-                          _buildKycBadge(context, kycStatus),
+                          _buildKycBadge(context, kycStatus, l10n),
                         ],
                       ),
                     ),
@@ -606,11 +600,11 @@ class _ProfileViewState extends State<_ProfileView> {
                   TextFormField(
                     controller: _nameController,
                     decoration: InputDecoration(
-                      labelText: l10n?.fullName ?? 'Full name',
+                      labelText: l10n.fullName,
                       prefixIcon: const Icon(Icons.person_outline, size: 20),
                     ),
                     validator: (v) => v == null || v.trim().isEmpty
-                        ? (l10n?.enterFullName ?? 'Enter your full name')
+                        ? l10n.enterFullName
                         : null,
                   ),
                   const SizedBox(height: 14),
@@ -620,14 +614,15 @@ class _ProfileViewState extends State<_ProfileView> {
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     decoration: InputDecoration(
-                      labelText: l10n?.phoneNumberLabel ?? 'Phone number',
+                      labelText: l10n.phoneNumberLabel,
                       hintText: '7XX XXX XXX',
                       prefixIcon: InkWell(
                         onTap: () {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
                               content: Text(
-                                'Registered country dial code (${_selectedCountry.dialCode}) is locked.',
+                                l10n.accountPhoneRegionLocked(
+                                    _selectedCountry.dialCode),
                               ),
                               duration: const Duration(seconds: 2),
                             ),
@@ -674,8 +669,8 @@ class _ProfileViewState extends State<_ProfileView> {
                       labelText: _selectedCountry.regionsLabel,
                       prefixIcon:
                           const Icon(Icons.location_on_outlined, size: 20),
-                      hintText:
-                          'Enter ${_selectedCountry.regionsLabel.toLowerCase()}',
+                      hintText: l10n.accountEnterRegion(
+                          _selectedCountry.regionsLabel.toLowerCase()),
                     ),
                     textCapitalization: TextCapitalization.words,
                     onChanged: (_) => _markChanged(),
@@ -702,7 +697,7 @@ class _ProfileViewState extends State<_ProfileView> {
                       child: CircularProgressIndicator(
                           strokeWidth: 2, color: Colors.white),
                     )
-                  : Text(l10n?.saveChanges ?? 'Save changes'),
+                  : Text(l10n.saveChanges),
             ),
           );
         },
@@ -710,18 +705,19 @@ class _ProfileViewState extends State<_ProfileView> {
     );
   }
 
-  Widget _buildKycBadge(BuildContext context, String? status) {
+  Widget _buildKycBadge(
+      BuildContext context, String? status, AppLocalizations l10n) {
     if (status == null) return const SizedBox.shrink();
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final (label, color) = switch (status) {
       'approved' => (
-          'Verified',
+          l10n.kycStatusApproved,
           isDark ? const Color(0xFF4ADE80) : const Color(0xFF16834B),
         ),
-      'pending' => ('Pending', AppColors.warning),
-      'rejected' => ('Rejected', AppColors.danger),
+      'pending' => (l10n.kycStatusPending, AppColors.warning),
+      'rejected' => (l10n.kycStatusRejected, AppColors.danger),
       _ => (
-          'Unverified',
+          l10n.kycStatusNotSubmitted,
           isDark ? AppColors.text2Dark : AppColors.text2Light,
         ),
     };

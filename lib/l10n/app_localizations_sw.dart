@@ -4254,4 +4254,109 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get authGenericFailure => 'Hitilafu imetokea. Tafadhali jaribu tena.';
+
+  @override
+  String get accountPlansInterests => 'Mipango na mambo yanayokuvutia';
+
+  @override
+  String get accountManagePlans => 'Dhibiti mambo yanayokuvutia na mipango';
+
+  @override
+  String get accountSupportIntro =>
+      'Una maswali au unahitaji usaidizi? Wasiliana nasi kwa barua pepe:';
+
+  @override
+  String get accountSupportResponseTime =>
+      'Kwa kawaida tunajibu ndani ya saa 24.';
+
+  @override
+  String get accountCommunityIntro =>
+      'Jiunge na mazungumzo, uliza maswali na utoe maoni kwa watumiaji wengine:';
+
+  @override
+  String get accountTelegramCommunity => 'Jumuiya ya Telegram';
+
+  @override
+  String get accountDiscordServer => 'Seva ya Discord';
+
+  @override
+  String get accountTermsTitle => 'Masharti ya Huduma';
+
+  @override
+  String get accountTermsBody =>
+      'Kwa kutumia Nipanze, unakubali kuwa Nipanze ni jukwaa la kuwaunganisha watumiaji bila kuhifadhi fedha. Hatuweki, kuhamisha, wala kulipa fedha. Miamala yote hufanywa moja kwa moja kati ya washiriki kwa hatari yao wenyewe.';
+
+  @override
+  String get accountPrivacyTitle => 'Sera ya Faragha';
+
+  @override
+  String get accountPrivacyBody =>
+      'Tunaheshimu faragha yako na umiliki wa data yako. Tunasimba vitambulisho vya faragha na hatuuzi data yako binafsi bila idhini yako.';
+
+  @override
+  String get accountAppLockUnavailable =>
+      'Kufunga programu hakupatikani kwenye kifaa hiki.';
+
+  @override
+  String accountPhoneRegionLocked(Object dialCode) {
+    return 'Msimbo wa nchi uliosajiliwa ($dialCode) umefungwa.';
+  }
+
+  @override
+  String accountEnterRegion(Object region) {
+    return 'Weka $region';
+  }
+
+  @override
+  String get accountKycUploadHint =>
+      'Pakia hati ya utambulisho ili upate ufikiaji kamili.';
+
+  @override
+  String get accountThemeAppearance => 'Mwonekano';
+
+  @override
+  String get accountThemeAutomatic => 'Mandhari ya kiotomatiki';
+
+  @override
+  String get accountThemeLight => 'Mandhari mepesi';
+
+  @override
+  String get accountThemeDark => 'Mandhari meusi';
+
+  @override
+  String get close => 'Funga';
+
+  @override
+  String get homeEmptyAskTitle => 'Omba msaada';
+
+  @override
+  String get homeEmptyAskSubtitle =>
+      'Chapisha ombi na ulinganishe ofa kutoka kwa watoa huduma.';
+
+  @override
+  String get homeEmptyOfferTitle => 'Toa huduma';
+
+  @override
+  String get homeEmptyOfferSubtitle =>
+      'Eleza unachofanya ili ulinganishwe na watu wanaohitaji huduma zako.';
+
+  @override
+  String get homeFeedReadyTitle => 'Tunatayarisha mpasho lako';
+
+  @override
+  String get homeFeedReadySubtitle =>
+      'Chagua mambo machache yanayokuvutia ili tuonyeshe matangazo yanayokufaa.';
+
+  @override
+  String get homeChooseInterests => 'Chagua mambo yanayokuvutia';
+
+  @override
+  String get homeSavedInterestsSubtitle =>
+      'Mambo yanayokuvutia yamehifadhiwa kwa mapendekezo yajayo.';
+
+  @override
+  String get homeCreateNeed => 'Tengeneza hitaji';
+
+  @override
+  String get homeRetryServices => 'Jaribu tena huduma';
 }

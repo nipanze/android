@@ -4260,4 +4260,108 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get authGenericFailure => 'Habaye ikosa. Ongera ugerageze.';
+
+  @override
+  String get accountPlansInterests => 'Gahunda n’ibyo ukunda';
+
+  @override
+  String get accountManagePlans => 'Genzura ibyo ukunda na gahunda';
+
+  @override
+  String get accountSupportIntro =>
+      'Ufite ibibazo cyangwa ukeneye ubufasha? Twandikire kuri imeri:';
+
+  @override
+  String get accountSupportResponseTime => 'Ubusanzwe dusubiza mu masaha 24.';
+
+  @override
+  String get accountCommunityIntro =>
+      'Jya mu biganiro, ubaze ibibazo kandi usangize abandi bitekerezo byawe:';
+
+  @override
+  String get accountTelegramCommunity => 'Itsinda rya Telegram';
+
+  @override
+  String get accountDiscordServer => 'Seriveri ya Discord';
+
+  @override
+  String get accountTermsTitle => 'Amategeko ya Serivisi';
+
+  @override
+  String get accountTermsBody =>
+      'Ukoresheje Nipanze, wemera ko ari urubuga ruhuza abantu ariko ntirubika amafaranga. Ntitwakira, ngo twohereze cyangwa ngo twishyure amafaranga. Ihererekanya ryose rikorwa n’abarigizemo uruhare, ku ngaruka zabo.';
+
+  @override
+  String get accountPrivacyTitle => 'Politiki y’Ibanga';
+
+  @override
+  String get accountPrivacyBody =>
+      'Twubaha ubuzima bwite bwawe n’uburenganzira ku makuru yawe. Turahisha ibiranga abakoresha kandi ntituzigera tugurisha amakuru yawe bwite utabyemeye.';
+
+  @override
+  String get accountAppLockUnavailable =>
+      'Gufunga porogaramu ntibishoboka kuri iki gikoresho.';
+
+  @override
+  String accountPhoneRegionLocked(Object dialCode) {
+    return 'Kode y’igihugu wandikishijeho ($dialCode) irafunze.';
+  }
+
+  @override
+  String accountEnterRegion(Object region) {
+    return 'Andika $region';
+  }
+
+  @override
+  String get accountKycUploadHint =>
+      'Ohereza inyandiko iranga umuntu kugira ngo ufungurirwe serivisi zose.';
+
+  @override
+  String get accountThemeAppearance => 'Imigaragarire';
+
+  @override
+  String get accountThemeAutomatic => 'Insanganyamatsiko yikora';
+
+  @override
+  String get accountThemeLight => 'Insanganyamatsiko y’urumuri';
+
+  @override
+  String get accountThemeDark => 'Insanganyamatsiko y’umwijima';
+
+  @override
+  String get close => 'Funga';
+
+  @override
+  String get homeEmptyAskTitle => 'Saba ubufasha';
+
+  @override
+  String get homeEmptyAskSubtitle =>
+      'Tanga ubusabe maze ugereranye ibyifuzo by’abatanga serivisi.';
+
+  @override
+  String get homeEmptyOfferTitle => 'Tanga serivisi';
+
+  @override
+  String get homeEmptyOfferSubtitle =>
+      'Tumenyeshe ibyo ukora tuguhuza n’ababikeneye.';
+
+  @override
+  String get homeFeedReadyTitle => 'Urutonde rwawe rurimo gutegurwa';
+
+  @override
+  String get homeFeedReadySubtitle =>
+      'Hitamo ibyo ukunda bike, tukwereke amatangazo bijyanye na byo.';
+
+  @override
+  String get homeChooseInterests => 'Hitamo ibyo ukunda';
+
+  @override
+  String get homeSavedInterestsSubtitle =>
+      'Ibyo ukunda byabitswe kugira ngo bizagufashe kubona ibyifuzo bizaza.';
+
+  @override
+  String get homeCreateNeed => 'Shiraho icyifuzo';
+
+  @override
+  String get homeRetryServices => 'Ongera ugerageze serivisi';
 }

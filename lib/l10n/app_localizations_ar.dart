@@ -4238,4 +4238,106 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get authGenericFailure => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get accountPlansInterests => 'الخطط والاهتمامات';
+
+  @override
+  String get accountManagePlans => 'إدارة الاهتمامات والخطط';
+
+  @override
+  String get accountSupportIntro =>
+      'هل لديك أسئلة أو تحتاج إلى مساعدة؟ تواصل معنا عبر البريد الإلكتروني:';
+
+  @override
+  String get accountSupportResponseTime => 'نرد عادةً خلال 24 ساعة.';
+
+  @override
+  String get accountCommunityIntro =>
+      'انضم إلى الحوار واطرح الأسئلة وشارك ملاحظاتك مع المستخدمين الآخرين:';
+
+  @override
+  String get accountTelegramCommunity => 'مجتمع تيليجرام';
+
+  @override
+  String get accountDiscordServer => 'خادم ديسكورد';
+
+  @override
+  String get accountTermsTitle => 'شروط الخدمة';
+
+  @override
+  String get accountTermsBody =>
+      'باستخدام Nipanze، فإنك توافق على أنها منصة للتوفيق بين المستخدمين دون حفظ الأموال. نحن لا نحتفظ بالأموال أو نحولها أو نسويها. تتم جميع المعاملات مباشرة بين المشاركين وعلى مسؤوليتهم.';
+
+  @override
+  String get accountPrivacyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get accountPrivacyBody =>
+      'نحترم خصوصيتك وملكيتك لبياناتك. نقوم بتشفير معرّفات المستخدمين الخاصة ولا نبيع بياناتك الشخصية دون موافقتك.';
+
+  @override
+  String get accountAppLockUnavailable =>
+      'قفل التطبيق غير متاح على هذا الجهاز.';
+
+  @override
+  String accountPhoneRegionLocked(Object dialCode) {
+    return 'رمز الاتصال المسجل للبلد ($dialCode) مقفل.';
+  }
+
+  @override
+  String accountEnterRegion(Object region) {
+    return 'أدخل $region';
+  }
+
+  @override
+  String get accountKycUploadHint => 'ارفع وثيقة هوية للحصول على صلاحية كاملة.';
+
+  @override
+  String get accountThemeAppearance => 'المظهر';
+
+  @override
+  String get accountThemeAutomatic => 'المظهر التلقائي';
+
+  @override
+  String get accountThemeLight => 'المظهر الفاتح';
+
+  @override
+  String get accountThemeDark => 'المظهر الداكن';
+
+  @override
+  String get close => 'إغلاق';
+
+  @override
+  String get homeEmptyAskTitle => 'اطلب المساعدة';
+
+  @override
+  String get homeEmptyAskSubtitle => 'انشر طلبًا وقارن عروض مقدمي الخدمات.';
+
+  @override
+  String get homeEmptyOfferTitle => 'اعرض خدمة';
+
+  @override
+  String get homeEmptyOfferSubtitle =>
+      'أخبرنا بما تقدمه لنوصلك بالأشخاص المناسبين.';
+
+  @override
+  String get homeFeedReadyTitle => 'يجري تجهيز موجزك';
+
+  @override
+  String get homeFeedReadySubtitle =>
+      'اختر بعض الاهتمامات لنعرض لك الإعلانات المناسبة.';
+
+  @override
+  String get homeChooseInterests => 'اختر الاهتمامات';
+
+  @override
+  String get homeSavedInterestsSubtitle =>
+      'تم حفظ اهتماماتك لاستخدامها في التوصيات المستقبلية.';
+
+  @override
+  String get homeCreateNeed => 'أنشئ احتياجًا';
+
+  @override
+  String get homeRetryServices => 'إعادة محاولة الخدمات';
 }
