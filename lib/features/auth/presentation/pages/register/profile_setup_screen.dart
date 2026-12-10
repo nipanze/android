@@ -6,7 +6,6 @@ import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../shared/widgets/user_avatar.dart';
-import '../../../../referrals/presentation/cubit/referral_cubit.dart';
 import 'shared.dart';
 
 class ProfileSetupScreen extends StatelessWidget {
@@ -17,7 +16,6 @@ class ProfileSetupScreen extends StatelessWidget {
     required this.emailController,
     required this.passwordController,
     required this.confirmController,
-    required this.referralCodeController,
     required this.obscurePassword,
     required this.obscureConfirm,
     required this.formKey,
@@ -29,7 +27,6 @@ class ProfileSetupScreen extends StatelessWidget {
     required this.onSubmit,
     this.avatarBytes,
     this.onPickAvatar,
-    this.referralValidation = const ReferralCodeValidationState(),
   });
 
   final bool isReturningUser;
@@ -37,7 +34,6 @@ class ProfileSetupScreen extends StatelessWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final TextEditingController confirmController;
-  final TextEditingController referralCodeController;
   final bool obscurePassword;
   final bool obscureConfirm;
   final GlobalKey<FormState> formKey;
@@ -49,7 +45,6 @@ class ProfileSetupScreen extends StatelessWidget {
   final VoidCallback onSubmit;
   final Uint8List? avatarBytes;
   final VoidCallback? onPickAvatar;
-  final ReferralCodeValidationState referralValidation;
 
   bool _isFormValid() {
     if (isReturningUser) {
@@ -69,46 +64,7 @@ class ProfileSetupScreen extends StatelessWidget {
       if (_validateEmail(email) != null) return false;
     }
 
-    if (referralCodeController.text.trim().isNotEmpty &&
-        referralValidation.isBlocking) {
-      return false;
-    }
-
     return true;
-  }
-
-  Widget? _referralSuffix(Color subtitleColor) {
-    return switch (referralValidation.status) {
-      ReferralValidationStatus.validating => const Padding(
-          padding: EdgeInsets.all(14),
-          child: SizedBox(
-            width: 18,
-            height: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
-          ),
-        ),
-      ReferralValidationStatus.valid => const Icon(
-          Icons.check_circle_outline_rounded,
-          color: AppColors.success,
-        ),
-      ReferralValidationStatus.invalid ||
-      ReferralValidationStatus.error =>
-        const Icon(Icons.error_outline_rounded, color: AppColors.danger),
-      ReferralValidationStatus.initial => Icon(
-          Icons.campaign_outlined,
-          color: subtitleColor.withValues(alpha: 0.4),
-        ),
-    };
-  }
-
-  Color? _referralHelperColor() {
-    return switch (referralValidation.status) {
-      ReferralValidationStatus.valid => AppColors.success,
-      ReferralValidationStatus.invalid ||
-      ReferralValidationStatus.error =>
-        AppColors.danger,
-      _ => null,
-    };
   }
 
   String? _validateEmail(String? value) {
@@ -231,39 +187,6 @@ class ProfileSetupScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 14),
 
-                      Text(
-                        l10n.referralCodeSubtitle,
-                        style: TextStyle(
-                          color: subtitleColor,
-                          fontFamily: 'Inter',
-                          fontSize: 12,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      ProfileField(
-                        label: l10n.referralCodeOptionalLabel,
-                        controller: referralCodeController,
-                        icon: Icons.campaign_outlined,
-                        hintText: l10n.referralCodeHint,
-                        isDark: isDark,
-                        cardBgColor: cardBgColor,
-                        cardBorderColor: cardBorderColor,
-                        titleColor: titleColor,
-                        subtitleColor: subtitleColor,
-                        textCapitalization: TextCapitalization.characters,
-                        textInputAction: TextInputAction.next,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[A-Za-z0-9-]'),
-                          ),
-                          LengthLimitingTextInputFormatter(32),
-                        ],
-                        suffixIcon: _referralSuffix(subtitleColor),
-                        helperText: referralValidation.message,
-                        helperColor: _referralHelperColor(),
-                      ),
-                      const SizedBox(height: 14),
-
                       // Password creation
                       ProfileField(
                         label: 'Create password',
@@ -374,7 +297,6 @@ class ProfileSetupScreen extends StatelessWidget {
                         emailController,
                         passwordController,
                         confirmController,
-                        referralCodeController,
                       ]),
                       builder: (context, _) {
                         final isValid = _isFormValid();

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../../../../core/constants/country_constants.dart';
 import '../../../../../core/theme/app_theme.dart';
 import '../../../../../l10n/app_localizations.dart';
+import '../../../../referrals/presentation/cubit/referral_cubit.dart';
 import 'shared.dart';
 
 class PhoneEntryScreen extends StatelessWidget {
@@ -14,6 +15,8 @@ class PhoneEntryScreen extends StatelessWidget {
     required this.formKey,
     required this.selectedCountry,
     required this.controller,
+    required this.referralCodeController,
+    required this.referralValidation,
     required this.isLoading,
     required this.onCountryTap,
     this.canSelectCountry = true,
@@ -24,6 +27,8 @@ class PhoneEntryScreen extends StatelessWidget {
   final GlobalKey<FormState> formKey;
   final CountryInfo selectedCountry;
   final TextEditingController controller;
+  final TextEditingController referralCodeController;
+  final ReferralCodeValidationState referralValidation;
   final bool isLoading;
   final VoidCallback onCountryTap;
   final bool canSelectCountry;
@@ -183,7 +188,99 @@ class PhoneEntryScreen extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 20),
+
+                    // Referral codes are shown on the first signup step so
+                    // invited users can add one before phone verification.
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.referralCodeOptionalLabel,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: subtitleColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        l10n.referralCodeSubtitle,
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontSize: 12,
+                          color: subtitleColor,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: referralCodeController,
+                      textCapitalization: TextCapitalization.characters,
+                      textInputAction: TextInputAction.next,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[A-Za-z0-9-]'),
+                        ),
+                        LengthLimitingTextInputFormatter(32),
+                      ],
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        fontSize: 15,
+                        color: titleColor,
+                      ),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: fieldBgColor,
+                        hintText: l10n.referralCodeHint,
+                        prefixIcon: Icon(
+                          Icons.campaign_outlined,
+                          color: subtitleColor,
+                          size: 19,
+                        ),
+                        suffixIcon: _referralSuffix(context),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: cardBorderColor),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: BorderSide(color: cardBorderColor),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          borderSide: const BorderSide(
+                            color: AppColors.accent,
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (referralValidation.message != null) ...[
+                      const SizedBox(height: 4),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          referralValidation.message!,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 11,
+                            color: switch (referralValidation.status) {
+                              ReferralValidationStatus.valid =>
+                                AppColors.success,
+                              ReferralValidationStatus.invalid ||
+                              ReferralValidationStatus.error =>
+                                AppColors.danger,
+                              _ => subtitleColor,
+                            },
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 20),
 
                     // ── Security Callout Card ──────────────────────────────────
                     Container(
@@ -279,6 +376,33 @@ class PhoneEntryScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  Widget? _referralSuffix(BuildContext context) {
+    return switch (referralValidation.status) {
+      ReferralValidationStatus.validating => const Padding(
+          padding: EdgeInsets.all(14),
+          child: SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      ReferralValidationStatus.valid => const Icon(
+          Icons.check_circle_outline_rounded,
+          color: AppColors.success,
+        ),
+      ReferralValidationStatus.invalid ||
+      ReferralValidationStatus.error =>
+        const Icon(Icons.error_outline_rounded, color: AppColors.danger),
+      ReferralValidationStatus.initial => Icon(
+          Icons.campaign_outlined,
+          color: Theme.of(context)
+              .colorScheme
+              .onSurfaceVariant
+              .withValues(alpha: 0.4),
+        ),
+    };
   }
 }
 
