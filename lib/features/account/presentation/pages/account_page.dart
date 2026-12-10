@@ -1615,6 +1615,7 @@ class _ActionRow extends StatelessWidget {
 class _ThemeToggleRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ThemeService.instance.notifier,
