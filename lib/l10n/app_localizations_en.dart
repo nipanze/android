@@ -666,7 +666,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get justNow => 'just now';
 
   @override
-  String get statListings => 'Active Requests';
+  String get statListings => 'Active';
 
   @override
   String get statListingsSubtitle => 'Loans and Needs';

@@ -140,7 +140,7 @@ class _AccountView extends StatelessWidget {
                           _StatChip(
                             label: AppLocalizations.of(context)!.statListings,
                             subtitle: AppLocalizations.of(context)!
-                                .statListingsSubtitle,
+                                .needsRequestTitle,
                             value: '${profile?.activeListings ?? 0}',
                             color: AppColors.accent,
                             icon: Icons.article_outlined,

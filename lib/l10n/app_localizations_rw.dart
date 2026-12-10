@@ -670,7 +670,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get justNow => 'ubu';
 
   @override
-  String get statListings => 'Ibyifuzo bikora';
+  String get statListings => 'Bikora';
 
   @override
   String get statListingsSubtitle => 'Inguzanyo n\'ibikenewe';

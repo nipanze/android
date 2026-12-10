@@ -1263,7 +1263,7 @@ abstract class AppLocalizations {
   /// No description provided for @statListings.
   ///
   /// In en, this message translates to:
-  /// **'Active Requests'**
+  /// **'Active'**
   String get statListings;
 
   /// No description provided for @statListingsSubtitle.

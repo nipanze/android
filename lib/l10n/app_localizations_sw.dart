@@ -670,7 +670,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get justNow => 'sasa hivi';
 
   @override
-  String get statListings => 'Maombi yanayoendelea';
+  String get statListings => 'Yanayoendelea';
 
   @override
   String get statListingsSubtitle => 'Mikopo na mahitaji';
