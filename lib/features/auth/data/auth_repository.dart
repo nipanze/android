@@ -63,11 +63,20 @@ class AuthRepository {
         .from('subscriptions')
         .stream(primaryKey: ['id'])
         .eq('user_id', userId)
+        // The stream's first value is a snapshot, not a subscription change.
+        .skip(1)
         .map((_) {});
   }
 
   Stream<NipanzeUser?> get authStateChanges {
-    return _client.auth.onAuthStateChange.asyncMap((event) async {
+    return _client.auth.onAuthStateChange
+        // Ignore duplicate notifications for the same session. Supabase can
+        // emit repeated auth events while the session is unchanged; fetching
+        // the profile for each one also restarts the realtime watchers.
+        .distinct((previous, next) =>
+            previous.session?.user.id == next.session?.user.id &&
+            previous.session?.accessToken == next.session?.accessToken)
+        .asyncMap((event) async {
       final session = event.session;
       if (session == null) return null;
       return _fetchProfile(session.user.id, session.user.email ?? '');
