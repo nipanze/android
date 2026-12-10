@@ -135,6 +135,7 @@ void main() {
         const plans = {
           'free': SubscriptionPlan.free,
           'lender': SubscriptionPlan.lender,
+          'provider': SubscriptionPlan.lender,
           'pro': SubscriptionPlan.pro,
         };
 

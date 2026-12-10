@@ -1,8 +1,8 @@
 // lib/features/auth/domain/models/nipanze_user.dart
 import 'package:equatable/equatable.dart';
 
-/// Mirrors subscription_plan_enum in schema.sql (free | lender | pro).
-/// The legacy `lender` database value is displayed publicly as Provider.
+/// The database stores Provider as `lender`; the subscription RPC returns
+/// the public name `provider`.
 /// 'watchlist' and 'borrower' no longer exist in the v4.1 DB schema.
 enum SubscriptionPlan { free, lender, pro }
 
@@ -120,6 +120,7 @@ class NipanzeUser extends Equatable {
   static SubscriptionPlan _planFromString(String s) {
     switch (s) {
       case 'lender':
+      case 'provider':
         return SubscriptionPlan.lender;
       case 'pro':
         return SubscriptionPlan.pro;

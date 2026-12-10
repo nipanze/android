@@ -2724,7 +2724,11 @@ AS $$
 DECLARE
     v_plan TEXT;
 BEGIN
-    SELECT plan::TEXT INTO v_plan
+    SELECT CASE plan::TEXT
+               WHEN 'lender' THEN 'provider'
+               ELSE plan::TEXT
+           END
+    INTO v_plan
     FROM public.subscriptions
     WHERE user_id = auth.uid()
       AND status = 'active'
