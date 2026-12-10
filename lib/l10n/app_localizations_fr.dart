@@ -3106,6 +3106,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get forYouTitle => 'Pour vous';
 
   @override
+  String get basedOnInterests => 'Selon vos centres d’intérêt';
+
+  @override
   String get peopleLookingForServices =>
       'Des personnes recherchent ce que vous proposez';
 

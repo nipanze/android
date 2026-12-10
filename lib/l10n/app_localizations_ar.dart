@@ -3046,6 +3046,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forYouTitle => 'لك خصيصاً';
 
   @override
+  String get basedOnInterests => 'بناءً على اهتماماتك';
+
+  @override
   String get peopleLookingForServices => 'يبحث الأشخاص عما تقدمه';
 
   @override

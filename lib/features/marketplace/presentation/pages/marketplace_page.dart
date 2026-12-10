@@ -641,6 +641,11 @@ class _MarketplaceView extends StatelessWidget {
                                     context.read<MarketplaceCubit>();
                                 final reason =
                                     marketplaceCubit.forYouReason(listing);
+                                final localizedReason = reason ==
+                                        'Based on interests'
+                                    ? AppLocalizations.of(context)!
+                                        .basedOnInterests
+                                    : reason;
                                 final providerIdentityType = marketplaceCubit
                                     .forYouProviderIdentityType(listing);
                                 final matchesInterest = listing.needs != null &&
@@ -667,7 +672,8 @@ class _MarketplaceView extends StatelessWidget {
                                         : '/forex/${listing.requestId}',
                                   ),
                                   isSaved: isSaved,
-                                  matchReason: isForYou ? reason : null,
+                                  matchReason:
+                                      isForYou ? localizedReason : null,
                                   categoryBadgeColor: categoryBadgeColor,
                                   onWatchlistToggle: () {
                                     if (isSaved) {

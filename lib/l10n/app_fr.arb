@@ -1418,6 +1418,7 @@
   "postNeedAction": "Besoin",
   "postNeedSubtitle": "Créer un besoin",
   "forYouTitle": "Pour vous",
+  "basedOnInterests": "Selon vos centres d’intérêt",
   "peopleLookingForServices": "Des personnes recherchent ce que vous proposez",
   "addYourServicesPrompt": "Pouvez-vous aider les gens avec un service ?",
   "whatCanYouHelpWith": "En quoi pouvez-vous aider les autres ?",

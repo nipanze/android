@@ -3075,6 +3075,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get forYouTitle => 'Kwa Ajili Yako';
 
   @override
+  String get basedOnInterests => 'Kulingana na mapendeleo';
+
+  @override
   String get peopleLookingForServices => 'Watu wanatafuta huduma unazotoa';
 
   @override

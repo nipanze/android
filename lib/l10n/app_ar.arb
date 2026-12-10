@@ -1411,6 +1411,7 @@
   "postNeedAction": "احتياج",
   "postNeedSubtitle": "إنشاء احتياج",
   "forYouTitle": "لك خصيصاً",
+  "basedOnInterests": "بناءً على اهتماماتك",
   "peopleLookingForServices": "يبحث الأشخاص عما تقدمه",
   "addYourServicesPrompt": "هل يمكنك مساعدة الناس في تقديم خدمة؟",
   "whatCanYouHelpWith": "بماذا يمكنك مساعدة الناس؟",

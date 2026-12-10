@@ -1472,6 +1472,7 @@
   "postNeedAction": "Need",
   "postNeedSubtitle": "Create a Need",
   "forYouTitle": "For You",
+  "basedOnInterests": "Based on interests",
   "peopleLookingForServices": "People are looking for what you provide",
   "addYourServicesPrompt": "Can you help people with something?",
   "whatCanYouHelpWith": "What can you help people with?",

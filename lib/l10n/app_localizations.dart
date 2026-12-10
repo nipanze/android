@@ -5624,6 +5624,12 @@ abstract class AppLocalizations {
   /// **'For You'**
   String get forYouTitle;
 
+  /// No description provided for @basedOnInterests.
+  ///
+  /// In en, this message translates to:
+  /// **'Based on interests'**
+  String get basedOnInterests;
+
   /// No description provided for @peopleLookingForServices.
   ///
   /// In en, this message translates to:

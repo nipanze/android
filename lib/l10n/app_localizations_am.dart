@@ -3036,6 +3036,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get forYouTitle => 'For You';
 
   @override
+  String get basedOnInterests => 'በፍላጎቶችዎ ላይ ተመስርቶ';
+
+  @override
   String get peopleLookingForServices => 'ሰዎች የሚያቀርቡትን እየፈለጉ ነው';
 
   @override

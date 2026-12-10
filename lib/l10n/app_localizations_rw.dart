@@ -3080,6 +3080,9 @@ class AppLocalizationsRw extends AppLocalizations {
   String get forYouTitle => 'Ibyakugenewe';
 
   @override
+  String get basedOnInterests => 'Ukurikije ibyo ukunda';
+
+  @override
   String get peopleLookingForServices => 'Abantu barashaka serivisi utanga';
 
   @override

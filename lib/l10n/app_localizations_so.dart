@@ -3078,6 +3078,9 @@ class AppLocalizationsSo extends AppLocalizations {
   String get forYouTitle => 'For You';
 
   @override
+  String get basedOnInterests => 'Ku salaysan danahaaga';
+
+  @override
   String get peopleLookingForServices =>
       'Dadku waxay raadinayaan adeegyada aad bixiso';
 

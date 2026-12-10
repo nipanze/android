@@ -3062,6 +3062,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forYouTitle => 'For You';
 
   @override
+  String get basedOnInterests => 'Based on interests';
+
+  @override
   String get peopleLookingForServices =>
       'People are looking for what you provide';
 
