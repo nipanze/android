@@ -23,7 +23,7 @@ class AppLockService {
 
   Future<bool> canUseDeviceLock() async {
     try {
-      return _auth.isDeviceSupported();
+      return await _auth.isDeviceSupported();
     } catch (_) {
       return false;
     }
@@ -46,7 +46,7 @@ class AppLockService {
 
   Future<bool> authenticate() async {
     try {
-      return _auth.authenticate(
+      return await _auth.authenticate(
         localizedReason: 'Unlock Nipanze',
         biometricOnly: false,
         sensitiveTransaction: false,
@@ -72,9 +72,10 @@ class AppLockService {
   }
 
   void handleResumed() {
-    if (!enabled.value) return;
     final since = _backgroundedAt;
-    if (since == null ||
+    _backgroundedAt = null;
+    if (!enabled.value) return;
+    if (since != null &&
         DateTime.now().difference(since) >= _backgroundThreshold) {
       locked.value = true;
     }

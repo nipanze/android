@@ -81,6 +81,32 @@ class AppTheme {
       scaffoldBackgroundColor: isDark ? AppColors.bgDark : AppColors.bgLight,
       dividerColor: isDark ? AppColors.borderDark : AppColors.borderLight,
 
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return states.contains(WidgetState.disabled)
+                ? colorScheme.onPrimary.withValues(alpha: 0.5)
+                : colorScheme.onPrimary;
+          }
+          final color = isDark ? AppColors.text2Dark : AppColors.text2Light;
+          return states.contains(WidgetState.disabled)
+              ? color.withValues(alpha: 0.5)
+              : color;
+        }),
+        trackColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return states.contains(WidgetState.disabled)
+                ? AppColors.accent.withValues(alpha: 0.5)
+                : AppColors.accent;
+          }
+          return isDark ? AppColors.bg3Dark : AppColors.bg3Light;
+        }),
+        trackOutlineColor: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) return AppColors.accent;
+          return isDark ? AppColors.text3Dark : AppColors.text3Light;
+        }),
+      ),
+
       // Inter as the default for all body/UI text
       fontFamily: AppFonts.body,
 

@@ -20,8 +20,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
   Future<void> _unlock() async {
     if (_authenticating) return;
     setState(() => _authenticating = true);
-    await AppLockService.instance.unlock();
-    if (mounted) setState(() => _authenticating = false);
+    try {
+      await AppLockService.instance.unlock();
+    } finally {
+      if (mounted) setState(() => _authenticating = false);
+    }
   }
 
   void _signOut() {
