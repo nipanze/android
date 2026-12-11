@@ -204,6 +204,8 @@ class AppRouter {
                   state,
                   NeedsDetailPage(
                     requestId: state.pathParameters['requestId']!,
+                    isInterestRecommendation:
+                        state.uri.queryParameters['interestMatch'] == 'true',
                   ),
                 ),
               ),

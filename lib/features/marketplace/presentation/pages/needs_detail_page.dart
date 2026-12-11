@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -20,15 +21,21 @@ import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_category.dart';
 import '../../../needs/domain/models/need_offer.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
+import '../../../provider/domain/entities/provider_capability.dart';
+import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/presentation/pages/add_service_sheet.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
 import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 
 class NeedsDetailPage extends StatefulWidget {
-  const NeedsDetailPage({super.key, required this.requestId});
+  const NeedsDetailPage(
+      {super.key,
+      required this.requestId,
+      this.isInterestRecommendation = false});
 
   final String requestId;
+  final bool isInterestRecommendation;
 
   @override
   State<NeedsDetailPage> createState() => _NeedsDetailPageState();
@@ -85,7 +92,167 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     }
   }
 
+  Future<bool> _hasEverSubscribedTo(String plan, String userId) async {
+    final rows = await Supabase.instance.client
+        .from('subscriptions')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('plan', plan)
+        .limit(1);
+    return (rows as List).isNotEmpty;
+  }
+
+  Future<bool> _checkProviderOfferAccess(NeedsListing need) async {
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) return false;
+
+    final providerRepository = getIt<IProviderRepository>();
+    final results = await Future.wait([
+      providerRepository.getProviderCapabilities(),
+      providerRepository.getMyCategoryTypes(),
+      _hasEverSubscribedTo('pro', authState.user.id),
+      _hasEverSubscribedTo('lender', authState.user.id),
+    ]);
+    if (!mounted) return false;
+
+    final capabilities = results[0] as List<ProviderCapability>;
+    final categoryTypes = results[1] as Map<String, ProviderCategoryType>;
+    final hasEverPro = results[2] as bool;
+    final hasEverProvider = results[3] as bool;
+    final categoryCapabilities = capabilities
+        .where((capability) => capability.categorySlug == need.categorySlug)
+        .toList();
+    final rawType = categoryTypes[need.categorySlug]?.name ??
+        categoryCapabilities
+            .map((capability) => capability.identityType)
+            .whereType<String>()
+            .firstWhere((value) => value.isNotEmpty, orElse: () => '');
+    final type = rawType.isEmpty ? null : rawType;
+    final isCompany = type == 'company';
+    final planEligible = type == null
+        ? hasEverPro || hasEverProvider
+        : isCompany
+            ? hasEverPro
+            : hasEverProvider;
+
+    if (!planEligible) {
+      final planName = isCompany ? 'Pro' : 'Provider';
+      await _showProviderOfferGate(
+        title: '$planName plan required',
+        message: isCompany
+            ? 'Company service providers need to have subscribed to Pro at least once before making offers.'
+            : 'Individual service providers need to have subscribed to Provider at least once before making offers.',
+        buttonLabel: 'View plans',
+        destination: AppRoutes.accountPlans,
+        resumeOffer: true,
+        need: need,
+      );
+      return false;
+    }
+
+    final targetCapabilities = need.capabilitySlug == null
+        ? categoryCapabilities
+        : categoryCapabilities
+            .where((capability) =>
+                capability.capabilitySlug == need.capabilitySlug)
+            .toList();
+    final hasRegisteredCategory = targetCapabilities.isNotEmpty;
+    final isCategoryActive = targetCapabilities
+        .any((capability) => capability.isActive && !capability.isPaused);
+    if (!hasRegisteredCategory || !isCategoryActive) {
+      await _showProviderOfferGate(
+        title: !hasRegisteredCategory
+            ? 'Register this provider service'
+            : 'Activate this provider service',
+        message: !hasRegisteredCategory
+            ? 'Add your ${need.category.toLowerCase()} service in Provider Services before making an offer.'
+            : 'Your ${need.category.toLowerCase()} service is registered but inactive. Activate it in Provider Services to make an offer.',
+        buttonLabel:
+            !hasRegisteredCategory ? 'Register service' : 'Activate service',
+        destination: AppRoutes.accountServices,
+        resumeOffer: true,
+        need: need,
+      );
+      return false;
+    }
+    return true;
+  }
+
+  Future<void> _showProviderOfferGate({
+    required String title,
+    required String message,
+    required String buttonLabel,
+    required String destination,
+    bool resumeOffer = false,
+    NeedsListing? need,
+  }) async {
+    if (!mounted) return;
+    final shouldContinue = await showModalBottomSheet<bool>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return Container(
+          padding: const EdgeInsets.fromLTRB(24, 16, 24, 28),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surface,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 22),
+                    decoration: BoxDecoration(
+                        color: theme.dividerColor,
+                        borderRadius: BorderRadius.circular(3))),
+                Icon(
+                    resumeOffer
+                        ? Icons.storefront_outlined
+                        : Icons.workspace_premium_outlined,
+                    size: 42,
+                    color: AppColors.accent),
+                const SizedBox(height: 14),
+                Text(title,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                Text(message,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        height: 1.4)),
+                const SizedBox(height: 22),
+                SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => Navigator.pop(sheetContext, true),
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: Text(buttonLabel),
+                    )),
+                TextButton(
+                    onPressed: () => Navigator.pop(sheetContext, false),
+                    child: const Text('Maybe later')),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+    if (shouldContinue != true || !mounted) return;
+    await context.push<void>(destination);
+    if (!mounted) return;
+    context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+    if (resumeOffer && need != null) unawaited(_showMakeOfferSheet(need));
+  }
+
   Future<void> _showMakeOfferSheet(NeedsListing need) async {
+    if (widget.isInterestRecommendation) return;
     final allowed = await VerificationGateModal.checkAndGate(
       context,
       action: 'need_offer',
@@ -94,6 +261,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
       customMessage: 'Verify your identity before making an offer on Nipanze.',
     );
     if (!allowed || !mounted) return;
+    if (!await _checkProviderOfferAccess(need) || !mounted) return;
 
     final priceController = TextEditingController();
     final timelineController = TextEditingController();
@@ -1194,7 +1362,9 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                         child: Row(
                           children: [
                             SizedBox(
-                              width: 152,
+                              width: widget.isInterestRecommendation
+                                  ? double.infinity
+                                  : 152,
                               child: OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(152, 48),
@@ -1227,24 +1397,26 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                                 label: Text(isSaved ? 'Saved' : 'Watchlist'),
                               ),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: ElevatedButton.icon(
-                                onPressed: offerUnavailable
-                                    ? null
-                                    : () => _showMakeOfferSheet(need),
-                                icon: Icon(offerUnavailable
-                                    ? Icons.check_rounded
-                                    : Icons.handshake_rounded),
-                                label: Text(
-                                  offerAccepted
-                                      ? 'Offer accepted'
-                                      : hasAlreadyOffered
-                                          ? 'Offer placed'
-                                          : l10n.makeAnOffer,
+                            if (!widget.isInterestRecommendation) ...[
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: ElevatedButton.icon(
+                                  onPressed: offerUnavailable
+                                      ? null
+                                      : () => _showMakeOfferSheet(need),
+                                  icon: Icon(offerUnavailable
+                                      ? Icons.check_rounded
+                                      : Icons.handshake_rounded),
+                                  label: Text(
+                                    offerAccepted
+                                        ? 'Offer accepted'
+                                        : hasAlreadyOffered
+                                            ? 'Offer placed'
+                                            : l10n.makeAnOffer,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ),
