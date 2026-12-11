@@ -1463,6 +1463,30 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onRemove: widget.onRemoveCapability != null
                       ? () => widget.onRemoveCapability!(cap)
                       : null,
+                  onActivate: () async {
+                    try {
+                      await context
+                          .read<CapabilitiesCubit>()
+                          .activateCapability(providerCapabilityId: cap.id);
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Provider capability activated.'),
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(userFacingErrorMessage(e)),
+                            backgroundColor: AppColors.warning,
+                            duration: const Duration(seconds: 5),
+                          ),
+                        );
+                      }
+                    }
+                  },
                 );
               },
             ),

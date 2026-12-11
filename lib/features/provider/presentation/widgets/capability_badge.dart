@@ -22,6 +22,7 @@ class CapabilityBadge extends StatelessWidget {
     this.onEdit,
     this.onTogglePause,
     this.onRemove,
+    this.onActivate,
     this.hiddenForCompanyOnly = false,
     this.providerType,
     this.onEditCompanyDetails,
@@ -36,6 +37,7 @@ class CapabilityBadge extends StatelessWidget {
   final VoidCallback? onEdit;
   final ValueChanged<bool>? onTogglePause;
   final VoidCallback? onRemove;
+  final VoidCallback? onActivate;
   final bool hiddenForCompanyOnly;
   final ProviderCategoryType? providerType;
   final VoidCallback? onEditCompanyDetails;
@@ -306,6 +308,21 @@ class CapabilityBadge extends StatelessWidget {
                               ),
                             ],
                           ],
+                        ),
+                      if (onActivate != null &&
+                          capability.activationStatus != 'active' &&
+                          capability.activationStatus != 'suspended')
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: OutlinedButton.icon(
+                              onPressed: onActivate,
+                              icon: const Icon(Icons.power_settings_new_rounded,
+                                  size: 16),
+                              label: const Text('Activate'),
+                            ),
+                          ),
                         ),
                       if (capability.capabilitySlug ==
                           'i_have_an_audience') ...[

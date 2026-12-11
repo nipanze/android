@@ -82,6 +82,17 @@ names and grouping in the database.
 - Category and capability slugs stay stable across markets. Existing catalog rows support optional ISO country-code label overrides in `country_labels` JSONB (`UG`, `KE`, `TZ`, `RW`, `NG`, `ZA`, `EG`); clients use a country override when present and otherwise show the shared label. Need requests continue to carry their existing country and use the same country-aware feed and offer flow.
 - Audience details are user-declared profile information, displayed separately from verification. They do not create an account mode or verified audience badge; verification remains admin-controlled by the existing capability verification system.
 - **Offers require a matching capability.** You can only offer on a Need whose category you have declared a capability in. This stops "I provide everything" accounts.
+- **Provider activation is separate from registration.** Apply
+  `sql/20261212015934_provider_activation_subscription_gating.sql` to add
+  capability activation records and server-side offer eligibility enforcement.
+  Individual providers require an active Provider (stored as `lender`) plan,
+  and Company providers require an active Pro plan. Central KYC, company
+  verification, capability evidence, and administrator suspension are checked
+  again by the database before a new offer can be inserted. Registered
+  capabilities remain preserved after subscription expiry or cancellation;
+  they must be reactivated after renewal, and administrator suspensions remain
+  in effect until explicitly restored. Historical offers and accepted deals
+  are not deleted by subscription lifecycle changes.
 - **Progressive verification, never trusted from onboarding alone:**
 
 | Level | How earned | Shown as |

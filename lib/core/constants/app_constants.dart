@@ -121,6 +121,10 @@ class RpcNames {
       'submit_provider_capability_evidence';
   static const String submitProviderRoleQualificationEvidence =
       'submit_provider_role_qualification_evidence';
+  static const String getProviderActivationStatus =
+      'get_provider_activation_status';
+  static const String activateProviderCapability =
+      'activate_provider_capability';
   // Pro Advanced Filters (schema v4.2)
   static const String getMarketplaceProFiltered =
       'get_marketplace_pro_filtered';

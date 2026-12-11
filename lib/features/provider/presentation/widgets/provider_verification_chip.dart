@@ -27,6 +27,9 @@ class ProviderVerificationChip extends StatelessWidget {
     final color = switch (capabilityStatus) {
       ProviderCapabilityStatus.active => AppColors.accent,
       ProviderCapabilityStatus.inactive => AppColors.danger,
+      ProviderCapabilityStatus.ready => AppColors.success,
+      ProviderCapabilityStatus.subscriptionRequired => AppColors.warning,
+      ProviderCapabilityStatus.suspended => AppColors.danger,
       ProviderCapabilityStatus.providerVerified => AppColors.accent,
       ProviderCapabilityStatus.pendingReview => AppColors.warning,
       ProviderCapabilityStatus.rejected => AppColors.danger,
@@ -36,6 +39,9 @@ class ProviderVerificationChip extends StatelessWidget {
     final label = switch (capabilityStatus) {
       ProviderCapabilityStatus.active => l10n.providerCapabilityActive,
       ProviderCapabilityStatus.inactive => l10n.providerCapabilityInactive,
+      ProviderCapabilityStatus.ready => 'Ready to Activate',
+      ProviderCapabilityStatus.subscriptionRequired => 'Subscription Required',
+      ProviderCapabilityStatus.suspended => 'Suspended',
       ProviderCapabilityStatus.providerVerified => l10n.providerVerified,
       ProviderCapabilityStatus.pendingReview =>
         l10n.providerCapabilityPendingReview,
@@ -46,6 +52,10 @@ class ProviderVerificationChip extends StatelessWidget {
     final icon = switch (capabilityStatus) {
       ProviderCapabilityStatus.active => Icons.check_circle_outline_rounded,
       ProviderCapabilityStatus.inactive => Icons.block_rounded,
+      ProviderCapabilityStatus.ready => Icons.power_settings_new_rounded,
+      ProviderCapabilityStatus.subscriptionRequired =>
+        Icons.workspace_premium_rounded,
+      ProviderCapabilityStatus.suspended => Icons.pause_circle_outline_rounded,
       ProviderCapabilityStatus.providerVerified => Icons.verified_rounded,
       ProviderCapabilityStatus.pendingReview => Icons.hourglass_top_rounded,
       ProviderCapabilityStatus.rejected => Icons.error_outline_rounded,

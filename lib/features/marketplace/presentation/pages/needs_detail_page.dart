@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -22,7 +21,6 @@ import '../../../needs/domain/models/need_category.dart';
 import '../../../needs/domain/models/need_offer.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
 import '../../../provider/domain/entities/provider_capability.dart';
-import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/presentation/pages/add_service_sheet.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
@@ -92,64 +90,16 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     }
   }
 
-  Future<bool> _hasEverSubscribedTo(String plan, String userId) async {
-    final rows = await Supabase.instance.client
-        .from('subscriptions')
-        .select('id')
-        .eq('user_id', userId)
-        .eq('plan', plan)
-        .limit(1);
-    return (rows as List).isNotEmpty;
-  }
-
   Future<bool> _checkProviderOfferAccess(NeedsListing need) async {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) return false;
 
     final providerRepository = getIt<IProviderRepository>();
-    final results = await Future.wait([
-      providerRepository.getProviderCapabilities(),
-      providerRepository.getMyCategoryTypes(),
-      _hasEverSubscribedTo('pro', authState.user.id),
-      _hasEverSubscribedTo('lender', authState.user.id),
-    ]);
+    final capabilities = await providerRepository.getProviderCapabilities();
     if (!mounted) return false;
-
-    final capabilities = results[0] as List<ProviderCapability>;
-    final categoryTypes = results[1] as Map<String, ProviderCategoryType>;
-    final hasEverPro = results[2] as bool;
-    final hasEverProvider = results[3] as bool;
     final categoryCapabilities = capabilities
         .where((capability) => capability.categorySlug == need.categorySlug)
         .toList();
-    final rawType = categoryTypes[need.categorySlug]?.name ??
-        categoryCapabilities
-            .map((capability) => capability.identityType)
-            .whereType<String>()
-            .firstWhere((value) => value.isNotEmpty, orElse: () => '');
-    final type = rawType.isEmpty ? null : rawType;
-    final isCompany = type == 'company';
-    final planEligible = type == null
-        ? hasEverPro || hasEverProvider
-        : isCompany
-            ? hasEverPro
-            : hasEverProvider;
-
-    if (!planEligible) {
-      final planName = isCompany ? 'Pro' : 'Provider';
-      await _showProviderOfferGate(
-        title: '$planName plan required',
-        message: isCompany
-            ? 'Company service providers need to have subscribed to Pro at least once before making offers.'
-            : 'Individual service providers need to have subscribed to Provider at least once before making offers.',
-        buttonLabel: 'View plans',
-        destination: AppRoutes.accountPlans,
-        resumeOffer: true,
-        need: need,
-      );
-      return false;
-    }
-
     final targetCapabilities = need.capabilitySlug == null
         ? categoryCapabilities
         : categoryCapabilities
@@ -157,16 +107,51 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                 capability.capabilitySlug == need.capabilitySlug)
             .toList();
     final hasRegisteredCategory = targetCapabilities.isNotEmpty;
-    final isCategoryActive = targetCapabilities
-        .any((capability) => capability.isActive && !capability.isPaused);
+    final isCategoryActive = targetCapabilities.any((capability) =>
+        capability.isActive &&
+        !capability.isPaused &&
+        capability.activationStatus == 'active');
     if (!hasRegisteredCategory || !isCategoryActive) {
+      String title;
+      String message;
+      if (!hasRegisteredCategory) {
+        title = 'Become a Provider in ${need.category}';
+        message =
+            'Register your services in this category to start responding to relevant marketplace requests.';
+      } else {
+        title = 'Activate Your ${need.category} Services';
+        message =
+            'Your services are registered, but they are not yet activated.';
+      }
+      if (hasRegisteredCategory) {
+        final status = await providerRepository.getActivationStatus(
+          providerCapabilityId: targetCapabilities.first.id,
+        );
+        final missing =
+            (status['missing'] as List?)?.cast<Object>() ?? const <Object>[];
+        if (missing.contains('identity_verification')) {
+          message =
+              'Identity verification is missing. Complete central KYC before activation.';
+        } else if (missing.contains('company_verification')) {
+          message =
+              'Company verification is missing. Submit and get your company documents approved.';
+        } else if (missing.contains('capability_verification')) {
+          message =
+              'Capability evidence is missing or pending. Complete the required service verification.';
+        } else if (missing.contains('pro_subscription')) {
+          message =
+              'An active Pro subscription is required for company providers.';
+        } else if (missing.contains('provider_subscription')) {
+          message =
+              'An active Provider subscription is required for individual providers.';
+        } else if (missing.contains('suspended')) {
+          message =
+              'This capability is suspended. It must be restored by an administrator.';
+        }
+      }
       await _showProviderOfferGate(
-        title: !hasRegisteredCategory
-            ? 'Register this provider service'
-            : 'Activate this provider service',
-        message: !hasRegisteredCategory
-            ? 'Add your ${need.category.toLowerCase()} service in Provider Services before making an offer.'
-            : 'Your ${need.category.toLowerCase()} service is registered but inactive. Activate it in Provider Services to make an offer.',
+        title: title,
+        message: message,
         buttonLabel:
             !hasRegisteredCategory ? 'Register service' : 'Activate service',
         destination: AppRoutes.accountServices,

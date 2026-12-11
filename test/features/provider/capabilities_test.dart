@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nipanze/core/di/injection.dart';
+import 'package:nipanze/core/theme/app_theme.dart';
 import 'package:nipanze/features/account/data/profile_repository.dart';
 import 'package:nipanze/features/account/domain/models/user_profile.dart';
 import 'package:nipanze/features/account/presentation/cubit/profile_cubit.dart';
@@ -1332,8 +1333,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final purplePillText =
-          tester.widget<Text>(find.text('Hardware Repair'));
+      final purplePillText = tester.widget<Text>(find.text('Hardware Repair'));
       expect(purplePillText.style?.color, AppColors.proPurple);
 
       final inactiveSecurity = ProviderCapability(

@@ -982,6 +982,38 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> getActivationStatus({
+    required String providerCapabilityId,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        RpcNames.getProviderActivationStatus,
+        params: {'p_capability_id': providerCapabilityId},
+      );
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : const <String, dynamic>{};
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> activateCapability({
+    required String providerCapabilityId,
+  }) async {
+    try {
+      await _client.rpc(
+        RpcNames.activateProviderCapability,
+        params: {'p_capability_id': providerCapabilityId},
+      );
+      _clearCache();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<void> removeCapability(String providerCapabilityId) async {
     try {
       final uid = _uid;

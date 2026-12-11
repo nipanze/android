@@ -26,19 +26,26 @@ enum ProviderVerificationLevel {
 enum ProviderCapabilityStatus {
   active,
   inactive,
+  ready,
+  subscriptionRequired,
+  suspended,
+  expired,
   selfDeclared,
   pendingReview,
   providerVerified,
-  rejected,
-  expired;
+  rejected;
 
   static ProviderCapabilityStatus fromString(String? value) => switch (value) {
         'active' => ProviderCapabilityStatus.active,
+        'ready' => ProviderCapabilityStatus.ready,
+        'subscription_required' =>
+          ProviderCapabilityStatus.subscriptionRequired,
+        'suspended' => ProviderCapabilityStatus.suspended,
+        'expired' => ProviderCapabilityStatus.expired,
         'inactive' => ProviderCapabilityStatus.inactive,
         'pending_review' => ProviderCapabilityStatus.pendingReview,
         'provider_verified' => ProviderCapabilityStatus.providerVerified,
         'rejected' => ProviderCapabilityStatus.rejected,
-        'expired' => ProviderCapabilityStatus.expired,
         _ => ProviderCapabilityStatus.selfDeclared,
       };
 }
@@ -90,6 +97,11 @@ class ProviderCapability {
     this.roleQualificationClaims = const [],
     this.verificationPolicy = ProviderVerificationPolicy.open,
     this.isActive = true,
+    this.activationStatus,
+    this.activatedAt,
+    this.deactivatedAt,
+    this.deactivationReason,
+    this.suspendedAt,
   }) : status = status ??
             (verificationLevel == ProviderVerificationLevel.providerVerified
                 ? ProviderCapabilityStatus.providerVerified
@@ -146,6 +158,17 @@ class ProviderCapability {
         map['verification_policy'] as String?,
       ),
       isActive: map['is_active'] as bool? ?? true,
+      activationStatus: map['activation_status'] as String?,
+      activatedAt: map['activated_at'] != null
+          ? DateTime.tryParse(map['activated_at'] as String)
+          : null,
+      deactivatedAt: map['deactivated_at'] != null
+          ? DateTime.tryParse(map['deactivated_at'] as String)
+          : null,
+      deactivationReason: map['deactivation_reason'] as String?,
+      suspendedAt: map['suspended_at'] != null
+          ? DateTime.tryParse(map['suspended_at'] as String)
+          : null,
     );
   }
 
@@ -153,6 +176,12 @@ class ProviderCapability {
     Map<String, dynamic> map,
     ProviderVerificationLevel verificationLevel,
   ) {
+    final activationStatus = map['activation_status'] as String?;
+    if (activationStatus != null &&
+        activationStatus != 'inactive' &&
+        activationStatus != 'draft') {
+      return activationStatus;
+    }
     final status = map['capability_status'] as String?;
     if (status != null && status != 'self_declared') return status;
     final active = map['is_active'] as bool? ?? true;
@@ -192,6 +221,11 @@ class ProviderCapability {
   final List<Map<String, dynamic>> roleQualificationClaims;
   final ProviderVerificationPolicy verificationPolicy;
   final bool isActive;
+  final String? activationStatus;
+  final DateTime? activatedAt;
+  final DateTime? deactivatedAt;
+  final String? deactivationReason;
+  final DateTime? suspendedAt;
 
   bool get isVerified =>
       verificationLevel == ProviderVerificationLevel.providerVerified ||

@@ -45,8 +45,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final caps = results[0] as List<ProviderCapability>;
       final enabled = results[1] as bool;
       final workEnabled = results[2] as bool;
-      final categoryTypes =
-          results[3] as Map<String, ProviderCategoryType>;
+      final categoryTypes = results[3] as Map<String, ProviderCategoryType>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         capabilityProfilesEnabled: enabled,
@@ -75,8 +74,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final opps = results[1] as List<ProviderOpportunity>;
       final enabled = results[2] as bool;
       final workEnabled = results[3] as bool;
-      final categoryTypes =
-          results[4] as Map<String, ProviderCategoryType>;
+      final categoryTypes = results[4] as Map<String, ProviderCategoryType>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         opportunities: opps,
@@ -161,6 +159,24 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
           parseSupabaseError(e) is! NetworkException) {
         emit(CapabilitiesError(userFacingErrorMessage(e)));
       }
+    }
+  }
+
+  Future<void> activateCapability({
+    required String providerCapabilityId,
+  }) async {
+    try {
+      await _repo.activateCapability(
+        providerCapabilityId: providerCapabilityId,
+      );
+      await loadWithOpportunities();
+    } catch (e) {
+      OfflineService().reportRequestFailure(e);
+      if (state is! CapabilitiesLoaded ||
+          parseSupabaseError(e) is! NetworkException) {
+        emit(CapabilitiesError(userFacingErrorMessage(e)));
+      }
+      rethrow;
     }
   }
 
