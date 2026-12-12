@@ -19,11 +19,11 @@ class MarketplaceActionVisibilityPolicy {
     DateTime? now,
   }) {
     if (surface != MarketplaceActionSurface.requestDetail &&
-        surface != MarketplaceActionSurface.drawer) {
+        surface != MarketplaceActionSurface.drawer &&
+        surface != MarketplaceActionSurface.recommendation) {
       return false;
     }
-    if (isInterestRecommendation ||
-        !hasRegisteredMatchingService ||
+    if (!hasRegisteredMatchingService ||
         item.module != MarketplaceModule.needs) {
       return false;
     }

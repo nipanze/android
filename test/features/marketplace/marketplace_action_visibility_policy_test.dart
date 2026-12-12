@@ -39,13 +39,14 @@ void main() {
     expect(visible(need(), MarketplaceActionSurface.requestDetail), isTrue);
     expect(visible(need(), MarketplaceActionSurface.drawer), isTrue);
   });
-  test('feed, recommendation and interest surfaces hide offer action', () {
+  test('feed cards hide offer action but eligible recommendations allow it',
+      () {
     expect(visible(need(), MarketplaceActionSurface.feedCard), isFalse);
-    expect(visible(need(), MarketplaceActionSurface.recommendation), isFalse);
+    expect(visible(need(), MarketplaceActionSurface.recommendation), isTrue);
     expect(
         visible(need(), MarketplaceActionSurface.requestDetail,
             recommendation: true),
-        isFalse);
+        isTrue);
   });
   test('hides action without a registered service in the request category', () {
     expect(

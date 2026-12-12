@@ -218,15 +218,15 @@ class CapabilityBadge extends StatelessWidget {
               children: [
                 // Icon
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 48,
+                  height: 48,
                   decoration: BoxDecoration(
                     color: (isJob ? AppColors.proPurple : AppColors.accent)
                         .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: Text(icon, style: const TextStyle(fontSize: 20)),
+                  child: Text(icon, style: const TextStyle(fontSize: 24)),
                 ),
                 const SizedBox(width: 12),
                 // Info

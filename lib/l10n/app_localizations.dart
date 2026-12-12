@@ -1353,7 +1353,7 @@ abstract class AppLocalizations {
   /// No description provided for @lenderRequired.
   ///
   /// In en, this message translates to:
-  /// **'Provider access required'**
+  /// **'Provider plan required'**
   String get lenderRequired;
 
   /// No description provided for @lenderRequiredSubtitle.

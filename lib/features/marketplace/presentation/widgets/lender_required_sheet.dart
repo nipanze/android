@@ -12,17 +12,22 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 /// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
-Future<void> showLenderRequiredSheet(BuildContext context) {
+Future<void> showLenderRequiredSheet(
+  BuildContext context, {
+  String? actionLabel,
+}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => const _LenderRequiredSheet(),
+    builder: (ctx) => _LenderRequiredSheet(actionLabel: actionLabel),
   );
 }
 
 class _LenderRequiredSheet extends StatelessWidget {
-  const _LenderRequiredSheet();
+  const _LenderRequiredSheet({this.actionLabel});
+
+  final String? actionLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -82,9 +87,9 @@ class _LenderRequiredSheet extends StatelessWidget {
               Row(
                 children: [
                   Icon(
-                    Icons.lock_outline_rounded,
+                    Icons.workspace_premium_rounded,
                     size: 22,
-                    color: textPrimary,
+                    color: AppColors.accent,
                   ),
                   const SizedBox(width: 10),
                   Text(
@@ -259,7 +264,9 @@ class _LenderRequiredSheet extends StatelessWidget {
                           context.push(AppRoutes.pricing);
                         },
                         child: Text(
-                          l10n?.chooseLender ?? 'Choose Provider',
+                          actionLabel ??
+                              l10n?.chooseLender ??
+                              'Choose Provider',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

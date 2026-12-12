@@ -398,7 +398,7 @@
   "verified": "Verified",
   "districtNotSet": "District not set",
   "nipanzeDisclaimer": "Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur direct between participants.",
-  "lenderRequired": "Provider access required",
+  "lenderRequired": "Provider plan required",
   "lenderRequiredSubtitle": "Making offers is part of the Provider plan (also included in Pro). Upgrade to unlock offer placement across Loans, Forex and Needs.",
   "lenderTier": "Provider plan",
   "lenderTierDesc": "For anyone ready to make structured offers and participate on the supply side of Nipanze.",

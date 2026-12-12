@@ -714,7 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nipanze is a non-custodial matchmaking platform. We do not hold, move, or settle funds. All transactions occur direct between participants.';
 
   @override
-  String get lenderRequired => 'Provider access required';
+  String get lenderRequired => 'Provider plan required';
 
   @override
   String get lenderRequiredSubtitle =>

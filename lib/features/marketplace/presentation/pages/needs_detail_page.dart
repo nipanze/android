@@ -19,12 +19,14 @@ import '../../../needs/data/needs_repository.dart';
 import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_category.dart';
 import '../../../needs/domain/models/need_offer.dart';
+import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
 import '../../../provider/presentation/pages/add_service_sheet.dart';
 import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
 import '../../domain/policies/marketplace_action_visibility_policy.dart';
+import '../widgets/lender_required_sheet.dart';
 
 class NeedsDetailPage extends StatefulWidget {
   const NeedsDetailPage(
@@ -48,6 +50,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
   bool _isOwner = false;
   String? _offerVisibilityCheckedRequestId;
   bool _hasRegisteredMatchingService = false;
+  String? _providerIdentityTypeForNeed;
+  String? _identityTypeCheckedCategorySlug;
   late final WatchlistCubit _watchlistCubit = getIt<WatchlistCubit>();
 
   @override
@@ -102,6 +106,13 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     );
     if (!mounted) return false;
     if (eligibility['eligible'] != true) {
+      if (eligibility['reason']?.toString() == 'not_registered') {
+        await showLenderRequiredSheet(
+          context,
+          actionLabel: 'Subscribe to Provider',
+        );
+        return false;
+      }
       final l10n = AppLocalizations.of(context)!;
       final reason = eligibility['reason']?.toString();
       final unregistered = reason == 'not_registered';
@@ -151,26 +162,62 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
   }
 
   void _loadMatchingServiceVisibility(NeedsListing need) {
-    if (_offerVisibilityCheckedRequestId == need.requestId) return;
+    final shouldCheckEligibility =
+        _offerVisibilityCheckedRequestId != need.requestId;
+    final shouldCheckIdentity =
+        _identityTypeCheckedCategorySlug != need.categorySlug;
+    if (!shouldCheckEligibility && !shouldCheckIdentity) return;
     _offerVisibilityCheckedRequestId = need.requestId;
+    _identityTypeCheckedCategorySlug = need.categorySlug;
     unawaited(() async {
       try {
-        final result = await getIt<IProviderRepository>()
-            .checkNeedOfferEligibility(requestId: need.requestId);
-        final reason = result['reason']?.toString();
-        final hasMatchingService = result['eligible'] == true ||
-            const {
-              'not_activated',
-              'activation_limit_reached',
-              'subscription_expired',
-              'verification_pending',
-            }.contains(reason);
+        final repository = getIt<IProviderRepository>();
+        final results = await Future.wait<Object?>([
+          if (shouldCheckEligibility)
+            repository.checkNeedOfferEligibility(requestId: need.requestId),
+          if (shouldCheckIdentity) repository.getMyCategoryTypes(),
+        ]);
+        var resultIndex = 0;
+        var hasMatchingService = _hasRegisteredMatchingService;
+        String? eligibilityReason;
+        if (shouldCheckEligibility) {
+          final result = results[resultIndex++] as Map<String, dynamic>;
+          eligibilityReason = result['reason']?.toString();
+          hasMatchingService = result['eligible'] == true ||
+              const {
+                'not_activated',
+                'activation_limit_reached',
+                'subscription_expired',
+                'verification_pending',
+              }.contains(eligibilityReason);
+        }
+        var identityType = _providerIdentityTypeForNeed;
+        if (shouldCheckIdentity) {
+          final categoryTypes =
+              results[resultIndex++] as Map<String, ProviderCategoryType>;
+          identityType = categoryTypes[need.categorySlug]?.name;
+        }
+        // A saved provider category role can still start the offer flow when
+        // they have not registered a capability for this exact service yet.
+        // The button handler reruns the authoritative eligibility check and
+        // directs them to service registration in that case.
+        if (identityType != null && eligibilityReason == 'not_registered') {
+          hasMatchingService = true;
+        }
         if (mounted) {
-          setState(() => _hasRegisteredMatchingService = hasMatchingService);
+          setState(() {
+            _hasRegisteredMatchingService = hasMatchingService;
+            _providerIdentityTypeForNeed = identityType;
+          });
         }
       } catch (_) {
         // Fail closed: without the authoritative precheck result, hide the CTA.
-        if (mounted) setState(() => _hasRegisteredMatchingService = false);
+        if (mounted) {
+          setState(() {
+            if (shouldCheckEligibility) _hasRegisteredMatchingService = false;
+            if (shouldCheckIdentity) _providerIdentityTypeForNeed = null;
+          });
+        }
       }
     }());
   }
@@ -1127,6 +1174,11 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                   : MarketplaceActionSurface.requestDetail,
               isInterestRecommendation: widget.isInterestRecommendation,
             );
+        final categoryColor = switch (_providerIdentityTypeForNeed) {
+          'individual' => AppColors.proPurple,
+          'company' => AppColors.accent,
+          _ => const Color(0xFFF59E0B),
+        };
 
         return Scaffold(
           appBar: AppBar(
@@ -1162,12 +1214,10 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color:
-                                const Color(0xFFF59E0B).withValues(alpha: 0.15),
+                            color: categoryColor.withValues(alpha: 0.15),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFFF59E0B)
-                                  .withValues(alpha: 0.9),
+                              color: categoryColor.withValues(alpha: 0.9),
                             ),
                           ),
                           child: Row(
@@ -1184,8 +1234,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                                 ).localizedName(
                                   Localizations.localeOf(context).languageCode,
                                 ),
-                                style: const TextStyle(
-                                  color: Color(0xFFF59E0B),
+                                style: TextStyle(
+                                  color: categoryColor,
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w700,
                                 ),
