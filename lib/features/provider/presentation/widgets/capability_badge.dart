@@ -218,15 +218,15 @@ class CapabilityBadge extends StatelessWidget {
               children: [
                 // Icon
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 40,
+                  height: 40,
                   decoration: BoxDecoration(
                     color: (isJob ? AppColors.proPurple : AppColors.accent)
                         .withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
-                  child: Text(icon, style: const TextStyle(fontSize: 24)),
+                  child: Text(icon, style: const TextStyle(fontSize: 20)),
                 ),
                 const SizedBox(width: 12),
                 // Info
@@ -656,15 +656,15 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
-            width: compactCompanyService ? 40 : 48,
-            height: compactCompanyService ? 40 : 48,
+            width: 40,
+            height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
                 color: (isWork ? AppColors.proPurple : AppColors.accent)
                     .withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(12)),
             child: Text(first.categoryIcon ?? '💼',
-                style: const TextStyle(fontSize: 24))),
+                style: const TextStyle(fontSize: 20))),
         SizedBox(width: compactCompanyService ? 10 : 12),
         Expanded(
             child:
