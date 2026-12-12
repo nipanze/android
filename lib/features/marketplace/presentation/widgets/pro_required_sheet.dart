@@ -41,7 +41,6 @@ class _ProRequiredSheet extends StatelessWidget {
     final cardBg = isDark ? AppColors.bg2Dark : AppColors.bg3Light;
     final cardBorder =
         isDark ? const Color(0xFF5B21B6) : const Color(0xFFDDD6FE);
-    final badgeBg = isDark ? const Color(0xFF2E1065) : const Color(0xFFEDE9FE);
     final badgeText =
         isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
     final textPrimary = isDark ? AppColors.textDark : AppColors.textLight;
@@ -82,7 +81,7 @@ class _ProRequiredSheet extends StatelessWidget {
               Row(
                 children: [
                   const Icon(
-                    Icons.workspace_premium_rounded,
+                    Icons.stars_rounded,
                     size: 22,
                     color: AppColors.proPurple,
                   ),
@@ -133,49 +132,6 @@ class _ProRequiredSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Badge: Pro tier
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: badgeBg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        l10n?.proTier ?? 'Pro tier',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: badgeText,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Star / Pro Icon + Title
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.stars_rounded,
-                          size: 22,
-                          color: badgeText,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Pro',
-                          style: TextStyle(
-                            fontFamily: AppFonts.heading,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
                     // Pricing: [Country Currency Price] / month
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,

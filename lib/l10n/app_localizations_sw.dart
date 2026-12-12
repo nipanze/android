@@ -752,14 +752,14 @@ class AppLocalizationsSw extends AppLocalizations {
       'Nipanze haishikili wala kuhamisha fedha. Mabadiliko ya usajili yanathibitishwa kupitia mfumo salama wa malipo.';
 
   @override
-  String get proRequired => 'Kiwango cha Pro kinahitajika';
+  String get proRequired => 'Mpango wa Pro unahitajika';
 
   @override
   String get proRequiredSubtitle =>
       'Vipengele vya hali ya juu kama mapendekezo ya masharti maalum na vichungi vya hali ya juu vimetengwa kwa wanachama wa Pro.';
 
   @override
-  String get proTier => 'Kiwango cha Pro';
+  String get proTier => 'Mpango wa Pro';
 
   @override
   String get proTierDesc =>

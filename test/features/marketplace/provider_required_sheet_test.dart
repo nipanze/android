@@ -1,12 +1,12 @@
-// test/features/marketplace/lender_required_sheet_test.dart
+// test/features/marketplace/provider_required_sheet_test.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nipanze/features/marketplace/presentation/widgets/lender_required_sheet.dart';
+import 'package:nipanze/features/marketplace/presentation/widgets/provider_required_sheet.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
 
 void main() {
-  testWidgets('LenderRequiredSheet renders title, pricing, and action button',
+  testWidgets('ProviderRequiredSheet renders title, pricing, and action button',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -16,7 +16,7 @@ void main() {
           body: Builder(
             builder: (context) {
               return ElevatedButton(
-                onPressed: () => showLenderRequiredSheet(context),
+                onPressed: () => showProviderRequiredSheet(context),
                 child: const Text('Open Sheet'),
               );
             },
@@ -29,8 +29,8 @@ void main() {
     await tester.tap(find.text('Open Sheet'));
     await tester.pumpAndSettle();
 
-    // Verify Lender Required Sheet content
-    expect(find.text('Provider access required'), findsOneWidget);
+    // Verify Provider Required Sheet content
+    expect(find.text('Provider plan required'), findsOneWidget);
     expect(find.text('UGX 19,900'), findsOneWidget);
     expect(find.text('Choose Provider'), findsOneWidget);
     expect(find.text('Not now'), findsNothing);

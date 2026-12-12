@@ -752,14 +752,14 @@ class AppLocalizationsRw extends AppLocalizations {
       'Nipanze ntiyabika cyangwa ngo yimura amafaranga. Guhindura abunzi bwemezwa binyuze mu nzira yizewe yo kwishyura.';
 
   @override
-  String get proRequired => 'Ukeneye konti ya Pro';
+  String get proRequired => 'Ukeneye gahunda ya Pro';
 
   @override
   String get proRequiredSubtitle =>
       'Ibyiza byisumbuye nko gutanga amasezerano yihariye n\'uyunguruzo byisumbuye biri kuri Pro gusa.';
 
   @override
-  String get proTier => 'Kirenga cya Pro';
+  String get proTier => 'Gahunda ya Pro';
 
   @override
   String get proTierDesc =>

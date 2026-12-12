@@ -14,6 +14,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../../shared/widgets/verification_gate_modal.dart';
+import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../needs/data/needs_repository.dart';
 import '../../../needs/domain/models/need_capability.dart';
@@ -26,7 +27,7 @@ import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
 import '../../domain/policies/marketplace_action_visibility_policy.dart';
-import '../widgets/lender_required_sheet.dart';
+import '../widgets/provider_required_sheet.dart';
 
 class NeedsDetailPage extends StatefulWidget {
   const NeedsDetailPage(
@@ -96,61 +97,68 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     }
   }
 
-  Future<bool> _checkProviderOfferAccess(NeedsListing need) async {
+  Future<bool> _ensureProviderPlan() async {
     final authState = context.read<AuthBloc>().state;
     if (authState is! AuthAuthenticated) return false;
 
+    if (authState.user.subscriptionPlan == SubscriptionPlan.free) {
+      await showProviderRequiredSheet(
+        context,
+        actionLabel: 'Subscribe to Provider',
+      );
+      return false;
+    }
+    return true;
+  }
+
+  Future<bool> _checkProviderOfferAccess(NeedsListing need) async {
+    if (!await _ensureProviderPlan() || !mounted) return false;
+    final authState = context.read<AuthBloc>().state;
+    if (authState is! AuthAuthenticated) return false;
     final providerRepository = getIt<IProviderRepository>();
     final eligibility = await providerRepository.checkNeedOfferEligibility(
       requestId: need.requestId,
     );
     if (!mounted) return false;
     if (eligibility['eligible'] != true) {
-      if (eligibility['reason']?.toString() == 'not_registered') {
-        await showLenderRequiredSheet(
+      final reason = eligibility['reason']?.toString();
+      if (reason == 'subscription_expired') {
+        await showProviderRequiredSheet(
           context,
-          actionLabel: 'Subscribe to Provider',
+          actionLabel: 'Renew Provider subscription',
         );
         return false;
       }
       final l10n = AppLocalizations.of(context)!;
-      final reason = eligibility['reason']?.toString();
       final unregistered = reason == 'not_registered';
-      final expired = reason == 'subscription_expired';
       final limited = reason == 'activation_limit_reached';
       final verifying = reason == 'verification_pending';
       final title = unregistered
           ? l10n.offerGateRegisterTitle
-          : expired
-              ? l10n.offerGateExpiredTitle
-              : limited
-                  ? l10n.providerActivationLimitTitle
-                  : verifying
-                      ? l10n.offerGatePendingTitle
-                      : l10n.offerGateActivateTitle;
+          : limited
+              ? l10n.providerActivationLimitTitle
+              : verifying
+                  ? l10n.offerGatePendingTitle
+                  : l10n.offerGateActivateTitle;
       final message = unregistered
           ? l10n.offerGateRegisterMessage
-          : expired
-              ? l10n.offerGateExpiredMessage
-              : limited
-                  ? l10n.offerGateLimitMessage
-                  : verifying
-                      ? l10n.offerGatePendingMessage
-                      : l10n.offerGateActivateMessage;
+          : limited
+              ? l10n.offerGateLimitMessage
+              : verifying
+                  ? l10n.offerGatePendingMessage
+                  : l10n.offerGateActivateMessage;
       final destination =
-          (expired || limited) ? AppRoutes.pricing : AppRoutes.accountServices;
+          limited ? AppRoutes.pricing : AppRoutes.accountServices;
       await _showProviderOfferGate(
         title: title,
         message: message,
         buttonLabel: unregistered
             ? l10n.offerGateRegisterCta
-            : expired
-                ? l10n.providerActionRenewSubscription
-                : limited
-                    ? l10n.providerUpgradeExplorePlans
-                    : verifying
-                        ? l10n.providerActionViewStatus
-                        : l10n.providerActionActivateServices,
+            : limited
+                ? l10n.providerUpgradeExplorePlans
+                : verifying
+                    ? l10n.providerActionViewStatus
+                    : l10n.providerActionActivateServices,
         destination: destination,
         resumeOffer: true,
         openAddService: unregistered,
@@ -311,6 +319,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
 
   Future<void> _showMakeOfferSheet(NeedsListing need) async {
     if (widget.isInterestRecommendation) return;
+    if (!await _ensureProviderPlan() || !mounted) return;
+
     final allowed = await VerificationGateModal.checkAndGate(
       context,
       action: 'need_offer',

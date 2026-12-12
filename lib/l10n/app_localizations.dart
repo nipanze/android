@@ -1413,7 +1413,7 @@ abstract class AppLocalizations {
   /// No description provided for @proRequired.
   ///
   /// In en, this message translates to:
-  /// **'Pro tier required'**
+  /// **'Pro plan required'**
   String get proRequired;
 
   /// No description provided for @proRequiredSubtitle.
@@ -1425,7 +1425,7 @@ abstract class AppLocalizations {
   /// No description provided for @proTier.
   ///
   /// In en, this message translates to:
-  /// **'Pro tier'**
+  /// **'Pro plan'**
   String get proTier;
 
   /// No description provided for @proTierDesc.

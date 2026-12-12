@@ -726,7 +726,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'La publication d’offres est incluse dans l’abonnement Provider (également inclus dans Pro). Passez à l’offre supérieure pour publier des offres.';
 
   @override
-  String get lenderTier => 'Offre Provider';
+  String get lenderTier => 'Abonnement Provider';
 
   @override
   String get lenderTierDesc =>
@@ -754,14 +754,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Nipanze ne détient et ne déplace pas de fonds. Les changements d\'abonnement sont confirmés via un flux de paiement sécurisé.';
 
   @override
-  String get proRequired => 'Niveau Pro requis';
+  String get proRequired => 'Abonnement Pro requis';
 
   @override
   String get proRequiredSubtitle =>
       'Les fonctionnalités avancées comme la proposition de conditions personnalisées et les filtres avancés sont réservées aux abonnés Pro.';
 
   @override
-  String get proTier => 'Niveau Pro';
+  String get proTier => 'Abonnement Pro';
 
   @override
   String get proTierDesc =>

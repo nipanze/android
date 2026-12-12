@@ -710,7 +710,7 @@ class AppLocalizationsAm extends AppLocalizations {
       'Nipanze ገንዘብ ሳይይዝ ጠያቂዎችን ከአቅራቢዎች ጋር ያገናኛል። ስምምነቶች በተጠቃሚዎች መካከል ብቻ ናቸው።';
 
   @override
-  String get lenderRequired => 'የአቅራቢ መዳረሻ ያስፈልጋል';
+  String get lenderRequired => 'የProvider ዕቅድ ያስፈልጋል';
 
   @override
   String get lenderRequiredSubtitle =>
@@ -743,14 +743,14 @@ class AppLocalizationsAm extends AppLocalizations {
       'Nipanze ገንዘብ አይይዝም ወይም አያንቀሳቅስም። የደንበኝነት ለውጦች በደህንነቱ በተጠበቀ የክፍያ ሂደት ይፈጸማሉ።';
 
   @override
-  String get proRequired => 'Pro ደረጃ ያስፈልጋል';
+  String get proRequired => 'Pro ዕቅድ ያስፈልጋል';
 
   @override
   String get proRequiredSubtitle =>
       'እንደ ብጁ የውል ሀሳቦች እና የላቁ ማጣሪያዎች ያሉ ባህሪያት ለPro ተጠቃሚዎች ብቻ ናቸው።';
 
   @override
-  String get proTier => 'Pro ደረጃ';
+  String get proTier => 'Pro ዕቅድ';
 
   @override
   String get proTierDesc => 'ቅድሚያ ያለው ታይነት፣ የተሻለ ማዛመድ እና ጠንካራ የገበያ አፈጻጸም።';

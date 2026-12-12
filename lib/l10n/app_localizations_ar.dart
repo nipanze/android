@@ -750,14 +750,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'Nipanze لا تحتجز ولا تنقل الأموال. يتم تأكيد تغييرات الاشتراك عبر تدفق دفع آمن.';
 
   @override
-  String get proRequired => 'مستوى Pro مطلوب';
+  String get proRequired => 'خطة Pro مطلوبة';
 
   @override
   String get proRequiredSubtitle =>
       'الميزات المتقدمة مثل اقتراحات الشروط المخصصة والتصفية المتقدمة مخصصة لمشتركي Pro.';
 
   @override
-  String get proTier => 'مستوى Pro';
+  String get proTier => 'خطة Pro';
 
   @override
   String get proTierDesc => 'ظهور بأولوية ومطابقة أفضل وأداء أقوى في السوق.';

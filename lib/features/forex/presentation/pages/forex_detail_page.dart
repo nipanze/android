@@ -19,7 +19,7 @@ import '../../../../shared/widgets/trust_badges.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../marketplace/domain/models/marketplace_item.dart';
-import '../../../marketplace/presentation/widgets/lender_required_sheet.dart';
+import '../../../marketplace/presentation/widgets/provider_required_sheet.dart';
 import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/forex_repository.dart';
 
@@ -73,7 +73,7 @@ class _ForexDetailPageState extends State<ForexDetailPage> {
     }
 
     if (!user.canLend) {
-      showLenderRequiredSheet(context);
+      showProviderRequiredSheet(context);
       return;
     }
 

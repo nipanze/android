@@ -717,8 +717,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Nipanze waxay isku xirtaa codsadayaasha iyo adeeg-bixiyeyaasha iyadoo aan lacag hayn. Heshiisyadu waa kuwo u dhexeeya isticmaalayaasha.';
 
   @override
-  String get lenderRequired =>
-      'Gelitaanka adeeg-bixiyaha ayaa loo baahan yahay';
+  String get lenderRequired => 'Qorshaha adeeg-bixiyaha ayaa loo baahan yahay';
 
   @override
   String get lenderRequiredSubtitle =>

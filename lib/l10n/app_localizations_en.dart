@@ -748,14 +748,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nipanze does not hold or move funds. Subscription changes are confirmed through a secure payment flow.';
 
   @override
-  String get proRequired => 'Pro tier required';
+  String get proRequired => 'Pro plan required';
 
   @override
   String get proRequiredSubtitle =>
       'Advanced features like custom term proposals and advanced filters are reserved for Pro subscribers.';
 
   @override
-  String get proTier => 'Pro tier';
+  String get proTier => 'Pro plan';
 
   @override
   String get proTierDesc =>

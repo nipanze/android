@@ -1,18 +1,22 @@
-// lib/features/marketplace/presentation/widgets/lender_required_sheet.dart
+// lib/features/marketplace/presentation/widgets/provider_required_sheet.dart
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/country_constants.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../provider/domain/repositories/provider_repository_interface.dart';
+import '../../../provider/domain/services/provider_activation_policy.dart';
+import '../../../settings/data/system_settings_repository.dart';
 
 /// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
-Future<void> showLenderRequiredSheet(
+Future<void> showProviderRequiredSheet(
   BuildContext context, {
   String? actionLabel,
 }) {
@@ -20,17 +24,46 @@ Future<void> showLenderRequiredSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => _LenderRequiredSheet(actionLabel: actionLabel),
+    builder: (ctx) => _ProviderRequiredSheet(actionLabel: actionLabel),
   );
 }
 
-class _LenderRequiredSheet extends StatelessWidget {
-  const _LenderRequiredSheet({this.actionLabel});
+class _ProviderRequiredSheet extends StatefulWidget {
+  const _ProviderRequiredSheet({this.actionLabel});
 
   final String? actionLabel;
 
   @override
+  State<_ProviderRequiredSheet> createState() => _ProviderRequiredSheetState();
+}
+
+class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
+  late final Future<_ProviderPlanDetails> _planDetails = _loadPlanDetails();
+
+  Future<_ProviderPlanDetails> _loadPlanDetails() async {
+    final limits = await getIt<SystemSettingsRepository>().getLimits();
+    var policy = const ProviderActivationPolicy();
+    try {
+      final raw = await getIt<IProviderRepository>().getActivationPolicy();
+      if (raw.isNotEmpty) policy = ProviderActivationPolicy.fromMap(raw);
+    } catch (_) {
+      // Use the same defaults as the pricing page when policy is unavailable.
+    }
+    return _ProviderPlanDetails(limits: limits, policy: policy);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    return FutureBuilder<_ProviderPlanDetails>(
+      future: _planDetails,
+      builder: (context, snapshot) => _buildSheet(
+        context,
+        snapshot.data ?? _ProviderPlanDetails.defaults,
+      ),
+    );
+  }
+
+  Widget _buildSheet(BuildContext context, _ProviderPlanDetails planDetails) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
@@ -45,10 +78,6 @@ class _LenderRequiredSheet extends StatelessWidget {
     final bg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
     final cardBg = isDark ? AppColors.bg2Dark : AppColors.bg3Light;
     final cardBorder = isDark ? AppColors.accent : AppColors.accentLight;
-    final badgeBg = isDark
-        ? AppColors.accent.withValues(alpha: 0.18)
-        : AppColors.accent.withValues(alpha: 0.1);
-    final badgeText = isDark ? AppColors.accentLight : AppColors.accent;
     final textPrimary = isDark ? AppColors.textDark : AppColors.textLight;
     final textSecondary = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final textMuted = isDark ? AppColors.text3Dark : AppColors.text3Light;
@@ -83,17 +112,17 @@ class _LenderRequiredSheet extends StatelessWidget {
                 ),
               ),
 
-              // ── Title & Lock Icon Header ────────────────────────────────
+              // ── Provider Header ────────────────────────────────────────
               Row(
                 children: [
                   Icon(
-                    Icons.workspace_premium_rounded,
+                    Icons.handshake_outlined,
                     size: 22,
                     color: AppColors.accent,
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    l10n?.lenderRequired ?? 'Provider access required',
+                    l10n?.lenderRequired ?? 'Provider plan required',
                     style: TextStyle(
                       fontFamily: AppFonts.heading,
                       fontSize: 20,
@@ -138,49 +167,6 @@ class _LenderRequiredSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Badge: Lender tier
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: badgeBg,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        l10n?.lenderTier ?? 'Provider plan',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: badgeText,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 14),
-
-                    // Handshake / Offer Icon + Title
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.handshake_outlined,
-                          size: 22,
-                          color: badgeText,
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          l10n?.lender ?? 'Provider',
-                          style: TextStyle(
-                            fontFamily: AppFonts.heading,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w700,
-                            color: textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 12),
-
                     // Pricing: [Country Currency Price] / month
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -233,6 +219,44 @@ class _LenderRequiredSheet extends StatelessWidget {
                         l10n?.everythingInFree ?? 'Everything in Free'),
                     const SizedBox(height: 10),
                     _buildFeatureItem(
+                      checkColor,
+                      textPrimary,
+                      l10n?.pricingRequestLimit(
+                              planDetails.limits.maxActiveRequestsLender) ??
+                          'Post up to ${planDetails.limits.maxActiveRequestsLender} active requests',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildFeatureItem(
+                      checkColor,
+                      textPrimary,
+                      l10n?.pricingProviderActivationPoints(
+                              planDetails.policy.individualAllowance) ??
+                          '${planDetails.policy.individualAllowance} service activation points (Individual)',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildFeatureItem(
+                      checkColor,
+                      textPrimary,
+                      l10n?.pricingRespondNeeds ??
+                          'Respond to Needs with full terms',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildFeatureItem(
+                      checkColor,
+                      textPrimary,
+                      l10n?.pricingNeedAlerts ??
+                          'Alerts for new Needs in your categories',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildFeatureItem(
+                      checkColor,
+                      textPrimary,
+                      l10n?.pricingResponseLimit(
+                              planDetails.limits.maxActiveResponsesLender) ??
+                          'Up to ${planDetails.limits.maxActiveResponsesLender} active responses at once',
+                    ),
+                    const SizedBox(height: 10),
+                    _buildFeatureItem(
                         checkColor,
                         textPrimary,
                         l10n?.lenderFeature1 ??
@@ -246,7 +270,7 @@ class _LenderRequiredSheet extends StatelessWidget {
 
                     const SizedBox(height: 22),
 
-                    // "Choose Lender" Button
+                    // "Choose Provider" Button
                     SizedBox(
                       width: double.infinity,
                       height: 48,
@@ -264,7 +288,7 @@ class _LenderRequiredSheet extends StatelessWidget {
                           context.push(AppRoutes.pricing);
                         },
                         child: Text(
-                          actionLabel ??
+                          widget.actionLabel ??
                               l10n?.chooseLender ??
                               'Choose Provider',
                           style: const TextStyle(
@@ -321,4 +345,16 @@ class _LenderRequiredSheet extends StatelessWidget {
       ],
     );
   }
+}
+
+class _ProviderPlanDetails {
+  const _ProviderPlanDetails({required this.limits, required this.policy});
+
+  final PlatformLimits limits;
+  final ProviderActivationPolicy policy;
+
+  static const defaults = _ProviderPlanDetails(
+    limits: PlatformLimits.defaults,
+    policy: ProviderActivationPolicy(),
+  );
 }

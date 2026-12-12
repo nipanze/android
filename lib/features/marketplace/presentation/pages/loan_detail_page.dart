@@ -21,7 +21,7 @@ import '../../../loan_products/data/loan_product_repository.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/loan_listing.dart';
 import '../../domain/models/marketplace_item.dart';
-import '../widgets/lender_required_sheet.dart';
+import '../widgets/provider_required_sheet.dart';
 import '../widgets/loan_detail/make_offer_sheet.dart';
 import '../widgets/loan_detail/offer_card.dart';
 import '../widgets/pro_required_sheet.dart';
@@ -810,7 +810,7 @@ class _LoanDetailPageState extends State<LoanDetailPage> {
                                       return;
                                     }
                                     if (!user.canLend) {
-                                      showLenderRequiredSheet(context);
+                                      showProviderRequiredSheet(context);
                                       return;
                                     }
                                     showModalBottomSheet<void>(
