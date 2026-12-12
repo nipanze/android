@@ -767,7 +767,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             ],
           SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            if (isWork && !showFinancialParents)
+            if (isWork &&
+                !showFinancialParents &&
+                cardDisplayStatus != ProviderCapabilityStatus.active)
               ProviderVerificationChip(
                   level: cardStatusCapability.verificationLevel,
                   status: cardDisplayStatus),
@@ -811,7 +813,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onActivate: onActivate == null
                   ? null
                   : () => onActivate!(cardStatusCapability),
-              compact: compactCompanyService,
               onViewStatus: () => onTap(cardStatusCapability),
               onResubmitEvidence: onAddProof != null
                   ? () => onAddProof!(cardStatusCapability)
@@ -1292,7 +1293,6 @@ class _CapabilityContextualAction extends StatelessWidget {
     this.onResubmitEvidence,
     this.onManageServices,
     this.onRenewSubscription,
-    this.compact = false,
   });
 
   final ProviderCapabilityActionState actionState;
@@ -1305,7 +1305,6 @@ class _CapabilityContextualAction extends StatelessWidget {
   final VoidCallback? onResubmitEvidence;
   final VoidCallback? onManageServices;
   final VoidCallback? onRenewSubscription;
-  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -1366,18 +1365,12 @@ class _CapabilityContextualAction extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(top: 10),
-      child: compact
-          ? OutlinedButton(
-              onPressed: callback,
-              style: buttonStyle,
-              child: Text(label),
-            )
-          : OutlinedButton.icon(
-              onPressed: callback,
-              style: buttonStyle,
-              icon: Icon(icon, size: 15),
-              label: Text(label),
-            ),
+      child: OutlinedButton.icon(
+        onPressed: callback,
+        style: buttonStyle,
+        icon: Icon(icon, size: 15),
+        label: Text(label),
+      ),
     );
   }
 }
