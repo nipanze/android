@@ -1968,7 +1968,7 @@
   "authSignInFailed": "Sign-in failed. Check your credentials and try again.",
   "authRegistrationFailed": "Registration failed. Please try again.",
   "authGenericFailure": "Something went wrong. Please try again.",
-  "accountPlansInterests": "Plans & interests",
+  "accountPlansInterests": "Manage interests",
   "accountManagePlans": "Manage interests & plans",
   "accountSupportIntro": "Have questions or need support? Reach out to us via email:",
   "accountSupportResponseTime": "We typically respond within 24 hours.",

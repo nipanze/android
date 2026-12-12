@@ -4263,7 +4263,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get authGenericFailure => 'Hitilafu imetokea. Tafadhali jaribu tena.';
 
   @override
-  String get accountPlansInterests => 'Mipango na mambo yanayokuvutia';
+  String get accountPlansInterests => 'Dhibiti mambo yanayokuvutia';
 
   @override
   String get accountManagePlans => 'Dhibiti mambo yanayokuvutia na mipango';

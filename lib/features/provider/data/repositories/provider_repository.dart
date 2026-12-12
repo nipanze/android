@@ -676,12 +676,16 @@ class ProviderRepository implements IProviderRepository {
                     categorySlug: cap.categorySlug,
                     categoryName: cap.categoryName,
                     categoryIcon: cap.categoryIcon,
-                    status: identityById[cap.id] == 'company' &&
+                    status: lifecycleById[cap.id]?['identity_type']
+                                    ?.toString() ==
+                                'company' &&
                             companyDocumentStatuses[cap.categorySlug]
                                     ?.contains('pending') ==
                                 true
                         ? ProviderCapabilityStatus.pendingReview
-                        : identityById[cap.id] == 'company' &&
+                        : lifecycleById[cap.id]?['identity_type']
+                                        ?.toString() ==
+                                    'company' &&
                                 companyDocumentStatuses[cap.categorySlug]
                                         ?.contains('rejected') ==
                                     true

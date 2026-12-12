@@ -1861,7 +1861,7 @@
   "authSignInFailed": "تعذر تسجيل الدخول. تحقق من بياناتك وحاول مرة أخرى.",
   "authRegistrationFailed": "تعذر التسجيل. يرجى المحاولة مرة أخرى.",
   "authGenericFailure": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
-  "accountPlansInterests": "الخطط والاهتمامات",
+  "accountPlansInterests": "إدارة الاهتمامات",
   "accountManagePlans": "إدارة الاهتمامات والخطط",
   "accountSupportIntro": "هل لديك أسئلة أو تحتاج إلى مساعدة؟ تواصل معنا عبر البريد الإلكتروني:",
   "accountSupportResponseTime": "نرد عادةً خلال 24 ساعة.",

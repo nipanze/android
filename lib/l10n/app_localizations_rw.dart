@@ -4269,7 +4269,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get authGenericFailure => 'Habaye ikosa. Ongera ugerageze.';
 
   @override
-  String get accountPlansInterests => 'Gahunda n’ibyo ukunda';
+  String get accountPlansInterests => 'Genzura ibyo ukunda';
 
   @override
   String get accountManagePlans => 'Genzura ibyo ukunda na gahunda';

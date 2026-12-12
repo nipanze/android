@@ -1868,7 +1868,7 @@
   "authSignInFailed": "Échec de la connexion. Vérifiez vos identifiants et réessayez.",
   "authRegistrationFailed": "Échec de l’inscription. Veuillez réessayer.",
   "authGenericFailure": "Une erreur s’est produite. Veuillez réessayer.",
-  "accountPlansInterests": "Plans et centres d’intérêt",
+  "accountPlansInterests": "Gérer les centres d’intérêt",
   "accountManagePlans": "Gérer les centres d’intérêt et les plans",
   "accountSupportIntro": "Vous avez des questions ou besoin d’aide ? Écrivez-nous par e-mail :",
   "accountSupportResponseTime": "Nous répondons généralement sous 24 heures.",

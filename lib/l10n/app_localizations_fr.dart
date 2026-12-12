@@ -4305,7 +4305,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une erreur s’est produite. Veuillez réessayer.';
 
   @override
-  String get accountPlansInterests => 'Plans et centres d’intérêt';
+  String get accountPlansInterests => 'Gérer les centres d’intérêt';
 
   @override
   String get accountManagePlans => 'Gérer les centres d’intérêt et les plans';

@@ -4245,7 +4245,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get authGenericFailure => 'حدث خطأ ما. يرجى المحاولة مرة أخرى.';
 
   @override
-  String get accountPlansInterests => 'الخطط والاهتمامات';
+  String get accountPlansInterests => 'إدارة الاهتمامات';
 
   @override
   String get accountManagePlans => 'إدارة الاهتمامات والخطط';

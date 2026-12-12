@@ -7613,7 +7613,7 @@ abstract class AppLocalizations {
   /// No description provided for @accountPlansInterests.
   ///
   /// In en, this message translates to:
-  /// **'Plans & interests'**
+  /// **'Manage interests'**
   String get accountPlansInterests;
 
   /// No description provided for @accountManagePlans.

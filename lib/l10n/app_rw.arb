@@ -1861,7 +1861,7 @@
   "authSignInFailed": "Kwinjira byanze. Reba amakuru yo kwinjira wongere ugerageze.",
   "authRegistrationFailed": "Kwiyandikisha byanze. Ongera ugerageze.",
   "authGenericFailure": "Habaye ikosa. Ongera ugerageze.",
-  "accountPlansInterests": "Gahunda n’ibyo ukunda",
+  "accountPlansInterests": "Genzura ibyo ukunda",
   "accountManagePlans": "Genzura ibyo ukunda na gahunda",
   "accountSupportIntro": "Ufite ibibazo cyangwa ukeneye ubufasha? Twandikire kuri imeri:",
   "accountSupportResponseTime": "Ubusanzwe dusubiza mu masaha 24.",

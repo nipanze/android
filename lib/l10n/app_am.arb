@@ -1961,7 +1961,7 @@
   "authSignInFailed": "መግባት አልተሳካም። የመግቢያ መረጃዎን ያረጋግጡና እንደገና ይሞክሩ።",
   "authRegistrationFailed": "ምዝገባው አልተሳካም። እባክዎ እንደገና ይሞክሩ።",
   "authGenericFailure": "ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።",
-  "accountPlansInterests": "ዕቅዶች እና ፍላጎቶች",
+  "accountPlansInterests": "ፍላጎቶችን አስተዳድር",
   "accountManagePlans": "ፍላጎቶችን እና ዕቅዶችን አስተዳድር",
   "accountSupportIntro": "ጥያቄ አለዎት ወይም እገዛ ይፈልጋሉ? በኢሜይል ያግኙን፦",
   "accountSupportResponseTime": "ብዙውን ጊዜ በ24 ሰዓት ውስጥ እንመልሳለን።",

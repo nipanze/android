@@ -4244,7 +4244,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get authGenericFailure => 'Something went wrong. Please try again.';
 
   @override
-  String get accountPlansInterests => 'Plans & interests';
+  String get accountPlansInterests => 'Manage interests';
 
   @override
   String get accountManagePlans => 'Manage interests & plans';

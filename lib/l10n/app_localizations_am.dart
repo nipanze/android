@@ -4196,7 +4196,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get authGenericFailure => 'ስህተት ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።';
 
   @override
-  String get accountPlansInterests => 'ዕቅዶች እና ፍላጎቶች';
+  String get accountPlansInterests => 'ፍላጎቶችን አስተዳድር';
 
   @override
   String get accountManagePlans => 'ፍላጎቶችን እና ዕቅዶችን አስተዳድር';

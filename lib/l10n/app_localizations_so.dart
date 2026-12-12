@@ -4262,8 +4262,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Khalad ayaa dhacay. Fadlan mar kale isku day.';
 
   @override
-  String get accountPlansInterests =>
-      'Qorshayaasha iyo waxyaabaha aad xiisayso';
+  String get accountPlansInterests => 'Maamul waxyaabaha aad xiisayso';
 
   @override
   String get accountManagePlans =>

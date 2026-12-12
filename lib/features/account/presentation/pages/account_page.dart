@@ -139,8 +139,8 @@ class _AccountView extends StatelessWidget {
                         children: [
                           _StatChip(
                             label: AppLocalizations.of(context)!.statListings,
-                            subtitle: AppLocalizations.of(context)!
-                                .needsRequestTitle,
+                            subtitle:
+                                AppLocalizations.of(context)!.needsRequestTitle,
                             value: '${profile?.activeListings ?? 0}',
                             color: AppColors.accent,
                             icon: Icons.article_outlined,
@@ -191,7 +191,10 @@ class _AccountView extends StatelessWidget {
 
                       // ── Subscription ──────────────────────────────────────
                       SectionHeader(AppLocalizations.of(context)!.subscription),
-                      _SubscriptionCard(profile: profile),
+                      _SubscriptionCard(
+                        profile: profile,
+                        onTap: () => context.push(AppRoutes.pricing),
+                      ),
 
                       SectionHeader(AppLocalizations.of(context)!.referAndEarn),
                       Card(
@@ -1455,8 +1458,9 @@ class _TrustBadgeItem extends StatelessWidget {
 // ── Subscription Card ─────────────────────────────────────────────────────────
 
 class _SubscriptionCard extends StatelessWidget {
-  const _SubscriptionCard({required this.profile});
+  const _SubscriptionCard({required this.profile, required this.onTap});
   final UserProfile? profile;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -1469,37 +1473,53 @@ class _SubscriptionCard extends StatelessWidget {
     final status = profile?.subscriptionStatus ?? 'active';
     final color = _planColor(plan);
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: color.withValues(alpha: 0.24), width: 1.2),
-      ),
-      child: Row(children: [
-        Container(
-          width: 34,
-          height: 34,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: color.withValues(alpha: 0.14),
-            borderRadius: BorderRadius.circular(10),
+            color: color.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+            border:
+                Border.all(color: color.withValues(alpha: 0.24), width: 1.2),
           ),
-          child: Icon(Icons.workspace_premium_outlined, color: color, size: 18),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child:
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(l10n.planTitle(_planLabel(plan)),
-                style: TextStyle(
-                    fontSize: 14, fontWeight: FontWeight.w600, color: color)),
-            const SizedBox(height: 2),
-            Text(l10n.nonCustodialAccess, style: const TextStyle(fontSize: 11)),
+          child: Row(children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(Icons.workspace_premium_outlined,
+                  color: color, size: 18),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l10n.planTitle(_planLabel(plan)),
+                        style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: color)),
+                    const SizedBox(height: 2),
+                    Text(l10n.nonCustodialAccess,
+                        style: const TextStyle(fontSize: 11)),
+                  ]),
+            ),
+            _StatusPill(label: status.toUpperCase(), color: color),
+            const SizedBox(width: 8),
+            Icon(Icons.chevron_right,
+                color: Theme.of(context).colorScheme.onSurfaceVariant),
           ]),
         ),
-        _StatusPill(label: status.toUpperCase(), color: color),
-      ]),
+      ),
     );
   }
 
