@@ -4490,6 +4490,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerActionManageServices => 'Simamia Huduma';
 
   @override
+  String get providerActionManageJobProfile => 'Simamia Wasifu wa Kazi';
+
+  @override
   String get providerActionRenewSubscription => 'Huisha Usajili';
 
   @override

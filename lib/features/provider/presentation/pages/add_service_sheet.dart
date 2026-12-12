@@ -2305,10 +2305,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       _selectedRoles
                                                                           .remove(
                                                                               role.slug);
-                                                                      _selectedRoleKinds
+                                                                      _kindsByRole
                                                                           .remove(
                                                                               role.slug);
-                                                                      _selectedRoleQualifications
+                                                                      _qualificationsByRole
                                                                           .remove(
                                                                               role.slug);
                                                                       _roleEvidenceDrafts
@@ -2326,7 +2326,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         null) {
                                                                       final names = droppedRoles
                                                                           .map((r) =>
-                                                                              r.localizedName(Localizations.localeOf(context).languageCode))
+                                                                              r.name)
                                                                           .join(
                                                                               ', ');
                                                                       messenger

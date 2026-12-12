@@ -1330,9 +1330,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   }
 
   Future<void> _loadPendingCompanyCategories() async {
-    final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
-    if (userId == null) return;
     try {
+      final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null) return;
       final rows = await supabase.Supabase.instance.client
           .from(TableNames.providerCompanyVerificationSubmissions)
           .select('category_slug, status')

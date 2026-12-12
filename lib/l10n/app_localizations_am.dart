@@ -4407,6 +4407,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerActionManageServices => 'አገልግሎቶችን አስተዳድር';
 
   @override
+  String get providerActionManageJobProfile => 'የሥራ መገለጫን አስተዳድር';
+
+  @override
   String get providerActionRenewSubscription => 'የደንበኝነት ምዝገባን አድስ';
 
   @override

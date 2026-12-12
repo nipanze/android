@@ -4491,6 +4491,9 @@ class AppLocalizationsSo extends AppLocalizations {
   String get providerActionManageServices => 'Maamul Adeegyada';
 
   @override
+  String get providerActionManageJobProfile => 'Maamul Xogta Shaqada';
+
+  @override
   String get providerActionRenewSubscription => 'Cusbooneysii Isdiiwaangelinta';
 
   @override

@@ -4495,6 +4495,9 @@ class AppLocalizationsRw extends AppLocalizations {
   String get providerActionManageServices => 'Genzura Serivisi';
 
   @override
+  String get providerActionManageJobProfile => 'Genzura Umwirondoro w’Akazi';
+
+  @override
   String get providerActionRenewSubscription => 'Ongera Ifatabuguzi';
 
   @override

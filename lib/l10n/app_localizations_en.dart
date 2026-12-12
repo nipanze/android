@@ -4466,6 +4466,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerActionManageServices => 'Manage Services';
 
   @override
+  String get providerActionManageJobProfile => 'Manage Job Profile';
+
+  @override
   String get providerActionRenewSubscription => 'Renew Subscription';
 
   @override

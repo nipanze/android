@@ -1966,6 +1966,7 @@
   "providerActionViewStatus": "Voir le statut",
   "providerActionResubmitEvidence": "Soumettre à nouveau",
   "providerActionManageServices": "Gérer les services",
+  "providerActionManageJobProfile": "Gérer le profil professionnel",
   "providerActionRenewSubscription": "Renouveler l'abonnement",
   "providerActivationActivated": "Service prestataire activé.",
   "providerAllowanceTitle": "Quota d'activation",

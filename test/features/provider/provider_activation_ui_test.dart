@@ -98,9 +98,11 @@ void main() {
           ),
         ]);
 
-    when(() => mockProfileRepo.getMyProfile()).thenAnswer((_) async =>
-        UserProfile(
+    when(() => mockProfileRepo.getProfile()).thenAnswer((_) async =>
+        const UserProfile(
           id: 'user-1',
+          email: 'provider@example.com',
+          accountStatus: 'active',
           fullName: 'Test Provider',
           subscriptionPlan: 'lender',
           subscriptionStatus: 'active',
@@ -186,6 +188,21 @@ void main() {
     );
     expect(find.text('Manage Services'), findsOneWidget);
     expect(find.text('Activate Services'), findsNothing);
+    expect(find.text('Renew Subscription'), findsNothing);
+
+    // Active services stay active even if the account subscription check
+    // is stale or has expired.
+    await pumpBadge(
+      cap: _cap(
+        isActive: true,
+        activationStatus: 'active',
+        status: ProviderCapabilityStatus.active,
+      ),
+      subscriptionValid: false,
+      hasExpiredSubscription: true,
+    );
+    expect(find.text('Manage Services'), findsOneWidget);
+    expect(find.text('Renew Subscription'), findsNothing);
 
     // 6. Subscription expired vs Free plan
     await pumpBadge(

@@ -4463,6 +4463,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerActionManageServices => 'إدارة الخدمات';
 
   @override
+  String get providerActionManageJobProfile => 'إدارة الملف المهني';
+
+  @override
   String get providerActionRenewSubscription => 'تجديد الاشتراك';
 
   @override

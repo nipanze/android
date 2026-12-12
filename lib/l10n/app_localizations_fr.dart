@@ -4532,6 +4532,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get providerActionManageServices => 'Gérer les services';
 
   @override
+  String get providerActionManageJobProfile => 'Gérer le profil professionnel';
+
+  @override
   String get providerActionRenewSubscription => 'Renouveler l\'abonnement';
 
   @override

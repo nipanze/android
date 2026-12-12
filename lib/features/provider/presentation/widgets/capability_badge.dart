@@ -26,10 +26,14 @@ ProviderCapabilityActionState resolveCapabilityActionState({
   bool pendingReviewOverride = false,
   bool subscriptionValid = true,
 }) {
-  if (capability.activationStatus == 'active' &&
-      capability.isActive &&
-      !capability.isPaused &&
-      subscriptionValid) {
+  if (capability.activationStatus == 'active' ||
+      displayStatus == ProviderCapabilityStatus.active) {
+    return ProviderCapabilityActionState.active;
+  }
+  // Subscription expiry deactivates the row but preserves activatedAt. Keep
+  // previously activated services manageable instead of offering renewal.
+  if (capability.activationStatus == 'expired' &&
+      capability.activatedAt != null) {
     return ProviderCapabilityActionState.active;
   }
   if (displayStatus == ProviderCapabilityStatus.rejected ||
@@ -373,6 +377,7 @@ class CapabilityBadge extends StatelessWidget {
                         ),
                       if (capability.activationStatus != 'suspended')
                         _CapabilityContextualAction(
+                          isJob: capability.isWork,
                           actionState: resolveCapabilityActionState(
                             capability: capability,
                             displayStatus: displayStatus,
@@ -785,8 +790,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 l10n: AppLocalizations.of(context)!,
               ),
           ]),
-          if (!isWork && cardStatusCapability.activationStatus != 'suspended')
+          if (cardStatusCapability.activationStatus != 'suspended' &&
+              (!isWork ||
+                  cardStatusCapability.activationStatus == 'active' ||
+                  (cardStatusCapability.activationStatus == 'expired' &&
+                      cardStatusCapability.activatedAt != null) ||
+                  cardDisplayStatus == ProviderCapabilityStatus.active))
             _CapabilityContextualAction(
+              isJob: isWork,
               actionState: resolveCapabilityActionState(
                 capability: cardStatusCapability,
                 displayStatus: cardDisplayStatus,
@@ -1273,6 +1284,7 @@ class _CapabilityContextualAction extends StatelessWidget {
   const _CapabilityContextualAction({
     required this.actionState,
     required this.l10n,
+    this.isJob = false,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
     this.onActivate,
@@ -1285,6 +1297,7 @@ class _CapabilityContextualAction extends StatelessWidget {
 
   final ProviderCapabilityActionState actionState;
   final AppLocalizations l10n;
+  final bool isJob;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
   final VoidCallback? onActivate;
@@ -1315,7 +1328,9 @@ class _CapabilityContextualAction extends StatelessWidget {
           onResubmitEvidence,
         ),
       ProviderCapabilityActionState.active => (
-          l10n.providerActionManageServices,
+          isJob
+              ? l10n.providerActionManageJobProfile
+              : l10n.providerActionManageServices,
           Icons.tune_rounded,
           onManageServices,
         ),

@@ -2073,6 +2073,7 @@
   "providerActionViewStatus": "View Status",
   "providerActionResubmitEvidence": "Resubmit Evidence",
   "providerActionManageServices": "Manage Services",
+  "providerActionManageJobProfile": "Manage Job Profile",
   "providerActionRenewSubscription": "Renew Subscription",
   "providerActivationActivated": "Provider service activated.",
   "providerAllowanceTitle": "Activation Allowance",

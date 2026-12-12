@@ -2052,6 +2052,7 @@
   "providerActionViewStatus": "ሁኔታውን ይመልከቱ",
   "providerActionResubmitEvidence": "ማስረጃውን እንደገና አስገባ",
   "providerActionManageServices": "አገልግሎቶችን አስተዳድር",
+  "providerActionManageJobProfile": "የሥራ መገለጫን አስተዳድር",
   "providerActionRenewSubscription": "የደንበኝነት ምዝገባን አድስ",
   "providerActivationActivated": "የአቅራቢ አገልግሎት ነቅቷል።",
   "providerAllowanceTitle": "የማንቂያ ገደብ",

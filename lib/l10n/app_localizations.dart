@@ -7988,6 +7988,12 @@ abstract class AppLocalizations {
   /// **'Manage Services'**
   String get providerActionManageServices;
 
+  /// No description provided for @providerActionManageJobProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Job Profile'**
+  String get providerActionManageJobProfile;
+
   /// No description provided for @providerActionRenewSubscription.
   ///
   /// In en, this message translates to:
@@ -8215,6 +8221,11 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts'**
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC);
+
+  /// No description provided for @providerSkippedRolesWithoutProof.
+  ///
+  /// In en, this message translates to:
+  /// **'Skipped {roles} because required proof was not uploaded.'**
   String providerSkippedRolesWithoutProof(String roles);
 }
 
