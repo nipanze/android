@@ -368,6 +368,8 @@ class AppRouter {
             openAddServiceOnLoad:
                 (state.extra as Map?)?['openAddService'] == true,
             preselectedCategorySlug: state.uri.queryParameters['category'],
+            originRequestId: state.uri.queryParameters['requestId'],
+            intendedAction: state.uri.queryParameters['intendedAction'],
           ),
         ),
       ),

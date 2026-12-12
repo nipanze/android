@@ -11,6 +11,50 @@ import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import 'provider_verification_chip.dart';
 
+enum ProviderCapabilityActionState {
+  notActivated,
+  verificationPending,
+  evidenceRejected,
+  readyToActivate,
+  active,
+  subscriptionExpired,
+}
+
+ProviderCapabilityActionState resolveCapabilityActionState({
+  required ProviderCapability capability,
+  required ProviderCapabilityStatus displayStatus,
+  bool pendingReviewOverride = false,
+  bool subscriptionValid = true,
+}) {
+  if (capability.activationStatus == 'active' &&
+      capability.isActive &&
+      !capability.isPaused &&
+      subscriptionValid) {
+    return ProviderCapabilityActionState.active;
+  }
+  if (displayStatus == ProviderCapabilityStatus.rejected ||
+      capability.rejectedEvidenceCount > 0) {
+    return ProviderCapabilityActionState.evidenceRejected;
+  }
+  if (pendingReviewOverride ||
+      displayStatus == ProviderCapabilityStatus.pendingReview ||
+      capability.pendingEvidenceCount > 0) {
+    return ProviderCapabilityActionState.verificationPending;
+  }
+  if (capability.activationStatus == 'expired' ||
+      displayStatus == ProviderCapabilityStatus.expired ||
+      displayStatus == ProviderCapabilityStatus.subscriptionRequired ||
+      !subscriptionValid) {
+    return ProviderCapabilityActionState.subscriptionExpired;
+  }
+  if (capability.activationStatus == 'ready' ||
+      displayStatus == ProviderCapabilityStatus.ready ||
+      capability.isVerified) {
+    return ProviderCapabilityActionState.readyToActivate;
+  }
+  return ProviderCapabilityActionState.notActivated;
+}
+
 class CapabilityBadge extends StatelessWidget {
   const CapabilityBadge({
     super.key,
@@ -23,10 +67,15 @@ class CapabilityBadge extends StatelessWidget {
     this.onTogglePause,
     this.onRemove,
     this.onActivate,
+    this.onRenewSubscription,
     this.hiddenForCompanyOnly = false,
     this.providerType,
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
+    this.categoryTier,
+    this.activationCost,
+    this.subscriptionValid = true,
+    this.cannotActivateDueToLimit = false,
   });
 
   final ProviderCapability capability;
@@ -38,10 +87,15 @@ class CapabilityBadge extends StatelessWidget {
   final ValueChanged<bool>? onTogglePause;
   final VoidCallback? onRemove;
   final VoidCallback? onActivate;
+  final VoidCallback? onRenewSubscription;
   final bool hiddenForCompanyOnly;
   final ProviderCategoryType? providerType;
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
+  final String? categoryTier;
+  final int? activationCost;
+  final bool subscriptionValid;
+  final bool cannotActivateDueToLimit;
 
   @override
   Widget build(BuildContext context) {
@@ -268,6 +322,12 @@ class CapabilityBadge extends StatelessWidget {
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
+                          if (categoryTier != null && activationCost != null)
+                            _TierCostPill(
+                              tier: categoryTier!,
+                              cost: activationCost!,
+                              l10n: l10n,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -309,20 +369,21 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ],
                         ),
-                      if (onActivate != null &&
-                          capability.activationStatus != 'active' &&
-                          capability.activationStatus != 'suspended')
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: OutlinedButton.icon(
-                              onPressed: onActivate,
-                              icon: const Icon(Icons.power_settings_new_rounded,
-                                  size: 16),
-                              label: const Text('Activate'),
-                            ),
+                      if (capability.activationStatus != 'suspended')
+                        _CapabilityContextualAction(
+                          actionState: resolveCapabilityActionState(
+                            capability: capability,
+                            displayStatus: displayStatus,
+                            pendingReviewOverride: pendingReviewOverride,
+                            subscriptionValid: subscriptionValid,
                           ),
+                          l10n: l10n,
+                          cannotActivateDueToLimit: cannotActivateDueToLimit,
+                          onActivate: onActivate,
+                          onViewStatus: onTap,
+                          onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
+                          onManageServices: onEdit ?? onTap,
+                          onRenewSubscription: onRenewSubscription,
                         ),
                       if (capability.capabilitySlug ==
                           'i_have_an_audience') ...[
@@ -465,6 +526,13 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     required this.onEdit,
     required this.onTogglePause,
     required this.onRemove,
+    this.onActivate,
+    this.onRenewSubscription,
+    this.onAddProof,
+    this.categoryTier,
+    this.activationCost,
+    this.subscriptionValid = true,
+    this.cannotActivateDueToLimit = false,
   });
 
   final List<ProviderCapability> capabilities;
@@ -476,6 +544,13 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final ValueChanged<ProviderCapability> onEdit;
   final void Function(ProviderCapability, bool) onTogglePause;
   final ValueChanged<ProviderCapability> onRemove;
+  final ValueChanged<ProviderCapability>? onActivate;
+  final VoidCallback? onRenewSubscription;
+  final ValueChanged<ProviderCapability>? onAddProof;
+  final String? categoryTier;
+  final int? activationCost;
+  final bool subscriptionValid;
+  final bool cannotActivateDueToLimit;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
       ? capability.roleQualificationClaims.any((claim) =>
@@ -692,7 +767,33 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
+            if (categoryTier != null && activationCost != null)
+              _TierCostPill(
+                tier: categoryTier!,
+                cost: activationCost!,
+                l10n: AppLocalizations.of(context)!,
+              ),
           ]),
+          if (!isWork && cardStatusCapability.activationStatus != 'suspended')
+            _CapabilityContextualAction(
+              actionState: resolveCapabilityActionState(
+                capability: cardStatusCapability,
+                displayStatus: cardDisplayStatus,
+                pendingReviewOverride: pendingReviewOverride,
+                subscriptionValid: subscriptionValid,
+              ),
+              l10n: AppLocalizations.of(context)!,
+              cannotActivateDueToLimit: cannotActivateDueToLimit,
+              onActivate: onActivate == null
+                  ? null
+                  : () => onActivate!(cardStatusCapability),
+              onViewStatus: () => onTap(cardStatusCapability),
+              onResubmitEvidence: onAddProof != null
+                  ? () => onAddProof!(cardStatusCapability)
+                  : () => onEdit(cardStatusCapability),
+              onManageServices: () => onEdit(cardStatusCapability),
+              onRenewSubscription: onRenewSubscription,
+            ),
           const SizedBox(height: 8),
           if (isWork && !showFinancialParents)
             Text(
@@ -1121,3 +1222,122 @@ class _OpportunityPill extends StatelessWidget {
     );
   }
 }
+
+class _TierCostPill extends StatelessWidget {
+  const _TierCostPill({
+    required this.tier,
+    required this.cost,
+    required this.l10n,
+  });
+
+  final String tier;
+  final int cost;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: scheme.primary.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        l10n.providerTierCostLabel(tier.toUpperCase(), cost),
+        style: TextStyle(
+          fontSize: 11,
+          color: scheme.primary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _CapabilityContextualAction extends StatelessWidget {
+  const _CapabilityContextualAction({
+    required this.actionState,
+    required this.l10n,
+    this.cannotActivateDueToLimit = false,
+    this.onActivate,
+    this.onViewStatus,
+    this.onResubmitEvidence,
+    this.onManageServices,
+    this.onRenewSubscription,
+  });
+
+  final ProviderCapabilityActionState actionState;
+  final AppLocalizations l10n;
+  final bool cannotActivateDueToLimit;
+  final VoidCallback? onActivate;
+  final VoidCallback? onViewStatus;
+  final VoidCallback? onResubmitEvidence;
+  final VoidCallback? onManageServices;
+  final VoidCallback? onRenewSubscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, icon, callback) = switch (actionState) {
+      ProviderCapabilityActionState.notActivated ||
+      ProviderCapabilityActionState.readyToActivate =>
+        (
+          l10n.providerActionActivateServices,
+          Icons.power_settings_new_rounded,
+          onActivate,
+        ),
+      ProviderCapabilityActionState.verificationPending => (
+          l10n.providerActionViewStatus,
+          Icons.hourglass_top_rounded,
+          onViewStatus,
+        ),
+      ProviderCapabilityActionState.evidenceRejected => (
+          l10n.providerActionResubmitEvidence,
+          Icons.upload_file_rounded,
+          onResubmitEvidence,
+        ),
+      ProviderCapabilityActionState.active => (
+          l10n.providerActionManageServices,
+          Icons.tune_rounded,
+          onManageServices,
+        ),
+      ProviderCapabilityActionState.subscriptionExpired => (
+          l10n.providerActionRenewSubscription,
+          Icons.workspace_premium_rounded,
+          onRenewSubscription,
+        ),
+    };
+
+    if (callback == null) return const SizedBox.shrink();
+
+    final scheme = Theme.of(context).colorScheme;
+    final isWarningAction =
+        actionState == ProviderCapabilityActionState.subscriptionExpired ||
+            actionState == ProviderCapabilityActionState.evidenceRejected ||
+            cannotActivateDueToLimit;
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: OutlinedButton.icon(
+          onPressed: callback,
+          style: isWarningAction
+              ? OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.warning,
+                  side: BorderSide(
+                      color: AppColors.warning.withValues(alpha: 0.5)),
+                )
+              : OutlinedButton.styleFrom(
+                  foregroundColor: scheme.primary,
+                  side:
+                      BorderSide(color: scheme.primary.withValues(alpha: 0.45)),
+                ),
+          icon: Icon(icon, size: 16),
+          label: Text(label),
+        ),
+      ),
+    );
+  }
+}
+

@@ -4469,4 +4469,109 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'Kwemezwa ntibiri muri gahunda iyo ari yo yose. Ikirango cyemejwe gitangwa nyuma yo kwemeza ibimenyetso.';
+
+  @override
+  String get providerStatusReady => 'Biteguye gukoreshwa';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'Ifatabuguzi ryarangiye';
+
+  @override
+  String get providerStatusSuspended => 'Byahagaritswe';
+
+  @override
+  String get providerStatusNotActivated => 'Ntibirakoreshwa';
+
+  @override
+  String get providerActionActivateServices => 'Koresha Serivisi';
+
+  @override
+  String get providerActionViewStatus => 'Reba Imiterere';
+
+  @override
+  String get providerActionResubmitEvidence => 'Ongera wohereze Icyemezo';
+
+  @override
+  String get providerActionManageServices => 'Genzura Serivisi';
+
+  @override
+  String get providerActionRenewSubscription => 'Ongera Ifatabuguzi';
+
+  @override
+  String get providerActivationActivated =>
+      'Serivisi y\'utanga serivisi yakoreshejwe.';
+
+  @override
+  String get providerAllowanceTitle => 'Uburenganzira bwo Gukoresha';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return 'Amanota $used / $allowance yakoreshejwe';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return 'Amanota $remaining asigaye';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'Icyiciro $tier · amanota $cost';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'Wageze ku Mpera y\'Amanota';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'Ukeneye amanota $points y\'inyongera kugira ngo ukoreshe iyi serivisi. Zamura ifatabuguzi ryawe.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'Reba Ibiciro';
+
+  @override
+  String get providerNotNow => 'Si ubu';
+
+  @override
+  String get providerReturnToRequest => 'Subira ku Busabe';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'Rangiza gukoresha serivisi yawe kugira ngo ukomeze gutanga igiciro.';
+
+  @override
+  String get offerGateRegisterTitle => 'Ba Utanga Serivisi muri iki Cyiciro';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'Nturiyandikisha gutanga serivisi muri iki cyiciro. Iyandikishe kugira ngo utangire gusubiza ubusabe.';
+
+  @override
+  String get offerGateRegisterCta => 'Iyandikishe nk\'Utanga Serivisi';
+
+  @override
+  String get offerGateActivateTitle => 'Koresha Serivisi Zawe';
+
+  @override
+  String get offerGateActivateMessage =>
+      'Serivisi yawe yanditswe, ariko ntirakoreshwa. Uzuza ibisabwa by\'igenzura n\'ifatabuguzi kugira ngo utangire gutanga ibiciro.';
+
+  @override
+  String get offerGatePendingTitle => 'Igenzura rirakomeje';
+
+  @override
+  String get offerGatePendingMessage =>
+      'Inyandiko wohereje ziri gusuzumwa. Ushobora gutanga igiciro igihe igenzura ryemejwe kandi serivisi yawe igakoreshwa.';
+
+  @override
+  String get offerGateExpiredTitle => 'Ongera ukoreshe Serivisi Zawe';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'Ifatabuguzi ryawe ryarangiye. Ongera ifatabuguzi kugira ngo ukomeze gutanga ibiciro bishya.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'Wakoresheje amanota yawe yose yo gukoresha serivisi. Zamura ifatabuguzi ryawe kugira ngo ukoreshe ibindi byiciro.';
 }

@@ -3,6 +3,7 @@
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
+import '../../domain/services/provider_activation_policy.dart';
 
 abstract class CapabilitiesState {
   const CapabilitiesState();
@@ -23,6 +24,7 @@ class CapabilitiesLoaded extends CapabilitiesState {
     this.capabilityProfilesEnabled = false,
     this.workProfilesEnabled = false,
     this.categoryTypes = const {},
+    this.activationPolicy = const ProviderActivationPolicy(),
   });
 
   final List<ProviderCapability> capabilities;
@@ -30,6 +32,7 @@ class CapabilitiesLoaded extends CapabilitiesState {
   final bool capabilityProfilesEnabled;
   final bool workProfilesEnabled;
   final Map<String, ProviderCategoryType> categoryTypes;
+  final ProviderActivationPolicy activationPolicy;
 }
 
 class CapabilitiesError extends CapabilitiesState {

@@ -4464,4 +4464,108 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'Uthibitishaji haujajumuishwa kwenye mpango wowote. Beji zilizothibitishwa hutolewa baada ya ushahidi kuidhinishwa.';
+
+  @override
+  String get providerStatusReady => 'Tayari kuwashwa';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'Usajili umeisha';
+
+  @override
+  String get providerStatusSuspended => 'Imesimamishwa';
+
+  @override
+  String get providerStatusNotActivated => 'Haijawashwa';
+
+  @override
+  String get providerActionActivateServices => 'Washa Huduma';
+
+  @override
+  String get providerActionViewStatus => 'Tazama Hali';
+
+  @override
+  String get providerActionResubmitEvidence => 'Tuma Ushahidi Tena';
+
+  @override
+  String get providerActionManageServices => 'Simamia Huduma';
+
+  @override
+  String get providerActionRenewSubscription => 'Huisha Usajili';
+
+  @override
+  String get providerActivationActivated => 'Huduma ya mtoa huduma imewashwa.';
+
+  @override
+  String get providerAllowanceTitle => 'Kikomo cha Uwashaji';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return 'Pointi $used / $allowance zimetumika';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return 'Pointi $remaining zimebaki';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'Daraja $tier · pointi $cost';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'Kikomo cha Uwashaji Kimefikiwa';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'Unahitaji pointi $points za ziada kuwasha huduma hii. Pandisha mpango wako ili kupata kikomo zaidi.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'Tazama Mipango';
+
+  @override
+  String get providerNotNow => 'Si sasa';
+
+  @override
+  String get providerReturnToRequest => 'Rudi kwenye Ombi';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'Kamilisha uwashaji wa huduma yako ili kuendelea kutoa ofa.';
+
+  @override
+  String get offerGateRegisterTitle => 'Kuwa Mtoa Huduma katika Aina Hii';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'Bado hujasajili huduma katika aina hii. Sajili huduma yako ili kuanza kujibu maombi yanayolingana.';
+
+  @override
+  String get offerGateRegisterCta => 'Jisajili kama Mtoa Huduma';
+
+  @override
+  String get offerGateActivateTitle => 'Washa Huduma Zako';
+
+  @override
+  String get offerGateActivateMessage =>
+      'Huduma yako imesajiliwa, lakini bado haijawashwa. Kamilisha uthibitishaji na usajili unaohitajika ili kuanza kutoa ofa.';
+
+  @override
+  String get offerGatePendingTitle => 'Uthibitishaji Unaendelea';
+
+  @override
+  String get offerGatePendingMessage =>
+      'Nyaraka ulizowasilisha zinakaguliwa. Utaweza kutoa ofa mara tu uthibitishaji utakapoidhinishwa na huduma yako kuwashwa.';
+
+  @override
+  String get offerGateExpiredTitle => 'Washa Tena Huduma Zako';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'Usajili wako umeisha. Huisha mpango wako ili kuendelea kutoa ofa mpya.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'Umetumia pointi zako zote za uwashaji. Pandisha mpango wako ili kuwasha aina za ziada za huduma.';
 }

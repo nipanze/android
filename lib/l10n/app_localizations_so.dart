@@ -4465,4 +4465,110 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'Xaqiijintu kuma jirto qorshe kasta. Calaamadda la xaqiijiyey waxaa la bixiyaa keliya marka caddaynta la ansixiyo.';
+
+  @override
+  String get providerStatusReady => 'Diyaar u ah hawlgelin';
+
+  @override
+  String get providerStatusSubscriptionRequired =>
+      'Isdiiwaangelintu way dhacday';
+
+  @override
+  String get providerStatusSuspended => 'La hakiyay';
+
+  @override
+  String get providerStatusNotActivated => 'Lama hawlgelin';
+
+  @override
+  String get providerActionActivateServices => 'Hawlgeli Adeegyada';
+
+  @override
+  String get providerActionViewStatus => 'Eeg Xaaladda';
+
+  @override
+  String get providerActionResubmitEvidence => 'Dib u soo dir Caddaynta';
+
+  @override
+  String get providerActionManageServices => 'Maamul Adeegyada';
+
+  @override
+  String get providerActionRenewSubscription => 'Cusbooneysii Isdiiwaangelinta';
+
+  @override
+  String get providerActivationActivated =>
+      'Adeegga bixiyaha waa la hawlgeliyay.';
+
+  @override
+  String get providerAllowanceTitle => 'Xadka Hawlgelinta';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return '$used / $allowance dhibcood la isticmaalay';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return '$remaining dhibcood ayaa haray';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'Heerka $tier · $cost dhibcood';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'Xadka Hawlgelinta Waa La Gaaray';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'Waxaad u baahan tahay $points dhibcood oo dheeraad ah si aad u hawlgeliso adeeggan. Kor u qaad qorshahaaga.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'Eeg Qorshooyinka';
+
+  @override
+  String get providerNotNow => 'Hadda maaha';
+
+  @override
+  String get providerReturnToRequest => 'Ku noqo Codsiga';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'Dhammaystir hawlgelinta adeeggaaga si aad u sii waddo bixinta.';
+
+  @override
+  String get offerGateRegisterTitle => 'Noqo Adeeg-bixiye Qaybtan ah';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'Weli ma diiwaangelin adeeg qaybtan. Diiwaangeli adeeggaaga si aad u bilowdo ka jawaabista codsiyada.';
+
+  @override
+  String get offerGateRegisterCta => 'Isku Diiwaangeli Adeeg-bixiye';
+
+  @override
+  String get offerGateActivateTitle => 'Hawlgeli Adeegyadaada';
+
+  @override
+  String get offerGateActivateMessage =>
+      'Adeeggaagu waa diiwaangashan yahay, laakiin weli lama hawlgelin. Dhammaystir xaqiijinta iyo isdiiwaangelinta loo baahan yahay.';
+
+  @override
+  String get offerGatePendingTitle => 'Xaqiijintu Way Socotaa';
+
+  @override
+  String get offerGatePendingMessage =>
+      'Dukumeentiyadaada la soo diray waa la eegayaa. Waxaad bixin kartaa marka xaqiijinta la ansixiyo oo adeeggaaga la hawlgeliyo.';
+
+  @override
+  String get offerGateExpiredTitle => 'Dib u Hawlgeli Adeegyadaada Bixiyaha';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'Isdiiwaangelintaadu way dhacday. Cusbooneysii qorshahaaga si aad u sii waddo bixinta.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'Waxaad isticmaashay dhammaan dhibcahaaga hawlgelinta. Kor u qaad qorshahaaga si aad u hawlgeliso qaybo adeeg oo dheeraad ah.';
 }

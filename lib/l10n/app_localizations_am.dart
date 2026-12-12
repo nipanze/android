@@ -4381,4 +4381,107 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'ማረጋገጫ በምንም ዕቅድ ውስጥ አይካተትም። የተረጋገጠ ባጅ የሚሰጠው ማስረጃ ከጸደቀ በኋላ ብቻ ነው።';
+
+  @override
+  String get providerStatusReady => 'ለማንቃት ዝግጁ';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'የደንበኝነት ምዝገባ ጊዜው አልፏል';
+
+  @override
+  String get providerStatusSuspended => 'ታግዷል';
+
+  @override
+  String get providerStatusNotActivated => 'አልነቃም';
+
+  @override
+  String get providerActionActivateServices => 'አገልግሎቶችን አንቃ';
+
+  @override
+  String get providerActionViewStatus => 'ሁኔታውን ይመልከቱ';
+
+  @override
+  String get providerActionResubmitEvidence => 'ማስረጃውን እንደገና አስገባ';
+
+  @override
+  String get providerActionManageServices => 'አገልግሎቶችን አስተዳድር';
+
+  @override
+  String get providerActionRenewSubscription => 'የደንበኝነት ምዝገባን አድስ';
+
+  @override
+  String get providerActivationActivated => 'የአቅራቢ አገልግሎት ነቅቷል።';
+
+  @override
+  String get providerAllowanceTitle => 'የማንቂያ ገደብ';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return '$used / $allowance ነጥቦች ጥቅም ላይ ውለዋል';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return '$remaining ነጥቦች ቀርተዋል';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'ደረጃ $tier · $cost ነጥቦች';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'የማንቂያ ገደብ ላይ ተደርሷል';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'ይህንን አገልግሎት ለማንቃት $points ተጨማሪ ነጥብ ያስፈልግዎታል። ተጨማሪ ገደብ ለመክፈት እቅድዎን ያሻሽሉ።';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'እቅዶችን ይመልከቱ';
+
+  @override
+  String get providerNotNow => 'አሁን አይደለም';
+
+  @override
+  String get providerReturnToRequest => 'ወደ ጥያቄው ተመለስ';
+
+  @override
+  String get providerReturnToRequestHint => 'ቅናሽ ለማቅረብ የአገልግሎት ማንቃትዎን ያጠናቅቁ።';
+
+  @override
+  String get offerGateRegisterTitle => 'በዚህ ምድብ ውስጥ አቅራቢ ይሁኑ';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'በዚህ ምድብ ውስጥ እስካሁን አገልግሎት አላስመዘገቡም። ለተመሳሳይ ጥያቄዎች ምላሽ ለመስጠት አገልግሎትዎን ያስመዝግቡ።';
+
+  @override
+  String get offerGateRegisterCta => 'እንደ አቅራቢ ይመዝገቡ';
+
+  @override
+  String get offerGateActivateTitle => 'አገልግሎቶችዎን ያንቁ';
+
+  @override
+  String get offerGateActivateMessage =>
+      'አገልግሎትዎ ተመዝግቧል፣ ግን ገና አልነቃም። ቅናሾችን ለማቅረብ የሚያስፈልገውን ማረጋገጫ እና የደንበኝነት ምዝገባ ያጠናቅቁ።';
+
+  @override
+  String get offerGatePendingTitle => 'ማረጋገጫ በሂደት ላይ ነው';
+
+  @override
+  String get offerGatePendingMessage =>
+      'ያስገቧቸው ሰነዶች እየተገመገሙ ነው። አስፈላጊው ማረጋገጫ ሲጸድቅ እና አገልግሎትዎ ሲነቃ ቅናሾችን ማቅረብ ይችላሉ።';
+
+  @override
+  String get offerGateExpiredTitle => 'የአቅራቢ አገልግሎቶችዎን እንደገና ያንቁ';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'የደንበኝነት ምዝገባዎ ጊዜው አልፏል። አዳዲስ ቅናሾችን ማቅረብ ለመቀጠል እቅድዎን ያድሱ።';
+
+  @override
+  String get offerGateLimitMessage =>
+      'ሁሉንም ያሉዎትን የማንቂያ ነጥቦች ተጠቅመዋል። ተጨማሪ የአገልግሎት ምድቦችን ለማንቃት እቅድዎን ያሻሽሉ።';
 }

@@ -38,15 +38,16 @@ class ProviderVerificationChip extends StatelessWidget {
     };
     final label = switch (capabilityStatus) {
       ProviderCapabilityStatus.active => l10n.providerCapabilityActive,
-      ProviderCapabilityStatus.inactive => l10n.providerCapabilityInactive,
-      ProviderCapabilityStatus.ready => 'Ready to Activate',
-      ProviderCapabilityStatus.subscriptionRequired => 'Subscription Required',
-      ProviderCapabilityStatus.suspended => 'Suspended',
+      ProviderCapabilityStatus.inactive => l10n.providerStatusNotActivated,
+      ProviderCapabilityStatus.ready => l10n.providerStatusReady,
+      ProviderCapabilityStatus.subscriptionRequired =>
+        l10n.providerStatusSubscriptionRequired,
+      ProviderCapabilityStatus.suspended => l10n.providerStatusSuspended,
       ProviderCapabilityStatus.providerVerified => l10n.providerVerified,
       ProviderCapabilityStatus.pendingReview =>
         l10n.providerCapabilityPendingReview,
       ProviderCapabilityStatus.rejected => l10n.providerCapabilityRejected,
-      ProviderCapabilityStatus.expired => l10n.expired,
+      ProviderCapabilityStatus.expired => l10n.providerStatusSubscriptionRequired,
       ProviderCapabilityStatus.selfDeclared => l10n.providerCapabilityActive,
     };
     final icon = switch (capabilityStatus) {

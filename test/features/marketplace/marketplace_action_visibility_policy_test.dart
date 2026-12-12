@@ -26,10 +26,11 @@ void main() {
         expiresAt: expiresAt,
       );
   bool visible(NeedsListing n, MarketplaceActionSurface surface,
-          {bool recommendation = false}) =>
+          {bool recommendation = false, bool registered = true}) =>
       MarketplaceActionVisibilityPolicy.canMakeNeedsOffer(
         item: MarketplaceItem.needs(n),
         surface: surface,
+        hasRegisteredMatchingService: registered,
         isInterestRecommendation: recommendation,
         now: now,
       );
@@ -46,6 +47,13 @@ void main() {
             recommendation: true),
         isFalse);
   });
+  test('hides action without a registered service in the request category', () {
+    expect(
+      visible(need(), MarketplaceActionSurface.requestDetail,
+          registered: false),
+      isFalse,
+    );
+  });
   test('non-general, expired, matched and closed requests are hidden', () {
     expect(
         visible(need(type: 'interest'), MarketplaceActionSurface.requestDetail),
@@ -60,6 +68,15 @@ void main() {
     expect(
         visible(need(status: 'closed'), MarketplaceActionSurface.requestDetail),
         isFalse);
+  });
+  test('missing request type does not become offerable by default', () {
+    final record = NeedsListing.fromMap({
+      'request_id': 'need-1',
+      'title': 'Category content',
+      'status': 'active',
+      'expires_at': now.add(const Duration(days: 1)).toIso8601String(),
+    });
+    expect(visible(record, MarketplaceActionSurface.requestDetail), isFalse);
   });
   test('loan and forex modules cannot use Needs offer action', () {
     expect(
@@ -81,6 +98,7 @@ void main() {
             numberOfOffers: 0,
           )),
           surface: MarketplaceActionSurface.requestDetail,
+          hasRegisteredMatchingService: true,
           now: now,
         ),
         isFalse);
@@ -99,6 +117,7 @@ void main() {
             listedAt: now,
           )),
           surface: MarketplaceActionSurface.requestDetail,
+          hasRegisteredMatchingService: true,
           now: now,
         ),
         isFalse);

@@ -2064,5 +2064,69 @@
         "type": "int"
       }
     }
-  }
+  },
+  "providerStatusReady": "Ready to activate",
+  "providerStatusSubscriptionRequired": "Subscription expired",
+  "providerStatusSuspended": "Suspended",
+  "providerStatusNotActivated": "Not activated",
+  "providerActionActivateServices": "Activate Services",
+  "providerActionViewStatus": "View Status",
+  "providerActionResubmitEvidence": "Resubmit Evidence",
+  "providerActionManageServices": "Manage Services",
+  "providerActionRenewSubscription": "Renew Subscription",
+  "providerActivationActivated": "Provider service activated.",
+  "providerAllowanceTitle": "Activation Allowance",
+  "providerAllowancePointsUsed": "{used} / {allowance} points used",
+  "@providerAllowancePointsUsed": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "allowance": {
+        "type": "int"
+      }
+    }
+  },
+  "providerAllowanceRemaining": "{remaining} points remaining",
+  "@providerAllowanceRemaining": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  },
+  "providerTierCostLabel": "Tier {tier} · {cost} pts",
+  "@providerTierCostLabel": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "int"
+      }
+    }
+  },
+  "providerActivationLimitTitle": "Activation Limit Reached",
+  "providerActivationLimitMessage": "You need {points} additional activation point(s) to activate this service. Upgrade your plan to unlock more allowance.",
+  "@providerActivationLimitMessage": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "providerUpgradeExplorePlans": "Explore Plans",
+  "providerNotNow": "Not now",
+  "providerReturnToRequest": "Return to Request",
+  "providerReturnToRequestHint": "Complete your service activation to continue making an offer.",
+  "offerGateRegisterTitle": "Become a Provider in this Category",
+  "offerGateRegisterMessage": "You haven't registered a service in this category yet. Register your service to start responding to matching requests.",
+  "offerGateRegisterCta": "Register as Provider",
+  "offerGateActivateTitle": "Activate Your Services",
+  "offerGateActivateMessage": "Your service is registered, but it isn't activated yet. Complete the required verification and subscription steps to start making offers.",
+  "offerGatePendingTitle": "Verification in Progress",
+  "offerGatePendingMessage": "Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.",
+  "offerGateExpiredTitle": "Reactivate Your Provider Services",
+  "offerGateExpiredMessage": "Your subscription has expired. Renew your plan to continue making new offers.",
+  "offerGateLimitMessage": "You have used all your available activation points. Upgrade your plan to activate additional service categories."
 }

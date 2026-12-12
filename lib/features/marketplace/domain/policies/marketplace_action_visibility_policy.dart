@@ -14,6 +14,7 @@ class MarketplaceActionVisibilityPolicy {
   static bool canMakeNeedsOffer({
     required MarketplaceItem item,
     required MarketplaceActionSurface surface,
+    required bool hasRegisteredMatchingService,
     bool isInterestRecommendation = false,
     DateTime? now,
   }) {
@@ -21,7 +22,9 @@ class MarketplaceActionVisibilityPolicy {
         surface != MarketplaceActionSurface.drawer) {
       return false;
     }
-    if (isInterestRecommendation || item.module != MarketplaceModule.needs) {
+    if (isInterestRecommendation ||
+        !hasRegisteredMatchingService ||
+        item.module != MarketplaceModule.needs) {
       return false;
     }
     final need = item.needs;

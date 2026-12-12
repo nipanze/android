@@ -7939,6 +7939,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Verification is not part of any plan. Verified badges come only from approved proof.'**
   String get pricingVerificationDisclaimer;
+
+  /// No description provided for @providerStatusReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to activate'**
+  String get providerStatusReady;
+
+  /// No description provided for @providerStatusSubscriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription expired'**
+  String get providerStatusSubscriptionRequired;
+
+  /// No description provided for @providerStatusSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get providerStatusSuspended;
+
+  /// No description provided for @providerStatusNotActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not activated'**
+  String get providerStatusNotActivated;
+
+  /// No description provided for @providerActionActivateServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Services'**
+  String get providerActionActivateServices;
+
+  /// No description provided for @providerActionViewStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'View Status'**
+  String get providerActionViewStatus;
+
+  /// No description provided for @providerActionResubmitEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit Evidence'**
+  String get providerActionResubmitEvidence;
+
+  /// No description provided for @providerActionManageServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Services'**
+  String get providerActionManageServices;
+
+  /// No description provided for @providerActionRenewSubscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Renew Subscription'**
+  String get providerActionRenewSubscription;
+
+  /// No description provided for @providerActivationActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider service activated.'**
+  String get providerActivationActivated;
+
+  /// No description provided for @providerAllowanceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation Allowance'**
+  String get providerAllowanceTitle;
+
+  /// No description provided for @providerAllowancePointsUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {allowance} points used'**
+  String providerAllowancePointsUsed(int used, int allowance);
+
+  /// No description provided for @providerAllowanceRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'{remaining} points remaining'**
+  String providerAllowanceRemaining(int remaining);
+
+  /// No description provided for @providerTierCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier {tier} · {cost} pts'**
+  String providerTierCostLabel(String tier, int cost);
+
+  /// No description provided for @providerActivationLimitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation Limit Reached'**
+  String get providerActivationLimitTitle;
+
+  /// No description provided for @providerActivationLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You need {points} additional activation point(s) to activate this service. Upgrade your plan to unlock more allowance.'**
+  String providerActivationLimitMessage(int points);
+
+  /// No description provided for @providerUpgradeExplorePlans.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore Plans'**
+  String get providerUpgradeExplorePlans;
+
+  /// No description provided for @providerNotNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get providerNotNow;
+
+  /// No description provided for @providerReturnToRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Request'**
+  String get providerReturnToRequest;
+
+  /// No description provided for @providerReturnToRequestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your service activation to continue making an offer.'**
+  String get providerReturnToRequestHint;
+
+  /// No description provided for @offerGateRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Become a Provider in this Category'**
+  String get offerGateRegisterTitle;
+
+  /// No description provided for @offerGateRegisterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t registered a service in this category yet. Register your service to start responding to matching requests.'**
+  String get offerGateRegisterMessage;
+
+  /// No description provided for @offerGateRegisterCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Register as Provider'**
+  String get offerGateRegisterCta;
+
+  /// No description provided for @offerGateActivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate Your Services'**
+  String get offerGateActivateTitle;
+
+  /// No description provided for @offerGateActivateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your service is registered, but it isn\'t activated yet. Complete the required verification and subscription steps to start making offers.'**
+  String get offerGateActivateMessage;
+
+  /// No description provided for @offerGatePendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification in Progress'**
+  String get offerGatePendingTitle;
+
+  /// No description provided for @offerGatePendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.'**
+  String get offerGatePendingMessage;
+
+  /// No description provided for @offerGateExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate Your Provider Services'**
+  String get offerGateExpiredTitle;
+
+  /// No description provided for @offerGateExpiredMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription has expired. Renew your plan to continue making new offers.'**
+  String get offerGateExpiredMessage;
+
+  /// No description provided for @offerGateLimitMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You have used all your available activation points. Upgrade your plan to activate additional service categories.'**
+  String get offerGateLimitMessage;
 }
 
 class _AppLocalizationsDelegate

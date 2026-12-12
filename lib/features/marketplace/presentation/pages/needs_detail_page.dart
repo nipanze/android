@@ -46,6 +46,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
   bool _submittingOffer = false;
   bool _actionInProgress = false;
   bool _isOwner = false;
+  String? _offerVisibilityCheckedRequestId;
+  bool _hasRegisteredMatchingService = false;
   late final WatchlistCubit _watchlistCubit = getIt<WatchlistCubit>();
 
   @override
@@ -100,49 +102,77 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     );
     if (!mounted) return false;
     if (eligibility['eligible'] != true) {
+      final l10n = AppLocalizations.of(context)!;
       final reason = eligibility['reason']?.toString();
       final unregistered = reason == 'not_registered';
       final expired = reason == 'subscription_expired';
       final limited = reason == 'activation_limit_reached';
       final verifying = reason == 'verification_pending';
       final title = unregistered
-          ? 'Become a Provider in this Category'
+          ? l10n.offerGateRegisterTitle
           : expired
-              ? 'Reactivate Your Provider Services'
+              ? l10n.offerGateExpiredTitle
               : limited
-                  ? 'Activation Limit Reached'
+                  ? l10n.providerActivationLimitTitle
                   : verifying
-                      ? 'Verification in Progress'
-                      : 'Activate Your Services';
+                      ? l10n.offerGatePendingTitle
+                      : l10n.offerGateActivateTitle;
       final message = unregistered
-          ? "You haven't registered a service in this category yet. Register your service to start responding to matching requests."
+          ? l10n.offerGateRegisterMessage
           : expired
-              ? 'Your subscription has expired. Renew your plan to continue making new offers.'
+              ? l10n.offerGateExpiredMessage
               : limited
-                  ? 'You have used all your available activation points. Upgrade your plan to activate additional service categories.'
+                  ? l10n.offerGateLimitMessage
                   : verifying
-                      ? 'Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.'
-                      : "Your service is registered, but it isn't activated yet. Complete the required verification and subscription steps to start making offers.";
+                      ? l10n.offerGatePendingMessage
+                      : l10n.offerGateActivateMessage;
+      final destination =
+          (expired || limited) ? AppRoutes.pricing : AppRoutes.accountServices;
       await _showProviderOfferGate(
         title: title,
         message: message,
         buttonLabel: unregistered
-            ? 'Register as Provider'
+            ? l10n.offerGateRegisterCta
             : expired
-                ? 'Renew Subscription'
+                ? l10n.providerActionRenewSubscription
                 : limited
-                    ? 'Explore Plans'
+                    ? l10n.providerUpgradeExplorePlans
                     : verifying
-                        ? 'View Verification Status'
-                        : 'Activate Services',
-        destination: AppRoutes.accountServices,
-        resumeOffer: !unregistered && !verifying && !limited && !expired,
+                        ? l10n.providerActionViewStatus
+                        : l10n.providerActionActivateServices,
+        destination: destination,
+        resumeOffer: true,
         openAddService: unregistered,
         need: need,
       );
       return false;
     }
     return true;
+  }
+
+  void _loadMatchingServiceVisibility(NeedsListing need) {
+    if (_offerVisibilityCheckedRequestId == need.requestId) return;
+    _offerVisibilityCheckedRequestId = need.requestId;
+    unawaited(() async {
+      try {
+        final result = await getIt<IProviderRepository>()
+            .checkNeedOfferEligibility(requestId: need.requestId);
+        final reason = result['reason']?.toString();
+        final hasMatchingService = result['eligible'] == true ||
+            const {
+              'not_activated',
+              'activation_limit_reached',
+              'subscription_expired',
+              'verification_pending',
+            }.contains(reason);
+        if (mounted) {
+          setState(() => _hasRegisteredMatchingService = hasMatchingService);
+        }
+      } catch (_) {
+        // Fail closed: without the authoritative precheck result, hide the CTA.
+        if (mounted) setState(() => _hasRegisteredMatchingService = false);
+      }
+    }());
   }
 
   Future<void> _showProviderOfferGate({
@@ -1081,6 +1111,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         }
 
         final need = snapshot.data!;
+        _loadMatchingServiceVisibility(need);
         final l10n = AppLocalizations.of(context)!;
         final hasAlreadyOffered = _offers.any((o) => o.isOwnOffer);
         final acceptedOffer = _offers.cast<NeedOffer?>().firstWhere(
@@ -1090,6 +1121,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         final canMakeOffer = acceptedOffer == null &&
             MarketplaceActionVisibilityPolicy.canMakeNeedsOffer(
               item: MarketplaceItem.needs(need),
+              hasRegisteredMatchingService: _hasRegisteredMatchingService,
               surface: widget.isInterestRecommendation
                   ? MarketplaceActionSurface.recommendation
                   : MarketplaceActionSurface.requestDetail,

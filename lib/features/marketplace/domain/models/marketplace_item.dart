@@ -28,7 +28,7 @@ class NeedsListing {
     this.trustReviewCount = 0,
     this.trustCompletedDealsCount = 0,
     this.trustIsRepeatParticipant = false,
-    this.requestType = 'general',
+    this.requestType = '',
     this.status = '',
   });
 
@@ -80,7 +80,9 @@ class NeedsListing {
           (map['trust_completed_deals_count'] as num?)?.toInt() ?? 0,
       trustIsRepeatParticipant:
           map['trust_is_repeat_participant'] as bool? ?? false,
-      requestType: map['request_type'] as String? ?? 'general',
+      // Missing metadata must not silently turn arbitrary Needs content into
+      // an offerable request. The database record must explicitly identify it.
+      requestType: map['request_type'] as String? ?? '',
       status: map['status'] as String? ?? '',
     );
   }

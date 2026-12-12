@@ -4440,4 +4440,108 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'Verification is not part of any plan. Verified badges come only from approved proof.';
+
+  @override
+  String get providerStatusReady => 'Ready to activate';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'Subscription expired';
+
+  @override
+  String get providerStatusSuspended => 'Suspended';
+
+  @override
+  String get providerStatusNotActivated => 'Not activated';
+
+  @override
+  String get providerActionActivateServices => 'Activate Services';
+
+  @override
+  String get providerActionViewStatus => 'View Status';
+
+  @override
+  String get providerActionResubmitEvidence => 'Resubmit Evidence';
+
+  @override
+  String get providerActionManageServices => 'Manage Services';
+
+  @override
+  String get providerActionRenewSubscription => 'Renew Subscription';
+
+  @override
+  String get providerActivationActivated => 'Provider service activated.';
+
+  @override
+  String get providerAllowanceTitle => 'Activation Allowance';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return '$used / $allowance points used';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return '$remaining points remaining';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'Tier $tier · $cost pts';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'Activation Limit Reached';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'You need $points additional activation point(s) to activate this service. Upgrade your plan to unlock more allowance.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'Explore Plans';
+
+  @override
+  String get providerNotNow => 'Not now';
+
+  @override
+  String get providerReturnToRequest => 'Return to Request';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'Complete your service activation to continue making an offer.';
+
+  @override
+  String get offerGateRegisterTitle => 'Become a Provider in this Category';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'You haven\'t registered a service in this category yet. Register your service to start responding to matching requests.';
+
+  @override
+  String get offerGateRegisterCta => 'Register as Provider';
+
+  @override
+  String get offerGateActivateTitle => 'Activate Your Services';
+
+  @override
+  String get offerGateActivateMessage =>
+      'Your service is registered, but it isn\'t activated yet. Complete the required verification and subscription steps to start making offers.';
+
+  @override
+  String get offerGatePendingTitle => 'Verification in Progress';
+
+  @override
+  String get offerGatePendingMessage =>
+      'Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.';
+
+  @override
+  String get offerGateExpiredTitle => 'Reactivate Your Provider Services';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'Your subscription has expired. Renew your plan to continue making new offers.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'You have used all your available activation points. Upgrade your plan to activate additional service categories.';
 }

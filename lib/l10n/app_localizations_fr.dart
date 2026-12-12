@@ -4506,4 +4506,109 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'La vérification n’est incluse dans aucun forfait. Les badges vérifiés nécessitent des preuves approuvées.';
+
+  @override
+  String get providerStatusReady => 'Prêt à activer';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'Abonnement expiré';
+
+  @override
+  String get providerStatusSuspended => 'Suspendu';
+
+  @override
+  String get providerStatusNotActivated => 'Non activé';
+
+  @override
+  String get providerActionActivateServices => 'Activer les services';
+
+  @override
+  String get providerActionViewStatus => 'Voir le statut';
+
+  @override
+  String get providerActionResubmitEvidence => 'Soumettre à nouveau';
+
+  @override
+  String get providerActionManageServices => 'Gérer les services';
+
+  @override
+  String get providerActionRenewSubscription => 'Renouveler l\'abonnement';
+
+  @override
+  String get providerActivationActivated => 'Service prestataire activé.';
+
+  @override
+  String get providerAllowanceTitle => 'Quota d\'activation';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return '$used / $allowance points utilisés';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return '$remaining points restants';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'Niveau $tier · $cost pts';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'Limite d\'activation atteinte';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'Vous avez besoin de $points point(s) d\'activation supplémentaire(s) pour activer ce service. Mettez à niveau votre forfait.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'Voir les forfaits';
+
+  @override
+  String get providerNotNow => 'Pas maintenant';
+
+  @override
+  String get providerReturnToRequest => 'Retour à la demande';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'Terminez l\'activation de votre service pour faire une offre.';
+
+  @override
+  String get offerGateRegisterTitle =>
+      'Devenir prestataire dans cette catégorie';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'Vous n\'avez pas encore enregistré de service dans cette catégorie. Enregistrez votre service pour répondre aux demandes.';
+
+  @override
+  String get offerGateRegisterCta => 'S\'inscrire comme prestataire';
+
+  @override
+  String get offerGateActivateTitle => 'Activez vos services';
+
+  @override
+  String get offerGateActivateMessage =>
+      'Votre service est enregistré, mais n\'est pas encore activé. Complétez la vérification et l\'abonnement requis pour faire des offres.';
+
+  @override
+  String get offerGatePendingTitle => 'Vérification en cours';
+
+  @override
+  String get offerGatePendingMessage =>
+      'Vos documents sont en cours d\'examen. Vous pourrez faire des offres une fois la vérification approuvée et votre service activé.';
+
+  @override
+  String get offerGateExpiredTitle => 'Réactivez vos services prestataire';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'Votre abonnement a expiré. Renouvelez votre forfait pour continuer à faire de nouvelles offres.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'Vous avez utilisé tous vos points d\'activation disponibles. Mettez à niveau votre forfait pour activer d\'autres catégories.';
 }

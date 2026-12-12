@@ -4437,4 +4437,108 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pricingVerificationDisclaimer =>
       'التحقق غير مشمول في أي خطة. لا تُمنح الشارات الموثقة إلا بعد اعتماد الإثبات.';
+
+  @override
+  String get providerStatusReady => 'جاهز للتفعيل';
+
+  @override
+  String get providerStatusSubscriptionRequired => 'انتهت صلاحية الاشتراك';
+
+  @override
+  String get providerStatusSuspended => 'معلق';
+
+  @override
+  String get providerStatusNotActivated => 'غير مفعل';
+
+  @override
+  String get providerActionActivateServices => 'تفعيل الخدمات';
+
+  @override
+  String get providerActionViewStatus => 'عرض الحالة';
+
+  @override
+  String get providerActionResubmitEvidence => 'إعادة إرسال الإثبات';
+
+  @override
+  String get providerActionManageServices => 'إدارة الخدمات';
+
+  @override
+  String get providerActionRenewSubscription => 'تجديد الاشتراك';
+
+  @override
+  String get providerActivationActivated => 'تم تفعيل خدمة المزود.';
+
+  @override
+  String get providerAllowanceTitle => 'رصيد التفعيل';
+
+  @override
+  String providerAllowancePointsUsed(int used, int allowance) {
+    return 'تم استخدام $used / $allowance نقطة';
+  }
+
+  @override
+  String providerAllowanceRemaining(int remaining) {
+    return 'متبقي $remaining نقطة';
+  }
+
+  @override
+  String providerTierCostLabel(String tier, int cost) {
+    return 'الفئة $tier · $cost نقاط';
+  }
+
+  @override
+  String get providerActivationLimitTitle => 'تم الوصول إلى حد التفعيل';
+
+  @override
+  String providerActivationLimitMessage(int points) {
+    return 'تحتاج إلى $points نقطة تفعيل إضافية لتفعيل هذه الخدمة. قم بترقية خطتك للحصول على رصيد أكبر.';
+  }
+
+  @override
+  String get providerUpgradeExplorePlans => 'استكشف الخطط';
+
+  @override
+  String get providerNotNow => 'ليس الآن';
+
+  @override
+  String get providerReturnToRequest => 'العودة إلى الطلب';
+
+  @override
+  String get providerReturnToRequestHint =>
+      'أكمل تفعيل خدمتك لمتابعة تقديم العرض.';
+
+  @override
+  String get offerGateRegisterTitle => 'كن مزود خدمة في هذه الفئة';
+
+  @override
+  String get offerGateRegisterMessage =>
+      'لم تقم بتسجيل خدمة في هذه الفئة بعد. سجّل خدمتك للبدء في الرد على الطلبات المطابقة.';
+
+  @override
+  String get offerGateRegisterCta => 'التسجيل كمزود خدمة';
+
+  @override
+  String get offerGateActivateTitle => 'فعّل خدماتك';
+
+  @override
+  String get offerGateActivateMessage =>
+      'تم تسجيل خدمتك، لكنها غير مفعّلة بعد. أكمل خطوات التحقق والاشتراك المطلوبة للبدء في تقديم العروض.';
+
+  @override
+  String get offerGatePendingTitle => 'التحقق قيد التقدم';
+
+  @override
+  String get offerGatePendingMessage =>
+      'تتم مراجعة المستندات المقدمة. يمكنك تقديم العروض بمجرد الموافقة على التحقق وتفعيل خدمتك.';
+
+  @override
+  String get offerGateExpiredTitle => 'أعد تفعيل خدمات المزود الخاصة بك';
+
+  @override
+  String get offerGateExpiredMessage =>
+      'انتهت صلاحية اشتراكك. جدد خطتك لمتابعة تقديم عروض جديدة.';
+
+  @override
+  String get offerGateLimitMessage =>
+      'لقد استخدمت جميع نقاط التفعيل المتاحة. قم بترقية خطتك لتفعيل فئات خدمات إضافية.';
 }

@@ -23,6 +23,7 @@ import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
+import '../../domain/services/provider_activation_policy.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../cubit/capabilities_state.dart';
 import '../widgets/capability_badge.dart';
@@ -43,10 +44,14 @@ class ProviderServicesPage extends StatelessWidget {
     super.key,
     this.openAddServiceOnLoad = false,
     this.preselectedCategorySlug,
+    this.originRequestId,
+    this.intendedAction,
   });
 
   final bool openAddServiceOnLoad;
   final String? preselectedCategorySlug;
+  final String? originRequestId;
+  final String? intendedAction;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +65,8 @@ class ProviderServicesPage extends StatelessWidget {
       child: _ProviderServicesView(
         openAddServiceOnLoad: openAddServiceOnLoad,
         preselectedCategorySlug: preselectedCategorySlug,
+        originRequestId: originRequestId,
+        intendedAction: intendedAction,
       ),
     );
   }
@@ -69,10 +76,14 @@ class _ProviderServicesView extends StatefulWidget {
   const _ProviderServicesView({
     required this.openAddServiceOnLoad,
     this.preselectedCategorySlug,
+    this.originRequestId,
+    this.intendedAction,
   });
 
   final bool openAddServiceOnLoad;
   final String? preselectedCategorySlug;
+  final String? originRequestId;
+  final String? intendedAction;
 
   @override
   State<_ProviderServicesView> createState() => _ProviderServicesViewState();
@@ -268,8 +279,15 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               categoryTypes: loaded.categoryTypes,
               opportunities: opps,
               needsRepository: needsRepo,
+              activationPolicy: loaded.activationPolicy,
+              originRequestId: widget.originRequestId,
+              intendedAction: widget.intendedAction,
               isDark: isDark,
               l10n: l10n,
+              onReturnToRequest: widget.originRequestId == null
+                  ? null
+                  : () => Navigator.of(context).pop(),
+              onExplorePlans: () => context.push(AppRoutes.pricing),
               onAddService: () => _showAddSheet(context),
               onTapCapability: (cap) => _showCapabilityDetail(
                 context,
@@ -1204,12 +1222,17 @@ class _ScreenASummaryView extends StatefulWidget {
     required this.categoryTypes,
     required this.opportunities,
     required this.needsRepository,
+    required this.activationPolicy,
     required this.isDark,
     required this.l10n,
     required this.onAddService,
     required this.onTapCapability,
     required this.onEditCapability,
     required this.onAddProof,
+    this.originRequestId,
+    this.intendedAction,
+    this.onReturnToRequest,
+    this.onExplorePlans,
     this.onRemoveCapability,
     this.onEditCompanyDetails,
   });
@@ -1218,6 +1241,11 @@ class _ScreenASummaryView extends StatefulWidget {
   final Map<String, ProviderCategoryType> categoryTypes;
   final List<ProviderOpportunity> opportunities;
   final NeedsRepository needsRepository;
+  final ProviderActivationPolicy activationPolicy;
+  final String? originRequestId;
+  final String? intendedAction;
+  final VoidCallback? onReturnToRequest;
+  final VoidCallback? onExplorePlans;
   final bool isDark;
   final AppLocalizations l10n;
   final VoidCallback onAddService;
@@ -1234,11 +1262,28 @@ class _ScreenASummaryView extends StatefulWidget {
 class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
   Set<String> _pendingCompanyCategories = const {};
+  Map<String, String> _categoryTiers = const {};
 
   @override
   void initState() {
     super.initState();
     _loadPendingCompanyCategories();
+    _loadCategoryTiers();
+  }
+
+  Future<void> _loadCategoryTiers() async {
+    try {
+      final categories = await widget.needsRepository.getCategories();
+      if (!mounted) return;
+      setState(() {
+        _categoryTiers = {
+          for (final category in categories)
+            category.slug: category.verificationTier.toUpperCase(),
+        };
+      });
+    } catch (_) {
+      // Fallback to default tier B when offline or categories fail to load.
+    }
   }
 
   @override
@@ -1350,9 +1395,89 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     displayItems.sort(
       (a, b) => b.first.createdAt.compareTo(a.first.createdAt),
     );
+    final profileState = context.watch<ProfileCubit>().state;
+    final profile =
+        profileState is ProfileCubitLoaded ? profileState.profile : null;
+    final activePlan = (profile?.subscriptionPlan ?? 'free').toLowerCase();
+    final isSubscriptionActive =
+        (profile?.subscriptionStatus ?? '').toLowerCase() == 'active';
+    final policy = widget.activationPolicy;
+
+    String tierFor(ProviderCapability cap) =>
+        _categoryTiers[cap.categorySlug] ?? 'B';
+
+    String identityFor(ProviderCapability cap) =>
+        (_providerIdentityForDisplay(cap, widget.categoryTypes) ??
+                ProviderCategoryType.individual)
+            .name;
+
+    final activeTiersByIdentity = <String, List<String>>{
+      'individual': <String>[],
+      'company': <String>[],
+    };
+    for (final cap in caps) {
+      if (!cap.isWork && cap.isActive && cap.activationStatus == 'active') {
+        final id = identityFor(cap);
+        activeTiersByIdentity.putIfAbsent(id, () => <String>[]).add(tierFor(cap));
+      }
+    }
+
+    final showCompanyAllowance = widget.categoryTypes.values
+            .contains(ProviderCategoryType.company) ||
+        caps.any((c) => !c.isWork && identityFor(c) == 'company');
+    final showIndividualAllowance = !showCompanyAllowance ||
+        widget.categoryTypes.values
+            .contains(ProviderCategoryType.individual) ||
+        caps.any((c) => !c.isWork && identityFor(c) == 'individual');
+
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
+        if (widget.originRequestId != null &&
+            widget.intendedAction == 'makeOffer')
+          SliverToBoxAdapter(
+            child: _ReturnToRequestBanner(
+              l10n: widget.l10n,
+              onReturn: widget.onReturnToRequest,
+            ),
+          ),
+
+        // ── Activation allowance indicator ──
+        if (caps.any((c) => !c.isWork))
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                children: [
+                  if (showIndividualAllowance)
+                    _ActivationAllowanceCard(
+                      planLabel: widget.l10n.lenderTier,
+                      identityType: 'individual',
+                      policy: policy,
+                      activeTiers: activeTiersByIdentity['individual'] ?? const [],
+                      hasMatchingSubscription: isSubscriptionActive &&
+                          policy.subscriptionMatches('individual', activePlan),
+                      l10n: widget.l10n,
+                      onExplorePlans: widget.onExplorePlans,
+                    ),
+                  if (showIndividualAllowance && showCompanyAllowance)
+                    const SizedBox(height: 8),
+                  if (showCompanyAllowance)
+                    _ActivationAllowanceCard(
+                      planLabel: widget.l10n.proTier,
+                      identityType: 'company',
+                      policy: policy,
+                      activeTiers: activeTiersByIdentity['company'] ?? const [],
+                      hasMatchingSubscription: isSubscriptionActive &&
+                          policy.subscriptionMatches('company', activePlan),
+                      l10n: widget.l10n,
+                      onExplorePlans: widget.onExplorePlans,
+                    ),
+                ],
+              ),
+            ),
+          ),
+
         // ── Filter chips ──
         SliverToBoxAdapter(
           child: Padding(
@@ -1428,6 +1553,21 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   cap,
                   widget.categoryTypes,
                 );
+                final idKey =
+                    (providerType ?? ProviderCategoryType.individual).name;
+                final capTier = cap.isWork ? null : tierFor(cap);
+                final capCost =
+                    capTier == null ? null : policy.costForTier(capTier);
+                final subValid = cap.isWork ||
+                    (isSubscriptionActive &&
+                        policy.subscriptionMatches(idKey, activePlan));
+                final pointsNeeded = cap.isWork || capTier == null
+                    ? 0
+                    : policy.additionalPointsNeeded(
+                        identityType: idKey,
+                        activeTiers: activeTiersByIdentity[idKey] ?? const [],
+                        requestedTier: capTier,
+                      );
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
@@ -1437,8 +1577,19 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
+                    categoryTier: capTier,
+                    activationCost: capCost,
+                    subscriptionValid: subValid,
+                    cannotActivateDueToLimit: pointsNeeded > 0,
                     onTap: (item) => widget.onTapCapability(item),
                     onEdit: (item) => widget.onEditCapability(item),
+                    onAddProof: (item) => widget.onAddProof(item),
+                    onActivate: (item) => _handleActivateCapability(
+                      context,
+                      item,
+                      fallbackPointsNeeded: pointsNeeded,
+                    ),
+                    onRenewSubscription: widget.onExplorePlans,
                     onTogglePause: (item, value) => context
                         .read<CapabilitiesCubit>()
                         .setCapabilityPaused(
@@ -1459,6 +1610,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     cap,
                     widget.categoryTypes,
                   ),
+                  categoryTier: capTier,
+                  activationCost: capCost,
+                  subscriptionValid: subValid,
+                  cannotActivateDueToLimit: pointsNeeded > 0,
                   onEditCompanyDetails: (_providerIdentityForDisplay(
                                 cap,
                                 widget.categoryTypes,
@@ -1471,6 +1626,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onTap: () => widget.onTapCapability(cap),
                   onAddProof: () => widget.onAddProof(cap),
                   onEdit: () => widget.onEditCapability(cap),
+                  onRenewSubscription: widget.onExplorePlans,
                   onTogglePause: (val) {
                     context.read<CapabilitiesCubit>().setCapabilityPaused(
                           providerCapabilityId: cap.id,
@@ -1480,72 +1636,11 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onRemove: widget.onRemoveCapability != null
                       ? () => widget.onRemoveCapability!(cap)
                       : null,
-                  onActivate: () async {
-                    try {
-                      await context
-                          .read<CapabilitiesCubit>()
-                          .activateCapability(providerCapabilityId: cap.id);
-                      if (context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Provider capability activated.'),
-                          ),
-                        );
-                      }
-                    } catch (e) {
-                      if (context.mounted) {
-                        Map<String, dynamic> activationStatus = const {};
-                        try {
-                          activationStatus = await context
-                              .read<CapabilitiesCubit>()
-                              .getActivationStatus(
-                                  providerCapabilityId: cap.id);
-                        } catch (_) {
-                          // Keep the original activation failure visible.
-                        }
-                        final pointsNeeded =
-                            (activationStatus['additional_points_needed']
-                                        as num?)
-                                    ?.toInt() ??
-                                0;
-                        if (pointsNeeded > 0 && context.mounted) {
-                          await showDialog<void>(
-                            context: context,
-                            builder: (dialogContext) => AlertDialog(
-                              title: const Text('Activation limit reached'),
-                              content: Text(
-                                'You need $pointsNeeded additional activation '
-                                'point${pointsNeeded == 1 ? '' : 's'} to activate '
-                                'this service. Review your subscription options.',
-                              ),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(dialogContext),
-                                  child: const Text('Not now'),
-                                ),
-                                FilledButton(
-                                  onPressed: () {
-                                    Navigator.pop(dialogContext);
-                                    context.push(AppRoutes.pricing);
-                                  },
-                                  child: const Text('View plans'),
-                                ),
-                              ],
-                            ),
-                          );
-                          return;
-                        }
-                        if (!context.mounted) return;
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(userFacingErrorMessage(e)),
-                            backgroundColor: AppColors.warning,
-                            duration: const Duration(seconds: 5),
-                          ),
-                        );
-                      }
-                    }
-                  },
+                  onActivate: () => _handleActivateCapability(
+                    context,
+                    cap,
+                    fallbackPointsNeeded: pointsNeeded,
+                  ),
                 );
               },
             ),
@@ -1554,6 +1649,231 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         // Bottom padding for FAB
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
+    );
+  }
+
+  Future<void> _handleActivateCapability(
+    BuildContext context,
+    ProviderCapability cap, {
+    int fallbackPointsNeeded = 0,
+  }) async {
+    try {
+      await context
+          .read<CapabilitiesCubit>()
+          .activateCapability(providerCapabilityId: cap.id);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(widget.l10n.providerActivationActivated)),
+      );
+      if (widget.originRequestId != null &&
+          widget.intendedAction == 'makeOffer') {
+        widget.onReturnToRequest?.call();
+      }
+    } catch (e) {
+      if (!context.mounted) return;
+      Map<String, dynamic> activationStatus = const {};
+      try {
+        activationStatus = await context
+            .read<CapabilitiesCubit>()
+            .getActivationStatus(providerCapabilityId: cap.id);
+      } catch (_) {
+        // Keep the original activation failure visible.
+      }
+      final pointsNeeded =
+          (activationStatus['additional_points_needed'] as num?)?.toInt() ??
+              fallbackPointsNeeded;
+      if (pointsNeeded > 0 && context.mounted) {
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text(widget.l10n.providerActivationLimitTitle),
+            content: Text(
+              widget.l10n.providerActivationLimitMessage(pointsNeeded),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: Text(widget.l10n.providerNotNow),
+              ),
+              FilledButton(
+                onPressed: () {
+                  Navigator.pop(dialogContext);
+                  widget.onExplorePlans?.call();
+                },
+                child: Text(widget.l10n.providerUpgradeExplorePlans),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(userFacingErrorMessage(e)),
+          backgroundColor: AppColors.warning,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    }
+  }
+}
+
+class _ReturnToRequestBanner extends StatelessWidget {
+  const _ReturnToRequestBanner({
+    required this.l10n,
+    this.onReturn,
+  });
+
+  final AppLocalizations l10n;
+  final VoidCallback? onReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: scheme.primary.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: scheme.primary.withValues(alpha: 0.25)),
+        ),
+        child: Row(
+          children: [
+            Icon(Icons.assignment_return_outlined,
+                size: 20, color: scheme.primary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.providerReturnToRequestHint,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(width: 8),
+            TextButton(
+              onPressed: onReturn,
+              child: Text(l10n.providerReturnToRequest),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivationAllowanceCard extends StatelessWidget {
+  const _ActivationAllowanceCard({
+    required this.planLabel,
+    required this.identityType,
+    required this.policy,
+    required this.activeTiers,
+    required this.hasMatchingSubscription,
+    required this.l10n,
+    this.onExplorePlans,
+  });
+
+  final String planLabel;
+  final String identityType;
+  final ProviderActivationPolicy policy;
+  final List<String> activeTiers;
+  final bool hasMatchingSubscription;
+  final AppLocalizations l10n;
+  final VoidCallback? onExplorePlans;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final allowance = policy.allowanceFor(identityType);
+    final used = policy.activatedPoints(activeTiers);
+    final remaining = (allowance - used).clamp(0, allowance);
+    final progress = allowance > 0 ? (used / allowance).clamp(0.0, 1.0) : 0.0;
+    final isLimitReached = allowance > 0 && remaining == 0;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.bg2Dark : AppColors.bg2Light,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: isLimitReached
+              ? AppColors.warning.withValues(alpha: 0.5)
+              : (isDark ? AppColors.borderDark : AppColors.borderLight),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                identityType == 'company'
+                    ? Icons.business_rounded
+                    : Icons.person_outline_rounded,
+                size: 18,
+                color: scheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '$planLabel · ${l10n.providerAllowanceTitle}',
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+              Text(
+                l10n.providerAllowancePointsUsed(used, allowance),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: isLimitReached ? AppColors.warning : scheme.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6,
+              backgroundColor: scheme.onSurface.withValues(alpha: 0.1),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isLimitReached ? AppColors.warning : scheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.providerAllowanceRemaining(remaining),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: isDark ? AppColors.text2Dark : AppColors.text2Light,
+                  ),
+                ),
+              ),
+              if ((isLimitReached || !hasMatchingSubscription) &&
+                  onExplorePlans != null)
+                TextButton(
+                  onPressed: onExplorePlans,
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+                  child: Text(
+                    hasMatchingSubscription
+                        ? l10n.providerUpgradeExplorePlans
+                        : l10n.providerActionRenewSubscription,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

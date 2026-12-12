@@ -34,6 +34,7 @@ Apply these standalone SQL patches in order after the provider capability, verif
 3. `sql/20261212100000_secure_provider_offer_eligibility.sql`
 4. `sql/20261212110000_provider_need_offer_precheck.sql`
 5. `sql/20261212120000_fix_provider_capability_owner_read.sql`
+6. `sql/20261212130000_fix_provider_activation_status_rpc.sql`
 
 Do not apply the monolithic `sql/patch.sql` for this feature. These patches are not deployed by this change.
 
