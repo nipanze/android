@@ -1996,5 +1996,6 @@
   "pricingProviderActivationPoints": "Pointi {points} za uwashaji wa huduma (Binafsi)",
   "pricingProActivationPoints": "Pointi {points} za uwashaji wa huduma (Kampuni na Binafsi)",
   "pricingActivationTierCostsTitle": "Gharama za pointi za uwashaji wa huduma",
-  "pricingActivationTierCostsBody": "Daraja A: {tierA} · Daraja B: {tierB} · Daraja C: {tierC}"
+  "pricingActivationTierCostsBody": "Daraja A: {tierA} · Daraja B: {tierB} · Daraja C: {tierC}",
+  "providerSkippedRolesWithoutProof": "Imeruka {roles} kwa sababu uthibitisho unaohitajika haukupakiwa."
 }

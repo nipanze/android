@@ -2178,5 +2178,13 @@
         "type": "int"
       }
     }
+  },
+  "providerSkippedRolesWithoutProof": "Skipped {roles} because required proof was not uploaded.",
+  "@providerSkippedRolesWithoutProof": {
+    "placeholders": {
+      "roles": {
+        "type": "String"
+      }
+    }
   }
 }

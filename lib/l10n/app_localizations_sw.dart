@@ -4630,4 +4630,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'Daraja A: $tierA · Daraja B: $tierB · Daraja C: $tierC';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'Imeruka $roles kwa sababu uthibitisho unaohitajika haukupakiwa.';
+  }
 }

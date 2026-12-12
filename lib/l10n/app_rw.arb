@@ -1996,5 +1996,6 @@
   "pricingProviderActivationPoints": "Amanota {points} yo gukoresha serivisi (Umuntu ku giti cye)",
   "pricingProActivationPoints": "Amanota {points} yo gukoresha serivisi (Ikigo n'Umuntu)",
   "pricingActivationTierCostsTitle": "Ibiciro by'amanota yo gukoresha serivisi",
-  "pricingActivationTierCostsBody": "Icyiciro A: {tierA} · Icyiciro B: {tierB} · Icyiciro C: {tierC}"
+  "pricingActivationTierCostsBody": "Icyiciro A: {tierA} · Icyiciro B: {tierB} · Icyiciro C: {tierC}",
+  "providerSkippedRolesWithoutProof": "Yasize {roles} kuko icyemezo gisabwa kitoherejwe."
 }

@@ -1996,5 +1996,6 @@
   "pricingProviderActivationPoints": "{points} نقطة تفعيل للخدمات (فردي)",
   "pricingProActivationPoints": "{points} نقطة تفعيل للخدمات (شركة وفردي)",
   "pricingActivationTierCostsTitle": "تكلفة نقاط تفعيل الخدمات",
-  "pricingActivationTierCostsBody": "الفئة A: {tierA} · الفئة B: {tierB} · الفئة C: {tierC}"
+  "pricingActivationTierCostsBody": "الفئة A: {tierA} · الفئة B: {tierB} · الفئة C: {tierC}",
+  "providerSkippedRolesWithoutProof": "تم تخطي {roles} لعدم رفع الإثبات المطلوب."
 }

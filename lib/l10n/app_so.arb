@@ -2089,5 +2089,6 @@
   "pricingProviderActivationPoints": "{points} dhibcood oo hawlgelinta adeegga ah (Shakhsi)",
   "pricingProActivationPoints": "{points} dhibcood oo hawlgelinta adeegga ah (Shirkad & Shakhsi)",
   "pricingActivationTierCostsTitle": "Qiimaha dhibcaha hawlgelinta adeegga",
-  "pricingActivationTierCostsBody": "Heerka A: {tierA} · Heerka B: {tierB} · Heerka C: {tierC}"
+  "pricingActivationTierCostsBody": "Heerka A: {tierA} · Heerka B: {tierB} · Heerka C: {tierC}",
+  "providerSkippedRolesWithoutProof": "Waxaa laga booday {roles} maxaa yeelay caddayntii loo baahnaa lama soo gelin."
 }

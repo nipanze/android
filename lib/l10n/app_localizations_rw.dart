@@ -4635,4 +4635,9 @@ class AppLocalizationsRw extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'Icyiciro A: $tierA · Icyiciro B: $tierB · Icyiciro C: $tierC';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'Yasize $roles kuko icyemezo gisabwa kitoherejwe.';
+  }
 }

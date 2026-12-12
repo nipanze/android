@@ -4542,4 +4542,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'ደረጃ A: $tierA · ደረጃ B: $tierB · ደረጃ C: $tierC';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'አስፈላጊው ማስረጃ ስላልተሰቀለ $roles ታልፏል።';
+  }
 }

@@ -4599,4 +4599,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'الفئة A: $tierA · الفئة B: $tierB · الفئة C: $tierC';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'تم تخطي $roles لعدم رفع الإثبات المطلوب.';
+  }
 }

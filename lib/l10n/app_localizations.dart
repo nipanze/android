@@ -8215,6 +8215,7 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts'**
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC);
+  String providerSkippedRolesWithoutProof(String roles);
 }
 
 class _AppLocalizationsDelegate

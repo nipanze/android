@@ -4605,4 +4605,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'Tier A: $tierA pt · Tier B: $tierB pts · Tier C: $tierC pts';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'Skipped $roles because required proof was not uploaded.';
+  }
 }

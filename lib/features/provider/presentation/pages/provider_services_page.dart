@@ -2125,7 +2125,7 @@ class _CompanyVerificationSummary extends StatelessWidget {
         if (submittedCategories.isEmpty) return const SizedBox.shrink();
         final theme = Theme.of(context);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: Card(
             margin: EdgeInsets.zero,
             child: Padding(

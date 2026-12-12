@@ -4632,4 +4632,9 @@ class AppLocalizationsSo extends AppLocalizations {
   String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
     return 'Heerka A: $tierA · Heerka B: $tierB · Heerka C: $tierC';
   }
+
+  @override
+  String providerSkippedRolesWithoutProof(String roles) {
+    return 'Waxaa laga booday $roles maxaa yeelay caddayntii loo baahnaa lama soo gelin.';
+  }
 }

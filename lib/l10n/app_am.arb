@@ -2089,5 +2089,6 @@
   "pricingProviderActivationPoints": "{points} የአገልግሎት ማንቂያ ነጥቦች (ግለሰብ)",
   "pricingProActivationPoints": "{points} የአገልግሎት ማንቂያ ነጥቦች (ኩባንያ እና ግለሰብ)",
   "pricingActivationTierCostsTitle": "የአገልግሎት ማንቂያ ነጥብ ወጪዎች",
-  "pricingActivationTierCostsBody": "ደረጃ A: {tierA} · ደረጃ B: {tierB} · ደረጃ C: {tierC}"
+  "pricingActivationTierCostsBody": "ደረጃ A: {tierA} · ደረጃ B: {tierB} · ደረጃ C: {tierC}",
+  "providerSkippedRolesWithoutProof": "አስፈላጊው ማስረጃ ስላልተሰቀለ {roles} ታልፏል።"
 }

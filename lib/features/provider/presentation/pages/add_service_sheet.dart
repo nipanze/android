@@ -2299,6 +2299,46 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       _sharedPreferencesPrefilled,
                                                                   scrollController:
                                                                       scrollController,
+                                                                  onDropRoles: (droppedRoles) {
+                                                                    for (final role
+                                                                        in droppedRoles) {
+                                                                      _selectedRoles
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _selectedRoleKinds
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _selectedRoleQualifications
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _roleEvidenceDrafts
+                                                                          .removeWhere((draft) =>
+                                                                              draft.roleSlug ==
+                                                                              role.slug);
+                                                                    }
+                                                                    final messenger =
+                                                                        ScaffoldMessenger.maybeOf(
+                                                                            context);
+                                                                    final l10n =
+                                                                        AppLocalizations.of(
+                                                                            context)!;
+                                                                    if (messenger !=
+                                                                        null) {
+                                                                      final names = droppedRoles
+                                                                          .map((r) =>
+                                                                              r.localizedName(Localizations.localeOf(context).languageCode))
+                                                                          .join(
+                                                                              ', ');
+                                                                      messenger
+                                                                        ..hideCurrentSnackBar()
+                                                                        ..showSnackBar(
+                                                                          SnackBar(
+                                                                            content:
+                                                                                Text(l10n.providerSkippedRolesWithoutProof(names)),
+                                                                          ),
+                                                                        );
+                                                                    }
+                                                                  },
                                                                   onSave: () =>
                                                                       Navigator.of(
                                                                               context)
@@ -6166,6 +6206,7 @@ class _QualificationsStepView extends StatefulWidget {
     required this.showSharedPreferencesHint,
     required this.scrollController,
     required this.onSave,
+    this.onDropRoles,
   });
 
   final List<ProviderServiceRole> roles;
@@ -6183,6 +6224,7 @@ class _QualificationsStepView extends StatefulWidget {
   final bool showSharedPreferencesHint;
   final ScrollController scrollController;
   final VoidCallback onSave;
+  final ValueChanged<List<ProviderServiceRole>>? onDropRoles;
 
   @override
   State<_QualificationsStepView> createState() =>
@@ -6254,11 +6296,20 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             (status == 'expired' && claim?['verified_at'] != null));
   }
 
-  bool get _allRequiredProofsReady => widget.roles.every(
-        (role) => role.requiredProofQualifications.every(
-          (qualification) => _requiredProofIsReady(role, qualification),
-        ),
+  bool _roleProofsReady(ProviderServiceRole role) =>
+      role.requiredProofQualifications.every(
+        (qualification) => _requiredProofIsReady(role, qualification),
       );
+
+  bool get _hasAnyReadyRole => widget.roles.any(_roleProofsReady);
+
+  void _handleSave() {
+    final missing = widget.roles.where((r) => !_roleProofsReady(r)).toList();
+    if (missing.isNotEmpty) {
+      widget.onDropRoles?.call(missing);
+    }
+    widget.onSave();
+  }
 
   void _markChanged() {
     if (!_hasChanges) setState(() => _hasChanges = true);
@@ -6915,7 +6966,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               ),
             ),
             onPressed:
-                _allRequiredProofsReady && _hasChanges ? widget.onSave : null,
+                _hasAnyReadyRole && _hasChanges ? _handleSave : null,
             child: const Text(
               'Save work profile',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),

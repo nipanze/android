@@ -2003,5 +2003,6 @@
   "pricingProviderActivationPoints": "{points} points d'activation de service (Individuel)",
   "pricingProActivationPoints": "{points} points d'activation de service (Entreprise & Individuel)",
   "pricingActivationTierCostsTitle": "Coûts des points d'activation par catégorie",
-  "pricingActivationTierCostsBody": "Niveau A : {tierA} pt · Niveau B : {tierB} pts · Niveau C : {tierC} pts"
+  "pricingActivationTierCostsBody": "Niveau A : {tierA} pt · Niveau B : {tierB} pts · Niveau C : {tierC} pts",
+  "providerSkippedRolesWithoutProof": "{roles} ignoré(s) car la preuve requise n'a pas été téléversée."
 }
