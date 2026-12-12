@@ -33,6 +33,7 @@ Apply these standalone SQL patches in order after the provider capability, verif
 2. `sql/20261212090000_provider_activation_points.sql`
 3. `sql/20261212100000_secure_provider_offer_eligibility.sql`
 4. `sql/20261212110000_provider_need_offer_precheck.sql`
+5. `sql/20261212120000_fix_provider_capability_owner_read.sql`
 
 Do not apply the monolithic `sql/patch.sql` for this feature. These patches are not deployed by this change.
 
@@ -53,3 +54,5 @@ The checkout widget currently uses a development scaffold and writes subscriptio
 ## Request offer precheck
 
 The needs detail page calls `check_provider_need_offer_eligibility(request_id)` before opening its existing offer sheet. The read-only RPC reports a small eligibility reason for the current authenticated user and request. Provider Services navigation carries the request ID, category, and intended `makeOffer` action; returning to the request rechecks eligibility. The `need_offers` insert trigger remains the final authority and independently repeats the checks.
+
+The owner-read RLS repair wraps the private eligibility detail helper in a security-definer predicate. This lets the policy check public marketplace visibility without granting authenticated clients direct access to internal eligibility details.

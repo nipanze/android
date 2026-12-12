@@ -1,7 +1,7 @@
 -- Run with `supabase test db` after applying the standalone provider patches.
 begin;
 create extension if not exists pgtap;
-select plan(37);
+select plan(39);
 
 select has_function('public','activate_provider_capability',array['uuid'],
   'activation is exposed through its authenticated server RPC');
@@ -32,6 +32,14 @@ select ok(not has_function_privilege('authenticated',
 select ok(not has_function_privilege('authenticated',
   'private.provider_activation_missing(uuid)','EXECUTE'),
   'internal eligibility details are not directly callable by users');
+select ok(has_function_privilege('authenticated',
+  'private.provider_capability_visible_to_current_user(uuid)','EXECUTE'),
+  'RLS uses a narrow owner-safe eligibility predicate');
+select ok(position('provider_capability_visible_to_current_user' in
+  (select qual from pg_policies where schemaname='public'
+    and tablename='provider_capabilities'
+    and policyname='provider_capabilities_owner_or_eligible_select'))>0,
+  'the capability owner policy does not invoke the revoked detail helper directly');
 select ok(not has_function_privilege('anon',
   'private.provider_activation_missing(uuid)','EXECUTE'),
   'anonymous callers cannot inspect provider eligibility');

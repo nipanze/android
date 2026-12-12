@@ -86,7 +86,8 @@ names and grouping in the database.
   `sql/20261212015934_provider_activation_subscription_gating.sql` followed by
   `sql/20261212090000_provider_activation_points.sql` and
   `sql/20261212100000_secure_provider_offer_eligibility.sql` and
-  `sql/20261212110000_provider_need_offer_precheck.sql` to add capability
+  `sql/20261212110000_provider_need_offer_precheck.sql` and
+  `sql/20261212120000_fix_provider_capability_owner_read.sql` to add capability
   activation records, configurable tier point budgets, and server-side offer
   eligibility enforcement. Individual identities have a 5-point allowance and
   require an active Provider (stored as `lender`) plan; Company identities have
