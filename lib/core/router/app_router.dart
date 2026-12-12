@@ -367,6 +367,7 @@ class AppRouter {
           ProviderServicesPage(
             openAddServiceOnLoad:
                 (state.extra as Map?)?['openAddService'] == true,
+            preselectedCategorySlug: state.uri.queryParameters['category'],
           ),
         ),
       ),

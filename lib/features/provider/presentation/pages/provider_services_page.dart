@@ -5,11 +5,13 @@ import 'dart:async';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
@@ -37,9 +39,14 @@ ProviderCategoryType? _providerIdentityForDisplay(
 }
 
 class ProviderServicesPage extends StatelessWidget {
-  const ProviderServicesPage({super.key, this.openAddServiceOnLoad = false});
+  const ProviderServicesPage({
+    super.key,
+    this.openAddServiceOnLoad = false,
+    this.preselectedCategorySlug,
+  });
 
   final bool openAddServiceOnLoad;
+  final String? preselectedCategorySlug;
 
   @override
   Widget build(BuildContext context) {
@@ -52,15 +59,20 @@ class ProviderServicesPage extends StatelessWidget {
       ],
       child: _ProviderServicesView(
         openAddServiceOnLoad: openAddServiceOnLoad,
+        preselectedCategorySlug: preselectedCategorySlug,
       ),
     );
   }
 }
 
 class _ProviderServicesView extends StatefulWidget {
-  const _ProviderServicesView({required this.openAddServiceOnLoad});
+  const _ProviderServicesView({
+    required this.openAddServiceOnLoad,
+    this.preselectedCategorySlug,
+  });
 
   final bool openAddServiceOnLoad;
+  final String? preselectedCategorySlug;
 
   @override
   State<_ProviderServicesView> createState() => _ProviderServicesViewState();
@@ -230,7 +242,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
         if (widget.openAddServiceOnLoad && !_initialAddServiceOpened) {
           _initialAddServiceOpened = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) _showAddSheet(context);
+            if (mounted) {
+              _showAddSheet(
+                context,
+                preselectedCategorySlug: widget.preselectedCategorySlug,
+              );
+            }
           });
         }
         final caps = loaded.capabilities;
@@ -1477,6 +1494,48 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                       }
                     } catch (e) {
                       if (context.mounted) {
+                        Map<String, dynamic> activationStatus = const {};
+                        try {
+                          activationStatus = await context
+                              .read<CapabilitiesCubit>()
+                              .getActivationStatus(
+                                  providerCapabilityId: cap.id);
+                        } catch (_) {
+                          // Keep the original activation failure visible.
+                        }
+                        final pointsNeeded =
+                            (activationStatus['additional_points_needed']
+                                        as num?)
+                                    ?.toInt() ??
+                                0;
+                        if (pointsNeeded > 0 && context.mounted) {
+                          await showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              title: const Text('Activation limit reached'),
+                              content: Text(
+                                'You need $pointsNeeded additional activation '
+                                'point${pointsNeeded == 1 ? '' : 's'} to activate '
+                                'this service. Review your subscription options.',
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Not now'),
+                                ),
+                                FilledButton(
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext);
+                                    context.push(AppRoutes.pricing);
+                                  },
+                                  child: const Text('View plans'),
+                                ),
+                              ],
+                            ),
+                          );
+                          return;
+                        }
+                        if (!context.mounted) return;
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(userFacingErrorMessage(e)),

@@ -20,7 +20,6 @@ import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_category.dart';
 import '../../../needs/domain/models/need_offer.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
-import '../../../provider/domain/entities/provider_capability.dart';
 import '../../../provider/presentation/pages/add_service_sheet.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
@@ -95,67 +94,49 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     if (authState is! AuthAuthenticated) return false;
 
     final providerRepository = getIt<IProviderRepository>();
-    final capabilities = await providerRepository.getProviderCapabilities();
+    final eligibility = await providerRepository.checkNeedOfferEligibility(
+      requestId: need.requestId,
+    );
     if (!mounted) return false;
-    final categoryCapabilities = capabilities
-        .where((capability) => capability.categorySlug == need.categorySlug)
-        .toList();
-    final targetCapabilities = need.capabilitySlug == null
-        ? categoryCapabilities
-        : categoryCapabilities
-            .where((capability) =>
-                capability.capabilitySlug == need.capabilitySlug)
-            .toList();
-    final hasRegisteredCategory = targetCapabilities.isNotEmpty;
-    final isCategoryActive = targetCapabilities.any((capability) =>
-        capability.isActive &&
-        !capability.isPaused &&
-        capability.activationStatus == 'active');
-    if (!hasRegisteredCategory || !isCategoryActive) {
-      String title;
-      String message;
-      if (!hasRegisteredCategory) {
-        title = 'Become a Provider in ${need.category}';
-        message =
-            'Register your services in this category to start responding to relevant marketplace requests.';
-      } else {
-        title = 'Activate Your ${need.category} Services';
-        message =
-            'Your services are registered, but they are not yet activated.';
-      }
-      if (hasRegisteredCategory) {
-        final status = await providerRepository.getActivationStatus(
-          providerCapabilityId: targetCapabilities.first.id,
-        );
-        final missing =
-            (status['missing'] as List?)?.cast<Object>() ?? const <Object>[];
-        if (missing.contains('identity_verification')) {
-          message =
-              'Identity verification is missing. Complete central KYC before activation.';
-        } else if (missing.contains('company_verification')) {
-          message =
-              'Company verification is missing. Submit and get your company documents approved.';
-        } else if (missing.contains('capability_verification')) {
-          message =
-              'Capability evidence is missing or pending. Complete the required service verification.';
-        } else if (missing.contains('pro_subscription')) {
-          message =
-              'An active Pro subscription is required for company providers.';
-        } else if (missing.contains('provider_subscription')) {
-          message =
-              'An active Provider subscription is required for individual providers.';
-        } else if (missing.contains('suspended')) {
-          message =
-              'This capability is suspended. It must be restored by an administrator.';
-        }
-      }
+    if (eligibility['eligible'] != true) {
+      final reason = eligibility['reason']?.toString();
+      final unregistered = reason == 'not_registered';
+      final expired = reason == 'subscription_expired';
+      final limited = reason == 'activation_limit_reached';
+      final verifying = reason == 'verification_pending';
+      final title = unregistered
+          ? 'Become a Provider in this Category'
+          : expired
+              ? 'Reactivate Your Provider Services'
+              : limited
+                  ? 'Activation Limit Reached'
+                  : verifying
+                      ? 'Verification in Progress'
+                      : 'Activate Your Services';
+      final message = unregistered
+          ? "You haven't registered a service in this category yet. Register your service to start responding to matching requests."
+          : expired
+              ? 'Your subscription has expired. Renew your plan to continue making new offers.'
+              : limited
+                  ? 'You have used all your available activation points. Upgrade your plan to activate additional service categories.'
+                  : verifying
+                      ? 'Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.'
+                      : "Your service is registered, but it isn't activated yet. Complete the required verification and subscription steps to start making offers.";
       await _showProviderOfferGate(
         title: title,
         message: message,
-        buttonLabel:
-            !hasRegisteredCategory ? 'Register service' : 'Activate service',
+        buttonLabel: unregistered
+            ? 'Register as Provider'
+            : expired
+                ? 'Renew Subscription'
+                : limited
+                    ? 'Explore Plans'
+                    : verifying
+                        ? 'View Verification Status'
+                        : 'Activate Services',
         destination: AppRoutes.accountServices,
-        resumeOffer: true,
+        resumeOffer: !unregistered && !verifying && !limited && !expired,
+        openAddService: unregistered,
         need: need,
       );
       return false;
@@ -169,6 +150,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     required String buttonLabel,
     required String destination,
     bool resumeOffer = false,
+    bool openAddService = false,
     NeedsListing? need,
   }) async {
     if (!mounted) return;
@@ -230,10 +212,23 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
       },
     );
     if (shouldContinue != true || !mounted) return;
-    await context.push<void>(destination);
+    final route = need == null
+        ? destination
+        : '$destination?category=${Uri.encodeQueryComponent(need.categorySlug)}'
+            '&requestId=${Uri.encodeQueryComponent(need.requestId)}'
+            '&intendedAction=makeOffer';
+    await context.push<void>(
+      route,
+      extra: {'openAddService': openAddService},
+    );
     if (!mounted) return;
     context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
-    if (resumeOffer && need != null) unawaited(_showMakeOfferSheet(need));
+    if (resumeOffer &&
+        need != null &&
+        await _checkProviderOfferAccess(need) &&
+        mounted) {
+      unawaited(_showMakeOfferSheet(need));
+    }
   }
 
   Future<void> _showMakeOfferSheet(NeedsListing need) async {

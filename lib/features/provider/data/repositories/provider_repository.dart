@@ -149,6 +149,7 @@ class ProviderRepository implements IProviderRepository {
         'p_category_slug': categorySlug,
         'p_to_identity': type.name,
         'p_presentation': presentation,
+        'p_confirm': true,
       });
       _clearCache();
       return result is Map ? result.cast<String, dynamic>() : const {};
@@ -993,6 +994,35 @@ class ProviderRepository implements IProviderRepository {
       return result is Map
           ? result.cast<String, dynamic>()
           : const <String, dynamic>{};
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> getActivationPolicy() async {
+    try {
+      final result = await _client.rpc(RpcNames.getProviderActivationPolicy);
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : const <String, dynamic>{};
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> checkNeedOfferEligibility({
+    required String requestId,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        RpcNames.checkProviderNeedOfferEligibility,
+        params: {'p_need_id': requestId},
+      );
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : const <String, dynamic>{'eligible': false};
     } catch (e) {
       throw parseSupabaseError(e);
     }

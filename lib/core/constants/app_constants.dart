@@ -123,6 +123,10 @@ class RpcNames {
       'submit_provider_role_qualification_evidence';
   static const String getProviderActivationStatus =
       'get_provider_activation_status';
+  static const String checkProviderNeedOfferEligibility =
+      'check_provider_need_offer_eligibility';
+  static const String getProviderActivationPolicy =
+      'get_provider_activation_policy';
   static const String activateProviderCapability =
       'activate_provider_capability';
   // Pro Advanced Filters (schema v4.2)

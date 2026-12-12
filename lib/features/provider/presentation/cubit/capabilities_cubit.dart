@@ -180,6 +180,11 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
+  Future<Map<String, dynamic>> getActivationStatus({
+    required String providerCapabilityId,
+  }) =>
+      _repo.getActivationStatus(providerCapabilityId: providerCapabilityId);
+
   Future<void> removeCapability(String providerCapabilityId) async {
     try {
       await _repo.removeCapability(providerCapabilityId);

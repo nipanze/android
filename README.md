@@ -83,16 +83,27 @@ names and grouping in the database.
 - Audience details are user-declared profile information, displayed separately from verification. They do not create an account mode or verified audience badge; verification remains admin-controlled by the existing capability verification system.
 - **Offers require a matching capability.** You can only offer on a Need whose category you have declared a capability in. This stops "I provide everything" accounts.
 - **Provider activation is separate from registration.** Apply
-  `sql/20261212015934_provider_activation_subscription_gating.sql` to add
-  capability activation records and server-side offer eligibility enforcement.
-  Individual providers require an active Provider (stored as `lender`) plan,
-  and Company providers require an active Pro plan. Central KYC, company
+  `sql/20261212015934_provider_activation_subscription_gating.sql` followed by
+  `sql/20261212090000_provider_activation_points.sql` and
+  `sql/20261212100000_secure_provider_offer_eligibility.sql` and
+  `sql/20261212110000_provider_need_offer_precheck.sql` to add capability
+  activation records, configurable tier point budgets, and server-side offer
+  eligibility enforcement. Individual identities have a 5-point allowance and
+  require an active Provider (stored as `lender`) plan; Company identities have
+  a 12-point allowance and require an active Pro plan. Tier A/B/C costs start
+  at 1/2/3 points. Administrators can change the singleton policy row and add
+  category restrictions without a client release. Central KYC, company
   verification, capability evidence, and administrator suspension are checked
   again by the database before a new offer can be inserted. Registered
   capabilities remain preserved after subscription expiry or cancellation;
-  they must be reactivated after renewal, and administrator suspensions remain
-  in effect until explicitly restored. Historical offers and accepted deals
-  are not deleted by subscription lifecycle changes.
+  activation is suspended on expiry, then eligible previously activated
+  services are restored after renewal within the current allowance. Administrator
+  suspensions remain until explicitly restored. Historical offers and accepted
+  deals are not deleted by subscription lifecycle changes. Offer validation
+  accepts only actual active `needs_requests` rows, not discovery or interest
+  content. Country-specific regulatory verification rules can be configured in
+  `verification_requirement_country_overrides`. Clients cannot write
+  subscription entitlements or verification decisions directly.
 - **Progressive verification, never trusted from onboarding alone:**
 
 | Level | How earned | Shown as |

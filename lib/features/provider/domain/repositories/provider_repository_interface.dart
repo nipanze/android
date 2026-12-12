@@ -116,6 +116,10 @@ abstract class IProviderRepository {
   Future<Map<String, dynamic>> getActivationStatus({
     required String providerCapabilityId,
   });
+  Future<Map<String, dynamic>> getActivationPolicy();
+  Future<Map<String, dynamic>> checkNeedOfferEligibility({
+    required String requestId,
+  });
   Future<void> activateCapability({
     required String providerCapabilityId,
   });
