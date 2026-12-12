@@ -1991,5 +1991,10 @@
   "providerSafetyReportProblem": "الإبلاغ عن مشكلة",
   "providerSafetyReportProblemDesc": "شيء ما في التطبيق لا يعمل",
   "providerSafetyContactSupport": "تواصل مع الدعم",
-  "providerSafetyContactSupportDesc": "احصل على المساعدة من فريق نيبانزي"
+  "providerSafetyContactSupportDesc": "احصل على المساعدة من فريق نيبانزي",
+  "pricingFreeActivationPoints": "0 نقطة تفعيل للخدمات (قم بالترقية لتفعيل الخدمات)",
+  "pricingProviderActivationPoints": "{points} نقطة تفعيل للخدمات (فردي)",
+  "pricingProActivationPoints": "{points} نقطة تفعيل للخدمات (شركة وفردي)",
+  "pricingActivationTierCostsTitle": "تكلفة نقاط تفعيل الخدمات",
+  "pricingActivationTierCostsBody": "الفئة A: {tierA} · الفئة B: {tierB} · الفئة C: {tierC}"
 }

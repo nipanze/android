@@ -4520,4 +4520,26 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerSafetyContactSupportDesc => 'ከኒፓንዜ ቡድን እርዳታ ያግኙ';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      '0 የአገልግሎት ማንቂያ ነጥቦች (አገልግሎቶችን ለማንቃት ያሻሽሉ)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return '$points የአገልግሎት ማንቂያ ነጥቦች (ግለሰብ)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return '$points የአገልግሎት ማንቂያ ነጥቦች (ኩባንያ እና ግለሰብ)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle => 'የአገልግሎት ማንቂያ ነጥብ ወጪዎች';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'ደረጃ A: $tierA · ደረጃ B: $tierB · ደረጃ C: $tierC';
+  }
 }

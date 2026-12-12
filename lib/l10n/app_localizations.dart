@@ -8185,6 +8185,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get help from the Nipanze team'**
   String get providerSafetyContactSupportDesc;
+
+  /// No description provided for @pricingFreeActivationPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'0 service activation points (upgrade to activate services)'**
+  String get pricingFreeActivationPoints;
+
+  /// No description provided for @pricingProviderActivationPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} service activation points (Individual)'**
+  String pricingProviderActivationPoints(int points);
+
+  /// No description provided for @pricingProActivationPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} service activation points (Company & Individual)'**
+  String pricingProActivationPoints(int points);
+
+  /// No description provided for @pricingActivationTierCostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Service activation point costs'**
+  String get pricingActivationTierCostsTitle;
+
+  /// No description provided for @pricingActivationTierCostsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts'**
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC);
 }
 
 class _AppLocalizationsDelegate

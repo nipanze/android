@@ -2084,5 +2084,10 @@
   "providerSafetyReportProblem": "Ka warbixi dhibaato",
   "providerSafetyReportProblemDesc": "Wax ka mid ah abka ma shaqeynayo",
   "providerSafetyContactSupport": "La xiriir taageerada",
-  "providerSafetyContactSupportDesc": "Ka hel caawimaad kooxda Nipanze"
+  "providerSafetyContactSupportDesc": "Ka hel caawimaad kooxda Nipanze",
+  "pricingFreeActivationPoints": "0 dhibcood oo hawlgelinta adeegga ah (kor u qaad si aad u hawlgeliso)",
+  "pricingProviderActivationPoints": "{points} dhibcood oo hawlgelinta adeegga ah (Shakhsi)",
+  "pricingProActivationPoints": "{points} dhibcood oo hawlgelinta adeegga ah (Shirkad & Shakhsi)",
+  "pricingActivationTierCostsTitle": "Qiimaha dhibcaha hawlgelinta adeegga",
+  "pricingActivationTierCostsBody": "Heerka A: {tierA} · Heerka B: {tierB} · Heerka C: {tierC}"
 }

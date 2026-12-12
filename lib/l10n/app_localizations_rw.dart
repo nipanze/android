@@ -4612,4 +4612,27 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Bona ubufasha bw\'ikipe ya Nipanze';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      'Amanota 0 yo gukoresha serivisi (zamura ifatabuguzi)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return 'Amanota $points yo gukoresha serivisi (Umuntu ku giti cye)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return 'Amanota $points yo gukoresha serivisi (Ikigo n\'Umuntu)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle =>
+      'Ibiciro by\'amanota yo gukoresha serivisi';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'Icyiciro A: $tierA · Icyiciro B: $tierB · Icyiciro C: $tierC';
+  }
 }

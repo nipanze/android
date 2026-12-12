@@ -4609,4 +4609,27 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Ka hel caawimaad kooxda Nipanze';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      '0 dhibcood oo hawlgelinta adeegga ah (kor u qaad si aad u hawlgeliso)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return '$points dhibcood oo hawlgelinta adeegga ah (Shakhsi)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return '$points dhibcood oo hawlgelinta adeegga ah (Shirkad & Shakhsi)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle =>
+      'Qiimaha dhibcaha hawlgelinta adeegga';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'Heerka A: $tierA · Heerka B: $tierB · Heerka C: $tierC';
+  }
 }

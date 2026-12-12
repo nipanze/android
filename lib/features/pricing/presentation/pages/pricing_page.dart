@@ -8,6 +8,8 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../provider/domain/repositories/provider_repository_interface.dart';
+import '../../../provider/domain/services/provider_activation_policy.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
 import '../../data/subscription_price_repository.dart';
@@ -24,11 +26,23 @@ class PricingPage extends StatefulWidget {
 
 class _PricingPageState extends State<PricingPage> {
   late final Future<PlatformLimits> _limitsFuture;
+  late final Future<ProviderActivationPolicy> _policyFuture;
 
   @override
   void initState() {
     super.initState();
     _limitsFuture = getIt<SystemSettingsRepository>().getLimits();
+    _policyFuture = _loadPolicy();
+  }
+
+  Future<ProviderActivationPolicy> _loadPolicy() async {
+    try {
+      final raw = await getIt<IProviderRepository>().getActivationPolicy();
+      if (raw.isEmpty) return const ProviderActivationPolicy();
+      return ProviderActivationPolicy.fromMap(raw);
+    } catch (_) {
+      return const ProviderActivationPolicy();
+    }
   }
 
   @override
@@ -43,12 +57,17 @@ class _PricingPageState extends State<PricingPage> {
 
     return FutureBuilder<PlatformLimits>(
       future: _limitsFuture,
-      builder: (context, snapshot) => BlocProvider<SubscriptionPriceCubit>(
-        create: (_) => getIt<SubscriptionPriceCubit>()..load(country.code),
-        child: _PricingPageBody(
-          country: country,
-          current: current,
-          limits: snapshot.data ?? PlatformLimits.defaults,
+      builder: (context, snapshot) => FutureBuilder<ProviderActivationPolicy>(
+        future: _policyFuture,
+        builder: (context, policySnapshot) =>
+            BlocProvider<SubscriptionPriceCubit>(
+          create: (_) => getIt<SubscriptionPriceCubit>()..load(country.code),
+          child: _PricingPageBody(
+            country: country,
+            current: current,
+            limits: snapshot.data ?? PlatformLimits.defaults,
+            policy: policySnapshot.data ?? const ProviderActivationPolicy(),
+          ),
         ),
       ),
     );
@@ -60,11 +79,13 @@ class _PricingPageBody extends StatelessWidget {
     required this.country,
     required this.current,
     required this.limits,
+    required this.policy,
   });
 
   final EastAfricaCountry country;
   final SubscriptionPlan current;
   final PlatformLimits limits;
+  final ProviderActivationPolicy policy;
 
   @override
   Widget build(BuildContext context) {
@@ -156,6 +177,8 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.pricingRequestLimit(limits.maxActiveRequestsFree) ??
                       'Post up to ${limits.maxActiveRequestsFree} active requests',
                   l10n?.freeFeature3 ?? 'Accept offers received',
+                  l10n?.pricingFreeActivationPoints ??
+                      '0 service activation points (upgrade to activate services)',
                 ],
                 current: current,
                 onChoose: () => _choosePlan(
@@ -175,6 +198,9 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.everythingInFree ?? 'Everything in Free',
                   l10n?.pricingRequestLimit(limits.maxActiveRequestsLender) ??
                       'Post up to ${limits.maxActiveRequestsLender} active requests',
+                  l10n?.pricingProviderActivationPoints(
+                          policy.individualAllowance) ??
+                      '${policy.individualAllowance} service activation points (Individual)',
                   l10n?.pricingRespondNeeds ?? 'Respond to Needs with full terms',
                   l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
                   l10n?.pricingResponseLimit(limits.maxActiveResponsesLender) ??
@@ -202,6 +228,8 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.everythingInLender ?? 'Everything in Provider',
                   l10n?.pricingRequestLimit(limits.maxActiveRequestsPro) ??
                       'Post up to ${limits.maxActiveRequestsPro} active requests',
+                  l10n?.pricingProActivationPoints(policy.companyAllowance) ??
+                      '${policy.companyAllowance} service activation points (Company & Individual)',
                   l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
                   l10n?.pricingFirstResponse ?? 'Your response shown first to the requester',
                   l10n?.pricingAdvancedFilters ?? 'Advanced filters for Loans and Needs',
@@ -213,20 +241,6 @@ class _PricingPageBody extends StatelessWidget {
                 onChoose: () =>
                     _choosePlan(context, SubscriptionPlan.pro, country, prices),
                 highlighted: true,
-              ),
-              const SizedBox(height: 24),
-
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Text(
-                  l10n?.pricingVerificationDisclaimer ??
-                      'Verification is not part of any plan. Verified badges come only from approved proof.',
-                  textAlign: TextAlign.center,
-                ),
               ),
               const SizedBox(height: 16),
 

@@ -1991,5 +1991,10 @@
   "providerSafetyReportProblem": "Ripoti tatizo",
   "providerSafetyReportProblemDesc": "Kitu fulani kwenye programu hakifanyi kazi",
   "providerSafetyContactSupport": "Wasiliana na msaada",
-  "providerSafetyContactSupportDesc": "Pata msaada kutoka kwa timu ya Nipanze"
+  "providerSafetyContactSupportDesc": "Pata msaada kutoka kwa timu ya Nipanze",
+  "pricingFreeActivationPoints": "Pointi 0 za uwashaji wa huduma (pandisha ili kuwasha huduma)",
+  "pricingProviderActivationPoints": "Pointi {points} za uwashaji wa huduma (Binafsi)",
+  "pricingProActivationPoints": "Pointi {points} za uwashaji wa huduma (Kampuni na Binafsi)",
+  "pricingActivationTierCostsTitle": "Gharama za pointi za uwashaji wa huduma",
+  "pricingActivationTierCostsBody": "Daraja A: {tierA} · Daraja B: {tierB} · Daraja C: {tierC}"
 }

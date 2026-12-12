@@ -4577,4 +4577,26 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'احصل على المساعدة من فريق نيبانزي';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      '0 نقطة تفعيل للخدمات (قم بالترقية لتفعيل الخدمات)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return '$points نقطة تفعيل للخدمات (فردي)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return '$points نقطة تفعيل للخدمات (شركة وفردي)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle => 'تكلفة نقاط تفعيل الخدمات';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'الفئة A: $tierA · الفئة B: $tierB · الفئة C: $tierC';
+  }
 }

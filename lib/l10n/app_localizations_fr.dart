@@ -4650,4 +4650,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Obtenez de l\'aide de l\'équipe Nipanze';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      '0 point d\'activation de service (mettez à niveau pour activer)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return '$points points d\'activation de service (Individuel)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return '$points points d\'activation de service (Entreprise & Individuel)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle =>
+      'Coûts des points d\'activation par catégorie';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'Niveau A : $tierA pt · Niveau B : $tierB pts · Niveau C : $tierC pts';
+  }
 }

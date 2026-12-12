@@ -4607,4 +4607,27 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Pata msaada kutoka kwa timu ya Nipanze';
+
+  @override
+  String get pricingFreeActivationPoints =>
+      'Pointi 0 za uwashaji wa huduma (pandisha ili kuwasha huduma)';
+
+  @override
+  String pricingProviderActivationPoints(int points) {
+    return 'Pointi $points za uwashaji wa huduma (Binafsi)';
+  }
+
+  @override
+  String pricingProActivationPoints(int points) {
+    return 'Pointi $points za uwashaji wa huduma (Kampuni na Binafsi)';
+  }
+
+  @override
+  String get pricingActivationTierCostsTitle =>
+      'Gharama za pointi za uwashaji wa huduma';
+
+  @override
+  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
+    return 'Daraja A: $tierA · Daraja B: $tierB · Daraja C: $tierC';
+  }
 }

@@ -1991,5 +1991,10 @@
   "providerSafetyReportProblem": "Menyesha ikibazo",
   "providerSafetyReportProblemDesc": "Hari ikintu kidakora neza muri porogaramu",
   "providerSafetyContactSupport": "Vugana n'ubufasha",
-  "providerSafetyContactSupportDesc": "Bona ubufasha bw'ikipe ya Nipanze"
+  "providerSafetyContactSupportDesc": "Bona ubufasha bw'ikipe ya Nipanze",
+  "pricingFreeActivationPoints": "Amanota 0 yo gukoresha serivisi (zamura ifatabuguzi)",
+  "pricingProviderActivationPoints": "Amanota {points} yo gukoresha serivisi (Umuntu ku giti cye)",
+  "pricingProActivationPoints": "Amanota {points} yo gukoresha serivisi (Ikigo n'Umuntu)",
+  "pricingActivationTierCostsTitle": "Ibiciro by'amanota yo gukoresha serivisi",
+  "pricingActivationTierCostsBody": "Icyiciro A: {tierA} · Icyiciro B: {tierB} · Icyiciro C: {tierC}"
 }

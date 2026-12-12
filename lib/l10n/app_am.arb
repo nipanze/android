@@ -2084,5 +2084,10 @@
   "providerSafetyReportProblem": "ችግርን ሪፖርት ያድርጉ",
   "providerSafetyReportProblemDesc": "በመተግበሪያው ውስጥ የሆነ ነገር እየሰራ አይደለም",
   "providerSafetyContactSupport": "ድጋፍን ያግኙ",
-  "providerSafetyContactSupportDesc": "ከኒፓንዜ ቡድን እርዳታ ያግኙ"
+  "providerSafetyContactSupportDesc": "ከኒፓንዜ ቡድን እርዳታ ያግኙ",
+  "pricingFreeActivationPoints": "0 የአገልግሎት ማንቂያ ነጥቦች (አገልግሎቶችን ለማንቃት ያሻሽሉ)",
+  "pricingProviderActivationPoints": "{points} የአገልግሎት ማንቂያ ነጥቦች (ግለሰብ)",
+  "pricingProActivationPoints": "{points} የአገልግሎት ማንቂያ ነጥቦች (ኩባንያ እና ግለሰብ)",
+  "pricingActivationTierCostsTitle": "የአገልግሎት ማንቂያ ነጥብ ወጪዎች",
+  "pricingActivationTierCostsBody": "ደረጃ A: {tierA} · ደረጃ B: {tierB} · ደረጃ C: {tierC}"
 }

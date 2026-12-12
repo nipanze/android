@@ -2146,5 +2146,37 @@
   "providerSafetyReportProblem": "Report a problem",
   "providerSafetyReportProblemDesc": "Something in the app is not working",
   "providerSafetyContactSupport": "Contact support",
-  "providerSafetyContactSupportDesc": "Get help from the Nipanze team"
+  "providerSafetyContactSupportDesc": "Get help from the Nipanze team",
+  "pricingFreeActivationPoints": "0 service activation points (upgrade to activate services)",
+  "pricingProviderActivationPoints": "{points} service activation points (Individual)",
+  "@pricingProviderActivationPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingProActivationPoints": "{points} service activation points (Company & Individual)",
+  "@pricingProActivationPoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingActivationTierCostsTitle": "Service activation point costs",
+  "pricingActivationTierCostsBody": "Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts",
+  "@pricingActivationTierCostsBody": {
+    "placeholders": {
+      "tierA": {
+        "type": "int"
+      },
+      "tierB": {
+        "type": "int"
+      },
+      "tierC": {
+        "type": "int"
+      }
+    }
+  }
 }
