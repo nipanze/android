@@ -2073,5 +2073,16 @@
   "offerGatePendingMessage": "Dukumeentiyadaada la soo diray waa la eegayaa. Waxaad bixin kartaa marka xaqiijinta la ansixiyo oo adeeggaaga la hawlgeliyo.",
   "offerGateExpiredTitle": "Dib u Hawlgeli Adeegyadaada Bixiyaha",
   "offerGateExpiredMessage": "Isdiiwaangelintaadu way dhacday. Cusbooneysii qorshahaaga si aad u sii waddo bixinta.",
-  "offerGateLimitMessage": "Waxaad isticmaashay dhammaan dhibcahaaga hawlgelinta. Kor u qaad qorshahaaga si aad u hawlgeliso qaybo adeeg oo dheeraad ah."
+  "offerGateLimitMessage": "Waxaad isticmaashay dhammaan dhibcahaaga hawlgelinta. Kor u qaad qorshahaaga si aad u hawlgeliso qaybo adeeg oo dheeraad ah.",
+  "providerPlanFree": "Qorshaha bilaashka ah",
+  "providerPlanProvider": "Qorshaha Bixiyaha",
+  "providerPlanPro": "Qorshaha Pro",
+  "providerPointsLeft": "{points} dhibcood ayaa haray",
+  "providerSafetyTipsDesc": "Sida si badbaado leh loola macaamilo macaamiisha",
+  "providerSafetyReportUser": "Ka warbixi isticmaale",
+  "providerSafetyReportUserDesc": "Khiyaano, xadgudub ama codsiyo shaki leh",
+  "providerSafetyReportProblem": "Ka warbixi dhibaato",
+  "providerSafetyReportProblemDesc": "Wax ka mid ah abka ma shaqeynayo",
+  "providerSafetyContactSupport": "La xiriir taageerada",
+  "providerSafetyContactSupportDesc": "Ka hel caawimaad kooxda Nipanze"
 }

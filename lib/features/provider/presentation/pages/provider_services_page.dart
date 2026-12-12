@@ -14,6 +14,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/safety_toolkit_sheet.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../account/presentation/cubit/profile_cubit.dart';
 import '../../../job_profile/data/job_profile_repository.dart';
@@ -270,6 +271,39 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           appBar: AppBar(
             title: Text(l10n.providerServicesTitle),
             centerTitle: false,
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: Tooltip(
+                  message: l10n.safetyToolkit,
+                  child: InkWell(
+                    onTap: () => _showProviderSafetyToolkit(context, l10n),
+                    borderRadius: BorderRadius.circular(20),
+                    child: Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Theme.of(context)
+                            .colorScheme
+                            .surfaceContainerHighest
+                            .withValues(alpha: 0.45),
+                        border: Border.all(
+                          color: isDark
+                              ? AppColors.borderDark
+                              : AppColors.borderLight,
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.shield_outlined,
+                        size: 20,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
           body: RefreshIndicator(
             onRefresh: () =>
@@ -1399,8 +1433,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     final profile =
         profileState is ProfileCubitLoaded ? profileState.profile : null;
     final activePlan = (profile?.subscriptionPlan ?? 'free').toLowerCase();
-    final isSubscriptionActive =
-        (profile?.subscriptionStatus ?? '').toLowerCase() == 'active';
+    final subStatus = (profile?.subscriptionStatus ?? '').toLowerCase();
+    final isSubscriptionActive = subStatus == 'active';
+    final hasExpiredSubscription = subStatus == 'expired' ||
+        (activePlan != 'free' && !isSubscriptionActive);
     final policy = widget.activationPolicy;
 
     String tierFor(ProviderCapability cap) =>
@@ -1418,16 +1454,15 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     for (final cap in caps) {
       if (!cap.isWork && cap.isActive && cap.activationStatus == 'active') {
         final id = identityFor(cap);
-        activeTiersByIdentity.putIfAbsent(id, () => <String>[]).add(tierFor(cap));
+        activeTiersByIdentity
+            .putIfAbsent(id, () => <String>[])
+            .add(tierFor(cap));
       }
     }
 
-    final showCompanyAllowance = widget.categoryTypes.values
-            .contains(ProviderCategoryType.company) ||
+    final showCompanyAllowance =
         caps.any((c) => !c.isWork && identityFor(c) == 'company');
-    final showIndividualAllowance = !showCompanyAllowance ||
-        widget.categoryTypes.values
-            .contains(ProviderCategoryType.individual) ||
+    final showIndividualAllowance =
         caps.any((c) => !c.isWork && identityFor(c) == 'individual');
 
     return CustomScrollView(
@@ -1439,42 +1474,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
             child: _ReturnToRequestBanner(
               l10n: widget.l10n,
               onReturn: widget.onReturnToRequest,
-            ),
-          ),
-
-        // ── Activation allowance indicator ──
-        if (caps.any((c) => !c.isWork))
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Column(
-                children: [
-                  if (showIndividualAllowance)
-                    _ActivationAllowanceCard(
-                      planLabel: widget.l10n.lenderTier,
-                      identityType: 'individual',
-                      policy: policy,
-                      activeTiers: activeTiersByIdentity['individual'] ?? const [],
-                      hasMatchingSubscription: isSubscriptionActive &&
-                          policy.subscriptionMatches('individual', activePlan),
-                      l10n: widget.l10n,
-                      onExplorePlans: widget.onExplorePlans,
-                    ),
-                  if (showIndividualAllowance && showCompanyAllowance)
-                    const SizedBox(height: 8),
-                  if (showCompanyAllowance)
-                    _ActivationAllowanceCard(
-                      planLabel: widget.l10n.proTier,
-                      identityType: 'company',
-                      policy: policy,
-                      activeTiers: activeTiersByIdentity['company'] ?? const [],
-                      hasMatchingSubscription: isSubscriptionActive &&
-                          policy.subscriptionMatches('company', activePlan),
-                      l10n: widget.l10n,
-                      onExplorePlans: widget.onExplorePlans,
-                    ),
-                ],
-              ),
             ),
           ),
 
@@ -1513,11 +1512,65 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           ),
         ),
 
+        // ── Slim allowance row ──
+        if (showIndividualAllowance || showCompanyAllowance)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Column(
+                children: [
+                  if (showIndividualAllowance)
+                    _SlimAllowanceRow(
+                      planLabel: isSubscriptionActive &&
+                              policy.subscriptionMatches(
+                                  'individual', activePlan)
+                          ? widget.l10n.providerPlanProvider
+                          : activePlan == 'pro'
+                              ? widget.l10n.providerPlanPro
+                              : widget.l10n.providerPlanFree,
+                      identityType: 'individual',
+                      accentColor: AppColors.accent,
+                      policy: policy,
+                      activeTiers:
+                          activeTiersByIdentity['individual'] ?? const [],
+                      hasMatchingSubscription: isSubscriptionActive &&
+                          policy.subscriptionMatches('individual', activePlan),
+                      hasExpiredSubscription: hasExpiredSubscription,
+                      l10n: widget.l10n,
+                      onExplorePlans: widget.onExplorePlans,
+                    ),
+                  if (showIndividualAllowance && showCompanyAllowance)
+                    const SizedBox(height: 6),
+                  if (showCompanyAllowance)
+                    _SlimAllowanceRow(
+                      planLabel: isSubscriptionActive &&
+                              policy.subscriptionMatches('company', activePlan)
+                          ? widget.l10n.providerPlanPro
+                          : activePlan == 'lender' || activePlan == 'provider'
+                              ? widget.l10n.providerPlanProvider
+                              : widget.l10n.providerPlanFree,
+                      identityType: 'company',
+                      accentColor: AppColors.proPurple,
+                      policy: policy,
+                      activeTiers: activeTiersByIdentity['company'] ?? const [],
+                      hasMatchingSubscription: isSubscriptionActive &&
+                          policy.subscriptionMatches('company', activePlan),
+                      hasExpiredSubscription: hasExpiredSubscription,
+                      l10n: widget.l10n,
+                      onExplorePlans: widget.onExplorePlans,
+                    ),
+                ],
+              ),
+            ),
+          ),
+
         if (widget.categoryTypes.values.contains(ProviderCategoryType.company))
           SliverToBoxAdapter(
             child: _CompanyVerificationSummary(
               categoryTypes: widget.categoryTypes,
               capabilities: caps,
+              categoryTiers: _categoryTiers,
+              activationPolicy: policy,
               l10n: widget.l10n,
             ),
           ),
@@ -1580,6 +1633,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     categoryTier: capTier,
                     activationCost: capCost,
                     subscriptionValid: subValid,
+                    hasExpiredSubscription: hasExpiredSubscription,
                     cannotActivateDueToLimit: pointsNeeded > 0,
                     onTap: (item) => widget.onTapCapability(item),
                     onEdit: (item) => widget.onEditCapability(item),
@@ -1613,6 +1667,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   categoryTier: capTier,
                   activationCost: capCost,
                   subscriptionValid: subValid,
+                  hasExpiredSubscription: hasExpiredSubscription,
                   cannotActivateDueToLimit: pointsNeeded > 0,
                   onEditCompanyDetails: (_providerIdentityForDisplay(
                                 cap,
@@ -1763,116 +1818,271 @@ class _ReturnToRequestBanner extends StatelessWidget {
   }
 }
 
-class _ActivationAllowanceCard extends StatelessWidget {
-  const _ActivationAllowanceCard({
+class _SlimAllowanceRow extends StatelessWidget {
+  const _SlimAllowanceRow({
     required this.planLabel,
     required this.identityType,
+    required this.accentColor,
     required this.policy,
     required this.activeTiers,
     required this.hasMatchingSubscription,
+    required this.hasExpiredSubscription,
     required this.l10n,
     this.onExplorePlans,
   });
 
   final String planLabel;
   final String identityType;
+  final Color accentColor;
   final ProviderActivationPolicy policy;
   final List<String> activeTiers;
   final bool hasMatchingSubscription;
+  final bool hasExpiredSubscription;
   final AppLocalizations l10n;
   final VoidCallback? onExplorePlans;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final allowance = policy.allowanceFor(identityType);
+    final allowance =
+        hasMatchingSubscription ? policy.allowanceFor(identityType) : 0;
     final used = policy.activatedPoints(activeTiers);
-    final remaining = (allowance - used).clamp(0, allowance);
-    final progress = allowance > 0 ? (used / allowance).clamp(0.0, 1.0) : 0.0;
-    final isLimitReached = allowance > 0 && remaining == 0;
+    final remaining =
+        hasMatchingSubscription ? (allowance - used).clamp(0, allowance) : 0;
+    final isLimitReached =
+        hasMatchingSubscription && allowance > 0 && remaining == 0;
+    final pointsColor = (isLimitReached || !hasMatchingSubscription)
+        ? AppColors.warning
+        : accentColor;
+    final mutedText = isDark ? AppColors.text2Dark : AppColors.text2Light;
 
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: isDark ? AppColors.bg2Dark : AppColors.bg2Light,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: isLimitReached
-              ? AppColors.warning.withValues(alpha: 0.5)
-              : (isDark ? AppColors.borderDark : AppColors.borderLight),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '$planLabel · ',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: mutedText,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  TextSpan(
+                    text: l10n.providerPointsLeft(remaining),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: pointsColor,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (onExplorePlans != null &&
+              (isLimitReached || !hasMatchingSubscription))
+            TextButton(
+              onPressed: onExplorePlans,
+              style: TextButton.styleFrom(
+                minimumSize: const Size(0, 32),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                foregroundColor: theme.colorScheme.primary,
+                textStyle: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              child: Text(
+                hasExpiredSubscription && !hasMatchingSubscription
+                    ? l10n.providerActionRenewSubscription
+                    : l10n.providerUpgradeExplorePlans,
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+Future<void> _showProviderSafetyToolkit(
+  BuildContext context,
+  AppLocalizations l10n,
+) {
+  final theme = Theme.of(context);
+  final isDark = theme.brightness == Brightness.dark;
+
+  return showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    backgroundColor: isDark ? AppColors.bgDark : theme.colorScheme.surface,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    builder: (sheetCtx) => SafeArea(
+      top: false,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.safetyToolkit,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 16),
+            _SafetyToolkitOptionCard(
+              title: l10n.safetyTips,
+              subtitle: l10n.providerSafetyTipsDesc,
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                showSafetyToolkitSheet(context);
+              },
+            ),
+            const SizedBox(height: 10),
+            _SafetyToolkitOptionCard(
+              title: l10n.providerSafetyReportUser,
+              subtitle: l10n.providerSafetyReportUserDesc,
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _showSupportReportDialog(
+                  context,
+                  title: l10n.providerSafetyReportUser,
+                  subtitle: l10n.providerSafetyReportUserDesc,
+                  l10n: l10n,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            _SafetyToolkitOptionCard(
+              title: l10n.providerSafetyReportProblem,
+              subtitle: l10n.providerSafetyReportProblemDesc,
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _showSupportReportDialog(
+                  context,
+                  title: l10n.providerSafetyReportProblem,
+                  subtitle: l10n.providerSafetyReportProblemDesc,
+                  l10n: l10n,
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            _SafetyToolkitOptionCard(
+              title: l10n.providerSafetyContactSupport,
+              subtitle: l10n.providerSafetyContactSupportDesc,
+              onTap: () {
+                Navigator.of(sheetCtx).pop();
+                _showSupportReportDialog(
+                  context,
+                  title: l10n.contactUs,
+                  subtitle: l10n.accountSupportIntro,
+                  l10n: l10n,
+                );
+              },
+            ),
+          ],
         ),
       ),
-      child: Column(
+    ),
+  );
+}
+
+void _showSupportReportDialog(
+  BuildContext context, {
+  required String title,
+  required String subtitle,
+  required AppLocalizations l10n,
+}) {
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(title),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                identityType == 'company'
-                    ? Icons.business_rounded
-                    : Icons.person_outline_rounded,
-                size: 18,
-                color: scheme.primary,
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  '$planLabel · ${l10n.providerAllowanceTitle}',
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-              ),
-              Text(
-                l10n.providerAllowancePointsUsed(used, allowance),
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: isLimitReached ? AppColors.warning : scheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 6,
-              backgroundColor: scheme.onSurface.withValues(alpha: 0.1),
-              valueColor: AlwaysStoppedAnimation<Color>(
-                isLimitReached ? AppColors.warning : scheme.primary,
-              ),
+          Text(subtitle),
+          const SizedBox(height: 12),
+          const Text(
+            'support@nipanze.com',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: AppColors.accent,
             ),
           ),
           const SizedBox(height: 8),
-          Row(
+          Text(l10n.accountSupportResponseTime),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(ctx).pop(),
+          child: Text(l10n.close),
+        ),
+      ],
+    ),
+  );
+}
+
+class _SafetyToolkitOptionCard extends StatelessWidget {
+  const _SafetyToolkitOptionCard({
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    return Material(
+      color: isDark ? AppColors.bg2Dark : AppColors.bg2Light,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: isDark ? AppColors.borderDark : AppColors.borderLight,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text(
-                  l10n.providerAllowanceRemaining(remaining),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: isDark ? AppColors.text2Dark : AppColors.text2Light,
-                  ),
+              Text(
+                title,
+                style: theme.textTheme.titleSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              if ((isLimitReached || !hasMatchingSubscription) &&
-                  onExplorePlans != null)
-                TextButton(
-                  onPressed: onExplorePlans,
-                  style: TextButton.styleFrom(
-                    visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                  ),
-                  child: Text(
-                    hasMatchingSubscription
-                        ? l10n.providerUpgradeExplorePlans
-                        : l10n.providerActionRenewSubscription,
-                  ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: isDark ? AppColors.text2Dark : AppColors.text2Light,
                 ),
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -1882,11 +2092,15 @@ class _CompanyVerificationSummary extends StatelessWidget {
   const _CompanyVerificationSummary({
     required this.categoryTypes,
     required this.capabilities,
+    required this.categoryTiers,
+    required this.activationPolicy,
     required this.l10n,
   });
 
   final Map<String, ProviderCategoryType> categoryTypes;
   final List<ProviderCapability> capabilities;
+  final Map<String, String> categoryTiers;
+  final ProviderActivationPolicy activationPolicy;
   final AppLocalizations l10n;
 
   @override
@@ -1911,11 +2125,11 @@ class _CompanyVerificationSummary extends StatelessWidget {
         if (submittedCategories.isEmpty) return const SizedBox.shrink();
         final theme = Theme.of(context);
         return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(6, 10, 6, 0),
           child: Card(
             margin: EdgeInsets.zero,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -1923,12 +2137,14 @@ class _CompanyVerificationSummary extends StatelessWidget {
                       style: theme.textTheme.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w700)),
                   for (final slug in submittedCategories) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Builder(builder: (context) {
                       final docs = rows
                           .where((row) => row['category_slug'] == slug)
                           .toList();
                       final statuses = docs.map((row) => row['status']).toSet();
+                      final isVerified = !statuses.contains('pending') &&
+                          !statuses.contains('rejected');
                       final status = statuses.contains('pending')
                           ? l10n.companyVerificationPending
                           : statuses.contains('rejected')
@@ -1944,22 +2160,53 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           .map((row) => row['reject_reason']?.toString())
                           .whereType<String>()
                           .firstOrNull;
+                      final capability = capabilities
+                          .where((cap) => cap.categorySlug == slug)
+                          .firstOrNull;
+                      final tier = categoryTiers[slug] ?? 'B';
+                      final cost = activationPolicy.costForTier(tier);
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.business_outlined, size: 18),
-                          const SizedBox(width: 8),
+                          const Icon(Icons.business_outlined, size: 16),
+                          const SizedBox(width: 6),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(categoryName,
-                                    style: theme.textTheme.bodyMedium),
-                                Text(
-                                    reason == null
-                                        ? status
-                                        : '$status · $reason',
-                                    style: theme.textTheme.bodySmall),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      fontWeight: FontWeight.w500,
+                                    )),
+                                const SizedBox(height: 1),
+                                Text.rich(
+                                  TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: isVerified ? '✓ $status' : status,
+                                        style: TextStyle(
+                                          color: isVerified
+                                              ? AppColors.success
+                                              : theme.colorScheme.error,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                      if (reason != null)
+                                        TextSpan(text: ' · $reason'),
+                                      if (isVerified && capability != null)
+                                        TextSpan(
+                                          text:
+                                              ' · ${l10n.providerTierCostLabel(tier, cost)}',
+                                          style: TextStyle(
+                                            color: theme.colorScheme.onSurface
+                                                .withValues(alpha: 0.65),
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                  style: theme.textTheme.labelSmall,
+                                ),
                               ],
                             ),
                           ),

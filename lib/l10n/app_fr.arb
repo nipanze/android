@@ -1987,5 +1987,16 @@
   "offerGatePendingMessage": "Vos documents sont en cours d'examen. Vous pourrez faire des offres une fois la vérification approuvée et votre service activé.",
   "offerGateExpiredTitle": "Réactivez vos services prestataire",
   "offerGateExpiredMessage": "Votre abonnement a expiré. Renouvelez votre forfait pour continuer à faire de nouvelles offres.",
-  "offerGateLimitMessage": "Vous avez utilisé tous vos points d'activation disponibles. Mettez à niveau votre forfait pour activer d'autres catégories."
+  "offerGateLimitMessage": "Vous avez utilisé tous vos points d'activation disponibles. Mettez à niveau votre forfait pour activer d'autres catégories.",
+  "providerPlanFree": "Forfait gratuit",
+  "providerPlanProvider": "Forfait Prestataire",
+  "providerPlanPro": "Forfait Pro",
+  "providerPointsLeft": "{points} points restants",
+  "providerSafetyTipsDesc": "Comment traiter en toute sécurité avec les clients",
+  "providerSafetyReportUser": "Signaler un utilisateur",
+  "providerSafetyReportUserDesc": "Fraude, abus ou demandes suspectes",
+  "providerSafetyReportProblem": "Signaler un problème",
+  "providerSafetyReportProblemDesc": "Quelque chose ne fonctionne pas dans l'application",
+  "providerSafetyContactSupport": "Contacter le support",
+  "providerSafetyContactSupportDesc": "Obtenez de l'aide de l'équipe Nipanze"
 }

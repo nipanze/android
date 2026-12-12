@@ -4574,4 +4574,42 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'Wakoresheje amanota yawe yose yo gukoresha serivisi. Zamura ifatabuguzi ryawe kugira ngo ukoreshe ibindi byiciro.';
+
+  @override
+  String get providerPlanFree => 'Ifatabuguzi ry\'ubuntu';
+
+  @override
+  String get providerPlanProvider => 'Ifatabuguzi ry\'Utanga Serivisi';
+
+  @override
+  String get providerPlanPro => 'Ifatabuguzi rya Pro';
+
+  @override
+  String providerPointsLeft(int points) {
+    return 'amanota $points asigaye';
+  }
+
+  @override
+  String get providerSafetyTipsDesc => 'Uko wakorana n\'abakiriya mu mutekano';
+
+  @override
+  String get providerSafetyReportUser => 'Menyesha umukoresha';
+
+  @override
+  String get providerSafetyReportUserDesc =>
+      'Uburiganya, ihohoterwa cyangwa ubusabe budasanzwe';
+
+  @override
+  String get providerSafetyReportProblem => 'Menyesha ikibazo';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'Hari ikintu kidakora neza muri porogaramu';
+
+  @override
+  String get providerSafetyContactSupport => 'Vugana n\'ubufasha';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'Bona ubufasha bw\'ikipe ya Nipanze';
 }

@@ -4568,4 +4568,43 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'Umetumia pointi zako zote za uwashaji. Pandisha mpango wako ili kuwasha aina za ziada za huduma.';
+
+  @override
+  String get providerPlanFree => 'Mpango wa Bure';
+
+  @override
+  String get providerPlanProvider => 'Mpango wa Mtoa Huduma';
+
+  @override
+  String get providerPlanPro => 'Mpango wa Pro';
+
+  @override
+  String providerPointsLeft(int points) {
+    return 'pointi $points zimebaki';
+  }
+
+  @override
+  String get providerSafetyTipsDesc =>
+      'Jinsi ya kushughulika kwa usalama na wateja';
+
+  @override
+  String get providerSafetyReportUser => 'Ripoti mtumiaji';
+
+  @override
+  String get providerSafetyReportUserDesc =>
+      'Ulaghai, unyanyasaji au maombi yenye shaka';
+
+  @override
+  String get providerSafetyReportProblem => 'Ripoti tatizo';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'Kitu fulani kwenye programu hakifanyi kazi';
+
+  @override
+  String get providerSafetyContactSupport => 'Wasiliana na msaada';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'Pata msaada kutoka kwa timu ya Nipanze';
 }

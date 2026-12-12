@@ -4541,4 +4541,40 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'لقد استخدمت جميع نقاط التفعيل المتاحة. قم بترقية خطتك لتفعيل فئات خدمات إضافية.';
+
+  @override
+  String get providerPlanFree => 'الخطة المجانية';
+
+  @override
+  String get providerPlanProvider => 'خطة المزود';
+
+  @override
+  String get providerPlanPro => 'خطة برو';
+
+  @override
+  String providerPointsLeft(int points) {
+    return 'متبقي $points نقطة';
+  }
+
+  @override
+  String get providerSafetyTipsDesc => 'كيفية التعامل بأمان مع العملاء';
+
+  @override
+  String get providerSafetyReportUser => 'الإبلاغ عن مستخدم';
+
+  @override
+  String get providerSafetyReportUserDesc => 'احتيال أو إساءة أو طلبات مشبوهة';
+
+  @override
+  String get providerSafetyReportProblem => 'الإبلاغ عن مشكلة';
+
+  @override
+  String get providerSafetyReportProblemDesc => 'شيء ما في التطبيق لا يعمل';
+
+  @override
+  String get providerSafetyContactSupport => 'تواصل مع الدعم';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'احصل على المساعدة من فريق نيبانزي';
 }

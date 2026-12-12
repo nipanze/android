@@ -626,13 +626,26 @@ class ProviderRepository implements IProviderRepository {
               .map((e) => ProviderCapability.fromMap(e as Map<String, dynamic>))
               .where((cap) => visibleCategorySlugs.contains(cap.categorySlug))
               .toList();
-          final identityRows = await _client
-              .from(TableNames.providerCapabilities)
-              .select('id, identity_type')
-              .eq('user_id', uid);
-          final identityById = {
+          dynamic identityRows;
+          try {
+            identityRows = await _client
+                .from(TableNames.providerCapabilities)
+                .select(
+                  'id, identity_type, activation_status, activated_at, '
+                  'deactivated_at, deactivation_reason, suspended_at',
+                )
+                .eq('user_id', uid);
+          } catch (_) {
+            // Keep compatibility with databases that have not applied the
+            // activation lifecycle migration yet.
+            identityRows = await _client
+                .from(TableNames.providerCapabilities)
+                .select('id, identity_type')
+                .eq('user_id', uid);
+          }
+          final lifecycleById = {
             for (final row in (identityRows as List).whereType<Map>())
-              row['id'].toString(): row['identity_type']?.toString(),
+              row['id'].toString(): row,
           };
           final companyDocuments = await _client
               .from(TableNames.providerCompanyVerificationSubmissions)
@@ -650,7 +663,8 @@ class ProviderRepository implements IProviderRepository {
                     userId: cap.userId,
                     capabilitySlug: cap.capabilitySlug,
                     capabilityType: cap.capabilityType,
-                    identityType: identityById[cap.id],
+                    identityType:
+                        lifecycleById[cap.id]?['identity_type']?.toString(),
                     verificationLevel: cap.verificationLevel,
                     evidenceUrl: cap.evidenceUrl,
                     metadata: cap.metadata,
@@ -681,6 +695,21 @@ class ProviderRepository implements IProviderRepository {
                     roleQualificationClaims: cap.roleQualificationClaims,
                     verificationPolicy: cap.verificationPolicy,
                     isActive: cap.isActive,
+                    activationStatus:
+                        lifecycleById[cap.id]?['activation_status']?.toString(),
+                    activatedAt: DateTime.tryParse(
+                      lifecycleById[cap.id]?['activated_at']?.toString() ?? '',
+                    ),
+                    deactivatedAt: DateTime.tryParse(
+                      lifecycleById[cap.id]?['deactivated_at']?.toString() ??
+                          '',
+                    ),
+                    deactivationReason: lifecycleById[cap.id]
+                            ?['deactivation_reason']
+                        ?.toString(),
+                    suspendedAt: DateTime.tryParse(
+                      lifecycleById[cap.id]?['suspended_at']?.toString() ?? '',
+                    ),
                   ))
               .toList();
           _capabilityCache[uid] = withIdentity;

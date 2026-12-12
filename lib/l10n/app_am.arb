@@ -2073,5 +2073,16 @@
   "offerGatePendingMessage": "ያስገቧቸው ሰነዶች እየተገመገሙ ነው። አስፈላጊው ማረጋገጫ ሲጸድቅ እና አገልግሎትዎ ሲነቃ ቅናሾችን ማቅረብ ይችላሉ።",
   "offerGateExpiredTitle": "የአቅራቢ አገልግሎቶችዎን እንደገና ያንቁ",
   "offerGateExpiredMessage": "የደንበኝነት ምዝገባዎ ጊዜው አልፏል። አዳዲስ ቅናሾችን ማቅረብ ለመቀጠል እቅድዎን ያድሱ።",
-  "offerGateLimitMessage": "ሁሉንም ያሉዎትን የማንቂያ ነጥቦች ተጠቅመዋል። ተጨማሪ የአገልግሎት ምድቦችን ለማንቃት እቅድዎን ያሻሽሉ።"
+  "offerGateLimitMessage": "ሁሉንም ያሉዎትን የማንቂያ ነጥቦች ተጠቅመዋል። ተጨማሪ የአገልግሎት ምድቦችን ለማንቃት እቅድዎን ያሻሽሉ።",
+  "providerPlanFree": "ነጻ እቅድ",
+  "providerPlanProvider": "የአቅራቢ እቅድ",
+  "providerPlanPro": "የፕሮ እቅድ",
+  "providerPointsLeft": "{points} ነጥቦች ቀርተዋል",
+  "providerSafetyTipsDesc": "ከደንበኞች ጋር በደህንነት እንዴት መስራት እንደሚቻል",
+  "providerSafetyReportUser": "ተጠቃሚን ሪፖርት ያድርጉ",
+  "providerSafetyReportUserDesc": "ማጭበርበር፣ በደል ወይም አጠራጣሪ ጥያቄዎች",
+  "providerSafetyReportProblem": "ችግርን ሪፖርት ያድርጉ",
+  "providerSafetyReportProblemDesc": "በመተግበሪያው ውስጥ የሆነ ነገር እየሰራ አይደለም",
+  "providerSafetyContactSupport": "ድጋፍን ያግኙ",
+  "providerSafetyContactSupportDesc": "ከኒፓንዜ ቡድን እርዳታ ያግኙ"
 }

@@ -75,6 +75,7 @@ class CapabilityBadge extends StatelessWidget {
     this.categoryTier,
     this.activationCost,
     this.subscriptionValid = true,
+    this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
   });
 
@@ -95,6 +96,7 @@ class CapabilityBadge extends StatelessWidget {
   final String? categoryTier;
   final int? activationCost;
   final bool subscriptionValid;
+  final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
 
   @override
@@ -378,6 +380,8 @@ class CapabilityBadge extends StatelessWidget {
                             subscriptionValid: subscriptionValid,
                           ),
                           l10n: l10n,
+                          hasExpiredSubscription: hasExpiredSubscription ||
+                              capability.activationStatus == 'expired',
                           cannotActivateDueToLimit: cannotActivateDueToLimit,
                           onActivate: onActivate,
                           onViewStatus: onTap,
@@ -532,6 +536,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.categoryTier,
     this.activationCost,
     this.subscriptionValid = true,
+    this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
   });
 
@@ -550,6 +555,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final String? categoryTier;
   final int? activationCost;
   final bool subscriptionValid;
+  final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
@@ -620,6 +626,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
         !isWork && providerType == ProviderCategoryType.company
             ? AppLocalizations.of(context)!.providerTypeCompany
             : AppLocalizations.of(context)!.providerTypeIndividual;
+    final compactCompanyService =
+        !isWork && providerType == ProviderCategoryType.company;
     final exp = first.metadata['years_experience']?.toString();
     final availability = first.metadata['availability']?.toString();
     final financeGroups = <String, List<ProviderCapability>>{};
@@ -634,7 +642,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     }
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(14),
+      padding: EdgeInsets.all(compactCompanyService ? 10 : 14),
       decoration: BoxDecoration(
         color: isDark ? AppColors.bg2Dark : AppColors.bg2Light,
         borderRadius: BorderRadius.circular(14),
@@ -643,8 +651,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
-            width: 48,
-            height: 48,
+            width: compactCompanyService ? 40 : 48,
+            height: compactCompanyService ? 40 : 48,
             alignment: Alignment.center,
             decoration: BoxDecoration(
                 color: (isWork ? AppColors.proPurple : AppColors.accent)
@@ -652,7 +660,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12)),
             child: Text(first.categoryIcon ?? '💼',
                 style: const TextStyle(fontSize: 24))),
-        const SizedBox(width: 12),
+        SizedBox(width: compactCompanyService ? 10 : 12),
         Expanded(
             child:
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -692,7 +700,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               ],
           if (!showFinancialParents)
             for (final item in capabilities) ...[
-              const SizedBox(height: 8),
+              SizedBox(height: compactCompanyService ? 5 : 8),
               Builder(builder: (context) {
                 final itemDisplayStatus = _displayStatusFor(item);
                 final isItemPending =
@@ -752,13 +760,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         ]));
               }),
             ],
-          const SizedBox(height: 10),
+          SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
             if (isWork && !showFinancialParents)
               ProviderVerificationChip(
                   level: cardStatusCapability.verificationLevel,
                   status: cardDisplayStatus),
             if (!isWork &&
+                !compactCompanyService &&
                 (showFinancialParents ||
                     providerType == ProviderCategoryType.company))
               ProviderVerificationChip(
@@ -767,7 +776,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
-            if (categoryTier != null && activationCost != null)
+            if (!compactCompanyService &&
+                categoryTier != null &&
+                activationCost != null)
               _TierCostPill(
                 tier: categoryTier!,
                 cost: activationCost!,
@@ -783,10 +794,13 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 subscriptionValid: subscriptionValid,
               ),
               l10n: AppLocalizations.of(context)!,
+              hasExpiredSubscription: hasExpiredSubscription ||
+                  cardStatusCapability.activationStatus == 'expired',
               cannotActivateDueToLimit: cannotActivateDueToLimit,
               onActivate: onActivate == null
                   ? null
                   : () => onActivate!(cardStatusCapability),
+              compact: compactCompanyService,
               onViewStatus: () => onTap(cardStatusCapability),
               onResubmitEvidence: onAddProof != null
                   ? () => onAddProof!(cardStatusCapability)
@@ -794,7 +808,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onManageServices: () => onEdit(cardStatusCapability),
               onRenewSubscription: onRenewSubscription,
             ),
-          const SizedBox(height: 8),
+          SizedBox(height: compactCompanyService ? 2 : 8),
           if (isWork && !showFinancialParents)
             Text(
                 '${capabilities.fold<int>(0, (count, item) => count + item.qualificationIds.length)} qualifications declared',
@@ -1259,22 +1273,26 @@ class _CapabilityContextualAction extends StatelessWidget {
   const _CapabilityContextualAction({
     required this.actionState,
     required this.l10n,
+    this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
     this.onActivate,
     this.onViewStatus,
     this.onResubmitEvidence,
     this.onManageServices,
     this.onRenewSubscription,
+    this.compact = false,
   });
 
   final ProviderCapabilityActionState actionState;
   final AppLocalizations l10n;
+  final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
   final VoidCallback? onActivate;
   final VoidCallback? onViewStatus;
   final VoidCallback? onResubmitEvidence;
   final VoidCallback? onManageServices;
   final VoidCallback? onRenewSubscription;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -1302,7 +1320,9 @@ class _CapabilityContextualAction extends StatelessWidget {
           onManageServices,
         ),
       ProviderCapabilityActionState.subscriptionExpired => (
-          l10n.providerActionRenewSubscription,
+          hasExpiredSubscription
+              ? l10n.providerActionRenewSubscription
+              : l10n.providerUpgradeExplorePlans,
           Icons.workspace_premium_rounded,
           onRenewSubscription,
         ),
@@ -1316,28 +1336,33 @@ class _CapabilityContextualAction extends StatelessWidget {
             actionState == ProviderCapabilityActionState.evidenceRejected ||
             cannotActivateDueToLimit;
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: OutlinedButton.icon(
-          onPressed: callback,
-          style: isWarningAction
-              ? OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.warning,
-                  side: BorderSide(
-                      color: AppColors.warning.withValues(alpha: 0.5)),
-                )
-              : OutlinedButton.styleFrom(
-                  foregroundColor: scheme.primary,
-                  side:
-                      BorderSide(color: scheme.primary.withValues(alpha: 0.45)),
-                ),
-          icon: Icon(icon, size: 16),
-          label: Text(label),
-        ),
+    final buttonStyle = OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 36),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      foregroundColor: isWarningAction ? AppColors.warning : scheme.primary,
+      side: BorderSide(
+        color: (isWarningAction ? AppColors.warning : scheme.primary)
+            .withValues(alpha: 0.45),
       ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: compact
+          ? OutlinedButton(
+              onPressed: callback,
+              style: buttonStyle,
+              child: Text(label),
+            )
+          : OutlinedButton.icon(
+              onPressed: callback,
+              style: buttonStyle,
+              icon: Icon(icon, size: 15),
+              label: Text(label),
+            ),
     );
   }
 }
-

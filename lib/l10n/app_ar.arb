@@ -1980,5 +1980,16 @@
   "offerGatePendingMessage": "تتم مراجعة المستندات المقدمة. يمكنك تقديم العروض بمجرد الموافقة على التحقق وتفعيل خدمتك.",
   "offerGateExpiredTitle": "أعد تفعيل خدمات المزود الخاصة بك",
   "offerGateExpiredMessage": "انتهت صلاحية اشتراكك. جدد خطتك لمتابعة تقديم عروض جديدة.",
-  "offerGateLimitMessage": "لقد استخدمت جميع نقاط التفعيل المتاحة. قم بترقية خطتك لتفعيل فئات خدمات إضافية."
+  "offerGateLimitMessage": "لقد استخدمت جميع نقاط التفعيل المتاحة. قم بترقية خطتك لتفعيل فئات خدمات إضافية.",
+  "providerPlanFree": "الخطة المجانية",
+  "providerPlanProvider": "خطة المزود",
+  "providerPlanPro": "خطة برو",
+  "providerPointsLeft": "متبقي {points} نقطة",
+  "providerSafetyTipsDesc": "كيفية التعامل بأمان مع العملاء",
+  "providerSafetyReportUser": "الإبلاغ عن مستخدم",
+  "providerSafetyReportUserDesc": "احتيال أو إساءة أو طلبات مشبوهة",
+  "providerSafetyReportProblem": "الإبلاغ عن مشكلة",
+  "providerSafetyReportProblemDesc": "شيء ما في التطبيق لا يعمل",
+  "providerSafetyContactSupport": "تواصل مع الدعم",
+  "providerSafetyContactSupportDesc": "احصل على المساعدة من فريق نيبانزي"
 }

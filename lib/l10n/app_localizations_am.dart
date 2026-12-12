@@ -4484,4 +4484,40 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'ሁሉንም ያሉዎትን የማንቂያ ነጥቦች ተጠቅመዋል። ተጨማሪ የአገልግሎት ምድቦችን ለማንቃት እቅድዎን ያሻሽሉ።';
+
+  @override
+  String get providerPlanFree => 'ነጻ እቅድ';
+
+  @override
+  String get providerPlanProvider => 'የአቅራቢ እቅድ';
+
+  @override
+  String get providerPlanPro => 'የፕሮ እቅድ';
+
+  @override
+  String providerPointsLeft(int points) {
+    return '$points ነጥቦች ቀርተዋል';
+  }
+
+  @override
+  String get providerSafetyTipsDesc => 'ከደንበኞች ጋር በደህንነት እንዴት መስራት እንደሚቻል';
+
+  @override
+  String get providerSafetyReportUser => 'ተጠቃሚን ሪፖርት ያድርጉ';
+
+  @override
+  String get providerSafetyReportUserDesc => 'ማጭበርበር፣ በደል ወይም አጠራጣሪ ጥያቄዎች';
+
+  @override
+  String get providerSafetyReportProblem => 'ችግርን ሪፖርት ያድርጉ';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'በመተግበሪያው ውስጥ የሆነ ነገር እየሰራ አይደለም';
+
+  @override
+  String get providerSafetyContactSupport => 'ድጋፍን ያግኙ';
+
+  @override
+  String get providerSafetyContactSupportDesc => 'ከኒፓንዜ ቡድን እርዳታ ያግኙ';
 }

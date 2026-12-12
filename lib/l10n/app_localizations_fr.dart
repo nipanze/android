@@ -4611,4 +4611,43 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'Vous avez utilisé tous vos points d\'activation disponibles. Mettez à niveau votre forfait pour activer d\'autres catégories.';
+
+  @override
+  String get providerPlanFree => 'Forfait gratuit';
+
+  @override
+  String get providerPlanProvider => 'Forfait Prestataire';
+
+  @override
+  String get providerPlanPro => 'Forfait Pro';
+
+  @override
+  String providerPointsLeft(int points) {
+    return '$points points restants';
+  }
+
+  @override
+  String get providerSafetyTipsDesc =>
+      'Comment traiter en toute sécurité avec les clients';
+
+  @override
+  String get providerSafetyReportUser => 'Signaler un utilisateur';
+
+  @override
+  String get providerSafetyReportUserDesc =>
+      'Fraude, abus ou demandes suspectes';
+
+  @override
+  String get providerSafetyReportProblem => 'Signaler un problème';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'Quelque chose ne fonctionne pas dans l\'application';
+
+  @override
+  String get providerSafetyContactSupport => 'Contacter le support';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'Obtenez de l\'aide de l\'équipe Nipanze';
 }

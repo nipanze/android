@@ -4544,4 +4544,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'You have used all your available activation points. Upgrade your plan to activate additional service categories.';
+
+  @override
+  String get providerPlanFree => 'Free plan';
+
+  @override
+  String get providerPlanProvider => 'Provider plan';
+
+  @override
+  String get providerPlanPro => 'Pro plan';
+
+  @override
+  String providerPointsLeft(int points) {
+    return '$points points left';
+  }
+
+  @override
+  String get providerSafetyTipsDesc => 'How to deal safely with clients';
+
+  @override
+  String get providerSafetyReportUser => 'Report a user';
+
+  @override
+  String get providerSafetyReportUserDesc =>
+      'Fraud, abuse or suspicious requests';
+
+  @override
+  String get providerSafetyReportProblem => 'Report a problem';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'Something in the app is not working';
+
+  @override
+  String get providerSafetyContactSupport => 'Contact support';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'Get help from the Nipanze team';
 }

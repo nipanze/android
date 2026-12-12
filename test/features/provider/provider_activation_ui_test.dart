@@ -122,12 +122,14 @@ void main() {
     Future<void> pumpBadge({
       required ProviderCapability cap,
       bool subscriptionValid = true,
+      bool hasExpiredSubscription = false,
     }) =>
         tester.pumpWidget(_wrap(CapabilityBadge(
           capability: cap,
           categoryTier: 'B',
           activationCost: 2,
           subscriptionValid: subscriptionValid,
+          hasExpiredSubscription: hasExpiredSubscription,
           onActivate: () {},
           onTap: () {},
           onAddProof: () {},
@@ -185,16 +187,27 @@ void main() {
     expect(find.text('Manage Services'), findsOneWidget);
     expect(find.text('Activate Services'), findsNothing);
 
-    // 6. Subscription expired
+    // 6. Subscription expired vs Free plan
     await pumpBadge(
       cap: _cap(
         activationStatus: 'expired',
         status: ProviderCapabilityStatus.expired,
       ),
       subscriptionValid: false,
+      hasExpiredSubscription: true,
     );
     expect(find.text('Renew Subscription'), findsOneWidget);
     expect(find.text('Activate Services'), findsNothing);
+
+    await pumpBadge(
+      cap: _cap(
+        activationStatus: 'inactive',
+        status: ProviderCapabilityStatus.ready,
+      ),
+      subscriptionValid: false,
+      hasExpiredSubscription: false,
+    );
+    expect(find.text('Explore Plans'), findsOneWidget);
   });
 
   test('CapabilitiesCubit preserves CapabilitiesLoaded when activateCapability throws',
@@ -221,7 +234,7 @@ void main() {
   });
 
   testWidgets(
-      'ProviderServicesPage shows allowance indicator and return-to-request banner',
+      'ProviderServicesPage shows slim allowance row, safety toolkit, and return-to-request banner',
       (tester) async {
     when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
           _cap(
@@ -255,7 +268,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Return to Request'), findsOneWidget);
-    expect(find.text('2 / 5 points used'), findsOneWidget);
-    expect(find.text('3 points remaining'), findsOneWidget);
+    expect(find.textContaining('3 points left'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.shield_outlined));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Safety Toolkit'), findsOneWidget);
+    expect(find.text('Safety tips'), findsOneWidget);
+    expect(find.text('Report a user'), findsOneWidget);
+    expect(find.text('Report a problem'), findsOneWidget);
+    expect(find.text('Contact support'), findsOneWidget);
   });
 }

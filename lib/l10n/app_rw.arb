@@ -1980,5 +1980,16 @@
   "offerGatePendingMessage": "Inyandiko wohereje ziri gusuzumwa. Ushobora gutanga igiciro igihe igenzura ryemejwe kandi serivisi yawe igakoreshwa.",
   "offerGateExpiredTitle": "Ongera ukoreshe Serivisi Zawe",
   "offerGateExpiredMessage": "Ifatabuguzi ryawe ryarangiye. Ongera ifatabuguzi kugira ngo ukomeze gutanga ibiciro bishya.",
-  "offerGateLimitMessage": "Wakoresheje amanota yawe yose yo gukoresha serivisi. Zamura ifatabuguzi ryawe kugira ngo ukoreshe ibindi byiciro."
+  "offerGateLimitMessage": "Wakoresheje amanota yawe yose yo gukoresha serivisi. Zamura ifatabuguzi ryawe kugira ngo ukoreshe ibindi byiciro.",
+  "providerPlanFree": "Ifatabuguzi ry'ubuntu",
+  "providerPlanProvider": "Ifatabuguzi ry'Utanga Serivisi",
+  "providerPlanPro": "Ifatabuguzi rya Pro",
+  "providerPointsLeft": "amanota {points} asigaye",
+  "providerSafetyTipsDesc": "Uko wakorana n'abakiriya mu mutekano",
+  "providerSafetyReportUser": "Menyesha umukoresha",
+  "providerSafetyReportUserDesc": "Uburiganya, ihohoterwa cyangwa ubusabe budasanzwe",
+  "providerSafetyReportProblem": "Menyesha ikibazo",
+  "providerSafetyReportProblemDesc": "Hari ikintu kidakora neza muri porogaramu",
+  "providerSafetyContactSupport": "Vugana n'ubufasha",
+  "providerSafetyContactSupportDesc": "Bona ubufasha bw'ikipe ya Nipanze"
 }

@@ -1980,5 +1980,16 @@
   "offerGatePendingMessage": "Nyaraka ulizowasilisha zinakaguliwa. Utaweza kutoa ofa mara tu uthibitishaji utakapoidhinishwa na huduma yako kuwashwa.",
   "offerGateExpiredTitle": "Washa Tena Huduma Zako",
   "offerGateExpiredMessage": "Usajili wako umeisha. Huisha mpango wako ili kuendelea kutoa ofa mpya.",
-  "offerGateLimitMessage": "Umetumia pointi zako zote za uwashaji. Pandisha mpango wako ili kuwasha aina za ziada za huduma."
+  "offerGateLimitMessage": "Umetumia pointi zako zote za uwashaji. Pandisha mpango wako ili kuwasha aina za ziada za huduma.",
+  "providerPlanFree": "Mpango wa Bure",
+  "providerPlanProvider": "Mpango wa Mtoa Huduma",
+  "providerPlanPro": "Mpango wa Pro",
+  "providerPointsLeft": "pointi {points} zimebaki",
+  "providerSafetyTipsDesc": "Jinsi ya kushughulika kwa usalama na wateja",
+  "providerSafetyReportUser": "Ripoti mtumiaji",
+  "providerSafetyReportUserDesc": "Ulaghai, unyanyasaji au maombi yenye shaka",
+  "providerSafetyReportProblem": "Ripoti tatizo",
+  "providerSafetyReportProblemDesc": "Kitu fulani kwenye programu hakifanyi kazi",
+  "providerSafetyContactSupport": "Wasiliana na msaada",
+  "providerSafetyContactSupportDesc": "Pata msaada kutoka kwa timu ya Nipanze"
 }

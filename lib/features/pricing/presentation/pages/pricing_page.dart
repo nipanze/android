@@ -168,7 +168,7 @@ class _PricingPageBody extends StatelessWidget {
                 plan: SubscriptionPlan.lender,
                 price: isLoading
                     ? '…'
-                    : '${prices.lenderAmountFormatted}${l10n?.perMonth ?? ' / month'}',
+                    : '${prices.lenderAmountFormatted} / ${l10n?.perMonth ?? 'month'}',
                 subtitle: l10n?.lenderTierDesc ??
                     'For anyone ready to make structured offers across Loans, Forex and Needs.',
                 features: [
@@ -195,7 +195,7 @@ class _PricingPageBody extends StatelessWidget {
                 plan: SubscriptionPlan.pro,
                 price: isLoading
                     ? '…'
-                    : '${prices.proAmountFormatted}${l10n?.perMonth ?? ' / month'}',
+                    : '${prices.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}',
                 subtitle: l10n?.proTierDesc ??
                     'Priority visibility, improved matching and stronger marketplace performance.',
                 features: [

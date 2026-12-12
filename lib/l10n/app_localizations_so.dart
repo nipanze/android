@@ -4571,4 +4571,43 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get offerGateLimitMessage =>
       'Waxaad isticmaashay dhammaan dhibcahaaga hawlgelinta. Kor u qaad qorshahaaga si aad u hawlgeliso qaybo adeeg oo dheeraad ah.';
+
+  @override
+  String get providerPlanFree => 'Qorshaha bilaashka ah';
+
+  @override
+  String get providerPlanProvider => 'Qorshaha Bixiyaha';
+
+  @override
+  String get providerPlanPro => 'Qorshaha Pro';
+
+  @override
+  String providerPointsLeft(int points) {
+    return '$points dhibcood ayaa haray';
+  }
+
+  @override
+  String get providerSafetyTipsDesc =>
+      'Sida si badbaado leh loola macaamilo macaamiisha';
+
+  @override
+  String get providerSafetyReportUser => 'Ka warbixi isticmaale';
+
+  @override
+  String get providerSafetyReportUserDesc =>
+      'Khiyaano, xadgudub ama codsiyo shaki leh';
+
+  @override
+  String get providerSafetyReportProblem => 'Ka warbixi dhibaato';
+
+  @override
+  String get providerSafetyReportProblemDesc =>
+      'Wax ka mid ah abka ma shaqeynayo';
+
+  @override
+  String get providerSafetyContactSupport => 'La xiriir taageerada';
+
+  @override
+  String get providerSafetyContactSupportDesc =>
+      'Ka hel caawimaad kooxda Nipanze';
 }

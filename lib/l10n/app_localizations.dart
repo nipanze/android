@@ -8119,6 +8119,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You have used all your available activation points. Upgrade your plan to activate additional service categories.'**
   String get offerGateLimitMessage;
+
+  /// No description provided for @providerPlanFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free plan'**
+  String get providerPlanFree;
+
+  /// No description provided for @providerPlanProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider plan'**
+  String get providerPlanProvider;
+
+  /// No description provided for @providerPlanPro.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro plan'**
+  String get providerPlanPro;
+
+  /// No description provided for @providerPointsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} points left'**
+  String providerPointsLeft(int points);
+
+  /// No description provided for @providerSafetyTipsDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'How to deal safely with clients'**
+  String get providerSafetyTipsDesc;
+
+  /// No description provided for @providerSafetyReportUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a user'**
+  String get providerSafetyReportUser;
+
+  /// No description provided for @providerSafetyReportUserDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud, abuse or suspicious requests'**
+  String get providerSafetyReportUserDesc;
+
+  /// No description provided for @providerSafetyReportProblem.
+  ///
+  /// In en, this message translates to:
+  /// **'Report a problem'**
+  String get providerSafetyReportProblem;
+
+  /// No description provided for @providerSafetyReportProblemDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Something in the app is not working'**
+  String get providerSafetyReportProblemDesc;
+
+  /// No description provided for @providerSafetyContactSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact support'**
+  String get providerSafetyContactSupport;
+
+  /// No description provided for @providerSafetyContactSupportDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Get help from the Nipanze team'**
+  String get providerSafetyContactSupportDesc;
 }
 
 class _AppLocalizationsDelegate
