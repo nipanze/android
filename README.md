@@ -1,5 +1,15 @@
 # Nipanze README — Needs Layer Update + Implementation Guide
 
+## Needs offer action visibility
+
+The Flutter app uses `MarketplaceActionVisibilityPolicy` for Needs offer actions.
+It permits the action only on a genuine `general` Needs request detail/drawer
+whose underlying request record has active status and has not expired. Feed and
+recommendation surfaces are view-only; interest recommendations stay excluded
+even when they link to a request detail. Loans and Forex retain their separate
+offer flows. This policy controls presentation only; backend offer authorization
+remains authoritative.
+
 This file has two parts:
 
 - **Part 1**: drop-in README edits, in the order they appear in your README.

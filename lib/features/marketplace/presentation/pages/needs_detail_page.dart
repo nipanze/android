@@ -21,9 +21,10 @@ import '../../../needs/domain/models/need_category.dart';
 import '../../../needs/domain/models/need_offer.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
 import '../../../provider/presentation/pages/add_service_sheet.dart';
+import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
-import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
+import '../../domain/policies/marketplace_action_visibility_policy.dart';
 
 class NeedsDetailPage extends StatefulWidget {
   const NeedsDetailPage(
@@ -1086,6 +1087,14 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
               (o) => o?.status == 'accepted',
               orElse: () => null,
             );
+        final canMakeOffer = acceptedOffer == null &&
+            MarketplaceActionVisibilityPolicy.canMakeNeedsOffer(
+              item: MarketplaceItem.needs(need),
+              surface: widget.isInterestRecommendation
+                  ? MarketplaceActionSurface.recommendation
+                  : MarketplaceActionSurface.requestDetail,
+              isInterestRecommendation: widget.isInterestRecommendation,
+            );
 
         return Scaffold(
           appBar: AppBar(
@@ -1377,7 +1386,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                                 label: Text(isSaved ? 'Saved' : 'Watchlist'),
                               ),
                             ),
-                            if (!widget.isInterestRecommendation) ...[
+                            if (canMakeOffer) ...[
                               const SizedBox(width: 10),
                               Expanded(
                                 child: ElevatedButton.icon(
