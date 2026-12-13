@@ -738,7 +738,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lenderFeature2 => 'See offer detail where you participate';
 
   @override
-  String get chooseLender => 'Choose Provider';
+  String get chooseLender => 'Subscribe to Provider';
 
   @override
   String get notNow => 'Not now';
@@ -774,7 +774,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proFeature3 => 'Verified badge and advanced trust insights';
 
   @override
-  String get choosePro => 'Choose Pro';
+  String get choosePro => 'Subscribe to Pro';
 
   @override
   String get plansAndPricing => 'Plans & pricing';

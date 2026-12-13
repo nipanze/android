@@ -744,7 +744,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Voir les détails des offres auxquelles vous participez';
 
   @override
-  String get chooseLender => 'Choisir Provider';
+  String get chooseLender => 'S’abonner à Provider';
 
   @override
   String get notNow => 'Pas maintenant';
@@ -782,7 +782,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Badge vérifié, score de fiabilité et visibilité prioritaire';
 
   @override
-  String get choosePro => 'Choisir Pro';
+  String get choosePro => 'S’abonner à Pro';
 
   @override
   String get plansAndPricing => 'Plans et tarifs';

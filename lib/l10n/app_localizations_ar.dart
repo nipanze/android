@@ -740,7 +740,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lenderFeature2 => 'عرض تفاصيل العرض حيث تشارك';
 
   @override
-  String get chooseLender => 'اختر Provider';
+  String get chooseLender => 'اشترك في Provider';
 
   @override
   String get notNow => 'ليس الآن';
@@ -775,7 +775,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proFeature3 => 'شارة موثقة، درجة موثوقية ورؤية ذات أولوية';
 
   @override
-  String get choosePro => 'اختيار Pro';
+  String get choosePro => 'اشترك في Pro';
 
   @override
   String get plansAndPricing => 'الخطط والأسعار';

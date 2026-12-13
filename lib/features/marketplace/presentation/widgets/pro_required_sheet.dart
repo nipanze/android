@@ -41,8 +41,6 @@ class _ProRequiredSheet extends StatelessWidget {
     final cardBg = isDark ? AppColors.bg2Dark : AppColors.bg3Light;
     final cardBorder =
         isDark ? const Color(0xFF5B21B6) : const Color(0xFFDDD6FE);
-    final badgeText =
-        isDark ? const Color(0xFFA78BFA) : const Color(0xFF6D28D9);
     final textPrimary = isDark ? AppColors.textDark : AppColors.textLight;
     final textSecondary = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final textMuted = isDark ? AppColors.text3Dark : AppColors.text3Light;
@@ -87,7 +85,7 @@ class _ProRequiredSheet extends StatelessWidget {
                   ),
                   const SizedBox(width: 10),
                   Text(
-                    l10n?.proRequired ?? 'Pro tier required',
+                    l10n?.proRequired ?? 'Pro plan required',
                     style: TextStyle(
                       fontFamily: AppFonts.heading,
                       fontSize: 20,

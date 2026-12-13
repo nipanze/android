@@ -742,7 +742,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get lenderFeature2 => 'Ona maelezo ya dau mahali unaposhiriki';
 
   @override
-  String get chooseLender => 'Chagua Provider';
+  String get chooseLender => 'Jisajili Provider';
 
   @override
   String get notNow => 'Sio sasa';
@@ -781,7 +781,7 @@ class AppLocalizationsSw extends AppLocalizations {
       'Kibaji kilichothibitishwa, alama ya uaminifu na uonekano wa kipaumbele';
 
   @override
-  String get choosePro => 'Chagua Pro';
+  String get choosePro => 'Jisajili Pro';
 
   @override
   String get plansAndPricing => 'Mipango & Bei';

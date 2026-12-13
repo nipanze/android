@@ -742,7 +742,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get lenderFeature2 => 'Reba amakuru arambuye y\'ibyifuzo wajemo';
 
   @override
-  String get chooseLender => 'Hitamo Provider';
+  String get chooseLender => 'Iyandikishe kuri Provider';
 
   @override
   String get notNow => 'Oya ntabwo ari ubu';
@@ -780,7 +780,7 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ikirango cyemejwe, amanota y\'ikizere n\'ukuboneka ku mwanya wa mbere';
 
   @override
-  String get choosePro => 'Hitamo Pro';
+  String get choosePro => 'Iyandikishe kuri Pro';
 
   @override
   String get plansAndPricing => 'Ipulani n\'Ibiciro';

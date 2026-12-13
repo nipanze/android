@@ -733,7 +733,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get lenderFeature2 => 'ተሳታፊ የሆኑባቸውን የቅናሽ ዝርዝሮች ይመልከቱ';
 
   @override
-  String get chooseLender => 'አቅራቢ ይምረጡ';
+  String get chooseLender => 'ለProvider ይመዝገቡ';
 
   @override
   String get notNow => 'Not now';
@@ -768,7 +768,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get proFeature3 => 'የተረጋገጠ ምልክት እና የተሻሉ የእምነት መረጃዎች';
 
   @override
-  String get choosePro => 'Pro ይምረጡ';
+  String get choosePro => 'ለPro ይመዝገቡ';
 
   @override
   String get plansAndPricing => 'Plans & pricing';

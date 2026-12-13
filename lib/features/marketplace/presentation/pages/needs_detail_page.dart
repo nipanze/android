@@ -102,10 +102,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     if (authState is! AuthAuthenticated) return false;
 
     if (authState.user.subscriptionPlan == SubscriptionPlan.free) {
-      await showProviderRequiredSheet(
-        context,
-        actionLabel: 'Subscribe to Provider',
-      );
+      await showProviderRequiredSheet(context);
       return false;
     }
     return true;
@@ -123,10 +120,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     if (eligibility['eligible'] != true) {
       final reason = eligibility['reason']?.toString();
       if (reason == 'subscription_expired') {
-        await showProviderRequiredSheet(
-          context,
-          actionLabel: 'Renew Provider subscription',
-        );
+        await showProviderRequiredSheet(context);
         return false;
       }
       final l10n = AppLocalizations.of(context)!;

@@ -16,22 +16,17 @@ import '../../../provider/domain/services/provider_activation_policy.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
 /// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
-Future<void> showProviderRequiredSheet(
-  BuildContext context, {
-  String? actionLabel,
-}) {
+Future<void> showProviderRequiredSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (ctx) => _ProviderRequiredSheet(actionLabel: actionLabel),
+    builder: (ctx) => const _ProviderRequiredSheet(),
   );
 }
 
 class _ProviderRequiredSheet extends StatefulWidget {
-  const _ProviderRequiredSheet({this.actionLabel});
-
-  final String? actionLabel;
+  const _ProviderRequiredSheet();
 
   @override
   State<_ProviderRequiredSheet> createState() => _ProviderRequiredSheetState();
@@ -288,9 +283,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                           context.push(AppRoutes.pricing);
                         },
                         child: Text(
-                          widget.actionLabel ??
-                              l10n?.chooseLender ??
-                              'Choose Provider',
+                          l10n?.chooseLender ?? 'Subscribe to Provider',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.w700,

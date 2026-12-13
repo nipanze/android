@@ -1395,7 +1395,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseLender.
   ///
   /// In en, this message translates to:
-  /// **'Choose Provider'**
+  /// **'Subscribe to Provider'**
   String get chooseLender;
 
   /// No description provided for @notNow.
@@ -1461,7 +1461,7 @@ abstract class AppLocalizations {
   /// No description provided for @choosePro.
   ///
   /// In en, this message translates to:
-  /// **'Choose Pro'**
+  /// **'Subscribe to Pro'**
   String get choosePro;
 
   /// No description provided for @plansAndPricing.

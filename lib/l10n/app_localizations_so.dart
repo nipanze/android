@@ -741,7 +741,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get lenderFeature2 => 'Arag faahfaahinta dalabyada aad ka qaybqaadato';
 
   @override
-  String get chooseLender => 'Dooro adeeg-bixiye';
+  String get chooseLender => 'Ku biir qorshaha Provider';
 
   @override
   String get notNow => 'Not now';
@@ -778,7 +778,7 @@ class AppLocalizationsSo extends AppLocalizations {
       'Astaanta la xaqiijiyey iyo xog kalsooni oo horumarsan';
 
   @override
-  String get choosePro => 'Dooro Pro';
+  String get choosePro => 'Ku biir qorshaha Pro';
 
   @override
   String get plansAndPricing => 'Plans & pricing';
