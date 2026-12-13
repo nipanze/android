@@ -651,6 +651,9 @@ class _MarketplaceView extends StatelessWidget {
                                 final matchesInterest = listing.needs != null &&
                                     state.interestCategorySlugs
                                         .contains(listing.needs!.categorySlug);
+                                final isInterestRecommendation =
+                                    matchesInterest ||
+                                        reason == 'Based on interests';
                                 final categoryBadgeColor = matchesInterest ||
                                         reason == 'Based on interests'
                                     ? AppColors.warning
@@ -669,7 +672,7 @@ class _MarketplaceView extends StatelessWidget {
                                     listing.forex == null
                                         ? listing.needs == null
                                             ? '/marketplace/${listing.requestId}'
-                                            : '/marketplace/needs/${listing.requestId}${matchesInterest ? '?interestMatch=true' : ''}'
+                                            : '/marketplace/needs/${listing.requestId}${isInterestRecommendation ? '?interestMatch=true' : ''}'
                                         : '/forex/${listing.requestId}',
                                   ),
                                   isSaved: isSaved,

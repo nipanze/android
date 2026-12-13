@@ -1183,7 +1183,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
             : switch (_providerIdentityTypeForNeed) {
                 'individual' => AppColors.accent,
                 'company' => AppColors.proPurple,
-                _ => const Color(0xFFF59E0B),
+                _ => AppColors.accent,
               };
 
         return Scaffold(
@@ -1265,7 +1265,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                     Text(
                       _budget(need),
                       style: theme.textTheme.headlineSmall?.copyWith(
-                        color: const Color(0xFFF59E0B),
+                        color: theme.colorScheme.onSurface,
                         fontSize: 23,
                         fontWeight: FontWeight.w900,
                       ),
@@ -1291,6 +1291,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                             icon: Icons.schedule_rounded,
                             label: l10n.timelineLabel,
                             value: need.timeRemaining!,
+                            labelColor: AppColors.text3Dark,
                           ),
                         if (need.trustIsVerified)
                           _NeedFact(
@@ -1305,7 +1306,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                       Text(
                         l10n.categoryDetailsLabel,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: const Color(0xFFF59E0B),
+                          color: AppColors.warning,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
@@ -1334,7 +1335,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                       Text(
                         l10n.aboutNeedLabel,
                         style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.primary,
+                          color: AppColors.warning,
                           fontWeight: FontWeight.w800,
                           letterSpacing: 0.5,
                         ),
@@ -1445,6 +1446,10 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                               child: OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(152, 48),
+                                  foregroundColor: theme.colorScheme.onSurface,
+                                  side: const BorderSide(
+                                    color: AppColors.text3Dark,
+                                  ),
                                 ),
                                 onPressed: () async {
                                   if (user == null) {
@@ -1474,10 +1479,15 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                                 label: Text(isSaved ? 'Saved' : 'Watchlist'),
                               ),
                             ),
-                            if (canMakeOffer) ...[
+                            if (canMakeOffer &&
+                                !widget.isInterestRecommendation) ...[
                               const SizedBox(width: 10),
                               Expanded(
                                 child: ElevatedButton.icon(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.accent,
+                                    foregroundColor: Colors.white,
+                                  ),
                                   onPressed: offerUnavailable
                                       ? null
                                       : () => _showMakeOfferSheet(need),
@@ -1863,25 +1873,27 @@ class _UrgencyBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foreground = Theme.of(context).colorScheme.onSurface;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B).withValues(alpha: 0.14),
+        color: foreground.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: foreground.withValues(alpha: 0.16)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(
+          Icon(
             Icons.access_time_rounded,
             size: 11,
-            color: Color(0xFFF59E0B),
+            color: foreground,
           ),
           const SizedBox(width: 4),
           Text(
             urgency,
-            style: const TextStyle(
-              color: Color(0xFFF59E0B),
+            style: TextStyle(
+              color: foreground,
               fontSize: 10.5,
               fontWeight: FontWeight.w600,
             ),
@@ -1897,11 +1909,13 @@ class _NeedFact extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.value,
+    this.labelColor,
   });
 
   final IconData icon;
   final String label;
   final String value;
+  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1919,10 +1933,8 @@ class _NeedFact extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.55),
+                        color: labelColor ??
+                            Theme.of(context).colorScheme.onSurface,
                       ),
                 ),
                 const SizedBox(height: 2),
