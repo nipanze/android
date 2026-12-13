@@ -123,16 +123,7 @@ class _ForexDetailPageState extends State<ForexDetailPage> {
             padding: const EdgeInsets.all(8),
             constraints: const BoxConstraints.tightFor(width: 48, height: 48),
             icon: const Icon(Icons.shield_outlined, size: 18),
-            onPressed: () => showSafetyToolkitSheet(
-              context,
-              kycStatus: _cachedListing?.kycStatus,
-              phoneVerified: _cachedListing?.trustPhoneVerified ?? false,
-              ratingAvg: _cachedListing?.trustRatingAvg,
-              reviewCount: _cachedListing?.trustReviewCount ?? 0,
-              completedDealsCount:
-                  _cachedListing?.trustCompletedDealsCount ?? 0,
-              dealStatus: _cachedListing?.status,
-            ),
+            onPressed: () => showSafetyToolkitSheet(context),
           ),
         ],
       ),
@@ -1049,25 +1040,47 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
   Widget _buildStepBar(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: List.generate(3, (i) => Expanded(
-        child: Padding(
-          padding: EdgeInsets.only(right: i == 2 ? 0 : 6),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(4),
-            child: LinearProgressIndicator(
-              minHeight: 4,
-              value: i < _step ? 1 : i == _step ? 1 : 0,
-              backgroundColor: c.surfaceContainerHighest,
-              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.accent),
-            ),
-          ),
-        ),
-      ))),
+      Row(
+          children: List.generate(
+              3,
+              (i) => Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: i == 2 ? 0 : 6),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(4),
+                        child: LinearProgressIndicator(
+                          minHeight: 4,
+                          value: i < _step
+                              ? 1
+                              : i == _step
+                                  ? 1
+                                  : 0,
+                          backgroundColor: c.surfaceContainerHighest,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              AppColors.accent),
+                        ),
+                      ),
+                    ),
+                  ))),
       const SizedBox(height: 8),
       Row(children: [
-        Text('Step ${_step + 1} of 3 · ${_step == 0 ? 'Rate and amount' : _step == 1 ? 'Settlement' : 'Sent'}', style: Theme.of(context).textTheme.labelSmall?.copyWith(fontWeight: FontWeight.w600)),
+        Text(
+            'Step ${_step + 1} of 3 · ${_step == 0 ? 'Rate and amount' : _step == 1 ? 'Settlement' : 'Sent'}',
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(fontWeight: FontWeight.w600)),
         const Spacer(),
-        Text(_step == 0 ? 'Next: Settlement' : _step == 1 ? 'Next: Review' : '', style: Theme.of(context).textTheme.labelSmall?.copyWith(color: c.onSurfaceVariant)),
+        Text(
+            _step == 0
+                ? 'Next: Settlement'
+                : _step == 1
+                    ? 'Next: Review'
+                    : '',
+            style: Theme.of(context)
+                .textTheme
+                .labelSmall
+                ?.copyWith(color: c.onSurfaceVariant)),
       ]),
     ]);
   }
@@ -1076,23 +1089,66 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
     final listing = widget.listing;
     if (listing == null) return const SizedBox.shrink();
     final days = listing.timeRemaining?.inDays;
-    final expiry = days == null ? 'Expiry not set' : days <= 0 ? 'Expires today' : 'Expires in $days days';
+    final expiry = days == null
+        ? 'Expiry not set'
+        : days <= 0
+            ? 'Expires today'
+            : 'Expires in $days days';
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55), border: Border.all(color: Theme.of(context).dividerColor.withValues(alpha: .5)), borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withValues(alpha: .55),
+          border: Border.all(
+              color: Theme.of(context).dividerColor.withValues(alpha: .5)),
+          borderRadius: BorderRadius.circular(16)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          Icon(listing.trustIsVerified ? Icons.verified_user_outlined : Icons.person_outline, size: 14, color: listing.trustIsVerified ? Colors.greenAccent : AppColors.accent),
-          const SizedBox(width: 6), Text(listing.trustIsVerified ? 'Verified requester' : 'Requester', style: TextStyle(fontSize: 12, color: listing.trustIsVerified ? Colors.greenAccent : AppColors.accent, fontWeight: FontWeight.w600)),
+          Icon(
+              listing.trustIsVerified
+                  ? Icons.verified_user_outlined
+                  : Icons.person_outline,
+              size: 14,
+              color: listing.trustIsVerified
+                  ? Colors.greenAccent
+                  : AppColors.accent),
+          const SizedBox(width: 6),
+          Text(listing.trustIsVerified ? 'Verified requester' : 'Requester',
+              style: TextStyle(
+                  fontSize: 12,
+                  color: listing.trustIsVerified
+                      ? Colors.greenAccent
+                      : AppColors.accent,
+                  fontWeight: FontWeight.w600)),
           const Spacer(),
-          const Icon(Icons.schedule_rounded, size: 13, color: Colors.amber), const SizedBox(width: 4), Text(expiry, style: const TextStyle(fontSize: 11, color: Colors.amber)),
+          const Icon(Icons.schedule_rounded, size: 13, color: Colors.amber),
+          const SizedBox(width: 4),
+          Text(expiry,
+              style: const TextStyle(fontSize: 11, color: Colors.amber)),
         ]),
         const SizedBox(height: 14),
-        Text('Wants ${listing.currencyHeld}', style: Theme.of(context).textTheme.bodySmall),
+        Text('Wants ${listing.currencyHeld}',
+            style: Theme.of(context).textTheme.bodySmall),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Expanded(child: Text('${listing.currencyNeeded} ${_fmtAmount(listing.amount)}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700))),
-          if (listing.preferredRate != null) Column(crossAxisAlignment: CrossAxisAlignment.end, children: [Text('Target rate', style: Theme.of(context).textTheme.bodySmall), Text(_fmtRate(listing.preferredRate!), style: Theme.of(context).textTheme.titleMedium?.copyWith(color: AppColors.accent, fontWeight: FontWeight.w700))]),
-          const SizedBox(width: 8), Icon(Icons.chevron_right_rounded, color: Theme.of(context).colorScheme.onSurfaceVariant),
+          Expanded(
+              child: Text(
+                  '${listing.currencyNeeded} ${_fmtAmount(listing.amount)}',
+                  style: Theme.of(context)
+                      .textTheme
+                      .headlineSmall
+                      ?.copyWith(fontWeight: FontWeight.w700))),
+          if (listing.preferredRate != null)
+            Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Text('Target rate', style: Theme.of(context).textTheme.bodySmall),
+              Text(_fmtRate(listing.preferredRate!),
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: AppColors.accent, fontWeight: FontWeight.w700))
+            ]),
+          const SizedBox(width: 8),
+          Icon(Icons.chevron_right_rounded,
+              color: Theme.of(context).colorScheme.onSurfaceVariant),
         ]),
       ]),
     );
@@ -1472,309 +1528,342 @@ class _MakeOfferSheetState extends State<_MakeOfferSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant.withValues(alpha: 0.4),
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              Row(children: [
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(l10n?.makeAnOffer ?? 'Make an offer', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
-                    const SizedBox(height: 4),
-                    Row(children: [
-                      Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: BoxDecoration(color: AppColors.accent.withValues(alpha: .14), borderRadius: BorderRadius.circular(12)), child: Text('Forex', style: TextStyle(color: AppColors.accent, fontSize: 11, fontWeight: FontWeight.w700))),
-                      const SizedBox(width: 6),
-                      Text('${widget.listing?.currencyHeld ?? ''} → ${widget.listing?.currencyNeeded ?? ''}', style: Theme.of(context).textTheme.bodySmall),
-                    ]),
-                  ]),
-                ),
-                IconButton(tooltip: 'Offer guidance', onPressed: () => setState(() => _showForexHelper = !_showForexHelper), icon: const Icon(Icons.info_outline_rounded)),
-              ]),
-              const SizedBox(height: 8),
-              _buildStepBar(context),
-              const SizedBox(height: 12),
-
-              // Beginner tip card
-              if (_showForexHelper) Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: AppColors.accent.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: AppColors.accent.withValues(alpha: 0.2)),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.lightbulb_outline_rounded, color: AppColors.accent, size: 18),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Forex Helper: Customize your exchange rate, amount, and settlement method. The requester will review your terms before accepting.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                            ),
-                      ),
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    margin: const EdgeInsets.only(bottom: 8),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurfaceVariant
+                          .withValues(alpha: 0.4),
+                      borderRadius: BorderRadius.circular(4),
                     ),
-                    TextButton(onPressed: () => setState(() => _showForexHelper = false), child: const Text('Got it')),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              _buildRequesterSummary(context),
-              const SizedBox(height: 16),
-
-              // Fill preferred rate button
-              if (widget.listing?.preferredRate != null) ...[
-                OutlinedButton.icon(
-                  onPressed: () {
-                    setState(() {
-                      _rateController.text =
-                          _fmtRate(widget.listing!.preferredRate!);
-                      _amountController.text =
-                          widget.listing!.amount.toString();
-                    });
-                  },
-                  icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
-                  label: Text(
-                      'Fill Requester\'s Rate (${_fmtRate(widget.listing!.preferredRate!)})'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.accent,
-                    side: BorderSide(
-                        color: AppColors.accent.withValues(alpha: 0.5)),
-                    visualDensity: VisualDensity.compact,
                   ),
                 ),
-                const SizedBox(height: 14),
-              ],
-
-              // Rate label + ⓘ
-              Row(
-                children: [
-                  Text(
-                    l10n?.rateOfferedLabel ?? 'Rate offered',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                Row(children: [
+                  Expanded(
+                    child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l10n?.makeAnOffer ?? 'Make an offer',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(fontWeight: FontWeight.w700)),
+                          const SizedBox(height: 4),
+                          Row(children: [
+                            Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(
+                                    color:
+                                        AppColors.accent.withValues(alpha: .14),
+                                    borderRadius: BorderRadius.circular(12)),
+                                child: Text('Forex',
+                                    style: TextStyle(
+                                        color: AppColors.accent,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700))),
+                            const SizedBox(width: 6),
+                            Text(
+                                '${widget.listing?.currencyHeld ?? ''} → ${widget.listing?.currencyNeeded ?? ''}',
+                                style: Theme.of(context).textTheme.bodySmall),
+                          ]),
+                        ]),
                   ),
-                  const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        icon: const Icon(Icons.currency_exchange_rounded,
-                            color: AppColors.accent),
-                        title: const Text('Exchange Rate'),
-                        content: const Text(
-                          'How much of the needed currency you offer per unit of the held currency.\n\n'
-                          'Example: Requester holds UGX, needs USD. '
-                          'A rate of 0.00027 means 1 UGX = 0.00027 USD.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            child: const Text('Got it'),
+                  IconButton(
+                      tooltip: 'Offer guidance',
+                      onPressed: () =>
+                          setState(() => _showForexHelper = !_showForexHelper),
+                      icon: const Icon(Icons.info_outline_rounded)),
+                ]),
+                const SizedBox(height: 8),
+                _buildStepBar(context),
+                const SizedBox(height: 12),
+
+                // Beginner tip card
+                if (_showForexHelper)
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: AppColors.accent.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                          color: AppColors.accent.withValues(alpha: 0.2)),
+                    ),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.lightbulb_outline_rounded,
+                            color: AppColors.accent, size: 18),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            'Forex Helper: Customize your exchange rate, amount, and settlement method. The requester will review your terms before accepting.',
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
+                                      fontSize: 11.5,
+                                      fontWeight: FontWeight.w500,
+                                    ),
                           ),
-                        ],
-                      ),
+                        ),
+                        TextButton(
+                            onPressed: () =>
+                                setState(() => _showForexHelper = false),
+                            child: const Text('Got it')),
+                      ],
                     ),
-                    child: const Icon(Icons.info_outline_rounded,
-                        size: 14, color: AppColors.accent),
                   ),
+                const SizedBox(height: 16),
+
+                _buildRequesterSummary(context),
+                const SizedBox(height: 16),
+
+                // Fill preferred rate button
+                if (widget.listing?.preferredRate != null) ...[
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      setState(() {
+                        _rateController.text =
+                            _fmtRate(widget.listing!.preferredRate!);
+                        _amountController.text =
+                            widget.listing!.amount.toString();
+                      });
+                    },
+                    icon: const Icon(Icons.auto_fix_high_rounded, size: 16),
+                    label: Text(
+                        'Fill Requester\'s Rate (${_fmtRate(widget.listing!.preferredRate!)})'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.accent,
+                      side: BorderSide(
+                          color: AppColors.accent.withValues(alpha: 0.5)),
+                      visualDensity: VisualDensity.compact,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
                 ],
-              ),
-              const SizedBox(height: 6),
 
-              // Rate field
-              TextField(
-                controller: _rateController,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  hintText: '0.0000',
-                  prefixIcon:
-                      const Icon(Icons.currency_exchange_rounded, size: 18),
-                  suffix: _stepperSuffix(
-                    onMinus: () => _adjustRate(-1),
-                    onPlus: () => _adjustRate(1),
-                  ),
-                ),
-              ),
-
-              // Rate slider
-              _buildRateSlider(context),
-              const SizedBox(height: 4),
-
-              // Slider range labels
-              if (widget.listing?.preferredRate != null)
+                // Rate label + ⓘ
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(_fmtRate(_rateSliderMin),
-                        style: Theme.of(context).textTheme.bodySmall),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 7, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: AppColors.accent.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        'Preferred: ${_fmtRate(widget.listing!.preferredRate!)}',
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(color: AppColors.accent),
-                      ),
+                    Text(
+                      l10n?.rateOfferedLabel ?? 'Rate offered',
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    Text(_fmtRate(_rateSliderMax),
-                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          icon: const Icon(Icons.currency_exchange_rounded,
+                              color: AppColors.accent),
+                          title: const Text('Exchange Rate'),
+                          content: const Text(
+                            'How much of the needed currency you offer per unit of the held currency.\n\n'
+                            'Example: Requester holds UGX, needs USD. '
+                            'A rate of 0.00027 means 1 UGX = 0.00027 USD.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(),
+                              child: const Text('Got it'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: const Icon(Icons.info_outline_rounded,
+                          size: 14, color: AppColors.accent),
+                    ),
                   ],
                 ),
-              const SizedBox(height: 14),
+                const SizedBox(height: 6),
 
-              // Amount label + ⓘ
-              Row(
-                children: [
-                  Text(
-                    l10n?.amountAvailableLabel ?? 'Amount you can give',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        icon: const Icon(Icons.monetization_on_rounded,
-                            color: AppColors.accent),
-                        title: const Text('Amount Offered'),
-                        content: const Text(
-                          'The amount of the held currency you are willing to exchange.\n\n'
-                          'You can choose the full requested amount or offer a partial amount using the 25%, 50%, 75%, or 100% preset chips below.',
-                        ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            child: const Text('Got it'),
-                          ),
-                        ],
-                      ),
+                // Rate field
+                TextField(
+                  controller: _rateController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    hintText: '0.0000',
+                    prefixIcon:
+                        const Icon(Icons.currency_exchange_rounded, size: 18),
+                    suffix: _stepperSuffix(
+                      onMinus: () => _adjustRate(-1),
+                      onPlus: () => _adjustRate(1),
                     ),
-                    child: const Icon(Icons.info_outline_rounded,
-                        size: 14, color: AppColors.accent),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-
-              // Amount field
-              TextField(
-                controller: _amountController,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  hintText: '0',
-                  prefixText: '${widget.listing?.currencyHeld ?? ''} ',
-                  suffix: _stepperSuffix(
-                    onMinus: () => _adjustAmount(-10000),
-                    onPlus: () => _adjustAmount(10000),
                   ),
                 ),
-              ),
-              const SizedBox(height: 8),
-              _buildAmountPresets(context),
-              const SizedBox(height: 14),
 
-              // Live calc panel
-              _buildLiveCalcPanel(context),
-              const SizedBox(height: 14),
+                // Rate slider
+                _buildRateSlider(context),
+                const SizedBox(height: 4),
 
-              // Settlement terms label + ⓘ
-              Row(
-                children: [
-                  Text(
-                    l10n?.settlementTermsLabel ?? 'Settlement terms',
-                    style: Theme.of(context)
-                        .textTheme
-                        .labelMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(width: 4),
-                  GestureDetector(
-                    onTap: () => showDialog(
-                      context: context,
-                      builder: (ctx) => AlertDialog(
-                        icon: const Icon(Icons.handshake_rounded,
-                            color: AppColors.accent),
-                        title: const Text('Settlement Terms'),
-                        content: const Text(
-                          'Describe how and where you will complete the transaction.\n\n'
-                          'Examples:\n'
-                          '• "Physical meetup at Forex bureau in CBD"\n'
-                          '• "Direct Mobile Money transfer upon offer match"\n'
-                          '• "Bank account deposit within 2 hours"',
+                // Slider range labels
+                if (widget.listing?.preferredRate != null)
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(_fmtRate(_rateSliderMin),
+                          style: Theme.of(context).textTheme.bodySmall),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 7, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: AppColors.accent.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(8),
                         ),
-                        actions: [
-                          TextButton(
-                            onPressed: () => Navigator.of(ctx).pop(),
-                            child: const Text('Got it'),
-                          ),
-                        ],
+                        child: Text(
+                          'Preferred: ${_fmtRate(widget.listing!.preferredRate!)}',
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(color: AppColors.accent),
+                        ),
                       ),
+                      Text(_fmtRate(_rateSliderMax),
+                          style: Theme.of(context).textTheme.bodySmall),
+                    ],
+                  ),
+                const SizedBox(height: 14),
+
+                // Amount label + ⓘ
+                Row(
+                  children: [
+                    Text(
+                      l10n?.amountAvailableLabel ?? 'Amount you can give',
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
                     ),
-                    child: const Icon(Icons.info_outline_rounded,
-                        size: 14, color: AppColors.accent),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 6),
-
-              // Settlement terms input
-              TextField(
-                controller: _termsController,
-                maxLines: 2,
-                decoration: const InputDecoration(
-                  hintText: 'e.g. Cash in person, Kampala CBD, Monday 9am–5pm',
-                  alignLabelWithHint: true,
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          icon: const Icon(Icons.monetization_on_rounded,
+                              color: AppColors.accent),
+                          title: const Text('Amount Offered'),
+                          content: const Text(
+                            'The amount of the held currency you are willing to exchange.\n\n'
+                            'You can choose the full requested amount or offer a partial amount using the 25%, 50%, 75%, or 100% preset chips below.',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(),
+                              child: const Text('Got it'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: const Icon(Icons.info_outline_rounded,
+                          size: 14, color: AppColors.accent),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 20),
+                const SizedBox(height: 6),
 
-              // Preview button
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed:
-                      (_submitting || !_isFormReady) ? null : _showPreview,
-                  icon: _submitting
-                      ? const SizedBox(
-                          height: 18,
-                          width: 18,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.white),
-                        )
-                      : const Icon(Icons.visibility_rounded, size: 18),
-                  label: Text(
-                    _submitting ? 'Sending…' : 'Preview Offer',
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.accent,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                // Amount field
+                TextField(
+                  controller: _amountController,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    hintText: '0',
+                    prefixText: '${widget.listing?.currencyHeld ?? ''} ',
+                    suffix: _stepperSuffix(
+                      onMinus: () => _adjustAmount(-10000),
+                      onPlus: () => _adjustAmount(10000),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(height: 8),
+                _buildAmountPresets(context),
+                const SizedBox(height: 14),
+
+                // Live calc panel
+                _buildLiveCalcPanel(context),
+                const SizedBox(height: 14),
+
+                // Settlement terms label + ⓘ
+                Row(
+                  children: [
+                    Text(
+                      l10n?.settlementTermsLabel ?? 'Settlement terms',
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelMedium
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () => showDialog(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                          icon: const Icon(Icons.handshake_rounded,
+                              color: AppColors.accent),
+                          title: const Text('Settlement Terms'),
+                          content: const Text(
+                            'Describe how and where you will complete the transaction.\n\n'
+                            'Examples:\n'
+                            '• "Physical meetup at Forex bureau in CBD"\n'
+                            '• "Direct Mobile Money transfer upon offer match"\n'
+                            '• "Bank account deposit within 2 hours"',
+                          ),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(ctx).pop(),
+                              child: const Text('Got it'),
+                            ),
+                          ],
+                        ),
+                      ),
+                      child: const Icon(Icons.info_outline_rounded,
+                          size: 14, color: AppColors.accent),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 6),
+
+                // Settlement terms input
+                TextField(
+                  controller: _termsController,
+                  maxLines: 2,
+                  decoration: const InputDecoration(
+                    hintText:
+                        'e.g. Cash in person, Kampala CBD, Monday 9am–5pm',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 20),
+
+                // Preview button
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed:
+                        (_submitting || !_isFormReady) ? null : _showPreview,
+                    icon: _submitting
+                        ? const SizedBox(
+                            height: 18,
+                            width: 18,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white),
+                          )
+                        : const Icon(Icons.visibility_rounded, size: 18),
+                    label: Text(
+                      _submitting ? 'Sending…' : 'Preview Offer',
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.accent,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
