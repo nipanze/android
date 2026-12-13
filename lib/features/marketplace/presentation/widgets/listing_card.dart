@@ -25,6 +25,7 @@ class ListingCard extends StatelessWidget {
     this.showDeleteAction = false,
     this.matchReason,
     this.categoryBadgeColor,
+    this.isNeedDetailCard = false,
   });
 
   final MarketplaceItem listing;
@@ -37,6 +38,7 @@ class ListingCard extends StatelessWidget {
   final bool showDeleteAction;
   final String? matchReason;
   final Color? categoryBadgeColor;
+  final bool isNeedDetailCard;
 
   @override
   Widget build(BuildContext context) {
@@ -234,6 +236,7 @@ class ListingCard extends StatelessWidget {
                   if (showCollateral && loan.collateralPreview != null)
                     loan.collateralPreview!,
                 ],
+                isNeedDetailCard: isNeedDetailCard,
               );
 
               return Column(
@@ -348,6 +351,7 @@ class _MainListingArea extends StatelessWidget {
     required this.onMoreAction,
     required this.showDeleteAction,
     required this.attributes,
+    required this.isNeedDetailCard,
   });
 
   final Color accent;
@@ -371,6 +375,7 @@ class _MainListingArea extends StatelessWidget {
   final VoidCallback? onMoreAction;
   final bool showDeleteAction;
   final List<String> attributes;
+  final bool isNeedDetailCard;
 
   IconData _attributeIcon(String attribute) {
     final value = attribute.toLowerCase();
@@ -432,19 +437,26 @@ class _MainListingArea extends StatelessWidget {
               ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: isNeedDetailCard ? 16 : 12),
         Text(
           title,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            height: 1.12,
-            color: theme.colorScheme.onSurface,
-          ),
+          style: isNeedDetailCard
+              ? theme.textTheme.titleMedium?.copyWith(
+                  color: theme.colorScheme.onSurface,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w400,
+                  height: 1.12,
+                )
+              : theme.textTheme.titleMedium?.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                  height: 1.12,
+                  color: theme.colorScheme.onSurface,
+                ),
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: isNeedDetailCard ? 12 : 8),
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(8),
@@ -461,7 +473,18 @@ class _MainListingArea extends StatelessWidget {
           ),
           child: amountWidget,
         ),
-        const SizedBox(height: 8),
+        SizedBox(height: isNeedDetailCard ? 12 : 8),
+        if (isNeedDetailCard) ...[
+          Text(
+            AppLocalizations.of(context)!.categoryDetailsLabel,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: mutedColor,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
+          const SizedBox(height: 5),
+        ],
         Wrap(
           spacing: 12,
           runSpacing: 6,
@@ -488,7 +511,18 @@ class _MainListingArea extends StatelessWidget {
           ],
         ),
         if (description.trim().isNotEmpty) ...[
-          const SizedBox(height: 7),
+          SizedBox(height: isNeedDetailCard ? 10 : 7),
+          if (isNeedDetailCard) ...[
+            Text(
+              AppLocalizations.of(context)!.aboutNeedLabel,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: mutedColor,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.4,
+              ),
+            ),
+            const SizedBox(height: 4),
+          ],
           Text(
             description,
             maxLines: 2,

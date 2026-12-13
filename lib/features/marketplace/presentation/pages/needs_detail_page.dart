@@ -19,6 +19,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../needs/data/needs_repository.dart';
 import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_category.dart';
+import '../../../needs/domain/models/need_form_schema.dart';
 import '../../../needs/domain/models/need_offer.dart';
 import '../../../provider/domain/entities/provider_category_type.dart';
 import '../../../provider/domain/repositories/provider_repository_interface.dart';
@@ -27,6 +28,7 @@ import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
 import '../../domain/policies/marketplace_action_visibility_policy.dart';
+import '../widgets/listing_card.dart';
 import '../widgets/provider_required_sheet.dart';
 
 class NeedsDetailPage extends StatefulWidget {
@@ -1143,8 +1145,9 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     final authState = context.watch<AuthBloc>().state;
     final user = authState is AuthAuthenticated ? authState.user : null;
 
-    final detailSurface =
-        isDark ? AppColors.bg2Dark : theme.colorScheme.surfaceContainerHighest;
+    final detailSurface = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
+    final detailMutedColor =
+        isDark ? AppColors.text2Dark : theme.colorScheme.onSurfaceVariant;
 
     return FutureBuilder<NeedsListing>(
       future: _futureNeed,
@@ -1178,13 +1181,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                   : MarketplaceActionSurface.requestDetail,
               isInterestRecommendation: widget.isInterestRecommendation,
             );
-        final categoryColor = widget.isInterestRecommendation
-            ? AppColors.warning
-            : switch (_providerIdentityTypeForNeed) {
-                'individual' => AppColors.accent,
-                'company' => AppColors.proPurple,
-                _ => AppColors.accent,
-              };
+        const categoryColor = AppColors.warning;
 
         return Scaffold(
           appBar: AppBar(
@@ -1197,6 +1194,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
             children: [
+              // CARD 1: Full need details — title, budget, requester facts,
+              // category details, and the full description.
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
@@ -1216,14 +1215,14 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                       children: [
                         Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                            horizontal: 7,
+                            vertical: 3,
                           ),
                           decoration: BoxDecoration(
-                            color: categoryColor.withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
+                            color: categoryColor.withValues(alpha: 0.08),
+                            borderRadius: BorderRadius.circular(6),
                             border: Border.all(
-                              color: categoryColor.withValues(alpha: 0.9),
+                              color: categoryColor.withValues(alpha: 0.22),
                             ),
                           ),
                           child: Row(
@@ -1242,8 +1241,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                                 ),
                                 style: TextStyle(
                                   color: categoryColor,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
                             ],
@@ -1256,9 +1255,13 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                     const SizedBox(height: 12),
                     Text(
                       need.title,
-                      style: theme.textTheme.headlineMedium?.copyWith(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w400,
+                        height: 1.12,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -1276,10 +1279,21 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                       runSpacing: 10,
                       children: [
                         _NeedFact(
-                          icon: Icons.location_on_rounded,
+                          emoji: '📍',
                           label: l10n.locationLabel,
                           value: need.location,
                         ),
+                        for (final entry in need.details.entries)
+                          if (entry.key.toLowerCase().contains('distance') &&
+                              entry.value.toString().trim().isNotEmpty)
+                            _NeedFact(
+                              icon: Icons.route_rounded,
+                              label: _detailFieldLabel(
+                                need.categorySlug,
+                                entry.key,
+                              ),
+                              value: _formatDetailValue(entry.value),
+                            ),
                         if (_isOwner)
                           _NeedFact(
                             icon: Icons.local_offer_rounded,
@@ -1291,11 +1305,11 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                             icon: Icons.schedule_rounded,
                             label: l10n.timelineLabel,
                             value: need.timeRemaining!,
-                            labelColor: AppColors.text3Dark,
+                            labelColor: theme.colorScheme.onSurfaceVariant,
                           ),
                         if (need.trustIsVerified)
                           _NeedFact(
-                            icon: Icons.verified_user_rounded,
+                            icon: Icons.verified_user_outlined,
                             label: l10n.trustLabel,
                             value: l10n.verifiedRequester,
                           ),
@@ -1307,24 +1321,35 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                         l10n.categoryDetailsLabel,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppColors.warning,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),
                       const SizedBox(height: 8),
-                      for (final entry in need.details.entries)
+                      for (final entry in need.details.entries.where(
+                        (entry) =>
+                            !entry.key.toLowerCase().contains('distance'),
+                      ))
                         Padding(
                           padding: const EdgeInsets.only(bottom: 4),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                '${_formatKey(entry.key)}: ',
-                                style: const TextStyle(
-                                    fontWeight: FontWeight.w600),
+                                '${_detailFieldLabel(need.categorySlug, entry.key)}: ',
+                                style: theme.textTheme.bodyMedium?.copyWith(
+                                  color: detailMutedColor,
+                                  fontWeight: FontWeight.w300,
+                                ),
                               ),
                               Expanded(
-                                child: Text('${entry.value}'),
+                                child: Text(
+                                  _formatDetailValue(entry.value),
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: detailMutedColor,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
@@ -1336,7 +1361,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                         l10n.aboutNeedLabel,
                         style: theme.textTheme.labelSmall?.copyWith(
                           color: AppColors.warning,
-                          fontWeight: FontWeight.w800,
+                          fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,
                         ),
                       ),
@@ -1344,6 +1369,8 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                       Text(
                         need.specification,
                         style: theme.textTheme.bodyMedium?.copyWith(
+                          color: detailMutedColor,
+                          fontSize: 13,
                           height: 1.4,
                         ),
                       ),
@@ -1439,16 +1466,15 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                         ),
                         child: Row(
                           children: [
-                            SizedBox(
-                              width: widget.isInterestRecommendation
-                                  ? double.infinity
-                                  : 152,
+                            Expanded(
                               child: OutlinedButton.icon(
                                 style: OutlinedButton.styleFrom(
                                   minimumSize: const Size(152, 48),
                                   foregroundColor: theme.colorScheme.onSurface,
-                                  side: const BorderSide(
-                                    color: AppColors.text3Dark,
+                                  side: BorderSide(
+                                    color: isDark
+                                        ? AppColors.borderDark
+                                        : AppColors.borderLight,
                                   ),
                                 ),
                                 onPressed: () async {
@@ -1523,6 +1549,18 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         .map(
             (w) => w.isNotEmpty ? '${w[0].toUpperCase()}${w.substring(1)}' : '')
         .join(' ');
+  }
+
+  String _detailFieldLabel(String categorySlug, String key) {
+    for (final field in NeedFormSchema.fieldsForCategory(categorySlug)) {
+      if (field.key == key) return field.label;
+    }
+    return _formatKey(key);
+  }
+
+  String _formatDetailValue(Object? value) {
+    if (value is bool) return value ? 'Yes' : 'No';
+    return '$value';
   }
 
   String _budget(NeedsListing need) => need.budget > 0
@@ -1906,13 +1944,15 @@ class _UrgencyBadge extends StatelessWidget {
 
 class _NeedFact extends StatelessWidget {
   const _NeedFact({
-    required this.icon,
+    this.icon,
+    this.emoji,
     required this.label,
     required this.value,
     this.labelColor,
   });
 
-  final IconData icon;
+  final IconData? icon;
+  final String? emoji;
   final String label;
   final String value;
   final Color? labelColor;
@@ -1924,7 +1964,10 @@ class _NeedFact extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.accent, size: 19),
+          if (emoji != null)
+            Text(emoji!, style: const TextStyle(fontSize: 17))
+          else
+            Icon(icon, color: Colors.white, size: 19),
           const SizedBox(width: 8),
           Expanded(
             child: Column(
@@ -1934,7 +1977,8 @@ class _NeedFact extends StatelessWidget {
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: labelColor ??
-                            Theme.of(context).colorScheme.onSurface,
+                            Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w300,
                       ),
                 ),
                 const SizedBox(height: 2),
@@ -1942,7 +1986,12 @@ class _NeedFact extends StatelessWidget {
                   value,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? AppColors.text2Dark
+                            : Theme.of(context).colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
                 ),
               ],
             ),
