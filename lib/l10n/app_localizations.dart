@@ -7967,7 +7967,7 @@ abstract class AppLocalizations {
   /// No description provided for @pricingAdvancedFilters.
   ///
   /// In en, this message translates to:
-  /// **'Advanced filters for Loans and Needs'**
+  /// **'Full access to Advanced filters'**
   String get pricingAdvancedFilters;
 
   /// No description provided for @pricingResponseInsights.

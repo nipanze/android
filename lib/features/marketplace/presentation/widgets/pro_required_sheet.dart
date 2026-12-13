@@ -37,6 +37,21 @@ class _ProRequiredSheet extends StatelessWidget {
     } catch (_) {}
     final country = EastAfricaCountries.findByCode(countryCode);
 
+    final proFeatures = <String>[
+      l10n?.everythingInLender ?? 'Everything in Provider',
+      l10n?.pricingRequestLimit(20) ?? 'Post up to 20 active requests',
+      l10n?.pricingProActivationPoints(12) ??
+          '12 service activation points (Company & Individual)',
+      l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
+      l10n?.proFeature2 ?? 'Priority visibility and improved matching',
+      l10n?.pricingAdvancedFilters ?? 'Full access to Advanced filters',
+      l10n?.pricingResponseInsights ??
+          'Response insights: seen, shortlisted, won',
+      l10n?.pricingTrustInsights ?? 'Advanced trust insights',
+      l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
+      l10n?.lenderFeature2 ?? 'See offer detail where you participate',
+    ];
+
     final bg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
     final cardBg = isDark ? AppColors.bg2Dark : AppColors.bg3Light;
     final cardBorder =
@@ -44,8 +59,7 @@ class _ProRequiredSheet extends StatelessWidget {
     final textPrimary = isDark ? AppColors.textDark : AppColors.textLight;
     final textSecondary = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final textMuted = isDark ? AppColors.text3Dark : AppColors.text3Light;
-    final checkColor =
-        isDark ? const Color(0xFF60A5FA) : const Color(0xFF2563EB);
+    const checkColor = AppColors.proPurple;
     final handleColor = isDark ? AppColors.borderDark : AppColors.borderLight;
     const buttonBg = Color(0xFF6B5AED);
 
@@ -178,26 +192,14 @@ class _ProRequiredSheet extends StatelessWidget {
                     const SizedBox(height: 16),
 
                     // Feature Checkmark List
-                    _buildFeatureItem(checkColor, textPrimary,
-                        l10n?.everythingInLender ?? 'Everything in Provider'),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
+                    for (var i = 0; i < proFeatures.length; i++) ...[
+                      if (i > 0) const SizedBox(height: 10),
+                      _buildFeatureItem(
                         checkColor,
                         textPrimary,
-                        l10n?.proFeature1 ??
-                            'Suggest rates, late fees and repayment terms'),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
-                        checkColor,
-                        textPrimary,
-                        l10n?.proFeature2 ??
-                            'Advanced filters (income, employment, verified)'),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
-                        checkColor,
-                        textPrimary,
-                        l10n?.proFeature3 ??
-                            'Verified badge, reliability score and priority visibility'),
+                        proFeatures[i],
+                      ),
+                    ],
 
                     const SizedBox(height: 22),
 

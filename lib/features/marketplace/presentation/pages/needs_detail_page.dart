@@ -1178,11 +1178,13 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                   : MarketplaceActionSurface.requestDetail,
               isInterestRecommendation: widget.isInterestRecommendation,
             );
-        final categoryColor = switch (_providerIdentityTypeForNeed) {
-          'individual' => AppColors.proPurple,
-          'company' => AppColors.accent,
-          _ => const Color(0xFFF59E0B),
-        };
+        final categoryColor = widget.isInterestRecommendation
+            ? AppColors.warning
+            : switch (_providerIdentityTypeForNeed) {
+                'individual' => AppColors.accent,
+                'company' => AppColors.proPurple,
+                _ => const Color(0xFFF59E0B),
+              };
 
         return Scaffold(
           appBar: AppBar(

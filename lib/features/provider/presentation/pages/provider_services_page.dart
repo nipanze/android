@@ -1524,7 +1524,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   _FilterChip(
                     label: widget.l10n.providerSummaryServices(servicesCount),
                     selected: _filter == _CapFilter.services,
-                    color: AppColors.accent,
+                    color: AppColors.proPurple,
                     enabled: servicesCount > 0,
                     onTap: () => setState(() => _filter = _CapFilter.services),
                   ),
@@ -1532,7 +1532,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   _FilterChip(
                     label: widget.l10n.providerSummaryJobs(jobsCount),
                     selected: _filter == _CapFilter.jobs,
-                    color: AppColors.proPurple,
+                    color: AppColors.accent,
                     enabled: jobsCount > 0,
                     onTap: () => setState(() => _filter = _CapFilter.jobs),
                   ),

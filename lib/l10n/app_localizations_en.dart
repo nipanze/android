@@ -4455,7 +4455,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your response shown first to the requester';
 
   @override
-  String get pricingAdvancedFilters => 'Advanced filters for Loans and Needs';
+  String get pricingAdvancedFilters => 'Full access to Advanced filters';
 
   @override
   String get pricingResponseInsights =>

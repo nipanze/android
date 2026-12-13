@@ -202,13 +202,11 @@ class _PricingPageBody extends StatelessWidget {
                           policy.individualAllowance) ??
                       '${policy.individualAllowance} service activation points (Individual)',
                   l10n?.pricingRespondNeeds ?? 'Respond to Needs with full terms',
-                  l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
                   l10n?.pricingResponseLimit(limits.maxActiveResponsesLender) ??
                       'Up to ${limits.maxActiveResponsesLender} active responses at once',
+                  'Access to offer counter features',
                   l10n?.lenderFeature1 ??
                       'Make offers with full terms (rate, fee, schedule)',
-                  l10n?.lenderFeature2 ??
-                      'See offer detail where you participate',
                 ],
                 current: current,
                 onChoose: () => _choosePlan(
@@ -231,11 +229,14 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.pricingProActivationPoints(policy.companyAllowance) ??
                       '${policy.companyAllowance} service activation points (Company & Individual)',
                   l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
-                  l10n?.pricingFirstResponse ?? 'Your response shown first to the requester',
-                  l10n?.pricingAdvancedFilters ?? 'Advanced filters for Loans and Needs',
+                  l10n?.proFeature2 ??
+                      'Priority visibility and improved matching',
+                  l10n?.pricingAdvancedFilters ?? 'Full access to Advanced filters',
                   l10n?.pricingResponseInsights ?? 'Response insights: seen, shortlisted, won',
-                  l10n?.pricingPreferredTerms ?? 'Preferred loan terms and Forex rate',
                   l10n?.pricingTrustInsights ?? 'Advanced trust insights',
+                  l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
+                  l10n?.lenderFeature2 ??
+                      'See offer detail where you participate',
                 ],
                 current: current,
                 onChoose: () =>

@@ -168,6 +168,9 @@ class CapabilityBadge extends StatelessWidget {
             : providerType == ProviderCategoryType.individual
                 ? l10n.providerTypeIndividual
                 : null;
+    final identityAccent = providerType == ProviderCategoryType.company
+        ? AppColors.proPurple
+        : AppColors.accent;
 
     // Compute one-line status note
     String statusNote;
@@ -225,8 +228,7 @@ class CapabilityBadge extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: (isJob ? AppColors.proPurple : AppColors.accent)
-                        .withValues(alpha: 0.1),
+                    color: identityAccent.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   alignment: Alignment.center,
@@ -245,9 +247,7 @@ class CapabilityBadge extends StatelessWidget {
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 6, vertical: 2),
                             decoration: BoxDecoration(
-                              color: isJob
-                                  ? AppColors.proPurple.withValues(alpha: 0.15)
-                                  : AppColors.accent.withValues(alpha: 0.15),
+                              color: identityAccent.withValues(alpha: 0.15),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
@@ -255,9 +255,7 @@ class CapabilityBadge extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: isJob
-                                    ? AppColors.proPurple
-                                    : AppColors.accent,
+                                color: identityAccent,
                               ),
                             ),
                           ),
@@ -299,20 +297,18 @@ class CapabilityBadge extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 6, vertical: 2),
                               decoration: BoxDecoration(
-                                color:
-                                    AppColors.proPurple.withValues(alpha: 0.1),
+                                color: identityAccent.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(4),
                                 border: Border.all(
-                                  color: AppColors.proPurple
-                                      .withValues(alpha: 0.3),
+                                  color: identityAccent.withValues(alpha: 0.3),
                                   width: 0.8,
                                 ),
                               ),
                               child: Text(
                                 _formatSlug(k),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppColors.proPurple,
+                                  color: identityAccent,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),
@@ -668,7 +664,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-                color: (isWork ? AppColors.proPurple : AppColors.accent)
+                color: (providerType == ProviderCategoryType.company
+                        ? AppColors.proPurple
+                        : AppColors.accent)
                     .withValues(alpha: .1),
                 borderRadius: BorderRadius.circular(12)),
             child: Text(first.categoryIcon ?? '💼',
@@ -681,13 +679,17 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                    color: (isWork ? AppColors.proPurple : AppColors.accent)
+                    color: (providerType == ProviderCategoryType.company
+                            ? AppColors.proPurple
+                            : AppColors.accent)
                         .withValues(alpha: .15),
                     borderRadius: BorderRadius.circular(4)),
                 child: Text(isWork ? 'Job' : 'Service',
                     style: TextStyle(
                         fontSize: 11,
-                        color: isWork ? AppColors.proPurple : AppColors.accent,
+                        color: providerType == ProviderCategoryType.company
+                            ? AppColors.proPurple
+                            : AppColors.accent,
                         fontWeight: FontWeight.w700))),
             const SizedBox(width: 8),
             Expanded(
@@ -727,15 +729,19 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     .colorScheme
                     .onSurface
                     .withValues(alpha: isDark ? 0.52 : 0.48);
+                final identityPillTone =
+                    providerType == ProviderCategoryType.company
+                        ? _MiniPillTone.purple
+                        : _MiniPillTone.blue;
                 final miniPillTone = !item.isWork
                     ? (awaitingRoleApproval
                         ? _MiniPillTone.pale
-                        : _MiniPillTone.purple)
+                        : identityPillTone)
                     : hasApprovedRoleProof
                         ? _MiniPillTone.golden
                         : awaitingRoleApproval
                             ? _MiniPillTone.pale
-                            : _MiniPillTone.purple;
+                            : identityPillTone;
                 return InkWell(
                     onTap: isItemPending ? null : () => onTap(item),
                     child: Column(
@@ -1014,7 +1020,7 @@ class _CapabilityProfileSummary extends StatelessWidget {
   }
 }
 
-enum _MiniPillTone { purple, pale, golden }
+enum _MiniPillTone { blue, purple, pale, golden }
 
 class _MiniPill extends StatelessWidget {
   const _MiniPill({
@@ -1039,6 +1045,11 @@ class _MiniPill extends StatelessWidget {
           onSurface.withValues(alpha: isDark ? 0.05 : 0.04),
           onSurface.withValues(alpha: isDark ? 0.14 : 0.12),
           onSurface.withValues(alpha: isDark ? 0.52 : 0.48),
+        ),
+      _MiniPillTone.blue => (
+          AppColors.accent.withValues(alpha: isDark ? 0.14 : 0.08),
+          AppColors.accent.withValues(alpha: isDark ? 0.42 : 0.28),
+          AppColors.accent,
         ),
       _MiniPillTone.purple => (
           AppColors.proPurple.withValues(alpha: isDark ? 0.14 : 0.08),

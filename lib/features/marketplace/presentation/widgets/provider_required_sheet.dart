@@ -239,13 +239,6 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                     _buildFeatureItem(
                       checkColor,
                       textPrimary,
-                      l10n?.pricingNeedAlerts ??
-                          'Alerts for new Needs in your categories',
-                    ),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
-                      checkColor,
-                      textPrimary,
                       l10n?.pricingResponseLimit(
                               planDetails.limits.maxActiveResponsesLender) ??
                           'Up to ${planDetails.limits.maxActiveResponsesLender} active responses at once',
@@ -256,12 +249,6 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                         textPrimary,
                         l10n?.lenderFeature1 ??
                             'Make offers with full terms (rate, fee, schedule)'),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
-                        checkColor,
-                        textPrimary,
-                        l10n?.lenderFeature2 ??
-                            'See offer detail where you participate'),
 
                     const SizedBox(height: 22),
 

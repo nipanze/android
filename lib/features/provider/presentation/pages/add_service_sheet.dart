@@ -1863,8 +1863,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final bg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
     final identityAccent = _providerType == ProviderCategoryType.individual
-        ? AppColors.proPurple
-        : AppColors.accent;
+        ? AppColors.accent
+        : AppColors.proPurple;
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
 
@@ -2274,6 +2274,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                         )
                                                       : _step == 2
                                                           ? _KindsStepView(
+                                                              accentColor: _providerType ==
+                                                                      ProviderCategoryType
+                                                                          .company
+                                                                  ? AppColors
+                                                                      .proPurple
+                                                                  : AppColors
+                                                                      .accent,
                                                               roles: _categoryRoles
                                                                   .where((role) =>
                                                                       _selectedRoles
@@ -2298,6 +2305,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                             )
                                                           : _step == 3
                                                               ? _QualificationsStepView(
+                                                                  accentColor: _providerType ==
+                                                                          ProviderCategoryType
+                                                                              .company
+                                                                      ? AppColors
+                                                                          .proPurple
+                                                                      : AppColors
+                                                                          .accent,
                                                                   roles: _categoryRoles
                                                                       .where((r) =>
                                                                           _selectedRoles
@@ -2562,7 +2576,7 @@ class ProviderTypeStep extends StatelessWidget {
     final isSelected = selected == type;
     final isCurrent = currentType == type;
     final isCompany = type == ProviderCategoryType.company;
-    final accent = isCompany ? colors.primary : AppColors.proPurple;
+    final accent = isCompany ? AppColors.proPurple : AppColors.accent;
     final savedName = isCompany
         ? (companyPreviewName.trim().isNotEmpty
             ? companyPreviewName.trim()
@@ -2831,6 +2845,9 @@ class ProviderTypeStep extends StatelessWidget {
     final selectedTypeName = selected == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
+    final selectedAccent = selected == ProviderCategoryType.company
+        ? AppColors.proPurple
+        : AppColors.accent;
 
     return Column(
       children: [
@@ -2841,7 +2858,7 @@ class ProviderTypeStep extends StatelessWidget {
               Text(
                 l10n.providerTypeOffering.toUpperCase(),
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                      color: Theme.of(context).colorScheme.primary,
+                      color: selectedAccent,
                       fontWeight: FontWeight.bold,
                     ),
               ),
@@ -3007,9 +3024,9 @@ class ProviderTypeStep extends StatelessWidget {
               height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: selected == ProviderCategoryType.individual
-                      ? AppColors.proPurple
-                      : colors.primary,
+                  backgroundColor: selectedAccent,
+                  disabledBackgroundColor:
+                      selectedAccent.withValues(alpha: 0.35),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -4180,9 +4197,10 @@ class _CategoryListState extends State<_CategoryList> {
 // Category capability selection for provider services and work roles.
 // ---------------------------------------------------------------------------
 class _RoleProgressIndicator extends StatelessWidget {
-  const _RoleProgressIndicator({required this.step});
+  const _RoleProgressIndicator({required this.step, required this.accentColor});
 
   final int step;
+  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
@@ -4198,7 +4216,7 @@ class _RoleProgressIndicator extends StatelessWidget {
               child: Container(
                 height: 3,
                 decoration: BoxDecoration(
-                  color: index <= step ? AppColors.proPurple : inactive,
+                  color: index <= step ? accentColor : inactive,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -4261,8 +4279,8 @@ class _SubcategoryList extends StatelessWidget {
           itemBuilder: (context, index) {
             if (groupSelectable && providerType != null && index == 0) {
               final identityColor = providerType == ProviderCategoryType.company
-                  ? AppColors.accent
-                  : AppColors.proPurple;
+                  ? AppColors.proPurple
+                  : AppColors.accent;
               return Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                 child: Material(
@@ -4305,8 +4323,8 @@ class _SubcategoryList extends StatelessWidget {
             if (groupSelectable) {
               final selected = isGroupSelected?.call(entry.key) ?? false;
               final accent = providerType == ProviderCategoryType.company
-                  ? AppColors.accent
-                  : AppColors.proPurple;
+                  ? AppColors.proPurple
+                  : AppColors.accent;
               final serviceLabels = entry.value
                   .map((capability) {
                     final fullName = NeedCatalogLocalizations.capabilityName(
@@ -4553,7 +4571,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final individualInvestmentOpportunities =
         individualType && categorySlug == 'investment_opportunities';
     final serviceAccent =
-        individualType ? AppColors.proPurple : AppColors.accent;
+        individualType ? AppColors.accent : AppColors.proPurple;
     final canSaveFinancialChanges = financeProviderCategory &&
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
@@ -4889,7 +4907,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             // ── Jobs: role selection ───────────────────────────────
             if (showRoles) ...[
               const SizedBox(height: 0),
-              const _RoleProgressIndicator(step: 1),
+              _RoleProgressIndicator(step: 1, accentColor: serviceAccent),
               if (individualType)
                 Text(
                   l10n.providerTypeStepOneOfThree,
@@ -4930,6 +4948,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   isRemoving: removingRoleSlugs.contains(role.slug),
                   border: border,
                   text2: text2,
+                  accentColor: serviceAccent,
                   onTap: removingRoleSlugs.contains(role.slug)
                       ? null
                       : () => onToggleRole(role.slug),
@@ -4961,10 +4980,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                     categorySlug == 'forex_money_services'))
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.proPurple,
+                  backgroundColor: serviceAccent,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor:
-                      AppColors.proPurple.withValues(alpha: 0.35),
+                      serviceAccent.withValues(alpha: 0.35),
                   disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
@@ -4983,10 +5002,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             else if (individualType && financeProviderCategory && hasRoles)
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.proPurple,
+                  backgroundColor: serviceAccent,
                   foregroundColor: Colors.white,
                   disabledBackgroundColor:
-                      AppColors.proPurple.withValues(alpha: 0.35),
+                      serviceAccent.withValues(alpha: 0.35),
                   disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
                   minimumSize: const Size.fromHeight(48),
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -5894,6 +5913,7 @@ class _RoleCard extends StatelessWidget {
     required this.isRemoving,
     required this.border,
     required this.text2,
+    required this.accentColor,
     required this.onTap,
   });
 
@@ -5904,11 +5924,12 @@ class _RoleCard extends StatelessWidget {
   final bool isRemoving;
   final Color border;
   final Color text2;
+  final Color accentColor;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    const activeColor = AppColors.proPurple;
+    final activeColor = accentColor;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
@@ -6056,18 +6077,20 @@ class _ProofCountPill extends StatelessWidget {
 class _KindChip extends StatelessWidget {
   const _KindChip({
     required this.label,
+    required this.accentColor,
     required this.selected,
     required this.onTap,
   });
 
   final String label;
+  final Color accentColor;
   final bool selected;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const purple = AppColors.proPurple;
+    final accent = accentColor;
     final unselectedBg = isDark ? AppColors.bg3Dark : Colors.white;
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
 
@@ -6077,10 +6100,10 @@ class _KindChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: selected ? purple.withValues(alpha: 0.1) : unselectedBg,
+          color: selected ? accent.withValues(alpha: 0.1) : unselectedBg,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: selected ? purple : border,
+            color: selected ? accent : border,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -6088,7 +6111,7 @@ class _KindChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected) ...[
-              const Icon(Icons.check_rounded, size: 14, color: purple),
+              Icon(Icons.check_rounded, size: 14, color: accent),
               const SizedBox(width: 4),
             ],
             Text(
@@ -6097,7 +6120,7 @@ class _KindChip extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color:
-                    selected ? purple : Theme.of(context).colorScheme.onSurface,
+                    selected ? accent : Theme.of(context).colorScheme.onSurface,
               ),
             ),
           ],
@@ -6112,12 +6135,14 @@ class _KindChip extends StatelessWidget {
 // ---------------------------------------------------------------------------
 class _KindsStepView extends StatefulWidget {
   const _KindsStepView(
-      {required this.roles,
+      {required this.accentColor,
+      required this.roles,
       required this.selectedKindsByRole,
       required this.otherAnimalsByRole,
       required this.onOtherAnimalsChanged,
       required this.scrollController,
       required this.onNext});
+  final Color accentColor;
   final List<ProviderServiceRole> roles;
   final Map<String, Set<String>> selectedKindsByRole;
   final Map<String, String> otherAnimalsByRole;
@@ -6164,7 +6189,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
           children: [
-            const _RoleProgressIndicator(step: 2),
+            _RoleProgressIndicator(step: 2, accentColor: widget.accentColor),
             Text('STEP 2 OF 3',
                 style: TextStyle(
                     fontSize: 10,
@@ -6207,6 +6232,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
                           for (final kind in role.kinds)
                             _KindChip(
                               label: _roleKindName(context, kind),
+                              accentColor: widget.accentColor,
                               selected:
                                   (widget.selectedKindsByRole[role.slug] ?? {})
                                       .contains(kind.slug),
@@ -6258,7 +6284,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
           bottom: 12,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.proPurple,
+                backgroundColor: widget.accentColor,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 shape: RoundedRectangleBorder(
@@ -6276,6 +6302,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
 // ---------------------------------------------------------------------------
 class _QualificationsStepView extends StatefulWidget {
   const _QualificationsStepView({
+    required this.accentColor,
     required this.roles,
     required this.existingCapabilities,
     required this.providerRepository,
@@ -6294,6 +6321,7 @@ class _QualificationsStepView extends StatefulWidget {
     this.onDropRoles,
   });
 
+  final Color accentColor;
   final List<ProviderServiceRole> roles;
   final List<ProviderCapability> existingCapabilities;
   final IProviderRepository providerRepository;
@@ -6516,7 +6544,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
           children: [
-            const _RoleProgressIndicator(step: 3),
+            _RoleProgressIndicator(step: 3, accentColor: widget.accentColor),
             Text(
               'STEP 3 OF 3',
               style: TextStyle(
@@ -6656,7 +6684,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                       Theme.of(context).brightness == Brightness.dark;
                   final border =
                       isDark ? AppColors.borderDark : AppColors.borderLight;
-                  const activeColor = AppColors.proPurple;
+                  final activeColor = widget.accentColor;
 
                   return Column(
                     children: [
@@ -6732,7 +6760,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                               style: TextStyle(
                                                 fontSize: 10,
                                                 color: evidenceDraft != null
-                                                    ? AppColors.proPurple
+                                                    ? widget.accentColor
                                                     : existingStatus ==
                                                             'rejected'
                                                         ? Theme.of(context)
@@ -6774,9 +6802,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                       : () => _pickQualificationEvidence(
                                             target: (role, qual),
                                           ),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.file_upload_outlined,
-                                    color: AppColors.proPurple,
+                                    color: widget.accentColor,
                                     size: 20,
                                   ),
                                 ),
@@ -6788,9 +6816,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                   onPressed: () => setState(() {
                                     widget.evidenceDrafts.remove(evidenceDraft);
                                   }),
-                                  icon: const Icon(
+                                  icon: Icon(
                                     Icons.delete_outline,
-                                    color: AppColors.proPurple,
+                                    color: widget.accentColor,
                                     size: 20,
                                   ),
                                 ),
@@ -6823,7 +6851,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                     final selected =
                         widget.yearsExperienceByRole[primaryRoleSlug] == exp;
                     final isDark = Theme.of(ctx).brightness == Brightness.dark;
-                    const purple = AppColors.proPurple;
+                    final accent = widget.accentColor;
                     final border =
                         isDark ? AppColors.borderDark : AppColors.borderLight;
                     return GestureDetector(
@@ -6839,11 +6867,11 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                             horizontal: 14, vertical: 7),
                         decoration: BoxDecoration(
                           color: selected
-                              ? purple.withValues(alpha: 0.1)
+                              ? accent.withValues(alpha: 0.1)
                               : (isDark ? AppColors.bg3Dark : Colors.white),
                           borderRadius: BorderRadius.circular(20),
                           border: Border.all(
-                            color: selected ? purple : border,
+                            color: selected ? accent : border,
                             width: selected ? 1.5 : 1,
                           ),
                         ),
@@ -6853,7 +6881,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
                             color: selected
-                                ? purple
+                                ? accent
                                 : Theme.of(ctx).colorScheme.onSurface,
                           ),
                         ),
@@ -6891,7 +6919,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                     label: Text(avail),
                     selected:
                         widget.availabilityByRole[primaryRoleSlug] == avail,
-                    selectedColor: AppColors.proPurple.withValues(alpha: 0.2),
+                    selectedColor: widget.accentColor.withValues(alpha: 0.2),
                     onSelected: (val) {
                       setState(() {
                         widget.availabilityByRole[primaryRoleSlug] =
@@ -6919,7 +6947,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                     selected:
                         (widget.languagesByRole[primaryRoleSlug] ?? {'English'})
                             .contains(lang),
-                    selectedColor: AppColors.proPurple.withValues(alpha: 0.2),
+                    selectedColor: widget.accentColor.withValues(alpha: 0.2),
                     onSelected: (val) {
                       final langs = widget.languagesByRole
                           .putIfAbsent(primaryRoleSlug, () => {'English'});
@@ -6951,7 +6979,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               trackColor: WidgetStateProperty.resolveWith((states) {
                 final scheme = Theme.of(context).colorScheme;
                 if (states.contains(WidgetState.selected)) {
-                  return AppColors.proPurple;
+                  return widget.accentColor;
                 }
                 return Theme.of(context).brightness == Brightness.dark
                     ? scheme.surfaceContainerHighest
@@ -6960,7 +6988,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               trackOutlineColor: WidgetStateProperty.resolveWith((states) {
                 final scheme = Theme.of(context).colorScheme;
                 return states.contains(WidgetState.selected)
-                    ? AppColors.proPurple
+                    ? widget.accentColor
                     : scheme.outlineVariant;
               }),
               onChanged: (val) {
@@ -7043,7 +7071,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           bottom: 12,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.proPurple,
+              backgroundColor: widget.accentColor,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(

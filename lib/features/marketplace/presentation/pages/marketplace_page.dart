@@ -651,11 +651,12 @@ class _MarketplaceView extends StatelessWidget {
                                 final matchesInterest = listing.needs != null &&
                                     state.interestCategorySlugs
                                         .contains(listing.needs!.categorySlug);
-                                final categoryBadgeColor = matchesInterest
+                                final categoryBadgeColor = matchesInterest ||
+                                        reason == 'Based on interests'
                                     ? AppColors.warning
                                     : switch (providerIdentityType) {
-                                        'individual' => AppColors.proPurple,
-                                        'company' => AppColors.accent,
+                                        'individual' => AppColors.accent,
+                                        'company' => AppColors.proPurple,
                                         _ => isForYou
                                             ? (reason == null
                                                 ? AppColors.accent
@@ -1237,7 +1238,7 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
         showFullCategoryName: selected,
       ),
       selected: selected,
-      accentColor: isIndividual ? AppColors.proPurple : AppColors.accent,
+      accentColor: isIndividual ? AppColors.accent : AppColors.proPurple,
       colorWhenUnselected: true,
       icon: service.categorySlug == null
           ? (isIndividual
@@ -1316,8 +1317,8 @@ class _ModuleFilterRowState extends State<_ModuleFilterRow> {
             final temporaryProviderColor = temporaryProviderIdentity == null
                 ? const Color(0xFFFF8A00)
                 : temporaryProviderIdentity == 'individual'
-                    ? AppColors.proPurple
-                    : AppColors.accent;
+                    ? AppColors.accent
+                    : AppColors.proPurple;
             final isLoading = capabilitiesState is CapabilitiesInitial ||
                 capabilitiesState is CapabilitiesLoading;
             final loadFailed = capabilitiesState is CapabilitiesError;
