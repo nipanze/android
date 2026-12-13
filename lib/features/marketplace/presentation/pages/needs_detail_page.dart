@@ -12,6 +12,7 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/services/localization_fallback.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../../shared/widgets/safety_toolkit_sheet.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../../shared/widgets/verification_gate_modal.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
@@ -28,7 +29,7 @@ import '../../../watchlist/presentation/cubit/watchlist_cubit.dart';
 import '../../data/marketplace_repository.dart';
 import '../../domain/models/marketplace_item.dart';
 import '../../domain/policies/marketplace_action_visibility_policy.dart';
-import '../widgets/listing_card.dart';
+import '../widgets/listing_expiry_indicator.dart';
 import '../widgets/provider_required_sheet.dart';
 
 class NeedsDetailPage extends StatefulWidget {
@@ -1185,11 +1186,31 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
 
         return Scaffold(
           appBar: AppBar(
+            leadingWidth: 48,
             leading: IconButton(
+              padding: const EdgeInsets.all(8),
+              constraints: const BoxConstraints.tightFor(width: 48, height: 48),
               icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
               onPressed: () => Navigator.of(context).maybePop(),
             ),
             title: Text(l10n.needDetailTitle),
+            actions: [
+              IconButton(
+                tooltip: 'Safety Toolkit',
+                padding: const EdgeInsets.all(8),
+                constraints:
+                    const BoxConstraints.tightFor(width: 48, height: 48),
+                icon: const Icon(Icons.shield_outlined, size: 18),
+                onPressed: () => showSafetyToolkitSheet(
+                  context,
+                  phoneVerified: need.trustPhoneVerified,
+                  ratingAvg: need.trustRatingAvg,
+                  reviewCount: need.trustReviewCount,
+                  completedDealsCount: need.trustCompletedDealsCount,
+                  dealStatus: need.status,
+                ),
+              ),
+            ],
           ),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(14, 14, 14, 32),
@@ -1249,7 +1270,10 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                           ),
                         ),
                         const Spacer(),
-                        _UrgencyBadge(urgency: need.urgency),
+                        ListingExpiryIndicator(
+                          listedAt: need.listedAt,
+                          expiresAt: need.expiresAt,
+                        ),
                       ],
                     ),
                     const SizedBox(height: 12),
@@ -1300,13 +1324,11 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                             label: l10n.offersLabel,
                             value: l10n.offersCount(need.numberOfOffers),
                           ),
-                        if (need.timeRemaining != null)
-                          _NeedFact(
-                            icon: Icons.schedule_rounded,
-                            label: l10n.timelineLabel,
-                            value: need.timeRemaining!,
-                            labelColor: theme.colorScheme.onSurfaceVariant,
-                          ),
+                        _NeedFact(
+                          icon: Icons.schedule_rounded,
+                          label: 'Response Urgency',
+                          value: need.urgency,
+                        ),
                         if (need.trustIsVerified)
                           _NeedFact(
                             icon: Icons.verified_user_outlined,
@@ -1898,44 +1920,6 @@ class _OfferCard extends StatelessWidget {
                 onPressed: onUnlock,
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _UrgencyBadge extends StatelessWidget {
-  const _UrgencyBadge({required this.urgency});
-
-  final String urgency;
-
-  @override
-  Widget build(BuildContext context) {
-    final foreground = Theme.of(context).colorScheme.onSurface;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: foreground.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: foreground.withValues(alpha: 0.16)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.access_time_rounded,
-            size: 11,
-            color: foreground,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            urgency,
-            style: TextStyle(
-              color: foreground,
-              fontSize: 10.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
         ],
       ),
     );

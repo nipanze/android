@@ -5,13 +5,6 @@ import '../../core/theme/app_theme.dart';
 
 Future<void> showSafetyToolkitSheet(
   BuildContext context, {
-  String? kycStatus,
-  bool phoneVerified = false,
-  double? ratingAvg,
-  int reviewCount = 0,
-  int completedDealsCount = 0,
-  bool hasCollateral = false,
-  String? dealStatus,
 }) {
   return showModalBottomSheet<void>(
     context: context,
@@ -21,36 +14,12 @@ Future<void> showSafetyToolkitSheet(
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
-    builder: (sheetCtx) => _SafetyToolkitSheet(
-      kycStatus: kycStatus,
-      phoneVerified: phoneVerified,
-      ratingAvg: ratingAvg,
-      reviewCount: reviewCount,
-      completedDealsCount: completedDealsCount,
-      hasCollateral: hasCollateral,
-      dealStatus: dealStatus,
-    ),
+    builder: (sheetCtx) => const _SafetyToolkitSheet(),
   );
 }
 
 class _SafetyToolkitSheet extends StatelessWidget {
-  const _SafetyToolkitSheet({
-    this.kycStatus,
-    this.phoneVerified = false,
-    this.ratingAvg,
-    this.reviewCount = 0,
-    this.completedDealsCount = 0,
-    this.hasCollateral = false,
-    this.dealStatus,
-  });
-
-  final String? kycStatus;
-  final bool phoneVerified;
-  final double? ratingAvg;
-  final int reviewCount;
-  final int completedDealsCount;
-  final bool hasCollateral;
-  final String? dealStatus;
+  const _SafetyToolkitSheet();
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +61,7 @@ class _SafetyToolkitSheet extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Trust signals, deal guidance, and protection tips',
+                        'Deal guidance and protection tips',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
                         ),
@@ -103,82 +72,6 @@ class _SafetyToolkitSheet extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 20),
-
-            // Trust signals matrix card
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.white.withValues(alpha: 0.04)
-                    : Colors.black.withValues(alpha: 0.03),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: isDark ? Colors.white12 : Colors.black12,
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Counterparty Trust Signals',
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.accent,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      // KYC Identity Badge
-                      _SignalChip(
-                        icon: kycStatus == 'approved'
-                            ? Icons.verified_user_rounded
-                            : Icons.gavel_rounded,
-                        label: kycStatus == 'approved'
-                            ? 'Identity Verified (KYC)'
-                            : 'KYC Unverified',
-                        isPositive: kycStatus == 'approved',
-                      ),
-                      // Phone verification badge
-                      _SignalChip(
-                        icon: phoneVerified
-                            ? Icons.phone_android_rounded
-                            : Icons.phone_locked_outlined,
-                        label: phoneVerified
-                            ? 'Phone Verified'
-                            : 'Phone Unverified',
-                        isPositive: phoneVerified,
-                      ),
-                      // Rating & reviews
-                      if (ratingAvg != null && ratingAvg! > 0)
-                        _SignalChip(
-                          icon: Icons.star_rounded,
-                          label:
-                              '${ratingAvg!.toStringAsFixed(1)} ★ ($reviewCount reviews)',
-                          isPositive: true,
-                        ),
-                      // Completed deals
-                      _SignalChip(
-                        icon: Icons.handshake_outlined,
-                        label: '$completedDealsCount Deals Completed',
-                        isPositive: completedDealsCount > 0,
-                      ),
-                      // Collateral status
-                      if (hasCollateral)
-                        const _SignalChip(
-                          icon: Icons.lock_outline_rounded,
-                          label: 'Secured Collateral Listing',
-                          isPositive: true,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
 
             // Deal Safety Guidance Checklist
             Text(
@@ -208,40 +101,6 @@ class _SafetyToolkitSheet extends StatelessWidget {
               title: 'Keep messages on Nipanze',
               description:
                   'Maintain communication records within Nipanze for clarity and official records.',
-            ),
-            const SizedBox(height: 16),
-
-            // Non-custodial legal disclaimer card
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.warning.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.warning.withValues(alpha: 0.3),
-                ),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(
-                    Icons.info_outline_rounded,
-                    color: AppColors.warning,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Nipanze is a non-custodial peer-to-peer technology platform. Nipanze does not hold user funds, process repayments, or guarantee transaction outcomes.',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontSize: 11,
-                        height: 1.35,
-                        color: theme.colorScheme.onSurface,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
             const SizedBox(height: 16),
 
