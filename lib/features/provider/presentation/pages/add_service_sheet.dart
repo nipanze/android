@@ -1249,10 +1249,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (type == null || slug == null || _savingProviderType) return;
     if (type == ProviderCategoryType.company &&
         _providerEntitySubtype == null) {
-      setState(() {
-        _step = 10;
-        _providerTypeError = null;
-      });
       return;
     }
     final presentation = <String, dynamic>{
@@ -1760,9 +1756,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _step = 2;
       } else if (_step == 5) {
         _step = 1;
-      } else if (_step == 10) {
-        _step = 4;
-        _providerTypeError = null;
       } else if (_step == 7) {
         _step = 6;
         _providerTypeError = null;
@@ -2012,131 +2005,134 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                       widget.needsRepository.requestCatalogItem,
                                   onCatalogResult: _openCatalogResult,
                                 )
-                              : _step == 10
-                                  ? ProviderEntitySubtypeStep(
-                                      selected: _providerEntitySubtype,
+                              : _step == 4
+                                  ? ProviderTypeStep(
+                                      financialServices:
+                                          _selectedCategory?.slug ==
+                                              _financialCategorySlug,
+                                      selected: _providerType,
                                       saving: _savingProviderType,
                                       error: _providerTypeError,
-                                      onSelect: (value) => setState(() {
+                                      initialDisplayName:
+                                          _identityPresentation['display_name']
+                                                  ?.toString() ??
+                                              (widget.initialPersonalName ??
+                                                  ''),
+                                      initialAvatarUrl: _personalAvatarUrl,
+                                      companyPreviewName: _companyPreviewName,
+                                      companyLogoBytes:
+                                          _companyLogoPreviewBytes,
+                                      categoryName: _selectedCategory == null
+                                          ? ''
+                                          : _providerCategoryName(
+                                              _selectedCategory!, localeCode),
+                                      currentType: _savedProviderType,
+                                      entitySubtype: _providerEntitySubtype,
+                                      onEntitySubtypeSelect: (value) =>
+                                          setState(() {
                                         _providerEntitySubtype = value;
                                         _providerTypeError = null;
                                       }),
+                                      onSelect: (value) => setState(() {
+                                        _providerType = value;
+                                        _activeIdentityCapabilities =
+                                            _identityActiveCounts[value.name] ??
+                                                0;
+                                        _providerTypeError = null;
+                                        _identityPresentation = {
+                                          ..._identityPresentation,
+                                          'display_mode': value ==
+                                                  ProviderCategoryType
+                                                      .individual
+                                              ? 'personal'
+                                              : (_representativeAuthorized &&
+                                                      _representativeProfileName
+                                                          .trim()
+                                                          .isNotEmpty
+                                                  ? 'company_with_representative'
+                                                  : 'company'),
+                                          'display_name': value ==
+                                                  ProviderCategoryType
+                                                      .individual
+                                              ? _personalDisplayName
+                                              : _companyDisplayName,
+                                        };
+                                      }),
                                       onContinue: _continueProviderType,
                                     )
-                                  : _step == 4
-                                      ? ProviderTypeStep(
-                                          financialServices:
-                                              _selectedCategory?.slug ==
-                                                  _financialCategorySlug,
-                                          selected: _providerType,
-                                          saving: _savingProviderType,
-                                          error: _providerTypeError,
-                                          initialDisplayName:
-                                              _identityPresentation[
-                                                          'display_name']
-                                                      ?.toString() ??
-                                                  (widget.initialPersonalName ??
-                                                      ''),
-                                          initialAvatarUrl: _personalAvatarUrl,
-                                          companyPreviewName:
-                                              _companyPreviewName,
-                                          companyLogoBytes:
-                                              _companyLogoPreviewBytes,
-                                          categoryName:
-                                              _selectedCategory == null
-                                                  ? ''
-                                                  : _providerCategoryName(
-                                                      _selectedCategory!,
-                                                      localeCode),
-                                          currentType: _savedProviderType,
-                                          onSelect: (value) => setState(() {
-                                            _providerType = value;
-                                            _activeIdentityCapabilities =
-                                                _identityActiveCounts[
-                                                        value.name] ??
-                                                    0;
-                                            _providerTypeError = null;
-                                            _identityPresentation = {
-                                              ..._identityPresentation,
-                                              'display_mode': value ==
-                                                      ProviderCategoryType
-                                                          .individual
-                                                  ? 'personal'
-                                                  : (_representativeAuthorized &&
-                                                          _representativeProfileName
-                                                              .trim()
-                                                              .isNotEmpty
-                                                      ? 'company_with_representative'
-                                                      : 'company'),
-                                              'display_name': value ==
-                                                      ProviderCategoryType
-                                                          .individual
-                                                  ? _personalDisplayName
-                                                  : _companyDisplayName,
-                                            };
-                                          }),
-                                          onContinue: _continueProviderType,
+                                  : _step == 9
+                                      ? _SubcategoryList(
+                                          capabilities: _categoryCapabilities
+                                              .where((capability) =>
+                                                  _financeUiGroupSlug(
+                                                      capability) ==
+                                                  'loans')
+                                              .toList(),
+                                          localeCode: localeCode,
+                                          onSelect: _selectServiceSubcategory,
+                                          groupSelectable: true,
+                                          isGroupSelected: (groupSlug) {
+                                            final slugs = _categoryCapabilities
+                                                .where((capability) =>
+                                                    capability
+                                                        .serviceGroupSlug ==
+                                                    groupSlug)
+                                                .map((capability) =>
+                                                    capability.slug)
+                                                .toList();
+                                            return slugs.isNotEmpty &&
+                                                slugs.every(_selected.contains);
+                                          },
+                                          providerType: _providerType,
+                                          onChangeProviderType: () =>
+                                              setState(() => _step = 4),
+                                          onContinueCompany:
+                                              _openCompanyDetails,
+                                          onGroupToggle: (groupSlug) =>
+                                              _toggleLoanGroup(
+                                            groupSlug,
+                                            _categoryCapabilities
+                                                .where(
+                                                  (capability) =>
+                                                      _financeUiGroupSlug(
+                                                          capability) ==
+                                                      'loans',
+                                                )
+                                                .toList(),
+                                          ),
                                         )
-                                      : _step == 9
+                                      : _step == 8
                                           ? _SubcategoryList(
                                               capabilities:
-                                                  _categoryCapabilities
-                                                      .where((capability) =>
-                                                          _financeUiGroupSlug(
-                                                              capability) ==
-                                                          'loans')
-                                                      .toList(),
+                                                  _categoryCapabilities,
                                               localeCode: localeCode,
-                                              onSelect:
-                                                  _selectServiceSubcategory,
-                                              groupSelectable: true,
-                                              isGroupSelected: (groupSlug) {
-                                                final slugs = _categoryCapabilities
-                                                    .where((capability) =>
-                                                        capability
-                                                            .serviceGroupSlug ==
-                                                        groupSlug)
-                                                    .map((capability) =>
-                                                        capability.slug)
-                                                    .toList();
-                                                return slugs.isNotEmpty &&
-                                                    slugs.every(
-                                                        _selected.contains);
-                                              },
-                                              providerType: _providerType,
-                                              onChangeProviderType: () =>
-                                                  setState(() => _step = 4),
-                                              onContinueCompany:
-                                                  _openCompanyDetails,
-                                              onGroupToggle: (groupSlug) =>
-                                                  _toggleLoanGroup(
-                                                groupSlug,
-                                                _categoryCapabilities
-                                                    .where(
-                                                      (capability) =>
-                                                          _financeUiGroupSlug(
-                                                              capability) ==
-                                                          'loans',
-                                                    )
-                                                    .toList(),
-                                              ),
+                                              groupByUiGroup:
+                                                  _selectedCategory?.slug ==
+                                                      _financialCategorySlug,
+                                              onSelect: _selectedCategory
+                                                          ?.slug ==
+                                                      _financialCategorySlug
+                                                  ? _selectFinanceUiGroup
+                                                  : _selectServiceSubcategory,
                                             )
-                                          : _step == 8
-                                              ? _SubcategoryList(
-                                                  capabilities:
-                                                      _categoryCapabilities,
-                                                  localeCode: localeCode,
-                                                  groupByUiGroup:
-                                                      _selectedCategory?.slug ==
-                                                          _financialCategorySlug,
-                                                  onSelect: _selectedCategory
-                                                              ?.slug ==
-                                                          _financialCategorySlug
-                                                      ? _selectFinanceUiGroup
-                                                      : _selectServiceSubcategory,
+                                          : _step == 6
+                                              ? IdentitySwitchConfirmStep(
+                                                  categoryName:
+                                                      _selectedCategory == null
+                                                          ? ''
+                                                          : _providerCategoryName(
+                                                              _selectedCategory!,
+                                                              localeCode),
+                                                  from: _savedProviderType!,
+                                                  to: _providerType!,
+                                                  pendingOffers:
+                                                      _pendingIdentityOffers,
+                                                  onContinue: () =>
+                                                      setState(() => _step = 7),
+                                                  onCancel: _goBack,
                                                 )
-                                              : _step == 6
-                                                  ? IdentitySwitchConfirmStep(
+                                              : _step == 7
+                                                  ? _IdentitySwitchReviewStep(
                                                       categoryName: _selectedCategory ==
                                                               null
                                                           ? ''
@@ -2145,363 +2141,370 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               localeCode),
                                                       from: _savedProviderType!,
                                                       to: _providerType!,
+                                                      presentation:
+                                                          _identityPresentation,
                                                       pendingOffers:
                                                           _pendingIdentityOffers,
-                                                      onContinue: () =>
-                                                          setState(
-                                                              () => _step = 7),
-                                                      onCancel: _goBack,
+                                                      activeCapabilities:
+                                                          _activeIdentityCapabilities,
+                                                      inactiveCapabilities: widget
+                                                          .existingCapabilities
+                                                          .where((capability) =>
+                                                              capability
+                                                                      .categorySlug ==
+                                                                  _selectedCategory
+                                                                      ?.slug &&
+                                                              !capability
+                                                                  .isActive &&
+                                                              (capability.identityType ==
+                                                                      null ||
+                                                                  capability
+                                                                          .identityType ==
+                                                                      _providerType!
+                                                                          .name))
+                                                          .toList(),
+                                                      error: _providerTypeError,
+                                                      saving:
+                                                          _savingProviderType,
+                                                      onBack: _goBack,
+                                                      onConfirm:
+                                                          _confirmIdentitySwitch,
                                                     )
-                                                  : _step == 7
-                                                      ? _IdentitySwitchReviewStep(
+                                                  : _step == 5
+                                                      ? CompanyDetailsStep(
+                                                          categorySlug:
+                                                              _selectedCategory
+                                                                      ?.slug ??
+                                                                  '',
+                                                          entitySubtype:
+                                                              _providerEntitySubtype ??
+                                                                  ProviderEntitySubtype
+                                                                      .company,
+                                                          requireCompanyDocuments:
+                                                              _selectedCategory
+                                                                      ?.verificationTier ==
+                                                                  'A',
                                                           categoryName: _selectedCategory ==
                                                                   null
                                                               ? ''
                                                               : _providerCategoryName(
                                                                   _selectedCategory!,
                                                                   localeCode),
-                                                          from:
-                                                              _savedProviderType!,
-                                                          to: _providerType!,
-                                                          presentation:
-                                                              _identityPresentation,
-                                                          pendingOffers:
-                                                              _pendingIdentityOffers,
-                                                          activeCapabilities:
-                                                              _activeIdentityCapabilities,
-                                                          inactiveCapabilities: widget
-                                                              .existingCapabilities
+                                                          serviceCount:
+                                                              _selected.length,
+                                                          serviceNames: _categoryCapabilities
                                                               .where((capability) =>
+                                                                  _selected.contains(
+                                                                      capability
+                                                                          .slug))
+                                                              .map((capability) =>
                                                                   capability
-                                                                          .categorySlug ==
-                                                                      _selectedCategory
-                                                                          ?.slug &&
-                                                                  !capability
-                                                                      .isActive &&
-                                                                  (capability.identityType ==
-                                                                          null ||
-                                                                      capability
-                                                                              .identityType ==
-                                                                          _providerType!
-                                                                              .name))
+                                                                      .localizedName(
+                                                                          localeCode))
                                                               .toList(),
-                                                          error:
-                                                              _providerTypeError,
-                                                          saving:
-                                                              _savingProviderType,
-                                                          onBack: _goBack,
-                                                          onConfirm:
-                                                              _confirmIdentitySwitch,
-                                                        )
-                                                      : _step == 5
-                                                          ? CompanyDetailsStep(
-                                                              categorySlug:
-                                                                  _selectedCategory
-                                                                          ?.slug ??
-                                                                      '',
-                                                              entitySubtype:
-                                                                  _providerEntitySubtype ??
-                                                                      ProviderEntitySubtype
-                                                                          .company,
-                                                              requireCompanyDocuments:
-                                                                  _selectedCategory
-                                                                          ?.verificationTier ==
-                                                                      'A',
-                                                              categoryName: _selectedCategory ==
-                                                                      null
-                                                                  ? ''
-                                                                  : _providerCategoryName(
-                                                                      _selectedCategory!,
-                                                                      localeCode),
-                                                              serviceCount:
-                                                                  _selected
-                                                                      .length,
-                                                              serviceNames: _categoryCapabilities
-                                                                  .where((capability) =>
-                                                                      _selected.contains(
-                                                                          capability
-                                                                              .slug))
-                                                                  .map((capability) =>
-                                                                      capability
-                                                                          .localizedName(
-                                                                              localeCode))
-                                                                  .toList(),
-                                                              roleCount:
-                                                                  _selectedRoles
-                                                                      .length,
-                                                              initialProfile:
-                                                                  _companyProfile,
-                                                              companyName:
-                                                                  _identityPresentation[
-                                                                              'display_name']
-                                                                          ?.toString() ??
-                                                                      '',
-                                                              locationHint: widget
-                                                                  .initialDistrict,
-                                                              representativeName:
+                                                          roleCount:
+                                                              _selectedRoles
+                                                                  .length,
+                                                          initialProfile:
+                                                              _companyProfile,
+                                                          companyName:
+                                                              _identityPresentation[
+                                                                          'display_name']
+                                                                      ?.toString() ??
+                                                                  '',
+                                                          locationHint: widget
+                                                              .initialDistrict,
+                                                          representativeName:
+                                                              _representativeProfileName,
+                                                          representativeAvatarUrl:
+                                                              _personalAvatarUrl,
+                                                          representativeAuthorized:
+                                                              _representativeAuthorized,
+                                                          onPresentationChanged:
+                                                              (presentation) =>
+                                                                  setState(() {
+                                                            _identityPresentation =
+                                                                {
+                                                              ..._identityPresentation,
+                                                              ...presentation,
+                                                              'representative_name':
                                                                   _representativeProfileName,
-                                                              representativeAvatarUrl:
-                                                                  _personalAvatarUrl,
-                                                              representativeAuthorized:
-                                                                  _representativeAuthorized,
-                                                              onPresentationChanged:
-                                                                  (presentation) =>
-                                                                      setState(
-                                                                          () {
-                                                                _identityPresentation =
-                                                                    {
-                                                                  ..._identityPresentation,
-                                                                  ...presentation,
-                                                                  'representative_name':
-                                                                      _representativeProfileName,
-                                                                };
-                                                                _representativeAuthorized =
-                                                                    presentation[
-                                                                            'representative_authorized'] ==
-                                                                        true;
-                                                                final name =
-                                                                    presentation[
-                                                                            'display_name']
-                                                                        ?.toString();
-                                                                if (name !=
-                                                                    null) {
-                                                                  _companyDisplayName =
-                                                                      name;
-                                                                  _companyPreviewName =
-                                                                      name;
-                                                                }
-                                                              }),
-                                                              onChangeProfile:
-                                                                  _changeRepresentativeProfile,
-                                                              verificationSubmissions:
-                                                                  _companyVerificationSubmissions,
-                                                              providerRepository:
-                                                                  widget
-                                                                      .providerRepository,
-                                                              onDraftChanged:
-                                                                  (profile) {
-                                                                setState(() =>
-                                                                    _companyProfile =
-                                                                        profile);
-                                                                final logoPath =
-                                                                    profile
-                                                                        .logoPath;
-                                                                if (logoPath !=
-                                                                        null &&
-                                                                    logoPath
-                                                                        .isNotEmpty) {
-                                                                  unawaited(
-                                                                    _loadCompanyLogoPreview(
-                                                                        logoPath),
-                                                                  );
-                                                                }
-                                                              },
-                                                              onSave:
-                                                                  _saveCompanyDetails,
+                                                            };
+                                                            _representativeAuthorized =
+                                                                presentation[
+                                                                        'representative_authorized'] ==
+                                                                    true;
+                                                            final name =
+                                                                presentation[
+                                                                        'display_name']
+                                                                    ?.toString();
+                                                            if (name != null) {
+                                                              _companyDisplayName =
+                                                                  name;
+                                                              _companyPreviewName =
+                                                                  name;
+                                                            }
+                                                          }),
+                                                          onChangeProfile:
+                                                              _changeRepresentativeProfile,
+                                                          verificationSubmissions:
+                                                              _companyVerificationSubmissions,
+                                                          providerRepository: widget
+                                                              .providerRepository,
+                                                          onDraftChanged:
+                                                              (profile) {
+                                                            setState(() =>
+                                                                _companyProfile =
+                                                                    profile);
+                                                            final logoPath =
+                                                                profile
+                                                                    .logoPath;
+                                                            if (logoPath !=
+                                                                    null &&
+                                                                logoPath
+                                                                    .isNotEmpty) {
+                                                              unawaited(
+                                                                _loadCompanyLogoPreview(
+                                                                    logoPath),
+                                                              );
+                                                            }
+                                                          },
+                                                          onSave:
+                                                              _saveCompanyDetails,
+                                                        )
+                                                      : _step == 2
+                                                          ? _KindsStepView(
+                                                              roles: _categoryRoles
+                                                                  .where((role) =>
+                                                                      _selectedRoles
+                                                                          .contains(
+                                                                              role.slug))
+                                                                  .toList(),
+                                                              selectedKindsByRole:
+                                                                  _kindsByRole,
+                                                              otherAnimalsByRole:
+                                                                  _otherAnimalsByRole,
+                                                              onOtherAnimalsChanged: (roleSlug,
+                                                                      value) =>
+                                                                  _otherAnimalsByRole[
+                                                                          roleSlug] =
+                                                                      value,
+                                                              scrollController:
+                                                                  scrollController,
+                                                              onNext: () =>
+                                                                  setState(() =>
+                                                                      _step =
+                                                                          3),
                                                             )
-                                                          : _step == 2
-                                                              ? _KindsStepView(
+                                                          : _step == 3
+                                                              ? _QualificationsStepView(
                                                                   roles: _categoryRoles
-                                                                      .where((role) =>
+                                                                      .where((r) =>
                                                                           _selectedRoles
-                                                                              .contains(role.slug))
+                                                                              .contains(r.slug))
                                                                       .toList(),
-                                                                  selectedKindsByRole:
-                                                                      _kindsByRole,
-                                                                  otherAnimalsByRole:
-                                                                      _otherAnimalsByRole,
-                                                                  onOtherAnimalsChanged: (roleSlug,
-                                                                          value) =>
-                                                                      _otherAnimalsByRole[
-                                                                              roleSlug] =
-                                                                          value,
+                                                                  existingCapabilities:
+                                                                      widget
+                                                                          .existingCapabilities,
+                                                                  providerRepository:
+                                                                      widget
+                                                                          .providerRepository,
+                                                                  qualificationsByRole:
+                                                                      _qualificationsByRole,
+                                                                  yearsExperienceByRole:
+                                                                      _yearsExperienceByRole,
+                                                                  availabilityByRole:
+                                                                      _availabilityByRole,
+                                                                  languagesByRole:
+                                                                      _languagesByRole,
+                                                                  willingToTravelByRole:
+                                                                      _willingToTravelByRole,
+                                                                  expectedPayAmountByRole:
+                                                                      _expectedPayAmountByRole,
+                                                                  expectedPayPeriodByRole:
+                                                                      _expectedPayPeriodByRole,
+                                                                  defaultCurrency:
+                                                                      widget
+                                                                          .defaultCurrency,
+                                                                  evidenceDrafts:
+                                                                      _roleEvidenceDrafts,
+                                                                  showSharedPreferencesHint:
+                                                                      _sharedPreferencesPrefilled,
                                                                   scrollController:
                                                                       scrollController,
-                                                                  onNext: () =>
-                                                                      setState(() =>
-                                                                          _step =
-                                                                              3),
+                                                                  onDropRoles:
+                                                                      (droppedRoles) {
+                                                                    for (final role
+                                                                        in droppedRoles) {
+                                                                      _selectedRoles
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _kindsByRole
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _qualificationsByRole
+                                                                          .remove(
+                                                                              role.slug);
+                                                                      _roleEvidenceDrafts.removeWhere((draft) =>
+                                                                          draft
+                                                                              .roleSlug ==
+                                                                          role.slug);
+                                                                    }
+                                                                    final messenger =
+                                                                        ScaffoldMessenger.maybeOf(
+                                                                            context);
+                                                                    final l10n =
+                                                                        AppLocalizations.of(
+                                                                            context)!;
+                                                                    if (messenger !=
+                                                                        null) {
+                                                                      final names = droppedRoles
+                                                                          .map((r) => r
+                                                                              .name)
+                                                                          .join(
+                                                                              ', ');
+                                                                      messenger
+                                                                        ..hideCurrentSnackBar()
+                                                                        ..showSnackBar(
+                                                                          SnackBar(
+                                                                            content:
+                                                                                Text(l10n.providerSkippedRolesWithoutProof(names)),
+                                                                          ),
+                                                                        );
+                                                                    }
+                                                                  },
+                                                                  onSave: () =>
+                                                                      Navigator.of(
+                                                                              context)
+                                                                          .pop(
+                                                                              _selection()),
                                                                 )
-                                                              : _step == 3
-                                                                  ? _QualificationsStepView(
-                                                                      roles: _categoryRoles
-                                                                          .where((r) =>
-                                                                              _selectedRoles.contains(r.slug))
-                                                                          .toList(),
-                                                                      existingCapabilities:
-                                                                          widget
-                                                                              .existingCapabilities,
-                                                                      providerRepository:
-                                                                          widget
-                                                                              .providerRepository,
-                                                                      qualificationsByRole:
-                                                                          _qualificationsByRole,
-                                                                      yearsExperienceByRole:
-                                                                          _yearsExperienceByRole,
-                                                                      availabilityByRole:
-                                                                          _availabilityByRole,
-                                                                      languagesByRole:
-                                                                          _languagesByRole,
-                                                                      willingToTravelByRole:
-                                                                          _willingToTravelByRole,
-                                                                      expectedPayAmountByRole:
-                                                                          _expectedPayAmountByRole,
-                                                                      expectedPayPeriodByRole:
-                                                                          _expectedPayPeriodByRole,
-                                                                      defaultCurrency:
-                                                                          widget
-                                                                              .defaultCurrency,
-                                                                      evidenceDrafts:
-                                                                          _roleEvidenceDrafts,
-                                                                      showSharedPreferencesHint:
-                                                                          _sharedPreferencesPrefilled,
+                                                              : _showAudience
+                                                                  ? _AudienceEditorView(
+                                                                      audiencePlatforms:
+                                                                          _audiencePlatforms,
+                                                                      audienceCountController:
+                                                                          _audienceCountController,
+                                                                      audienceLocationController:
+                                                                          _audienceLocationController,
+                                                                      audienceInterestController:
+                                                                          _audienceInterestController,
                                                                       scrollController:
                                                                           scrollController,
-                                                                      onDropRoles:
-                                                                          (droppedRoles) {
-                                                                        for (final role
-                                                                            in droppedRoles) {
-                                                                          _selectedRoles
-                                                                              .remove(role.slug);
-                                                                          _kindsByRole
-                                                                              .remove(role.slug);
-                                                                          _qualificationsByRole
-                                                                              .remove(role.slug);
-                                                                          _roleEvidenceDrafts.removeWhere((draft) =>
-                                                                              draft.roleSlug ==
-                                                                              role.slug);
-                                                                        }
-                                                                        final messenger =
-                                                                            ScaffoldMessenger.maybeOf(context);
-                                                                        final l10n =
-                                                                            AppLocalizations.of(context)!;
-                                                                        if (messenger !=
-                                                                            null) {
-                                                                          final names = droppedRoles
-                                                                              .map((r) => r.name)
-                                                                              .join(', ');
-                                                                          messenger
-                                                                            ..hideCurrentSnackBar()
-                                                                            ..showSnackBar(
-                                                                              SnackBar(
-                                                                                content: Text(l10n.providerSkippedRolesWithoutProof(names)),
-                                                                              ),
-                                                                            );
-                                                                        }
-                                                                      },
-                                                                      onSave: () =>
-                                                                          Navigator.of(context)
-                                                                              .pop(_selection()),
-                                                                    )
-                                                                  : _showAudience
-                                                                      ? _AudienceEditorView(
-                                                                          audiencePlatforms:
-                                                                              _audiencePlatforms,
-                                                                          audienceCountController:
-                                                                              _audienceCountController,
-                                                                          audienceLocationController:
-                                                                              _audienceLocationController,
-                                                                          audienceInterestController:
-                                                                              _audienceInterestController,
-                                                                          scrollController:
-                                                                              scrollController,
-                                                                          onPlatformToggle: (platform) =>
+                                                                      onPlatformToggle:
+                                                                          (platform) =>
                                                                               setState(() {
-                                                                            if (_audiencePlatforms.contains(platform)) {
-                                                                              _audiencePlatforms.remove(platform);
-                                                                            } else {
-                                                                              _audiencePlatforms.add(platform);
-                                                                            }
-                                                                          }),
-                                                                          onDone: () =>
-                                                                              setState(() => _showAudience = false),
-                                                                        )
-                                                                      : _CategoryCapabilitiesView(
-                                                                          categorySlug:
-                                                                              _selectedCategory?.slug,
-                                                                          financeProviderCategory:
-                                                                              _financeProviderCategorySlugs.contains(
-                                                                            _selectedCategory?.slug,
-                                                                          ),
-                                                                          capabilities: _selectedCategory?.slug == 'forex_money_services' && _providerType == ProviderCategoryType.individual
-                                                                              ? const []
-                                                                              : _categoryCapabilities.where((capability) {
-                                                                                  final groupSlug = _selectedServiceGroupSlug;
-                                                                                  if (groupSlug == null) {
-                                                                                    return true;
-                                                                                  }
-                                                                                  if (_selectedCategory?.slug == _financialCategorySlug) {
-                                                                                    if (const {
-                                                                                      'loans',
-                                                                                      'forex',
-                                                                                      'saccos_cooperatives',
-                                                                                      'investment_opportunities',
-                                                                                    }.contains(groupSlug)) {
-                                                                                      return _financeUiGroupSlug(capability) == groupSlug;
-                                                                                    }
-                                                                                  }
-                                                                                  return (capability.serviceGroupSlug ?? 'services') == groupSlug;
-                                                                                }).toList(),
-                                                                          roles:
-                                                                              _categoryRoles,
-                                                                          existingSlugs:
-                                                                              _identityExistingSlugs,
-                                                                          selected:
-                                                                              _selected,
-                                                                          selectedRoles:
-                                                                              _selectedRoles,
-                                                                          pendingProofCounts:
-                                                                              _rolePendingProofCounts,
-                                                                          approvedProofCounts:
-                                                                              _roleApprovedProofCounts,
-                                                                          removingRoleSlugs:
-                                                                              _removingRoleSlugs,
-                                                                          iWantJobs:
-                                                                              _categoryWorkProfilesEnabled,
-                                                                          companyType:
-                                                                              _providerType != ProviderCategoryType.individual,
-                                                                          providerType:
-                                                                              _providerType,
-                                                                          savingServices:
-                                                                              _savingFinancialServices,
-                                                                          scrollController:
-                                                                              scrollController,
-                                                                          onToggleCapability:
-                                                                              (slug) {
-                                                                            setState(() {
-                                                                              if (_selected.contains(slug)) {
-                                                                                _selected.remove(slug);
-                                                                              } else {
-                                                                                _selected.add(slug);
+                                                                        if (_audiencePlatforms
+                                                                            .contains(platform)) {
+                                                                          _audiencePlatforms
+                                                                              .remove(platform);
+                                                                        } else {
+                                                                          _audiencePlatforms
+                                                                              .add(platform);
+                                                                        }
+                                                                      }),
+                                                                      onDone: () =>
+                                                                          setState(() =>
+                                                                              _showAudience = false),
+                                                                    )
+                                                                  : _CategoryCapabilitiesView(
+                                                                      categorySlug:
+                                                                          _selectedCategory
+                                                                              ?.slug,
+                                                                      financeProviderCategory:
+                                                                          _financeProviderCategorySlugs
+                                                                              .contains(
+                                                                        _selectedCategory
+                                                                            ?.slug,
+                                                                      ),
+                                                                      capabilities: _selectedCategory?.slug == 'forex_money_services' &&
+                                                                              _providerType == ProviderCategoryType.individual
+                                                                          ? const []
+                                                                          : _categoryCapabilities.where((capability) {
+                                                                              final groupSlug = _selectedServiceGroupSlug;
+                                                                              if (groupSlug == null) {
+                                                                                return true;
                                                                               }
-                                                                            });
-                                                                          },
-                                                                          onToggleRole:
-                                                                              _toggleRoleSelection,
-                                                                          onChangeProviderType: () =>
-                                                                              setState(() => _step = 4),
-                                                                          onSaveServices: _providerType == ProviderCategoryType.individual
-                                                                              ? (_selectedCategory?.slug == _financialCategorySlug
-                                                                                  ? _previewFinancialServices
-                                                                                  : _financeProviderCategorySlugs.contains(_selectedCategory?.slug)
-                                                                                      ? _saveIndividualFinanceServices
-                                                                                      : _openCompanyDetails)
-                                                                              : _openCompanyDetails,
-                                                                          onNextKind:
-                                                                              () {
-                                                                            setState(() {
-                                                                              _step = 2;
-                                                                              _currentRoleIndex = 0;
-                                                                            });
-                                                                          },
-                                                                          onAudienceTap:
-                                                                              _openAudience,
-                                                                          audiencePlatforms:
-                                                                              _audiencePlatforms,
-                                                                          audienceFollowersCount: int.tryParse(_audienceCountController
-                                                                              .text
-                                                                              .trim()),
-                                                                        ),
+                                                                              if (_selectedCategory?.slug == _financialCategorySlug) {
+                                                                                if (const {
+                                                                                  'loans',
+                                                                                  'forex',
+                                                                                  'saccos_cooperatives',
+                                                                                  'investment_opportunities',
+                                                                                }.contains(groupSlug)) {
+                                                                                  return _financeUiGroupSlug(capability) == groupSlug;
+                                                                                }
+                                                                              }
+                                                                              return (capability.serviceGroupSlug ?? 'services') == groupSlug;
+                                                                            }).toList(),
+                                                                      roles:
+                                                                          _categoryRoles,
+                                                                      existingSlugs:
+                                                                          _identityExistingSlugs,
+                                                                      selected:
+                                                                          _selected,
+                                                                      selectedRoles:
+                                                                          _selectedRoles,
+                                                                      pendingProofCounts:
+                                                                          _rolePendingProofCounts,
+                                                                      approvedProofCounts:
+                                                                          _roleApprovedProofCounts,
+                                                                      removingRoleSlugs:
+                                                                          _removingRoleSlugs,
+                                                                      iWantJobs:
+                                                                          _categoryWorkProfilesEnabled,
+                                                                      companyType:
+                                                                          _providerType !=
+                                                                              ProviderCategoryType.individual,
+                                                                      providerType:
+                                                                          _providerType,
+                                                                      savingServices:
+                                                                          _savingFinancialServices,
+                                                                      scrollController:
+                                                                          scrollController,
+                                                                      onToggleCapability:
+                                                                          (slug) {
+                                                                        setState(
+                                                                            () {
+                                                                          if (_selected
+                                                                              .contains(slug)) {
+                                                                            _selected.remove(slug);
+                                                                          } else {
+                                                                            _selected.add(slug);
+                                                                          }
+                                                                        });
+                                                                      },
+                                                                      onToggleRole:
+                                                                          _toggleRoleSelection,
+                                                                      onChangeProviderType: () =>
+                                                                          setState(() =>
+                                                                              _step = 4),
+                                                                      onSaveServices: _providerType ==
+                                                                              ProviderCategoryType.individual
+                                                                          ? (_selectedCategory?.slug == _financialCategorySlug
+                                                                              ? _previewFinancialServices
+                                                                              : _financeProviderCategorySlugs.contains(_selectedCategory?.slug)
+                                                                                  ? _saveIndividualFinanceServices
+                                                                                  : _openCompanyDetails)
+                                                                          : _openCompanyDetails,
+                                                                      onNextKind:
+                                                                          () {
+                                                                        setState(
+                                                                            () {
+                                                                          _step =
+                                                                              2;
+                                                                          _currentRoleIndex =
+                                                                              0;
+                                                                        });
+                                                                      },
+                                                                      onAudienceTap:
+                                                                          _openAudience,
+                                                                      audiencePlatforms:
+                                                                          _audiencePlatforms,
+                                                                      audienceFollowersCount: int.tryParse(_audienceCountController
+                                                                          .text
+                                                                          .trim()),
+                                                                    ),
                 ),
               ],
             ),
@@ -2527,6 +2530,8 @@ class ProviderTypeStep extends StatelessWidget {
     required this.companyPreviewName,
     required this.categoryName,
     required this.currentType,
+    required this.entitySubtype,
+    required this.onEntitySubtypeSelect,
   });
 
   final bool financialServices;
@@ -2541,6 +2546,8 @@ class ProviderTypeStep extends StatelessWidget {
   final String companyPreviewName;
   final String categoryName;
   final ProviderCategoryType? currentType;
+  final ProviderEntitySubtype? entitySubtype;
+  final ValueChanged<ProviderEntitySubtype> onEntitySubtypeSelect;
 
   Widget _optionCard(
     BuildContext context, {
@@ -2548,12 +2555,14 @@ class ProviderTypeStep extends StatelessWidget {
     required String title,
     required String description,
     required AppLocalizations l10n,
+    Widget? trailingContent,
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final isSelected = selected == type;
     final isCurrent = currentType == type;
     final isCompany = type == ProviderCategoryType.company;
+    final accent = isCompany ? colors.primary : AppColors.proPurple;
     final savedName = isCompany
         ? (companyPreviewName.trim().isNotEmpty
             ? companyPreviewName.trim()
@@ -2561,7 +2570,9 @@ class ProviderTypeStep extends StatelessWidget {
         : initialDisplayName.trim();
     final hasSavedCompany = savedName.isNotEmpty;
     final previewName = isCompany && !hasSavedCompany
-        ? 'Your company name'
+        ? entitySubtype == ProviderEntitySubtype.organization
+            ? 'Your organization name'
+            : 'Your company name'
         : (savedName.isEmpty ? 'Your name' : savedName);
     final hint = !isCompany
         ? 'Name and photo come from your Profile'
@@ -2572,7 +2583,7 @@ class ProviderTypeStep extends StatelessWidget {
     final neutralBorder = theme.brightness == Brightness.dark
         ? AppColors.borderDark
         : AppColors.borderLight;
-    final borderColor = isSelected ? colors.primary : neutralBorder;
+    final borderColor = isSelected ? accent : neutralBorder;
 
     return Semantics(
       inMutuallyExclusiveGroup: true,
@@ -2590,9 +2601,8 @@ class ProviderTypeStep extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 64),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isSelected
-                  ? colors.primary.withValues(alpha: 0.08)
-                  : colors.surface,
+              color:
+                  isSelected ? accent.withValues(alpha: 0.08) : colors.surface,
               border: Border.all(
                 color: borderColor,
                 width: isSelected ? 2 : 1,
@@ -2609,7 +2619,7 @@ class ProviderTypeStep extends StatelessWidget {
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
-                        color: colors.primary.withValues(alpha: 0.08),
+                        color: accent.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       alignment: Alignment.center,
@@ -2623,12 +2633,12 @@ class ProviderTypeStep extends StatelessWidget {
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => Icon(
                                   icon,
-                                  color: colors.primary,
+                                  color: accent,
                                   size: 22,
                                 ),
                               ),
                             )
-                          : Icon(icon, color: colors.primary, size: 22),
+                          : Icon(icon, color: accent, size: 22),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -2682,7 +2692,7 @@ class ProviderTypeStep extends StatelessWidget {
                       isSelected
                           ? Icons.check_circle_rounded
                           : Icons.radio_button_unchecked_rounded,
-                      color: isSelected ? colors.primary : colors.outline,
+                      color: isSelected ? accent : colors.outline,
                       size: 22,
                     ),
                   ],
@@ -2712,7 +2722,7 @@ class ProviderTypeStep extends StatelessWidget {
                           width: 42,
                           height: 42,
                           decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.09),
+                            color: accent.withValues(alpha: 0.09),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           alignment: Alignment.center,
@@ -2726,7 +2736,7 @@ class ProviderTypeStep extends StatelessWidget {
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Icon(
                                       icon,
-                                      color: colors.primary,
+                                      color: accent,
                                       size: 21,
                                     ),
                                   ),
@@ -2743,7 +2753,7 @@ class ProviderTypeStep extends StatelessWidget {
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) => Icon(
                                           icon,
-                                          color: colors.primary,
+                                          color: accent,
                                           size: 21,
                                         ),
                                         loadingBuilder:
@@ -2752,12 +2762,12 @@ class ProviderTypeStep extends StatelessWidget {
                                                     ? child
                                                     : Icon(
                                                         icon,
-                                                        color: colors.primary,
+                                                        color: accent,
                                                         size: 21,
                                                       ),
                                       ),
                                     )
-                                  : Icon(icon, color: colors.primary, size: 21),
+                                  : Icon(icon, color: accent, size: 21),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -2798,6 +2808,10 @@ class ProviderTypeStep extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (trailingContent != null) ...[
+                    const SizedBox(height: 12),
+                    trailingContent,
+                  ],
                 ],
               ],
             ),
@@ -2810,6 +2824,7 @@ class ProviderTypeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = Theme.of(context).colorScheme;
     final currentTypeName = currentType == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
@@ -2863,6 +2878,53 @@ class ProviderTypeStep extends StatelessWidget {
                       title: l10n.providerBusinessOrganization,
                       description: l10n.providerBusinessOrganizationDesc,
                       l10n: l10n,
+                      trailingContent: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.providerSubtypeQuestion,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                          Material(
+                            color: Colors.transparent,
+                            child: RadioListTile<ProviderEntitySubtype>(
+                              value: ProviderEntitySubtype.company,
+                              groupValue: entitySubtype,
+                              onChanged: (value) {
+                                if (value != null) {
+                                  onEntitySubtypeSelect(value);
+                                }
+                              },
+                              title: Text(l10n.providerSubtypeCompany),
+                              subtitle: Text(l10n.providerSubtypeCompanyDesc),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              dense: true,
+                            ),
+                          ),
+                          Material(
+                            color: Colors.transparent,
+                            child: RadioListTile<ProviderEntitySubtype>(
+                              value: ProviderEntitySubtype.organization,
+                              groupValue: entitySubtype,
+                              onChanged: (value) {
+                                if (value != null) {
+                                  onEntitySubtypeSelect(value);
+                                }
+                              },
+                              title: Text(l10n.providerSubtypeOrganization),
+                              subtitle:
+                                  Text(l10n.providerSubtypeOrganizationDesc),
+                              contentPadding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
+                              dense: true,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -2913,23 +2975,6 @@ class ProviderTypeStep extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    size: 16,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.providerTypeNotVerification,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                  ),
-                ],
-              ),
               if (error != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -2962,11 +3007,20 @@ class ProviderTypeStep extends StatelessWidget {
               height: 48,
               child: FilledButton(
                 style: FilledButton.styleFrom(
+                  backgroundColor: selected == ProviderCategoryType.individual
+                      ? AppColors.proPurple
+                      : colors.primary,
+                  foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                onPressed: saving || selected == null ? null : onContinue,
+                onPressed: saving ||
+                        selected == null ||
+                        (selected == ProviderCategoryType.company &&
+                            entitySubtype == null)
+                    ? null
+                    : onContinue,
                 child: saving
                     ? const SizedBox(
                         width: 20,
