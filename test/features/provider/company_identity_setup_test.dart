@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_company_profile.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/pages/add_service_sheet.dart';
+import 'package:nipanze/features/provider/presentation/widgets/capability_badge.dart';
 import 'package:nipanze/features/provider/presentation/widgets/company_details_step.dart';
+import 'package:nipanze/features/provider/presentation/widgets/provider_type_sheet.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
 
 Widget _localizedApp(Widget child) => MaterialApp(
@@ -20,6 +23,69 @@ class _ProviderRepositoryStub implements IProviderRepository {
 }
 
 void main() {
+  test('legacy company profiles default to the company subtype', () {
+    final profile = ProviderCompanyProfile.fromMap({
+      'category_slug': 'transport_logistics',
+      'company_name': 'Acme Services',
+    });
+
+    expect(profile.entitySubtype, ProviderEntitySubtype.company);
+  });
+
+  test('organization profile details round-trip through profile mapping', () {
+    final profile = ProviderCompanyProfile.fromMap({
+      'category_slug': 'education_training',
+      'entity_subtype': 'organization',
+      'company_name': 'Learning Foundation',
+      'organization_type': 'Foundation',
+      'description': 'Community learning programs',
+      'contact_email': 'hello@example.org',
+      'contact_phone': '+254700000000',
+      'representative_position': 'Director',
+    });
+
+    expect(profile.entitySubtype, ProviderEntitySubtype.organization);
+    expect(profile.toJson(), containsPair('entity_subtype', 'organization'));
+    expect(profile.toJson(), containsPair('organization_type', 'Foundation'));
+    expect(profile.toJson(),
+        containsPair('description', 'Community learning programs'));
+    expect(
+        profile.toJson(), containsPair('contact_email', 'hello@example.org'));
+    expect(profile.toJson(), containsPair('contact_phone', '+254700000000'));
+    expect(
+        profile.toJson(), containsPair('representative_position', 'Director'));
+  });
+
+  testWidgets('business subtype selection cards are fully selectable',
+      (tester) async {
+    ProviderEntitySubtype? selected;
+    var continued = false;
+    await tester.pumpWidget(_localizedApp(
+      StatefulBuilder(
+        builder: (context, setState) => ProviderEntitySubtypeStep(
+            selected: selected,
+            saving: false,
+            error: null,
+            onSelect: (value) => setState(() => selected = value),
+            onContinue: () => continued = true),
+      ),
+    ));
+
+    final continueButton = tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    expect(continueButton.onPressed, isNull);
+
+    await tester.ensureVisible(find.text('Organization'));
+    await tester.tap(find.text('Organization'));
+    await tester.pump();
+
+    final selectedContinueButton = tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    expect(selectedContinueButton.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    expect(continued, isTrue);
+  });
+
   testWidgets('company name is shown as a read-only identity preview',
       (tester) async {
     var continued = false;
@@ -37,6 +103,7 @@ void main() {
       ),
     ));
 
+    expect(find.text('Business / Organization'), findsOneWidget);
     expect(find.text('Acme Services'), findsOneWidget);
     expect(find.byType(TextFormField), findsNothing);
     expect(find.text('Transport & Logistics'), findsOneWidget);
@@ -44,9 +111,7 @@ void main() {
     expect(continued, isTrue);
   });
 
-  testWidgets('company details shows name read-only and Edit returns to B2',
-      (tester) async {
-    var editTapped = false;
+  testWidgets('company details keeps the saved name editable', (tester) async {
     await tester.pumpWidget(_localizedApp(
       CompanyDetailsStep(
         categorySlug: 'transport_logistics',
@@ -60,15 +125,86 @@ void main() {
         providerRepository: _ProviderRepositoryStub(),
         onDraftChanged: (_) {},
         onSave: ({required profile}) async {},
-        onEditCompanyName: () => editTapped = true,
       ),
     ));
 
     expect(find.text('Acme Services'), findsOneWidget);
-    expect(find.text('Company name from the previous step'), findsOneWidget);
-    expect(find.widgetWithText(TextField, 'Acme Services'), findsNothing);
-    await tester.tap(find.text('Edit'));
-    expect(editTapped, isTrue);
+    expect(find.text('Company / business name *'), findsOneWidget);
+    final nameField = tester.widget<TextField>(find.byType(TextField).first);
+    expect(nameField.controller?.text, 'Acme Services');
+    expect(nameField.readOnly, isFalse);
+  });
+
+  testWidgets('organization details use organization-specific labels',
+      (tester) async {
+    await tester.pumpWidget(_localizedApp(
+      CompanyDetailsStep(
+        categorySlug: 'education_training',
+        entitySubtype: ProviderEntitySubtype.organization,
+        serviceCount: 1,
+        roleCount: 0,
+        initialProfile: ProviderCompanyProfile.fromMap({
+          'category_slug': 'education_training',
+          'entity_subtype': 'organization',
+          'company_name': 'Learning Foundation',
+          'organization_type': 'Foundation',
+        }),
+        companyName: 'Learning Foundation',
+        providerRepository: _ProviderRepositoryStub(),
+        onDraftChanged: (_) {},
+        onSave: ({required profile}) async {},
+      ),
+    ));
+
+    expect(find.text('Organization name *'), findsOneWidget);
+    expect(find.text('Organization type'), findsOneWidget);
+    expect(find.text('Organization details'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Organization legitimacy review'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Organization legitimacy review'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Organization registration / institutional legitimacy'),
+      400,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Organization registration / institutional legitimacy'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('provider service card displays organization subtype',
+      (tester) async {
+    final capability = ProviderCapability(
+      id: 'provider-capability-1',
+      userId: 'provider-1',
+      capabilitySlug: 'education_training',
+      capabilityName: 'Training Services',
+      categorySlug: 'education_training',
+      categoryName: 'Education & Training',
+      identityType: 'company',
+      verificationLevel: ProviderVerificationLevel.selfDeclared,
+      createdAt: DateTime(2026, 12, 13),
+    );
+
+    await tester.pumpWidget(_localizedApp(
+      GroupedWorkCapabilityCard(
+        capabilities: [capability],
+        providerType: ProviderCategoryType.company,
+        providerEntitySubtype: ProviderEntitySubtype.organization,
+        opportunityCount: 0,
+        onTap: (_) {},
+        onEdit: (_) {},
+        onTogglePause: (_, __) {},
+        onRemove: (_) {},
+      ),
+    ));
+
+    expect(find.text('Organization · Education & Training'), findsOneWidget);
   });
 
   testWidgets(
@@ -90,7 +226,7 @@ void main() {
 
     // Badge and title
     expect(find.text('SWITCHING IN THIS CATEGORY'), findsOneWidget);
-    expect(find.text('Switch to Company / Organization?'), findsOneWidget);
+    expect(find.text('Switch to Business / Organization?'), findsOneWidget);
     expect(
         find.text(
             'Only Construction & Building changes. Your other categories stay exactly as they are.'),
@@ -98,7 +234,7 @@ void main() {
 
     // Visual Transition Chips
     expect(find.text('Individual'), findsOneWidget);
-    expect(find.text('Company'), findsOneWidget);
+    expect(find.text('Business / Organization'), findsWidgets);
     expect(find.byIcon(Icons.arrow_forward_rounded), findsOneWidget);
 
     // Kept safe section
@@ -115,7 +251,9 @@ void main() {
         find.text(
             'Your Individual services here become inactive. You can restore them later.'),
         findsOneWidget);
-    expect(find.text('New offers will use your Company identity.'), findsOneWidget);
+    expect(
+        find.text('New offers will use your Business / Organization identity.'),
+        findsOneWidget);
     expect(
         find.text(
             'Verification may be asked again. It does not carry over between identities.'),
@@ -133,7 +271,8 @@ void main() {
     expect(cancelled, isTrue);
   });
 
-  testWidgets('IdentitySwitchConfirmStep renders in dark theme without overflow',
+  testWidgets(
+      'IdentitySwitchConfirmStep renders in dark theme without overflow',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -196,13 +335,13 @@ void main() {
         expect(find.text('KUBADILISHA KATIKA KATEGORIA HII'), findsOneWidget);
         expect(find.text('Vilivyolindwa'), findsOneWidget);
         expect(find.text('Kinachobadilika'), findsOneWidget);
-        expect(find.text('Kampuni'), findsOneWidget);
+        expect(find.text('Biashara / Shirika'), findsWidgets);
         expect(find.text('Mtu binafsi'), findsOneWidget);
       } else {
         expect(find.text('التبديل في هذا القسم'), findsOneWidget);
         expect(find.text('محفوظ بأمان'), findsOneWidget);
         expect(find.text('ما الذي يتغير'), findsOneWidget);
-        expect(find.text('شركة'), findsOneWidget);
+        expect(find.text('شركة / منظمة'), findsWidgets);
         expect(find.text('فرد'), findsOneWidget);
       }
     }

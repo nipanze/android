@@ -3722,6 +3722,36 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une entreprise, une agence, une équipe ou une institution enregistrée.';
 
   @override
+  String get providerBusinessOrganization => 'Entreprise / Organisation';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'Une entreprise, une institution ou une entité à but non lucratif.';
+
+  @override
+  String get providerSubtypeQuestion => 'Comment présenter votre entité ?';
+
+  @override
+  String get providerSubtypeCompany => 'Entreprise';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'Entreprises enregistrées, entreprises individuelles, entrepreneurs et cabinets professionnels.';
+
+  @override
+  String get providerSubtypeOrganization => 'Organisation';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'ONG, coopératives, associations, écoles et institutions publiques.';
+
+  @override
+  String get providerSubtypeCompanyName => 'Nom de l’entreprise';
+
+  @override
+  String get providerSubtypeOrganizationName => 'Nom de l’organisation';
+
+  @override
   String get providerTypeNotVerification =>
       'Ce choix ne vous vérifie pas. La vérification est distincte et n’est demandée que si un service l’exige.';
 

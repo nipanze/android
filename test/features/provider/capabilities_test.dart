@@ -1011,7 +1011,7 @@ void main() {
       )));
       await tester.pumpAndSettle();
 
-      expect(find.text('Offering as Company / Organization'), findsOneWidget);
+      expect(find.text('Offering as Business / Organization'), findsOneWidget);
       expect(find.text('Change'), findsOneWidget);
       expect(find.byIcon(Icons.badge_outlined), findsOneWidget);
     });
@@ -1028,14 +1028,14 @@ void main() {
         verificationSubmissions: const [
           {
             'id': 'doc-1',
-            'document_type': 'certificate',
+            'document_type': 'business_registration',
             'file_name': 'safety-certificate.pdf',
             'status': 'pending',
             'created_at': '2026-01-01T00:00:00Z',
           },
           {
             'id': 'doc-2',
-            'document_type': 'other',
+            'document_type': 'business_licence',
             'file_name': 'supporting-document.pdf',
             'status': 'rejected',
             'reject_reason': 'The document is unclear.',
@@ -1048,36 +1048,25 @@ void main() {
       )));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Upload company documents'),
+        find.text('Company verification'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('Upload company documents'), findsOneWidget);
-      expect(
-        find.text(
-            'Upload business registration, trading licences, certificates, and other relevant company documents.'),
-        findsOneWidget,
-      );
+      expect(find.text('Company verification'), findsOneWidget);
+      expect(find.text('Business registration certificate'), findsOneWidget);
+      expect(find.text('Licences or authorization documents'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('safety-certificate.pdf'),
+        find.textContaining('safety-certificate.pdf'),
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('safety-certificate.pdf'), findsOneWidget);
-      expect(find.text('supporting-document.pdf'), findsOneWidget);
-      expect(find.text('Certificate'), findsOneWidget);
-      expect(find.text('Other'), findsOneWidget);
+      expect(find.textContaining('safety-certificate.pdf'), findsOneWidget);
+      expect(find.textContaining('supporting-document.pdf'), findsOneWidget);
+      expect(find.text('The document is unclear.'), findsOneWidget);
       expect(find.text('Pending review'), findsWidgets);
-      expect(find.textContaining('Rejected · The document is unclear.'),
-          findsOneWidget);
-      expect(find.text('Replace'), findsNWidgets(2));
+      expect(find.text('Replace'), findsOneWidget);
       expect(find.byTooltip('Remove'), findsNWidgets(2));
-
-      await tester.tap(find.byType(DropdownButtonFormField<String>));
-      await tester.pumpAndSettle();
-      expect(find.text('Certificate'), findsWidgets);
-      expect(find.text('Other'), findsWidgets);
     });
 
     testWidgets('Qualification evidence status has specific replace and remove',
@@ -1218,10 +1207,10 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('Transport & Logistics · Individual'),
+      expect(find.textContaining('Individual · Transport & Logistics'),
           findsOneWidget);
       expect(
-          find.textContaining('Transport & Logistics · Company'), findsNothing);
+          find.textContaining('Company · Transport & Logistics'), findsNothing);
     });
 
     testWidgets(

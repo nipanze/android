@@ -3681,6 +3681,36 @@ class AppLocalizationsSo extends AppLocalizations {
       'Ganacsi, wakaalad, koox ama hay\'ad diiwaangashan.';
 
   @override
+  String get providerBusinessOrganization => 'Ganacsi / Urur';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'Shirkad, ganacsi, hay’ad ama urur aan faa’iido doon ahayn.';
+
+  @override
+  String get providerSubtypeQuestion => 'Sidee loo soo bandhigaa hay’addaada?';
+
+  @override
+  String get providerSubtypeCompany => 'Shirkad';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'Shirkado diiwaangashan, ganacsiyo qof keli leeyahay, qandaraaslayaal iyo shirkado xirfadeed.';
+
+  @override
+  String get providerSubtypeOrganization => 'Urur';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'NGO-yo, SACCO-yo, iskaashatooyin, ururro, dugsiyo iyo hay’ado dowladeed.';
+
+  @override
+  String get providerSubtypeCompanyName => 'Magaca shirkadda / ganacsiga';
+
+  @override
+  String get providerSubtypeOrganizationName => 'Magaca ururka';
+
+  @override
   String get providerTypeNotVerification =>
       'Doorashadani kuma xaqiijinayso. Xaqiijintu waa tallaabo gooni ah waxaana la codsadaa oo keliya marka adeeggu u baahdo.';
 

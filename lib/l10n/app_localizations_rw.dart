@@ -3689,6 +3689,36 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ubucuruzi, ikigo cy’ubuhuza, itsinda cyangwa ikigo cyanditse.';
 
   @override
+  String get providerBusinessOrganization => 'Ubucuruzi / Umuryango';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'Ikigo cy’ubucuruzi, ubucuruzi, ikigo cyangwa umuryango udaharanira inyungu.';
+
+  @override
+  String get providerSubtypeQuestion => 'Ikigo cyawe cyitwe gute?';
+
+  @override
+  String get providerSubtypeCompany => 'Kampani';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'Amasosiyete yanditswe, ubucuruzi bw’umuntu umwe, abakozi ba rwiyemezamirimo n’ibigo by’umwuga.';
+
+  @override
+  String get providerSubtypeOrganization => 'Umuryango';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'Imiryango itegamiye kuri Leta, SACCO, amakoperative, amashuri n’inzego za Leta.';
+
+  @override
+  String get providerSubtypeCompanyName => 'Izina rya kampani / ubucuruzi';
+
+  @override
+  String get providerSubtypeOrganizationName => 'Izina ry’umuryango';
+
+  @override
   String get providerTypeNotVerification =>
       'Guhitamo ibi ntibikugenzura. Igenzura ririhariye kandi risabwa gusa iyo serivisi irikeneye.';
 

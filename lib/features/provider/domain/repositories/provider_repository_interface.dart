@@ -13,6 +13,10 @@ abstract class IProviderRepository {
   Future<Map<String, ProviderCategoryType>> getMyCategoryTypes();
   Future<Map<String, DateTime>> getMyCategoryIdentityUpdatedAt();
   Future<void> setCategoryType(String categorySlug, ProviderCategoryType type);
+  Future<void> setProviderEntitySubtype(
+    String categorySlug,
+    ProviderEntitySubtype subtype,
+  );
   Future<Map<String, dynamic>> getMyProviderIdentity(String categorySlug);
   Future<void> saveProviderIdentityPresentation({
     required String categorySlug,

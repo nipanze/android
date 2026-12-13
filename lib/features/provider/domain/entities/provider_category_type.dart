@@ -8,3 +8,14 @@ enum ProviderCategoryType {
         _ => null,
       };
 }
+
+enum ProviderEntitySubtype {
+  company,
+  organization;
+
+  static ProviderEntitySubtype? fromValue(Object? value) => switch (value) {
+        'company' => ProviderEntitySubtype.company,
+        'organization' => ProviderEntitySubtype.organization,
+        _ => null,
+      };
+}

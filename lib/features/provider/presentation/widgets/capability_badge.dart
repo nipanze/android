@@ -74,6 +74,7 @@ class CapabilityBadge extends StatelessWidget {
     this.onRenewSubscription,
     this.hiddenForCompanyOnly = false,
     this.providerType,
+    this.providerEntitySubtype,
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
     this.categoryTier,
@@ -95,6 +96,7 @@ class CapabilityBadge extends StatelessWidget {
   final VoidCallback? onRenewSubscription;
   final bool hiddenForCompanyOnly;
   final ProviderCategoryType? providerType;
+  final ProviderEntitySubtype? providerEntitySubtype;
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
   final String? categoryTier;
@@ -160,7 +162,9 @@ class CapabilityBadge extends StatelessWidget {
     final categoryKind = isJob
         ? l10n.providerTypeIndividual
         : providerType == ProviderCategoryType.company
-            ? l10n.providerTypeCompany
+            ? providerEntitySubtype == ProviderEntitySubtype.organization
+                ? l10n.providerSubtypeOrganization
+                : l10n.providerSubtypeCompany
             : providerType == ProviderCategoryType.individual
                 ? l10n.providerTypeIndividual
                 : null;
@@ -262,8 +266,8 @@ class CapabilityBadge extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 [
+                                  if (categoryKind != null) categoryKind,
                                   category,
-                                  if (categoryKind != null) categoryKind
                                 ].where((part) => part.isNotEmpty).join(' · '),
                                 style: TextStyle(fontSize: 12, color: text2),
                                 overflow: TextOverflow.ellipsis,
@@ -528,6 +532,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     super.key,
     required this.capabilities,
     required this.providerType,
+    this.providerEntitySubtype,
     this.pendingReviewOverride = false,
     this.showFinancialParents = false,
     required this.opportunityCount,
@@ -547,6 +552,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
 
   final List<ProviderCapability> capabilities;
   final ProviderCategoryType providerType;
+  final ProviderEntitySubtype? providerEntitySubtype;
   final bool pendingReviewOverride;
   final bool showFinancialParents;
   final int opportunityCount;
@@ -629,7 +635,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           ).localizedName(Localizations.localeOf(context).languageCode);
     final providerLabel =
         !isWork && providerType == ProviderCategoryType.company
-            ? AppLocalizations.of(context)!.providerTypeCompany
+            ? providerEntitySubtype == ProviderEntitySubtype.organization
+                ? AppLocalizations.of(context)!.providerSubtypeOrganization
+                : AppLocalizations.of(context)!.providerSubtypeCompany
             : AppLocalizations.of(context)!.providerTypeIndividual;
     final compactCompanyService =
         !isWork && providerType == ProviderCategoryType.company;
@@ -683,7 +691,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         fontWeight: FontWeight.w700))),
             const SizedBox(width: 8),
             Expanded(
-                child: Text('$category · $providerLabel',
+                child: Text('$providerLabel · $category',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: text2))),

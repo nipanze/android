@@ -6638,6 +6638,60 @@ abstract class AppLocalizations {
   /// **'A registered business, agency, team or institution.'**
   String get providerTypeCompanyDesc;
 
+  /// No description provided for @providerBusinessOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Business / Organization'**
+  String get providerBusinessOrganization;
+
+  /// No description provided for @providerBusinessOrganizationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'A company, business, institution or non-profit entity.'**
+  String get providerBusinessOrganizationDesc;
+
+  /// No description provided for @providerSubtypeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'How should your entity be presented?'**
+  String get providerSubtypeQuestion;
+
+  /// No description provided for @providerSubtypeCompany.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get providerSubtypeCompany;
+
+  /// No description provided for @providerSubtypeCompanyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Registered companies, sole proprietorships, contractors and professional firms.'**
+  String get providerSubtypeCompanyDesc;
+
+  /// No description provided for @providerSubtypeOrganization.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization'**
+  String get providerSubtypeOrganization;
+
+  /// No description provided for @providerSubtypeOrganizationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'NGOs, SACCOs, cooperatives, associations, schools and public institutions.'**
+  String get providerSubtypeOrganizationDesc;
+
+  /// No description provided for @providerSubtypeCompanyName.
+  ///
+  /// In en, this message translates to:
+  /// **'Company / business name'**
+  String get providerSubtypeCompanyName;
+
+  /// No description provided for @providerSubtypeOrganizationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Organization name'**
+  String get providerSubtypeOrganizationName;
+
   /// No description provided for @providerTypeNotVerification.
   ///
   /// In en, this message translates to:

@@ -3666,6 +3666,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerTypeCompanyDesc => 'شركة أو وكالة أو فريق أو مؤسسة مسجلة.';
 
   @override
+  String get providerBusinessOrganization => 'شركة / منظمة';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'شركة أو نشاط تجاري أو مؤسسة أو كيان غير ربحي.';
+
+  @override
+  String get providerSubtypeQuestion => 'كيف ينبغي تقديم كيانك؟';
+
+  @override
+  String get providerSubtypeCompany => 'شركة';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'الشركات المسجلة والمنشآت الفردية والمقاولون والشركات المهنية.';
+
+  @override
+  String get providerSubtypeOrganization => 'منظمة';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'المنظمات غير الحكومية والتعاونيات والجمعيات والمدارس والمؤسسات العامة.';
+
+  @override
+  String get providerSubtypeCompanyName => 'اسم الشركة / النشاط التجاري';
+
+  @override
+  String get providerSubtypeOrganizationName => 'اسم المنظمة';
+
+  @override
   String get providerTypeNotVerification =>
       'هذا الاختيار لا يعني التحقق من هويتك. التحقق منفصل ولا يُطلب إلا عندما تتطلبه خدمة معينة.';
 

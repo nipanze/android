@@ -109,6 +109,25 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<void> setProviderEntitySubtype(
+    String categorySlug,
+    ProviderEntitySubtype subtype,
+  ) async {
+    try {
+      await _client.rpc(
+        'save_provider_company_profile_extension',
+        params: {
+          'p_category_slug': categorySlug,
+          'p_profile': {'entity_subtype': subtype.name},
+        },
+      );
+      _companyProfileCache.remove(categorySlug);
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> getMyProviderIdentity(
       String categorySlug) async {
     try {
@@ -466,6 +485,13 @@ class ProviderRepository implements IProviderRepository {
           }
         }
       }
+      await _client.rpc(
+        'save_provider_company_profile_extension',
+        params: {
+          'p_category_slug': categorySlug,
+          'p_profile': profile,
+        },
+      );
       _clearCache();
       final existingLogoPath = _companyProfileCache[categorySlug]?.logoPath;
       _companyProfileCache[categorySlug] = ProviderCompanyProfile.fromMap({
@@ -683,8 +709,7 @@ class ProviderRepository implements IProviderRepository {
                                     ?.contains('pending') ==
                                 true
                         ? ProviderCapabilityStatus.pendingReview
-                        : lifecycleById[cap.id]?['identity_type']
-                                        ?.toString() ==
+                        : lifecycleById[cap.id]?['identity_type']?.toString() ==
                                     'company' &&
                                 companyDocumentStatuses[cap.categorySlug]
                                         ?.contains('rejected') ==

@@ -3630,6 +3630,36 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerTypeCompanyDesc => 'የተመዘገበ ንግድ፣ ኤጀንሲ፣ ቡድን ወይም ተቋም።';
 
   @override
+  String get providerBusinessOrganization => 'ንግድ / ድርጅት';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'ኩባንያ፣ ንግድ፣ ተቋም ወይም ትርፍ የማይፈልግ አካል።';
+
+  @override
+  String get providerSubtypeQuestion => 'አካልዎ እንዴት እንዲቀርብ ይፈልጋሉ?';
+
+  @override
+  String get providerSubtypeCompany => 'ኩባንያ';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'የተመዘገቡ ኩባንያዎች፣ የግል ንግዶች፣ ተቋራጮች እና የሙያ ድርጅቶች።';
+
+  @override
+  String get providerSubtypeOrganization => 'ድርጅት';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'መንግሥታዊ ያልሆኑ ድርጅቶች፣ ማህበራት፣ ትምህርት ቤቶች እና የመንግሥት ተቋማት።';
+
+  @override
+  String get providerSubtypeCompanyName => 'የኩባንያ / ንግድ ስም';
+
+  @override
+  String get providerSubtypeOrganizationName => 'የድርጅት ስም';
+
+  @override
   String get providerTypeNotVerification =>
       'ይህን መምረጥ እርስዎን አያረጋግጥም። ማረጋገጫው የተለየ ሂደት ሲሆን አገልግሎት ሲጠይቅ ብቻ ይጠየቃል።';
 

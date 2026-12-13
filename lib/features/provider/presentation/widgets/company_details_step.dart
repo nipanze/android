@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 
@@ -13,6 +14,7 @@ class CompanyDetailsStep extends StatefulWidget {
   const CompanyDetailsStep({
     super.key,
     required this.categorySlug,
+    this.entitySubtype = ProviderEntitySubtype.company,
     this.requireCompanyDocuments = false,
     this.categoryName = '',
     this.locationHint,
@@ -34,6 +36,7 @@ class CompanyDetailsStep extends StatefulWidget {
   });
 
   final String categorySlug;
+  final ProviderEntitySubtype entitySubtype;
   final bool requireCompanyDocuments;
   final String categoryName;
   final String? locationHint;
@@ -61,6 +64,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   late final TextEditingController _companyNameController;
   final _registrationController = TextEditingController();
   final _areasController = TextEditingController();
+  final _organizationTypeController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _contactEmailController = TextEditingController();
+  final _contactPhoneController = TextEditingController();
+  final _representativePositionController = TextEditingController();
   String? _teamSize;
   String? _yearsInBusiness;
   late List<Map<String, dynamic>> _verificationSubmissions;
@@ -116,6 +124,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final profile = widget.initialProfile;
     _registrationController.text = profile?.registrationNumber ?? '';
     _areasController.text = profile?.serviceAreas.join(', ') ?? '';
+    _organizationTypeController.text = profile?.organizationType ?? '';
+    _descriptionController.text = profile?.description ?? '';
+    _contactEmailController.text = profile?.contactEmail ?? '';
+    _contactPhoneController.text = profile?.contactPhone ?? '';
+    _representativePositionController.text =
+        profile?.representativePosition ?? '';
     _teamSize = profile?.teamSize;
     _yearsInBusiness = profile?.yearsInBusiness;
     _verificationSubmissions = List.of(widget.verificationSubmissions);
@@ -168,6 +182,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     _companyNameController.dispose();
     _registrationController.dispose();
     _areasController.dispose();
+    _organizationTypeController.dispose();
+    _descriptionController.dispose();
+    _contactEmailController.dispose();
+    _contactPhoneController.dispose();
+    _representativePositionController.dispose();
     super.dispose();
   }
 
@@ -198,7 +217,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       final file = await openFile(
         acceptedTypeGroups: [
           const XTypeGroup(
-              label: 'Company logo', extensions: ['jpg', 'jpeg', 'png']),
+              label: 'Entity logo', extensions: ['jpg', 'jpeg', 'png']),
         ],
       );
       if (file == null) return;
@@ -248,9 +267,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
   ProviderCompanyProfile _currentProfile() => ProviderCompanyProfile(
         categorySlug: widget.categorySlug,
+        entitySubtype: widget.entitySubtype,
         companyName: _companyNameController.text,
         logoPath: _logoPath ?? widget.initialProfile?.logoPath,
         registrationNumber: _registrationController.text,
+        organizationType: _organizationTypeController.text,
+        description: _descriptionController.text,
+        contactEmail: _contactEmailController.text,
+        contactPhone: _contactPhoneController.text,
+        representativePosition: _representativePositionController.text,
         teamSize: _teamSize,
         yearsInBusiness: _yearsInBusiness,
         serviceAreas: _areasController.text
@@ -506,12 +531,17 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     if (_saving) return;
     if (!_hasRequiredCompanyDocuments) {
       final l10n = AppLocalizations.of(context)!;
-      setState(() => _saveError =
-          '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}');
+      setState(() => _saveError = widget.entitySubtype ==
+              ProviderEntitySubtype.organization
+          ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
+          : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}');
       return;
     }
     if (_companyNameController.text.trim().isEmpty) {
-      setState(() => _saveError = 'Company or business name is required.');
+      setState(() => _saveError =
+          widget.entitySubtype == ProviderEntitySubtype.organization
+              ? 'Organization name is required.'
+              : 'Company or business name is required.');
       return;
     }
     if (widget.representativeAuthorized &&
@@ -566,6 +596,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         .take(2)
         .map((part) => part[0].toUpperCase())
         .join();
+    final entityName = widget.entitySubtype == ProviderEntitySubtype.company
+        ? l10n.providerSubtypeCompany
+        : l10n.providerSubtypeOrganization;
+    final isOrganization =
+        widget.entitySubtype == ProviderEntitySubtype.organization;
 
     return Column(
       children: [
@@ -585,7 +620,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.7)),
               const SizedBox(height: 5),
-              Text(l10n.companyDetailsTitle,
+              Text('$entityName details',
                   style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(l10n.companyDetailsSubtitle,
@@ -643,8 +678,8 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             children: [
                               Text(
                                 _hasCompanyLogo
-                                    ? 'Change company logo'
-                                    : 'Company logo',
+                                    ? 'Change $entityName logo'
+                                    : '$entityName logo',
                                 style: TextStyle(
                                   color: cardText,
                                   fontWeight: FontWeight.w700,
@@ -667,7 +702,8 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               const SizedBox(height: 14),
-              Text('${l10n.providerIdentityCompanyName} *',
+              Text(
+                  '${isOrganization ? l10n.providerSubtypeOrganizationName : l10n.providerSubtypeCompanyName} *',
                   style: theme.textTheme.labelLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -676,10 +712,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 readOnly: _companyIdentityLocked,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   isDense: true,
                   contentPadding:
-                      EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
                   suffixIcon: _companyIdentityLocked
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
                       : null,
@@ -691,8 +727,80 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         }),
               ),
               const SizedBox(height: 5),
-              Text(l10n.providerCompanyNameRequired,
+              Text(
+                  isOrganization
+                      ? 'Enter the official organization name.'
+                      : l10n.providerCompanyNameRequired,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
+              if (isOrganization) ...[
+                const SizedBox(height: 14),
+                Text('Organization type',
+                    style: theme.textTheme.labelLarge
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: _organizationTypeController,
+                  maxLength: 120,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    hintText: 'For example, NGO, SACCO or school',
+                    counterText: '',
+                  ),
+                  onChanged: (_) => _notifyDraftChanged(),
+                ),
+              ],
+              const SizedBox(height: 14),
+              Text(
+                  isOrganization
+                      ? 'Organization description'
+                      : 'Business description',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _descriptionController,
+                maxLength: 2000,
+                maxLines: 3,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  hintText: 'Describe your entity and the services it provides',
+                  counterText: '',
+                ),
+                onChanged: (_) => _notifyDraftChanged(),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                  isOrganization
+                      ? 'Official contact details'
+                      : 'Business contact details',
+                  style: theme.textTheme.labelLarge
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 6),
+              TextField(
+                controller: _contactEmailController,
+                maxLength: 254,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Email',
+                  counterText: '',
+                ),
+                onChanged: (_) => _notifyDraftChanged(),
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _contactPhoneController,
+                maxLength: 30,
+                keyboardType: TextInputType.phone,
+                decoration: const InputDecoration(
+                  border: OutlineInputBorder(),
+                  labelText: 'Phone',
+                  counterText: '',
+                ),
+                onChanged: (_) => _notifyDraftChanged(),
+              ),
               const SizedBox(height: 14),
               Container(
                 padding:
@@ -747,6 +855,18 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               if (widget.representativeAuthorized) ...[
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _representativePositionController,
+                  maxLength: 100,
+                  textCapitalization: TextCapitalization.words,
+                  decoration: const InputDecoration(
+                    border: OutlineInputBorder(),
+                    labelText: 'Representative position (optional)',
+                    counterText: '',
+                  ),
+                  onChanged: (_) => _notifyDraftChanged(),
+                ),
                 const SizedBox(height: 12),
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -891,7 +1011,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       ),
                       child: _buildCompanyLogoImage(
                         Icon(
-                          Icons.business_outlined,
+                          isOrganization
+                              ? Icons.account_balance_outlined
+                              : Icons.business_outlined,
                           color: theme.colorScheme.primary,
                         ),
                       ),
@@ -924,11 +1046,17 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(l10n.companyDetailsTitle,
+              Text(
+                  isOrganization
+                      ? 'Organization information'
+                      : l10n.companyDetailsTitle,
                   style: theme.textTheme.titleSmall
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 12),
-              Text(l10n.companyRegistrationNumber,
+              Text(
+                  isOrganization
+                      ? 'Registration information (where applicable)'
+                      : l10n.companyRegistrationNumber,
                   style: theme.textTheme.labelLarge
                       ?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
@@ -937,7 +1065,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 readOnly: _companyIdentityLocked,
                 maxLength: 40,
                 decoration: InputDecoration(
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
                   hintText: l10n.companyRegistrationNumber,
                   counterText: '',
                   suffixIcon: _companyIdentityLocked
@@ -1004,7 +1132,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               Row(
                 children: [
                   Expanded(
-                    child: Text(l10n.companyVerificationTitle,
+                    child: Text(
+                        isOrganization
+                            ? 'Organization legitimacy review'
+                            : l10n.companyVerificationTitle,
                         style: theme.textTheme.titleSmall
                             ?.copyWith(fontWeight: FontWeight.w700)),
                   ),
@@ -1024,7 +1155,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 5),
               Text(
                 widget.requireCompanyDocuments
-                    ? '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
+                    ? isOrganization
+                        ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
+                        : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
                     : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
                 style: theme.textTheme.bodySmall?.copyWith(color: text2),
               ),
@@ -1039,14 +1172,18 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   children: [
                     _companyDocumentRow(
                       documentType: 'business_registration',
-                      title: l10n.companyVerificationRegistration,
+                      title: isOrganization
+                          ? 'Organization registration / institutional legitimacy'
+                          : l10n.companyVerificationRegistration,
                       l10n: l10n,
                       theme: theme,
                       text2: text2,
                     ),
                     _companyDocumentRow(
                       documentType: 'business_licence',
-                      title: l10n.companyVerificationLicence,
+                      title: isOrganization
+                          ? 'Institutional authorization (where applicable)'
+                          : l10n.companyVerificationLicence,
                       l10n: l10n,
                       theme: theme,
                       text2: text2,

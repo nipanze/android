@@ -1297,12 +1297,14 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
   Set<String> _pendingCompanyCategories = const {};
   Map<String, String> _categoryTiers = const {};
+  Map<String, ProviderEntitySubtype> _entitySubtypes = const {};
 
   @override
   void initState() {
     super.initState();
     _loadPendingCompanyCategories();
     _loadCategoryTiers();
+    _loadEntitySubtypes();
   }
 
   Future<void> _loadCategoryTiers() async {
@@ -1326,6 +1328,34 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     if (oldWidget.categoryTypes != widget.categoryTypes ||
         oldWidget.capabilities != widget.capabilities) {
       _loadPendingCompanyCategories();
+    }
+    if (oldWidget.categoryTypes != widget.categoryTypes ||
+        oldWidget.capabilities != widget.capabilities) {
+      _loadEntitySubtypes();
+    }
+  }
+
+  Future<void> _loadEntitySubtypes() async {
+    try {
+      final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
+      if (userId == null) return;
+      final rows = await supabase.Supabase.instance.client
+          .from(TableNames.providerCompanyProfiles)
+          .select('category_slug, entity_subtype')
+          .eq('user_id', userId);
+      if (!mounted) return;
+      final entitySubtypes = <String, ProviderEntitySubtype>{};
+      for (final row in (rows as List).whereType<Map>()) {
+        final subtype = ProviderEntitySubtype.fromValue(row['entity_subtype']);
+        if (subtype != null) {
+          entitySubtypes[row['category_slug'].toString()] = subtype;
+        }
+      }
+      setState(() {
+        _entitySubtypes = entitySubtypes;
+      });
+    } catch (_) {
+      // Cards retain the legacy company label when subtype data is unavailable.
     }
   }
 
@@ -1568,6 +1598,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           SliverToBoxAdapter(
             child: _CompanyVerificationSummary(
               categoryTypes: widget.categoryTypes,
+              entitySubtypes: _entitySubtypes,
               capabilities: caps,
               categoryTiers: _categoryTiers,
               activationPolicy: policy,
@@ -1625,6 +1656,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
                     providerType: providerType,
+                    providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                     pendingReviewOverride:
                         _pendingCompanyCategories.contains(cap.categorySlug),
                     showFinancialParents:
@@ -1664,6 +1696,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     cap,
                     widget.categoryTypes,
                   ),
+                  providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                   categoryTier: capTier,
                   activationCost: capCost,
                   subscriptionValid: subValid,
@@ -2091,6 +2124,7 @@ class _SafetyToolkitOptionCard extends StatelessWidget {
 class _CompanyVerificationSummary extends StatelessWidget {
   const _CompanyVerificationSummary({
     required this.categoryTypes,
+    required this.entitySubtypes,
     required this.capabilities,
     required this.categoryTiers,
     required this.activationPolicy,
@@ -2098,6 +2132,7 @@ class _CompanyVerificationSummary extends StatelessWidget {
   });
 
   final Map<String, ProviderCategoryType> categoryTypes;
+  final Map<String, ProviderEntitySubtype> entitySubtypes;
   final List<ProviderCapability> capabilities;
   final Map<String, String> categoryTiers;
   final ProviderActivationPolicy activationPolicy;
@@ -2165,6 +2200,10 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           .firstOrNull;
                       final tier = categoryTiers[slug] ?? 'B';
                       final cost = activationPolicy.costForTier(tier);
+                      final entityLabel = entitySubtypes[slug] ==
+                              ProviderEntitySubtype.organization
+                          ? l10n.providerSubtypeOrganization
+                          : l10n.providerSubtypeCompany;
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -2174,7 +2213,7 @@ class _CompanyVerificationSummary extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(categoryName,
+                                Text('$entityLabel · $categoryName',
                                     style: theme.textTheme.bodySmall?.copyWith(
                                       fontWeight: FontWeight.w500,
                                     )),

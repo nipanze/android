@@ -3687,6 +3687,36 @@ class AppLocalizationsSw extends AppLocalizations {
       'Biashara, wakala, timu au taasisi iliyosajiliwa.';
 
   @override
+  String get providerBusinessOrganization => 'Biashara / Shirika';
+
+  @override
+  String get providerBusinessOrganizationDesc =>
+      'Kampuni, biashara, taasisi au shirika lisilo la faida.';
+
+  @override
+  String get providerSubtypeQuestion => 'Shirika lako liwasilishwe kama nini?';
+
+  @override
+  String get providerSubtypeCompany => 'Kampuni';
+
+  @override
+  String get providerSubtypeCompanyDesc =>
+      'Kampuni zilizosajiliwa, biashara za mtu mmoja, wakandarasi na kampuni za kitaaluma.';
+
+  @override
+  String get providerSubtypeOrganization => 'Shirika';
+
+  @override
+  String get providerSubtypeOrganizationDesc =>
+      'NGO, SACCO, vyama vya ushirika, vyama, shule na taasisi za umma.';
+
+  @override
+  String get providerSubtypeCompanyName => 'Jina la kampuni / biashara';
+
+  @override
+  String get providerSubtypeOrganizationName => 'Jina la shirika';
+
+  @override
   String get providerTypeNotVerification =>
       'Kuchagua hili hakuthibitishi utambulisho wako. Uthibitishaji ni tofauti na huombwa tu pale huduma inapohitaji.';
 

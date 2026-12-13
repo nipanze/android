@@ -238,7 +238,7 @@ AppException _parsePostgrestError(String code, String message) {
     final lower = message.toLowerCase();
     if (lower.contains('choose company')) {
       return const ValidationException(
-        'Choose Company / Organization for this category, then try again.',
+        'Choose Business / Organization for this category, then try again.',
       );
     }
     return const DatabaseException(
