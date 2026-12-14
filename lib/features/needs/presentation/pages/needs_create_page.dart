@@ -531,6 +531,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   String get _effectiveLocation {
+    if (_categorySlug == 'transport_logistics') {
+      return _dynamicControllers['from_location']?.text.trim() ?? '';
+    }
     if (_categorySlug == 'travel_international') {
       final startingPoint =
           _dynamicControllers['departure_city']?.text.trim() ?? '';
@@ -2770,6 +2773,8 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
         .where((field) =>
             field.key != 'duration_days' &&
             field.key != 'travel_scope' &&
+            !(_categorySlug == 'transport_logistics' &&
+                const {'from_location', 'to_location'}.contains(field.key)) &&
             !_isHiddenTravelField(field) &&
             !(_categorySlug == 'machinery_equipment' &&
                 field.type == NeedFieldType.boolean))
@@ -3185,8 +3190,40 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                         ),
                         const SizedBox(height: 4),
                         _buildBudgetShortcuts(currency),
+                        if (_categorySlug == 'transport_logistics') ...[
+                          const SizedBox(height: 16),
+                          Builder(
+                            builder: (context) {
+                              final pickupField = categoryFields.firstWhere(
+                                (field) => field.key == 'from_location',
+                              );
+                              final dropoffField = categoryFields.firstWhere(
+                                (field) => field.key == 'to_location',
+                              );
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: _buildTextInputWithHelpers(
+                                      pickupField,
+                                      bottomPadding: 0,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: _buildTextInputWithHelpers(
+                                      dropoffField,
+                                      bottomPadding: 0,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                        ],
                         const SizedBox(height: 14),
-                        if (!isTravelCategory) ...[
+                        if (!isTravelCategory &&
+                            _categorySlug != 'transport_logistics') ...[
                           TextFormField(
                             controller: _customLocationController,
                             textCapitalization: TextCapitalization.words,
