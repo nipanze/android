@@ -654,18 +654,19 @@ class _MarketplaceView extends StatelessWidget {
                                 final isInterestRecommendation =
                                     matchesInterest ||
                                         reason == 'Based on interests';
-                                final categoryBadgeColor = matchesInterest ||
-                                        reason == 'Based on interests'
-                                    ? AppColors.warning
-                                    : switch (providerIdentityType) {
-                                        'individual' => AppColors.accent,
-                                        'company' => AppColors.proPurple,
-                                        _ => isForYou
-                                            ? (reason == null
-                                                ? AppColors.accent
-                                                : AppColors.warning)
-                                            : null,
-                                      };
+                                final categoryBadgeColor =
+                                    switch (providerIdentityType) {
+                                  'individual' => AppColors.accent,
+                                  'company' => AppColors.proPurple,
+                                  _ => matchesInterest ||
+                                          reason == 'Based on interests'
+                                      ? AppColors.warning
+                                      : isForYou
+                                          ? (reason == null
+                                              ? AppColors.accent
+                                              : AppColors.warning)
+                                          : null,
+                                };
                                 return ListingCard(
                                   listing: listing,
                                   onTap: () => context.push(

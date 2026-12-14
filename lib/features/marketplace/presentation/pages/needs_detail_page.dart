@@ -54,6 +54,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
   bool _isOwner = false;
   String? _offerVisibilityCheckedRequestId;
   bool _hasRegisteredMatchingService = false;
+  bool _hasRegisteredProviderServiceForNeed = false;
   String? _providerIdentityTypeForNeed;
   String? _identityTypeCheckedCategorySlug;
   late final WatchlistCubit _watchlistCubit = getIt<WatchlistCubit>();
@@ -184,10 +185,12 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         ]);
         var resultIndex = 0;
         var hasMatchingService = _hasRegisteredMatchingService;
+        var hasRegisteredProviderService = _hasRegisteredProviderServiceForNeed;
         String? eligibilityReason;
         if (shouldCheckEligibility) {
           final result = results[resultIndex++] as Map<String, dynamic>;
           eligibilityReason = result['reason']?.toString();
+          hasRegisteredProviderService = eligibilityReason != 'not_registered';
           hasMatchingService = result['eligible'] == true ||
               const {
                 'not_activated',
@@ -212,6 +215,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         if (mounted) {
           setState(() {
             _hasRegisteredMatchingService = hasMatchingService;
+            _hasRegisteredProviderServiceForNeed = hasRegisteredProviderService;
             _providerIdentityTypeForNeed = identityType;
           });
         }
@@ -219,7 +223,10 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
         // Fail closed: without the authoritative precheck result, hide the CTA.
         if (mounted) {
           setState(() {
-            if (shouldCheckEligibility) _hasRegisteredMatchingService = false;
+            if (shouldCheckEligibility) {
+              _hasRegisteredMatchingService = false;
+              _hasRegisteredProviderServiceForNeed = false;
+            }
             if (shouldCheckIdentity) _providerIdentityTypeForNeed = null;
           });
         }
@@ -1182,7 +1189,17 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                   : MarketplaceActionSurface.requestDetail,
               isInterestRecommendation: widget.isInterestRecommendation,
             );
-        const categoryColor = AppColors.warning;
+        final categoryColor = _hasRegisteredProviderServiceForNeed
+            ? switch (_providerIdentityTypeForNeed) {
+                'company' => AppColors.proPurple,
+                'individual' => AppColors.accent,
+                _ => widget.isInterestRecommendation
+                    ? AppColors.warning
+                    : AppColors.accent,
+              }
+            : widget.isInterestRecommendation
+                ? AppColors.warning
+                : AppColors.accent;
 
         return Scaffold(
           appBar: AppBar(
