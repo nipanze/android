@@ -252,7 +252,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
 
                     const SizedBox(height: 22),
 
-                    // "Choose Provider" Button
+                    // "Subscribe to Provider" Button
                     SizedBox(
                       width: double.infinity,
                       height: 48,

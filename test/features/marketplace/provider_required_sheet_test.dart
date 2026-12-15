@@ -32,7 +32,7 @@ void main() {
     // Verify Provider Required Sheet content
     expect(find.text('Provider plan required'), findsOneWidget);
     expect(find.text('UGX 19,900'), findsOneWidget);
-    expect(find.text('Choose Provider'), findsOneWidget);
+    expect(find.text('Subscribe to Provider'), findsOneWidget);
     expect(find.text('Not now'), findsNothing);
     expect(
       find.text('Everything in Free'),

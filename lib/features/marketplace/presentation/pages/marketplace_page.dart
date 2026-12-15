@@ -1058,9 +1058,13 @@ class _MarketplaceDiscoveryCardState extends State<_MarketplaceDiscoveryCard> {
           if (mounted) setState(_loadPrompt);
         }
       case _DiscoveryPromptKind.opportunities:
-        await context.read<MarketplaceCubit>().setMatchingNeedsCategories(
-              prompt.categories.map((category) => category.slug).toSet(),
-            );
+        final destinationCategory =
+            prompt.categories.isEmpty ? null : prompt.categories.first;
+        if (destinationCategory != null) {
+          await context.read<MarketplaceCubit>().setMatchingNeedsCategories(
+                {destinationCategory.slug},
+              );
+        }
     }
   }
 
