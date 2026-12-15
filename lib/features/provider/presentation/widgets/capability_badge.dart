@@ -59,6 +59,12 @@ ProviderCapabilityActionState resolveCapabilityActionState({
   return ProviderCapabilityActionState.notActivated;
 }
 
+bool _canToggleCapabilityPause(ProviderCapability capability) =>
+    capability.isPaused ||
+    (capability.isActive &&
+        (capability.activationStatus == null ||
+            capability.activationStatus == 'active'));
+
 class CapabilityBadge extends StatelessWidget {
   const CapabilityBadge({
     super.key,
@@ -419,6 +425,7 @@ class CapabilityBadge extends StatelessWidget {
                     (onEdit != null ||
                         onEditCompanyDetails != null ||
                         (onTogglePause != null &&
+                            _canToggleCapabilityPause(capability) &&
                             (!hasApprovedRoleProof || capability.isPaused)) ||
                         onRemove != null))
                   PopupMenuButton<String>(
@@ -468,6 +475,7 @@ class CapabilityBadge extends StatelessWidget {
                           ),
                         ),
                       if (onTogglePause != null &&
+                          _canToggleCapabilityPause(capability) &&
                           (!hasApprovedRoleProof || capability.isPaused))
                         PopupMenuItem(
                           value: 'pause',
@@ -869,7 +877,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 if (action == 'remove') onRemove(first);
                 if (action == 'pause') onTogglePause(first, !first.isPaused);
               },
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                     PopupMenuItem(
                         value: 'edit',
                         height: 40,
@@ -879,15 +887,21 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                           SizedBox(width: 8),
                           Text('Edit'),
                         ])),
-                    PopupMenuItem(
-                        value: 'pause',
-                        height: 40,
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(children: [
-                          Icon(Icons.pause_circle_outline, size: 18),
-                          SizedBox(width: 8),
-                          Text('Pause'),
-                        ])),
+                    if (_canToggleCapabilityPause(first))
+                      PopupMenuItem(
+                          value: 'pause',
+                          height: 40,
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(children: [
+                            Icon(
+                              first.isPaused
+                                  ? Icons.play_arrow_outlined
+                                  : Icons.pause_circle_outline,
+                              size: 18,
+                            ),
+                            SizedBox(width: 8),
+                            Text(first.isPaused ? 'Resume' : 'Pause'),
+                          ])),
                     PopupMenuItem(
                         value: 'remove',
                         height: 40,
