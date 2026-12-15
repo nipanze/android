@@ -553,7 +553,6 @@ void main() {
       final emailCtrl = TextEditingController();
       final passwordCtrl = TextEditingController();
       final confirmCtrl = TextEditingController();
-      final referralCtrl = TextEditingController();
       final formKey = GlobalKey<FormState>();
 
       return _wrap(

@@ -759,8 +759,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 final hasApprovedRoleProof =
                     item.isWork && _hasApprovedProof(item);
                 final awaitingRoleApproval = _awaitingRequiredApproval(item);
-                final approvedRoleColor =
-                    isDark ? Colors.amber.shade300 : Colors.amber.shade900;
                 final unapprovedWorkColor = Theme.of(context)
                     .colorScheme
                     .onSurface

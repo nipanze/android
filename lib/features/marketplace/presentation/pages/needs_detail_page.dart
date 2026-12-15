@@ -1938,14 +1938,12 @@ class _NeedFact extends StatelessWidget {
     this.emoji,
     required this.label,
     required this.value,
-    this.labelColor,
   });
 
   final IconData? icon;
   final String? emoji;
   final String label;
   final String value;
-  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -1966,8 +1964,7 @@ class _NeedFact extends StatelessWidget {
                 Text(
                   label,
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: labelColor ??
-                            Theme.of(context).colorScheme.onSurfaceVariant,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                         fontWeight: FontWeight.w300,
                       ),
                 ),

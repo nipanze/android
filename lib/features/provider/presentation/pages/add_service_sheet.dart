@@ -27,7 +27,6 @@ import '../../domain/entities/provider_service_role.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../widgets/company_details_step.dart';
-import '../widgets/provider_type_sheet.dart';
 
 const _marketingServicesSlug = 'marketing_services';
 const _audienceCapabilitySlug = 'i_have_an_audience';
@@ -1881,7 +1880,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final l10n = AppLocalizations.of(context)!;
     final localeCode = Localizations.localeOf(context).languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.bg2Dark : AppColors.bg2Light;
     final identityAccent = _providerType == ProviderCategoryType.individual
         ? AppColors.accent
         : AppColors.proPurple;
@@ -2859,7 +2857,6 @@ class ProviderTypeStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
     final currentTypeName = currentType == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
@@ -5667,106 +5664,6 @@ class _FinancialCompanyGroupSection extends StatelessWidget {
   }
 }
 
-class _FinancialCapabilityGroupTile extends StatelessWidget {
-  const _FinancialCapabilityGroupTile({
-    required this.title,
-    required this.capabilities,
-    required this.localeCode,
-    required this.selected,
-    required this.companyMode,
-    required this.accentColor,
-    required this.border,
-    required this.text2,
-    required this.onToggleCapability,
-    required this.onAudienceTap,
-    required this.audiencePlatforms,
-    required this.audienceFollowersCount,
-  });
-
-  final String title;
-  final List<NeedCapability> capabilities;
-  final String localeCode;
-  final Set<String> selected;
-  final bool companyMode;
-  final Color accentColor;
-  final Color border;
-  final Color text2;
-  final ValueChanged<String> onToggleCapability;
-  final VoidCallback? onAudienceTap;
-  final Set<String> audiencePlatforms;
-  final int? audienceFollowersCount;
-
-  @override
-  Widget build(BuildContext context) {
-    if (capabilities.isEmpty) return const SizedBox.shrink();
-    final selectedCount = capabilities
-        .where((capability) => selected.contains(capability.slug))
-        .length;
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: accentColor.withValues(
-          alpha: Theme.of(context).brightness == Brightness.dark ? 0.07 : 0.035,
-        ),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
-        child: Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-          child: ExpansionTile(
-            initiallyExpanded: capabilities.length <= 4,
-            tilePadding: const EdgeInsets.symmetric(horizontal: 14),
-            childrenPadding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
-            title: Text(
-              title,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text('$selectedCount of ${capabilities.length} services'),
-            children: [
-              Column(
-                children: [
-                  for (final capability in capabilities)
-                    _CapabilityRow(
-                      cap: capability,
-                      localeCode: localeCode,
-                      isSelected: selected.contains(capability.slug),
-                      alreadyOwned: false,
-                      border: border,
-                      text2: text2,
-                      companyStyle: companyMode,
-                      accentColor: accentColor,
-                      showDivider: false,
-                      onTap: () {
-                        if (capability.slug == _audienceCapabilitySlug) {
-                          if (!selected.contains(capability.slug)) {
-                            onToggleCapability(capability.slug);
-                          }
-                          onAudienceTap?.call();
-                        } else {
-                          onToggleCapability(capability.slug);
-                        }
-                      },
-                      audiencePlatforms:
-                          capability.slug == _audienceCapabilitySlug
-                              ? audiencePlatforms
-                              : null,
-                      audienceFollowersCount:
-                          capability.slug == _audienceCapabilitySlug
-                              ? audienceFollowersCount
-                              : null,
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _CapabilityRow extends StatelessWidget {
   const _CapabilityRow({
     required this.cap,
@@ -6451,10 +6348,6 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
       widget.onDropRoles?.call(missing);
     }
     widget.onSave();
-  }
-
-  void _markChanged() {
-    if (!_hasChanges) setState(() => _hasChanges = true);
   }
 
   Future<void> _untickQualification({

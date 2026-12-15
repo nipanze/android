@@ -3,7 +3,6 @@ import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/constants/app_constants.dart';
-import '../../../core/errors/app_exception.dart';
 import '../../auth/domain/models/nipanze_user.dart';
 import '../domain/models/verification_requirement.dart';
 

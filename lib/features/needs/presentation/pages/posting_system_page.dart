@@ -52,7 +52,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   bool _allowExit = false;
   bool _locationSelected = false;
   String? _draftId;
-  bool _providerFeatureEnabled = false;
   bool _providerLimitReached = false;
   int _providerMaxCapabilities = 30;
   bool _modalOpen = false;
@@ -94,7 +93,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       final providerRepository = getIt<IProviderRepository>();
       if (!await providerRepository.capabilityProfilesEnabled()) return;
       if (!mounted) return;
-      setState(() => _providerFeatureEnabled = true);
       final capabilities = await providerRepository.getProviderCapabilities();
       final settings = await supabase.Supabase.instance.client
           .from('system_settings')

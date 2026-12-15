@@ -30,34 +30,6 @@ import '../../domain/models/need_catalog_localizations.dart';
 import '../../domain/models/need_category.dart';
 import '../../domain/models/need_form_schema.dart';
 
-const _providerStyleNeedCategoryLabels = <String, String>{
-  'technology_digital': 'Technology & Digital',
-  'marketing_promotion': 'Marketing & Promotion',
-  'business_professional_services': 'Business & Professional Services',
-  'education_training': 'Education & Training',
-  'events_production': 'Events & Celebrations',
-  'events_celebrations': 'Events & Celebrations',
-  'weddings_celebrations': 'Events & Celebrations',
-  'photo_video_music_talent': 'Photo, Video, Music & Talent',
-  'photo_video_talent': 'Photo, Video & Talent',
-  'music_video': 'Music & Video',
-  'beauty_fashion_styling': 'Beauty, Fashion, Styling & Wellness',
-  'construction_building': 'Construction & Building',
-  'energy_utilities': 'Energy & Utilities',
-  'transport_logistics': 'Transport & Logistics',
-  'machinery_equipment': 'Machinery & Equipment',
-  'agriculture_agribusiness': 'Agriculture & Agribusiness',
-  'procurement_sourcing': 'Procurement & Sourcing',
-  'travel_international': 'Travel & International',
-  'domestic_household': 'Domestic & Household',
-  'health_medical': 'Health & Medical',
-  'business_investment': 'Business & Investment',
-  'financial_services': 'Loans and Financing',
-  'forex_money_services': 'Forex and Money Services',
-  'property_real_estate': 'Property & Real Estate',
-  'traditional_cultural': 'Traditional & Cultural Services',
-};
-
 class _DashedRoundedBorderPainter extends CustomPainter {
   const _DashedRoundedBorderPainter({required this.color});
 

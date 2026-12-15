@@ -11,8 +11,6 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
-import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../cubit/watchlist_cubit.dart';
 import '../widgets/watchlist_card.dart';
 
@@ -35,11 +33,6 @@ class _WatchlistView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final authState = context.watch<AuthBloc>().state;
-    final user = authState is AuthAuthenticated ? authState.user : null;
-    final isSubscribed =
-        user != null && user.subscriptionPlan != SubscriptionPlan.free;
-
     return Scaffold(
       body: SafeArea(
         child: Column(

@@ -442,8 +442,7 @@ class _RegisterPageState extends State<RegisterPage>
             ),
             const SizedBox(height: 6),
             Text(
-              l10n?.selectPhotoSource ??
-                  'Select where to pick your profile photo',
+              l10n.selectPhotoSource,
               style: TextStyle(
                 fontFamily: 'Inter',
                 fontSize: 13,

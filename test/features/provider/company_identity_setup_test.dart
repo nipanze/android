@@ -7,7 +7,6 @@ import 'package:nipanze/features/provider/domain/repositories/provider_repositor
 import 'package:nipanze/features/provider/presentation/pages/add_service_sheet.dart';
 import 'package:nipanze/features/provider/presentation/widgets/capability_badge.dart';
 import 'package:nipanze/features/provider/presentation/widgets/company_details_step.dart';
-import 'package:nipanze/features/provider/presentation/widgets/provider_type_sheet.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
 
 Widget _localizedApp(Widget child) => MaterialApp(

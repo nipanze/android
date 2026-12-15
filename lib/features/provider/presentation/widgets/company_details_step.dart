@@ -355,44 +355,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             orElse: () => null,
           );
 
-  Future<void> _removeCompanyDocument(Map<String, dynamic> submission) async {
-    final l10n = AppLocalizations.of(context)!;
-    final id = submission['id']?.toString();
-    if (id == null || submission['status'] == 'approved') return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.companyDocumentRemove),
-        content: Text(l10n.providerEvidenceRemoveConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.companyDocumentRemove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    try {
-      await widget.providerRepository.removeCompanyDocument(id);
-      if (!mounted) return;
-      // Remove the row immediately after the server confirms deletion. A
-      // follow-up read can be served from a stale cache and make it appear
-      // that the delete button did nothing.
-      setState(() => _verificationSubmissions.removeWhere(
-            (row) => row['id']?.toString() == id,
-          ));
-    } catch (error) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(_errorText(error))));
-    }
-  }
-
   String _documentStatusLabel(AppLocalizations l10n, String? status) =>
       switch (status) {
         'pending' => l10n.companyVerificationPending,

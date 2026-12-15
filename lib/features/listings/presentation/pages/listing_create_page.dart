@@ -106,59 +106,6 @@ const _dueTimeOptions = [
   'Custom time',
 ];
 
-const _descriptionPromptPool = [
-  'I need this loan for [purpose]. It will help me [expected outcome], and I will repay from [income source].',
-  'I am requesting funds to [specific need]. This will allow me to [goal]. My repayments will come from [income source].',
-  'The loan will support [project or expense]. I expect it to [benefit], and I plan to repay using [income source].',
-  'I plan to use the funds for [purpose]. This matters because [reason], and I can repay from [income source].',
-  'I am seeking financing for [item or activity]. It should help me [result]. I will make repayments from [income source].',
-  'These funds will help me [goal]. I will spend them on [purpose] and repay with income from [income source].',
-  'I need support with [expense or project]. The funds will be used to [plan], with repayments made from [income source].',
-  'This loan will help me [plan or opportunity]. I expect [result], and my repayment source will be [income source].',
-  'I am applying for a loan to [purpose]. It will make it possible to [specific result], and I will repay from [income source].',
-  'I would use these funds to [activity]. This should improve [part of my life or business], and I will repay with [income source].',
-  'The money will go toward [item or cost]. It will help me [goal], and I expect to make repayments from [income source].',
-  'I need [amount or support] to [purpose]. This will help me [expected change], and my repayments will come from [income source].',
-  'I plan to invest the loan in [project]. I expect [benefit], and I will use income from [source] to repay it.',
-  'This request will cover [expense]. Paying for it will help me [goal], and I plan to repay from [income source].',
-  'I am seeking a loan for [need]. The funds will be used for [plan], with repayment supported by [income source].',
-  'The loan will help me take the next step with [business or personal goal]. I will use the funds for [purpose] and repay from [income source].',
-  'I need financing to [action]. This is expected to [outcome], and I can make repayments using [income source].',
-  'I would like to borrow for [purpose] so I can [expected outcome]. I plan to repay the loan through [income source].',
-  'These funds will cover [specific cost] and help me [goal]. My repayment plan is based on income from [income source].',
-  'I am requesting support for [purpose]. With this loan, I can [next step] and repay from [income source].',
-  'The funds will help me purchase [item]. This will allow me to [benefit], and I will repay using [income source].',
-  'I need a loan to manage [expense]. It will help me [goal], and I plan to make payments from [income source].',
-  'I want to use the loan for [project]. I expect it to [outcome], and my repayments will come from [income source].',
-  'This loan will cover [need] and help me [result]. I will repay it with income from [source].',
-  'I am seeking funds to expand [business or activity]. The expansion should [benefit], and I will repay from [income source].',
-  'I plan to pay for [purpose] with this loan. It will help me [goal], and I can repay through [income source].',
-  'The loan will support [important expense]. I expect this to help me [outcome], with repayments from [income source].',
-  'I need funds for [specific purpose] so I can [planned action]. I will make repayments using [income source].',
-  'I would use the loan to improve [business, home, or activity]. This should [expected result], and I will repay from [income source].',
-  'This request is for [purpose]. The funds will help me reach [goal], and repayment will come from [income source].',
-  'I am borrowing to meet [need]. This will help me [benefit], and I plan to repay the loan from [income source].',
-  'The loan will help cover [cost] while I [plan]. I expect to repay it using income from [income source].',
-  'I need financing for [activity or item]. It will help me [specific outcome], and I will repay through [income source].',
-  'I plan to use this loan to [action]. This will support [goal], and my repayments will be funded by [income source].',
-  'The funds will be used for [purpose] to help me [expected benefit]. I will repay from [income source].',
-  'I am applying so I can afford [expense or item]. This will help me [goal], and I will repay with [income source].',
-  'This loan will let me [planned action] for [purpose]. I expect [result] and will repay from [income source].',
-  'I am requesting a loan for [project or expense]. It should help me [benefit], and I can repay from [income source].',
-  'I need funds to continue [activity]. The loan will help me [goal], with repayments coming from [income source].',
-  'I will use the loan to address [need]. This should make it easier to [outcome], and I plan to repay from [income source].',
-  'The money will support [purpose] and help me achieve [goal]. My repayment source will be [income source].',
-  'I am seeking financing to [planned action]. It will help me [expected result], and I will repay using [income source].',
-  'This loan will help with [expense] so I can focus on [goal]. I plan to repay from [income source].',
-  'I want to invest in [item or project]. It should help me [benefit], and I will use [income source] for repayments.',
-  'The purpose of this request is [purpose]. The funds will enable me to [action], and I will repay from [income source].',
-  'I need help funding [specific need]. This will allow me to [goal], and I expect to repay through [income source].',
-  'I am requesting a loan to [purpose]. I believe it will [expected benefit], and I will make repayments from [income source].',
-  'The loan will help me prepare for [event or expense]. I will use it to [plan] and repay from [income source].',
-  'I need this loan to [purpose] at this time because [reason]. I plan to repay it from [income source].',
-  'These funds will help me move forward with [goal]. I will use them for [purpose] and repay from [income source].',
-];
-
 class ListingCreatePage extends StatefulWidget {
   const ListingCreatePage({super.key, this.draftId});
 
@@ -169,8 +116,6 @@ class ListingCreatePage extends StatefulWidget {
 
 class _ListingCreatePageState extends State<ListingCreatePage>
     with WidgetsBindingObserver {
-  final _descriptionPromptSuggestions = _descriptionPromptPool.toList()
-    ..shuffle();
   final _pageController = PageController();
   int _step = 0;
   bool _descriptionIsAutoGenerated = false;
