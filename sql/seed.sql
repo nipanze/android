@@ -2088,12 +2088,12 @@ WITH test_needs AS (
     ('business_professional_services', 'Company registration guidance', 'Looking for help preparing and submitting a small company registration.', 250000, 'Kampala', 'This month', '{"service_needed":"Company registration"}'::jsonb),
     ('business_professional_services', 'Tax return preparation', 'Need an accountant to prepare a small business tax return.', 400000, 'Mbarara', 'Urgent', '{"service_needed":"Tax advisory"}'::jsonb),
     ('business_professional_services', 'Architectural plan review', 'Seeking a qualified architect to review house plans before construction.', 500000, 'Jinja', 'Within 30 days', '{"service_needed":"Architecture"}'::jsonb),
-    ('business_professional_services', 'Website setup for local cafe', 'Need a simple mobile-friendly website with menu and contact details.', 900000, 'Kampala', 'Flexible', '{"service_needed":"Web development"}'::jsonb),
+    ('technology_digital', 'Website setup for local cafe', 'Need a simple mobile-friendly website with menu and contact details.', 900000, 'Kampala', 'Flexible', '{"system_type":"Website development"}'::jsonb),
     ('business_professional_services', 'Employment contract review', 'Looking for a legal professional to review a draft employment contract.', 350000, 'Entebbe', 'This month', '{"service_needed":"Legal review"}'::jsonb),
-    ('business_professional_services', 'Electrical inspection for rental units', 'Need an electrician to inspect wiring and provide a safety report.', 450000, 'Mukono', 'Within 30 days', '{"service_needed":"Electrical inspection"}'::jsonb),
+    ('construction_building', 'Electrical inspection for rental units', 'Need an electrician to inspect wiring and provide a safety report.', 450000, 'Mukono', 'Within 30 days', '{"project_type":"Electrical inspection","project_size":"Rental units"}'::jsonb),
     ('business_professional_services', 'Business logo and brand guide', 'Seeking a designer for a logo and a short brand usage guide.', 500000, 'Kampala', 'Flexible', '{"service_needed":"Graphic design"}'::jsonb),
     ('business_professional_services', 'Bookkeeping cleanup', 'Need help organizing six months of receipts and sales records.', 280000, 'Fort Portal', 'This month', '{"service_needed":"Bookkeeping cleanup"}'::jsonb),
-    ('business_professional_services', 'Land survey for family plot', 'Looking for a licensed surveyor to mark plot boundaries.', 650000, 'Hoima', 'Within 30 days', '{"service_needed":"Land survey"}'::jsonb),
+    ('construction_building', 'Land survey for family plot', 'Looking for a licensed surveyor to mark plot boundaries.', 650000, 'Hoima', 'Within 30 days', '{"project_type":"Land survey","project_size":"Family plot"}'::jsonb),
     ('procurement_sourcing', 'Laptop batteries for repair shop', 'Need a batch of replacement laptop batteries for common models.', 750000, 'Kampala', 'Within 30 days', '{"item_needed":"Laptop batteries","quantity":10}'::jsonb),
     ('procurement_sourcing', 'Laboratory glassware set', 'Seeking basic lab glassware for a secondary school science lab.', 480000, 'Iganga', 'This month', '{"item_needed":"Lab glassware","quantity":20}'::jsonb),
     ('procurement_sourcing', 'Solar charge controllers', 'Need reliable charge controllers compatible with a small solar installation.', 600000, 'Lira', 'Flexible', '{"item_needed":"Solar controllers","quantity":5}'::jsonb),
@@ -2168,7 +2168,10 @@ WITH test_needs AS (
   WHERE category_slug IN (
     'machinery_equipment', 'business_professional_services',
     'transport_logistics', 'procurement_sourcing', 'travel_international'
-  )
+  ) OR (category_slug = 'technology_digital' AND title = 'Website setup for local cafe')
+    OR (category_slug = 'construction_building' AND title IN (
+      'Electrical inspection for rental units', 'Land survey for family plot'
+    ))
 ), ranked_needs AS (
   SELECT row_number() OVER (
     PARTITION BY category_slug ORDER BY title
@@ -2230,12 +2233,19 @@ SELECT
   COALESCE((SELECT name FROM public.need_categories WHERE slug = numbered.category_slug),
            initcap(replace(numbered.category_slug, '_', ' '))),
   numbered.category_slug,
-  CASE numbered.category_slug
-    WHEN 'machinery_equipment' THEN 'excavator_hire'
-    WHEN 'transport_logistics' THEN 'heavy_haulage'
-    WHEN 'business_professional_services' THEN 'company_registration'
-    WHEN 'procurement_sourcing' THEN 'bulk_procurement'
-    WHEN 'travel_international' THEN 'visa_assistance'
+  CASE
+    WHEN numbered.category_slug = 'machinery_equipment' THEN 'excavator_hire'
+    WHEN numbered.category_slug = 'transport_logistics' THEN 'heavy_haulage'
+    WHEN numbered.category_slug = 'business_professional_services'
+      AND numbered.title = 'Business logo and brand guide' THEN NULL
+    WHEN numbered.category_slug = 'business_professional_services' THEN 'company_registration'
+    WHEN numbered.category_slug = 'technology_digital' THEN 'website_development'
+    WHEN numbered.category_slug = 'construction_building'
+      AND numbered.title = 'Electrical inspection for rental units' THEN 'electrical_works'
+    WHEN numbered.category_slug = 'construction_building'
+      AND numbered.title = 'Land survey for family plot' THEN 'surveying_services'
+    WHEN numbered.category_slug = 'procurement_sourcing' THEN 'bulk_procurement'
+    WHEN numbered.category_slug = 'travel_international' THEN 'visa_assistance'
     ELSE NULL
   END,
   details,

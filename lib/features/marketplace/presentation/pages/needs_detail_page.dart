@@ -14,7 +14,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/safety_toolkit_sheet.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
-import '../../../../shared/widgets/verification_gate_modal.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../needs/data/needs_repository.dart';
@@ -323,16 +322,6 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
 
   Future<void> _showMakeOfferSheet(NeedsListing need) async {
     if (widget.isInterestRecommendation) return;
-    if (!await _ensureProviderPlan() || !mounted) return;
-
-    final allowed = await VerificationGateModal.checkAndGate(
-      context,
-      action: 'need_offer',
-      categorySlug: need.categorySlug,
-      capabilitySlug: need.capabilitySlug,
-      customMessage: 'Verify your identity before making an offer on Nipanze.',
-    );
-    if (!allowed || !mounted) return;
     if (!await _checkProviderOfferAccess(need) || !mounted) return;
 
     final priceController = TextEditingController();

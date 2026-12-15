@@ -404,7 +404,6 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   }
 
   bool get _hasDraftContent =>
-      _draftId != null ||
       _categorySlug != _categoryAtOpen ||
       _titleController.text.trim().isNotEmpty ||
       _specificationController.text.trim().isNotEmpty ||
@@ -413,9 +412,37 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       _locationTouched ||
       _urgency != 'Within 30 days' ||
       _targetCapabilitySlug != null ||
-      _dynamicControllers.values
-          .any((controller) => controller.text.trim().isNotEmpty) ||
+      _dynamicControllers.entries.any((entry) =>
+          entry.key != 'travel_scope' && entry.value.text.trim().isNotEmpty) ||
       _dynamicBooleans.values.any((value) => value);
+
+  bool get _shouldPromptOnExit {
+    final fields = _visibleCategoryFields
+        .where((field) =>
+            field.key != 'travel_scope' &&
+            !((_categorySlug == 'transport_logistics' &&
+                    field.key == 'from_location') ||
+                (_categorySlug == 'travel_international' &&
+                    field.key == 'departure_city')))
+        .toList();
+    final totalFields =
+        5 + fields.length; // title, details, budget, location, urgency
+    var completedFields = 0;
+    if (_titleController.text.trim().isNotEmpty) completedFields++;
+    if (_specificationController.text.trim().isNotEmpty) completedFields++;
+    if (_budgetController.text.trim().isNotEmpty) completedFields++;
+    if (_effectiveLocation.isNotEmpty) completedFields++;
+    if (_urgency != 'Within 30 days') completedFields++;
+    for (final field in fields) {
+      if (field.type == NeedFieldType.boolean) {
+        if (_dynamicBooleans[field.key] == true) completedFields++;
+      } else if ((_dynamicControllers[field.key]?.text.trim().isNotEmpty ??
+          false)) {
+        completedFields++;
+      }
+    }
+    return completedFields * 2 >= totalFields;
+  }
 
   Future<void> _confirmAndPop() async {
     if (!await NeedDraftExitGuard.confirmExit(context) || !mounted) return;
@@ -2781,7 +2808,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
         .toList();
 
     return PopScope<Object?>(
-      canPop: !_hasDraftContent || _allowExit,
+      canPop: !_shouldPromptOnExit || _allowExit,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _confirmAndPop();
       },
