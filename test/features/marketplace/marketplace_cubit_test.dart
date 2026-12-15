@@ -79,10 +79,18 @@ void main() {
     MarketplaceCubit.clearSessionCache();
     mockRepo = MockMarketplaceRepository();
     when(() => mockRepo.currentViewerId).thenReturn('viewer-default');
-    when(() => mockRepo.watchListings(module: any(named: 'module')))
+    when(() => mockRepo.watchListings(
+          module: any(named: 'module'),
+          country: any(named: 'country'),
+        ))
         .thenAnswer((_) => const Stream.empty());
-    when(() => mockRepo.watchForexListings(module: any(named: 'module')))
+    when(() => mockRepo.watchForexListings(
+          module: any(named: 'module'),
+          country: any(named: 'country'),
+        ))
         .thenAnswer((_) => const Stream.empty());
+    when(() => mockRepo.assertProAdvancedFilters())
+        .thenAnswer((_) async {});
   });
 
   group('MarketplaceCubit', () {
@@ -100,10 +108,11 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => testListings);
         return MarketplaceCubit(mockRepo);
       },
-      act: (cubit) => cubit.load(),
+      act: (cubit) => cubit.load(module: MarketplaceModule.loan),
       expect: () => [
         isA<MarketplaceLoading>(),
         isA<MarketplaceLoaded>()
@@ -117,6 +126,7 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => testNeeds);
         return MarketplaceCubit(mockRepo);
       },
@@ -141,6 +151,7 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => testNeeds);
         return MarketplaceCubit(mockRepo);
       },
@@ -163,10 +174,11 @@ void main() {
       when(() => mockRepo.getListings(
             district: any(named: 'district'),
             module: any(named: 'module'),
+            country: any(named: 'country'),
           )).thenAnswer((_) async => testNeeds);
       final cubit = MarketplaceCubit(mockRepo);
 
-      await cubit.load();
+      await cubit.load(module: MarketplaceModule.needs);
       cubit.setPersonalizationCategories({'machinery_equipment'});
 
       final listings = (cubit.state as MarketplaceLoaded).listings;
@@ -183,6 +195,7 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async {
           if (loadCount++ == 0) return testListings;
           throw Exception('offline');
@@ -190,7 +203,7 @@ void main() {
         return MarketplaceCubit(mockRepo);
       },
       act: (cubit) async {
-        await cubit.load();
+        await cubit.load(module: MarketplaceModule.loan);
         await cubit.refresh();
       },
       expect: () => [
@@ -210,18 +223,21 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => testListings);
         when(() => mockRepo.getProFilteredRequestIds(
               employmentTypes: any(named: 'employmentTypes'),
               incomeBrackets: any(named: 'incomeBrackets'),
               suggestedTermsOnly: any(named: 'suggestedTermsOnly'),
               verifiedOnly: any(named: 'verifiedOnly'),
+              institutionMatchOnly: any(named: 'institutionMatchOnly'),
             )).thenAnswer((_) async => {'req-2'});
         return MarketplaceCubit(mockRepo);
       },
       act: (cubit) async {
-        await cubit.load();
+        await cubit.load(module: MarketplaceModule.loan);
         await cubit.applyProFilters(const ProFilterCriteria(
+          moduleFilter: MarketplaceModule.loan,
           employmentTypes: ['self_employed'],
         ));
       },
@@ -245,18 +261,26 @@ void main() {
         when(() => mockRepo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => testListings);
         when(() => mockRepo.getProFilteredRequestIds(
               employmentTypes: any(named: 'employmentTypes'),
               incomeBrackets: any(named: 'incomeBrackets'),
               suggestedTermsOnly: any(named: 'suggestedTermsOnly'),
               verifiedOnly: any(named: 'verifiedOnly'),
+              institutionMatchOnly: any(named: 'institutionMatchOnly'),
             )).thenAnswer((_) async => {'req-2'});
         return MarketplaceCubit(mockRepo);
       },
       act: (cubit) async {
-        await cubit.load();
+        cubit.setForYouPreferences(
+          interestSlugs: const {},
+          providerSlugs: const {},
+          iLend: true,
+        );
+        await cubit.load(module: MarketplaceModule.loan);
         await cubit.applyProFilters(const ProFilterCriteria(
+          moduleFilter: MarketplaceModule.loan,
           employmentTypes: ['self_employed'],
         ));
         cubit.clearProFilters();
@@ -298,12 +322,16 @@ void main() {
         when(() => repo.getListings(
               district: any(named: 'district'),
               module: any(named: 'module'),
+              country: any(named: 'country'),
             )).thenAnswer((_) async => sameSignalListings);
-        when(() => repo.watchListings(module: any(named: 'module')))
-            .thenAnswer((_) => const Stream.empty());
-        when(() => repo.watchForexListings(module: any(named: 'module')))
-            .thenAnswer((_) => const Stream.empty());
-
+        when(() => repo.watchListings(
+              module: any(named: 'module'),
+              country: any(named: 'country'),
+            )).thenAnswer((_) => const Stream.empty());
+        when(() => repo.watchForexListings(
+              module: any(named: 'module'),
+              country: any(named: 'country'),
+            )).thenAnswer((_) => const Stream.empty());
         final cubit = MarketplaceCubit(repo);
         await cubit.load(module: MarketplaceModule.loan);
         final loaded = cubit.state as MarketplaceLoaded;
@@ -355,6 +383,7 @@ void main() {
       when(() => mockRepo.getListings(
             district: any(named: 'district'),
             module: any(named: 'module'),
+            country: any(named: 'country'),
           )).thenAnswer((_) async => listings);
       final cubit = MarketplaceCubit(mockRepo);
       addTearDown(cubit.close);

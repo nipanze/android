@@ -7,6 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nipanze/core/constants/country_constants.dart';
+import 'package:nipanze/features/referrals/presentation/cubit/referral_cubit.dart';
 import 'package:nipanze/features/auth/presentation/pages/register/email_login_screen.dart';
 import 'package:nipanze/features/auth/presentation/pages/register/otp_screen.dart';
 import 'package:nipanze/features/auth/presentation/pages/register/phone_entry_screen.dart';
@@ -53,7 +54,7 @@ void main() {
 
       expect(find.byKey(const Key('email_field')), findsOneWidget);
       expect(find.byKey(const Key('password_field')), findsOneWidget);
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.text('Log In'), findsOneWidget);
       expect(find.text('Forgot password?'), findsOneWidget);
       expect(find.text('Create an account'), findsOneWidget);
     });
@@ -135,7 +136,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Sign in'));
+      await tester.tap(find.text('Log In'));
       await tester.pump();
       expect(submitted, isTrue);
     });
@@ -445,6 +446,8 @@ void main() {
           formKey: formKey,
           selectedCountry: EastAfricaCountries.defaultCountry,
           controller: ctrl,
+          referralCodeController: TextEditingController(),
+          referralValidation: const ReferralCodeValidationState(),
           isLoading: false,
           onCountryTap: () {},
           onBack: () {},
@@ -466,6 +469,8 @@ void main() {
           formKey: formKey,
           selectedCountry: EastAfricaCountries.defaultCountry,
           controller: ctrl,
+          referralCodeController: TextEditingController(),
+          referralValidation: const ReferralCodeValidationState(),
           isLoading: false,
           onCountryTap: () {},
           onBack: () {},
@@ -490,6 +495,8 @@ void main() {
           formKey: formKey,
           selectedCountry: EastAfricaCountries.defaultCountry,
           controller: ctrl,
+          referralCodeController: TextEditingController(),
+          referralValidation: const ReferralCodeValidationState(),
           isLoading: false,
           onCountryTap: () {},
           onBack: () {},
@@ -512,6 +519,8 @@ void main() {
           formKey: formKey,
           selectedCountry: EastAfricaCountries.defaultCountry,
           controller: ctrl,
+          referralCodeController: TextEditingController(),
+          referralValidation: const ReferralCodeValidationState(),
           isLoading: true,
           onCountryTap: () {},
           onBack: () {},
@@ -554,7 +563,6 @@ void main() {
           emailController: emailCtrl,
           passwordController: passwordCtrl,
           confirmController: confirmCtrl,
-          referralCodeController: referralCtrl,
           obscurePassword: true,
           obscureConfirm: true,
           formKey: formKey,
@@ -576,7 +584,7 @@ void main() {
       expect(find.text('Email (optional)'), findsOneWidget);
       expect(find.text('Create password'), findsOneWidget);
       expect(find.text('Confirm password'), findsOneWidget);
-      expect(find.text('Referral code (optional)'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(4));
     });
 
     testWidgets('renders only password field for returning user',

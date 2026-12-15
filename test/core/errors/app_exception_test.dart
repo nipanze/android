@@ -108,7 +108,7 @@ void main() {
         code: 'P0001',
       ));
       expect(result, isA<DatabaseException>());
-      expect(result.message, contains('maximum number of active listings'));
+      expect(result.message, contains('active request limit'));
     });
 
     test('maps generic 23505 to duplicate entry error', () {

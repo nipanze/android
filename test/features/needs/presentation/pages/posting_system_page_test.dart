@@ -40,6 +40,8 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.remove('need_request_drafts_${testUser.id}');
     await getIt.reset();
     navigatedRoutes = [];
 
@@ -231,6 +233,14 @@ void main() {
 
     testWidgets('navigates to Loan, Currency, Visa, and Something else routes',
         (tester) async {
+      Future<void> resetToPicker() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpAndSettle();
+        await tester.pumpWidget(buildApp());
+        await tester.pumpAndSettle();
+        navigatedRoutes.clear();
+      }
+
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
 
@@ -238,14 +248,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(navigatedRoutes.last, AppRoutes.listingCreate);
 
-      await tester.pumpWidget(buildApp());
-      await tester.pumpAndSettle();
+      await resetToPicker();
       await tester.tap(find.text('Currency'));
       await tester.pumpAndSettle();
       expect(navigatedRoutes.last, AppRoutes.forexCreate);
 
-      await tester.pumpWidget(buildApp());
-      await tester.pumpAndSettle();
+      await resetToPicker();
       await tester.scrollUntilVisible(
         find.text('Visa'),
         150,
@@ -258,8 +266,7 @@ void main() {
         '/needs/create/full?category=travel_international',
       );
 
-      await tester.pumpWidget(buildApp());
-      await tester.pumpAndSettle();
+      await resetToPicker();
       await tester.scrollUntilVisible(
         find.text('Something else'),
         200,

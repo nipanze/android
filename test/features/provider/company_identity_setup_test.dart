@@ -58,25 +58,38 @@ void main() {
 
   testWidgets('business subtype selection cards are fully selectable',
       (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
     ProviderEntitySubtype? selected;
     var continued = false;
     await tester.pumpWidget(_localizedApp(
       StatefulBuilder(
-        builder: (context, setState) => ProviderEntitySubtypeStep(
-            selected: selected,
-            saving: false,
-            error: null,
-            onSelect: (value) => setState(() => selected = value),
-            onContinue: () => continued = true),
+        builder: (context, setState) => ProviderTypeStep(
+          selected: ProviderCategoryType.company,
+          saving: false,
+          error: null,
+          onSelect: (_) {},
+          onContinue: () => continued = true,
+          initialDisplayName: '',
+          companyPreviewName: '',
+          categoryName: 'Transport & Logistics',
+          currentType: null,
+          entitySubtype: selected,
+          onEntitySubtypeSelect: (value) =>
+              setState(() => selected = value),
+        ),
       ),
     ));
+    await tester.pumpAndSettle();
 
-    final continueButton = tester
-        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    final continueButton =
+        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
     expect(continueButton.onPressed, isNull);
 
-    await tester.ensureVisible(find.text('Organization'));
-    await tester.tap(find.text('Organization'));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(RadioListTile<ProviderEntitySubtype>).last);
     await tester.pump();
 
     final selectedContinueButton = tester
@@ -100,6 +113,8 @@ void main() {
         companyPreviewName: 'Acme Services',
         categoryName: 'Transport & Logistics',
         currentType: ProviderCategoryType.individual,
+        entitySubtype: ProviderEntitySubtype.company,
+        onEntitySubtypeSelect: (_) {},
       ),
     ));
 

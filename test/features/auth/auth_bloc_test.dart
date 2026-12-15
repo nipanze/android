@@ -37,6 +37,10 @@ void main() {
     mockRepo = MockAuthRepository();
     when(() => mockRepo.authStateChanges)
         .thenAnswer((_) => const Stream.empty());
+    when(() => mockRepo.watchCountryAvailability(any()))
+        .thenAnswer((_) => const Stream.empty());
+    when(() => mockRepo.watchSubscriptionChanges(any()))
+        .thenAnswer((_) => const Stream.empty());
     when(() => mockRepo.currentUser).thenReturn(null);
     when(() => mockRepo.isEmailVerified).thenReturn(false);
     when(() => mockRepo.checkPhoneRegistered(any()))
@@ -872,7 +876,7 @@ void main() {
         message: 'NIPANZE_MAX_REQUESTS',
       ));
       expect(e, isA<DatabaseException>());
-      expect(e.message, contains('maximum number'));
+      expect(e.message, contains('active request limit'));
     });
   });
 }

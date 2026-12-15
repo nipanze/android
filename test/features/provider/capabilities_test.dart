@@ -6,14 +6,20 @@ import 'dart:ui' show SemanticsAction, Tristate;
 import 'package:bloc_test/bloc_test.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:nipanze/core/di/injection.dart';
 import 'package:nipanze/core/theme/app_theme.dart';
 import 'package:nipanze/features/account/data/profile_repository.dart';
 import 'package:nipanze/features/account/domain/models/user_profile.dart';
 import 'package:nipanze/features/account/presentation/cubit/profile_cubit.dart';
+import 'package:nipanze/features/auth/domain/models/nipanze_user.dart';
+import 'package:nipanze/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:nipanze/features/kyc/data/verification_service.dart';
+import 'package:nipanze/features/kyc/domain/models/verification_requirement.dart';
 import 'package:nipanze/features/needs/data/needs_repository.dart';
 import 'package:nipanze/features/needs/domain/models/need_capability.dart';
 import 'package:nipanze/features/needs/domain/models/need_category.dart';
@@ -40,6 +46,10 @@ class MockNeedsRepository extends Mock implements NeedsRepository {}
 
 class MockProfileRepository extends Mock implements ProfileRepository {}
 
+class MockAuthBloc extends Mock implements AuthBloc {}
+
+class MockVerificationService extends Mock implements VerificationService {}
+
 class _InMemoryFileSelectorPlatform extends FileSelectorPlatform {
   @override
   Future<XFile?> openFile({
@@ -56,6 +66,16 @@ class _InMemoryFileSelectorPlatform extends FileSelectorPlatform {
 
 void main() {
   late MockProviderRepository mockRepo;
+  late MockAuthBloc mockAuthBloc;
+  late MockVerificationService mockVerificationService;
+
+  const testUser = NipanzeUser(
+    id: 'test-user',
+    email: 'test@nipanze.ug',
+    phone: '+256700000000',
+    kycStatus: KycStatus.approved,
+    isEmailVerified: true,
+  );
 
   setUpAll(() => registerFallbackValue(Uint8List(0)));
 
@@ -103,7 +123,8 @@ void main() {
     );
   });
 
-  setUp(() {
+  setUp(() async {
+    await getIt.reset();
     mockRepo = MockProviderRepository();
     when(() => mockRepo.capabilityProfilesEnabled())
         .thenAnswer((_) async => false);
@@ -116,7 +137,26 @@ void main() {
         .thenAnswer((_) async => false);
     when(() => mockRepo.getMyCategoryIdentityUpdatedAt())
         .thenAnswer((_) async => {});
+    mockAuthBloc = MockAuthBloc();
+    when(() => mockAuthBloc.state)
+        .thenReturn(const AuthAuthenticated(user: testUser));
+    when(() => mockAuthBloc.stream).thenAnswer((_) => const Stream.empty());
+    mockVerificationService = MockVerificationService();
+    when(() => mockVerificationService.canPerform(
+          action: any(named: 'action'),
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+          user: any(named: 'user'),
+        )).thenAnswer((_) async => const VerificationCheckResult(
+          allowed: true,
+        ));
+    getIt.registerSingleton<VerificationService>(mockVerificationService);
   });
+
+  Widget withAuthenticatedUser(Widget child) => BlocProvider<AuthBloc>.value(
+        value: mockAuthBloc,
+        child: child,
+      );
 
   void setupMockNeedsRepo(MockNeedsRepository repo) {
     when(() => repo.getProviderCategories(
@@ -184,6 +224,8 @@ void main() {
             slug: 'excavator_hire',
             categorySlug: 'machinery_equipment',
             name: 'Excavator Hire',
+            serviceGroupSlug: 'earthmoving',
+            serviceGroupName: 'Earthmoving',
           ),
         ]);
     when(() => mockRepo.capabilityProfilesEnabled())
@@ -206,7 +248,7 @@ void main() {
     when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
         .thenAnswer((_) async => true);
 
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -217,12 +259,11 @@ void main() {
           providerRepository: mockRepo,
         ),
       ),
-    ));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    )));
     await tester.pumpAndSettle();
 
-    expect(find.text('What roles do you do?'), findsOneWidget);
+    expect(find.text('Your roles or expertise'), findsOneWidget);
+    expect(find.text('Machine Operator'), findsOneWidget);
     expect(find.text('What we offer'), findsNothing);
     expect(find.text('Excavator Hire'), findsNothing);
   });
@@ -283,7 +324,7 @@ void main() {
         .thenAnswer((_) async => []);
     when(() => mockRepo.getCompanyProfile(any())).thenAnswer((_) async => null);
 
-    await tester.pumpWidget(MaterialApp(
+    await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -294,12 +335,12 @@ void main() {
           providerRepository: mockRepo,
         ),
       ),
-    ));
+    )));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Continue'));
+    await tester.tap(find.text('Earthmoving'));
     await tester.pumpAndSettle();
 
-    expect(find.text('What we offer'), findsOneWidget);
+    expect(find.text('Services offered by your company'), findsOneWidget);
     expect(find.text('Excavator Hire'), findsOneWidget);
     expect(find.text('Loader Hire'), findsOneWidget);
     expect(find.text('Earthmoving'), findsOneWidget);
@@ -327,7 +368,7 @@ void main() {
 
     await tester.tap(find.text('Next: company details'));
     await tester.pumpAndSettle();
-    expect(find.text('Tell us about your company'), findsOneWidget);
+    expect(find.text('Company details'), findsOneWidget);
     expect(
       tester
           .widget<FilledButton>(
@@ -337,14 +378,14 @@ void main() {
       isNotNull,
     );
     expect(find.text('Review services'), findsNothing);
-    expect(find.text('Company or business name'), findsOneWidget);
-    expect(find.text('Registration number'), findsOneWidget);
+    expect(find.text('Company / business name *'), findsOneWidget);
+    final companyDetailsList = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Upload company documents'),
+      find.text('Company verification'),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: companyDetailsList,
     );
-    expect(find.text('Upload company documents'), findsOneWidget);
+    expect(find.text('Company verification'), findsOneWidget);
   });
 
   testWidgets('Company proof uploads use the general company-document flow',
@@ -384,6 +425,7 @@ void main() {
       home: Scaffold(
         body: CompanyDetailsStep(
           categorySlug: 'machinery_equipment',
+          requireCompanyDocuments: true,
           serviceCount: 2,
           roleCount: 0,
           initialProfile: null,
@@ -396,17 +438,18 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
+    final companyDetailsList = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Upload company documents'),
+      find.text('Company verification'),
       200,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: companyDetailsList,
     );
     await tester.scrollUntilVisible(
-      find.text('Upload document'),
+      find.widgetWithText(TextButton, 'Upload').first,
       100,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: companyDetailsList,
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Upload document'));
+    await tester.tap(find.widgetWithText(TextButton, 'Upload').first);
     await tester.pumpAndSettle();
 
     verify(() => mockRepo.uploadCompanyVerificationDocument(
@@ -426,7 +469,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Pending review').first,
       100,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: companyDetailsList,
     );
     expect(find.text('Pending review'), findsWidgets);
     expect(find.text('Verified'), findsNothing);
@@ -706,6 +749,16 @@ void main() {
   }
 
   group('Provider Services flow', () {
+    Future<void> initializeSupabaseForTest() async {
+      SharedPreferences.setMockInitialValues({});
+      await Supabase.initialize(
+        url: 'https://test.supabase.co',
+        anonKey: 'test-anon-key',
+        authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
+      );
+      addTearDown(Supabase.instance.dispose);
+    }
+
     testWidgets('Screen A shows filter chips and Add Service FAB',
         (tester) async {
       final mockProviderRepo = MockProviderRepository();
@@ -738,7 +791,8 @@ void main() {
             ),
           ]);
       when(() => mockNeedsRepo.getCapabilities(
-              categorySlug: any(named: 'categorySlug')))
+              categorySlug: any(named: 'categorySlug'),
+              includeFinancialServices: any(named: 'includeFinancialServices')))
           .thenAnswer((_) async => const [
                 NeedCapability(
                   slug: 'excavator_hire',
@@ -748,14 +802,15 @@ void main() {
                 ),
               ]);
 
-      await tester.pumpWidget(
+      await tester.pumpWidget(withAuthenticatedUser(
         const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ProviderServicesPage(),
         ),
-      );
-      await tester.pumpAndSettle();
+      ));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       // Screen A — no legacy tabs, filter chips and FAB are present.
       expect(find.text('Offer Services'), findsNothing);
@@ -767,6 +822,7 @@ void main() {
     testWidgets(
         'AddServiceSheet Professional Services hides marketing capabilities without repetition',
         (tester) async {
+      await initializeSupabaseForTest();
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
@@ -797,7 +853,8 @@ void main() {
             ),
           ]);
       when(() => mockNeedsRepo.getCapabilities(
-              categorySlug: any(named: 'categorySlug')))
+              categorySlug: any(named: 'categorySlug'),
+              includeFinancialServices: any(named: 'includeFinancialServices')))
           .thenAnswer((_) async => const [
                 NeedCapability(
                   slug: 'company_registration',
@@ -836,15 +893,17 @@ void main() {
               ]);
 
       when(() => mockProviderRepo.getMyCategoryTypes())
-          .thenAnswer((_) async => {});
+          .thenAnswer((_) async => {
+                'business_professional_services': ProviderCategoryType.company,
+              });
 
-      await tester.pumpWidget(
+      await tester.pumpWidget(withAuthenticatedUser(
         const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ProviderServicesPage(),
         ),
-      );
+      ));
       await tester.pumpAndSettle();
 
       // Screen A is shown — open the AddServiceSheet via FAB.
@@ -868,6 +927,7 @@ void main() {
     testWidgets(
         'AddServiceSheet Marketing & Promotion category filters out redundant marketing_services tile and opens audience editor',
         (tester) async {
+      await initializeSupabaseForTest();
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
@@ -898,7 +958,8 @@ void main() {
             ),
           ]);
       when(() => mockNeedsRepo.getCapabilities(
-              categorySlug: any(named: 'categorySlug')))
+              categorySlug: any(named: 'categorySlug'),
+              includeFinancialServices: any(named: 'includeFinancialServices')))
           .thenAnswer((_) async => const [
                 NeedCapability(
                   slug: 'advertising_campaigns',
@@ -921,15 +982,17 @@ void main() {
               ]);
 
       when(() => mockProviderRepo.getMyCategoryTypes())
-          .thenAnswer((_) async => {});
+          .thenAnswer((_) async => {
+                'marketing_promotion': ProviderCategoryType.company,
+              });
 
-      await tester.pumpWidget(
+      await tester.pumpWidget(withAuthenticatedUser(
         const MaterialApp(
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: ProviderServicesPage(),
         ),
-      );
+      ));
       await tester.pumpAndSettle();
 
       // Screen A — open AddServiceSheet via FAB then tap Marketing & Promotion.
@@ -958,7 +1021,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Tap back arrow to return to Marketing & Promotion list
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded));
+      await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
       await tester.pumpAndSettle();
 
       // Back on Marketing & Promotion list, subtitle reflects selected platforms
@@ -1069,7 +1132,7 @@ void main() {
       expect(find.byTooltip('Remove'), findsNWidgets(2));
     });
 
-    testWidgets('Qualification evidence status has specific replace and remove',
+    testWidgets('Pending qualification evidence cannot be replaced or removed',
         (tester) async {
       final capability = ProviderCapability(
         id: 'cap-role-evidence',
@@ -1112,15 +1175,12 @@ void main() {
 
       expect(find.text('Operator licence'), findsOneWidget);
       expect(find.text('Pending review'), findsOneWidget);
-      expect(find.text('Replace'), findsOneWidget);
-      expect(find.byTooltip('Remove'), findsOneWidget);
-
-      await tester.tap(find.text('Replace'));
-      expect(proofRole, 'machine_operator');
-      expect(proofQualification, 'operator_licence');
-      await tester.tap(find.byTooltip('Remove'));
-      expect(removedRole, 'machine_operator');
-      expect(removedQualification, 'operator_licence');
+      expect(find.text('Replace'), findsNothing);
+      expect(find.byTooltip('Remove'), findsNothing);
+      expect(proofRole, isNull);
+      expect(proofQualification, isNull);
+      expect(removedRole, isNull);
+      expect(removedQualification, isNull);
     });
 
     testWidgets('ProviderVerificationChip renders active state',
@@ -1252,7 +1312,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final palePillText =
-          tester.widget<Text>(find.text('Penetration Testing'));
+          tester.widget<Text>(find.text('Penetration Testing').last);
       expect(palePillText.style?.color, isNot(Colors.amber.shade900));
       expect(palePillText.style?.color, isNot(Colors.amber.shade300));
 
@@ -1292,7 +1352,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final goldenPillText =
-          tester.widget<Text>(find.text('Penetration Testing'));
+          tester.widget<Text>(find.text('Penetration Testing').last);
       expect(goldenPillText.style?.color, Colors.amber.shade900);
 
       final noCredentials = ProviderCapability(
@@ -1323,7 +1383,7 @@ void main() {
       await tester.pumpAndSettle();
 
       final purplePillText = tester.widget<Text>(find.text('Hardware Repair'));
-      expect(purplePillText.style?.color, AppColors.proPurple);
+      expect(purplePillText.style?.color, AppColors.accent);
 
       final inactiveSecurity = ProviderCapability(
         id: 'cap-sec-inactive',
@@ -1355,7 +1415,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Active'), findsOneWidget);
+      expect(find.text('Active'), findsNothing);
       expect(find.text('Inactive'), findsNothing);
 
       final onlyRequiredProofRole = ProviderCapability(
@@ -1387,7 +1447,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Inactive'), findsOneWidget);
+      expect(find.text('Not activated'), findsOneWidget);
       expect(find.text('Active'), findsNothing);
     });
 
@@ -1525,10 +1585,13 @@ void main() {
     testWidgets(
         'Screen A renders summary with filter chips and capability cards when enabled',
         (tester) async {
+      SharedPreferences.setMockInitialValues({});
       await Supabase.initialize(
         url: 'http://localhost:54321',
         anonKey: 'test-anon-key',
+        authOptions: const FlutterAuthClientOptions(autoRefreshToken: false),
       );
+      addTearDown(Supabase.instance.dispose);
       final mockProviderRepo = MockProviderRepository();
       setupMockProviderRepo(mockProviderRepo);
       final mockNeedsRepo = MockNeedsRepository();
@@ -1615,7 +1678,8 @@ void main() {
 
       // Cards
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Excavator Hire'), findsOneWidget);
       expect(find.text('Machine Operator'), findsNothing);
 
@@ -1626,14 +1690,16 @@ void main() {
       // Work profile strip
       // Filter by Services only
       await tester.tap(find.text('Services 1'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('Excavator Hire'), findsOneWidget);
       expect(find.text('Machine Operator'), findsNothing);
 
       // Tap card to open CapabilityDetailSheet
       await tester.tap(find.text('Excavator Hire'));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
 
       expect(find.text('Provider Verified'), findsWidgets);
       expect(find.text('Edit'), findsOneWidget);
@@ -1667,7 +1733,13 @@ void main() {
       final travelRole =
           travelRoles.firstWhere((r) => r.slug == 'travel_agent_consultant');
       expect(travelRole.kinds.any((k) => k.slug == 'flights'), isTrue);
-      expect(travelRole.kinds.any((k) => k.slug == 'visas'), isTrue);
+      expect(travelRole.kinds.any((k) => k.slug == 'tours_packages'), isTrue);
+      final visaRole =
+          travelRoles.firstWhere((r) => r.slug == 'visa_assistance_specialist');
+      expect(
+        visaRole.kinds.any((kind) => kind.slug == 'visa_applications'),
+        isTrue,
+      );
     });
 
     test('ProviderServiceRole removes duplicate qualification labels', () {

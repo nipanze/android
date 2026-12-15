@@ -36,7 +36,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Identity verification required'), findsOneWidget);
+      expect(find.text("Let's keep Nipanze safe"), findsOneWidget);
       expect(
         find.text('Verify your identity before you can post or offer on Nipanze.'),
         findsOneWidget,

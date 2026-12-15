@@ -105,8 +105,10 @@ class NeedFormPreset {
 }
 
 class NeedFormSchema {
-  static String _canonicalCategorySlug(String slug) =>
-      slug == 'photo_video_music_talent' ? 'photo_video_talent' : slug;
+  static String _canonicalCategorySlug(String slug) => switch (slug) {
+        'photo_video_music_talent' => 'photo_video_talent',
+        _ => slug,
+      };
 
   static const Map<String, NeedFormGuidance> categoryGuidance = {
     'machinery_equipment': NeedFormGuidance(
@@ -685,6 +687,16 @@ class NeedFormSchema {
           'service_type': 'Project management',
           'deadline': 'Within 2 weeks',
           'deliverable': 'Project plan, schedule, and progress reporting',
+        },
+      ),
+      NeedFormPreset(
+        label: 'Driving school',
+        providerCapabilitySlug: 'driving_school',
+        title: 'I need driving lessons for [learner or licence class]',
+        specification:
+            'I want structured driving lessons with safe road practice, clear progress feedback, and preparation for the relevant driving test.',
+        details: {
+          'service_type': 'Driving School & Driver Training',
         },
       ),
     ],
@@ -2501,8 +2513,20 @@ class NeedFormSchema {
           'Other animals'
         ],
       ),
+      NeedFormField.text(
+        'animal_service',
+        label: 'Animal service needed',
+        hint: 'e.g. Veterinary care, grooming, training, or boarding',
+        helperText:
+            'Describe the care or service needed and any relevant animal details.',
+      ),
     ],
     'education_training': [
+      NeedFormField.text(
+        'training_type',
+        label: 'Type of training',
+        hint: 'e.g. Academic tutoring, vocational training, or exam preparation',
+      ),
       NeedFormField.text(
         'subject_or_skill',
         label: 'Subject(s) or skill needed',
@@ -2517,11 +2541,19 @@ class NeedFormSchema {
         'preferred_format',
         label: 'Lesson format',
         hint: 'Choose online, in-person, or either',
+        options: ['Online', 'In-person', 'Either'],
       ),
       NeedFormField.text(
         'max_travel_distance',
         label: 'Maximum travel distance',
         hint: 'Choose a maximum distance',
+        options: ['2 km', '5 km', '10 km', '20 km', 'Anywhere'],
+      ),
+      NeedFormField.text(
+        'preferred_location',
+        label: 'Preferred learning location',
+        hint: 'e.g. Kampala or online',
+        isRequired: false,
       ),
       NeedFormField.text(
         'start_date',
@@ -2544,12 +2576,25 @@ class NeedFormSchema {
         hint: 'e.g. Current university student, prior experience',
         isRequired: false,
       ),
+      NeedFormField.text(
+        'specific_skills_topics',
+        label: 'Specific skills or topics',
+        hint: 'List the skills or topics you want covered',
+        isRequired: false,
+      ),
+      NeedFormField.text(
+        'additional_requirements',
+        label: 'Additional requirements',
+        hint: 'Add any other learning requirements',
+        isRequired: false,
+      ),
     ],
     'travel_international': [
       NeedFormField.text(
         'travel_scope',
         label: 'Trip type',
         hint: 'Choose local or international travel',
+        helperText: 'Select the type of trip you are planning.',
       ),
       NeedFormField.text(
         'destination_country',
@@ -2619,6 +2664,7 @@ class NeedFormSchema {
         'tour_activities',
         label: 'Activities or interests',
         hint: 'e.g. Wildlife, culture, hiking',
+        helperText: 'List activities or interests you want included.',
         isRequired: false,
       ),
       NeedFormField.boolean(
@@ -2626,6 +2672,14 @@ class NeedFormSchema {
         label: 'Flexible dates are acceptable',
         helperText:
             'Turn this on if you can travel on nearby dates for better options.',
+      ),
+      NeedFormField.text(
+        'additional_requirements',
+        label: 'Additional requirements',
+        hint: 'Add any other trip requirements',
+        helperText:
+            'Do not include passport numbers or other private document details.',
+        isRequired: false,
       ),
     ],
     'machinery_equipment': [
@@ -2752,6 +2806,18 @@ class NeedFormSchema {
       ),
     ],
     'music_video': [
+      NeedFormField.text(
+        'production_type',
+        label: 'Production or performance type',
+        hint: 'e.g. Music video, live performance, or film shoot',
+        isRequired: false,
+      ),
+      NeedFormField.text(
+        'location',
+        label: 'Production location',
+        hint: 'e.g. Kampala or a preferred venue',
+        isRequired: false,
+      ),
       NeedFormField.date(
         'shoot_date',
         label: 'Shoot or performance date',
@@ -2830,10 +2896,21 @@ class NeedFormSchema {
       ),
     ],
     'weddings_celebrations': [
+      NeedFormField.text(
+        'celebration_type',
+        label: 'Celebration type',
+        hint: 'e.g. Wedding, introduction, or graduation',
+      ),
       NeedFormField.number(
         'guest_count',
         label: 'Expected guest count',
         hint: 'e.g. 150',
+      ),
+      NeedFormField.text(
+        'venue_location',
+        label: 'Venue or location',
+        hint: 'e.g. Kampala or a preferred venue',
+        isRequired: false,
       ),
       NeedFormField.date(
         'event_date',

@@ -622,6 +622,12 @@ class NeedCatalogLocalizations {
       'ar':
           'تنظيم الفعاليات والخيام والصوت والإضاءة والتصوير والتموين ومقدمو الفعاليات.',
     },
+    'events_celebrations': {
+      'rw': 'Ubukwe, ibirori, ibikoresho, amafunguro n\'abakozi.',
+      'fr': 'Mariages, fêtes, équipement, restauration et équipes.',
+      'sw': 'Harusi, sherehe, vifaa, upishi na wahudumu.',
+      'ar': 'حفلات الزفاف والمناسبات والمعدات والتموين وفرق العمل.',
+    },
     'energy_utilities': {
       'rw':
           'Imirasire y\'izuba, jenereta, bateri, gushyiraho amashanyarazi na sisitemu z\'amazi.',
@@ -657,6 +663,41 @@ class NeedCatalogLocalizations {
           'Artistes et professionnels de la production musicale, cinématographique et vidéo.',
       'sw': 'Wasanii na wataalamu wa utayarishaji wa muziki, filamu na video.',
       'ar': 'فنانون ومتخصصون في إنتاج الموسيقى والأفلام والفيديو.',
+    },
+    'photo_video_talent': {
+      'rw':
+          'Abahanzi, abafotora, abakora amashusho n\'abakozi b\'ibikorwa bihanga.',
+      'fr':
+          'Artistes, photographes, vidéastes et professionnels de la création.',
+      'sw':
+          'Wasanii, wapiga picha, watayarishaji wa video na wataalamu wabunifu.',
+      'ar': 'فنانون ومصورون ومنتجو فيديو ومتخصصون في الأعمال الإبداعية.',
+    },
+    'domestic_household': {
+      'rw': 'Abafasha mu rugo, kurera abana, guteka no kwita ku bantu mu rugo.',
+      'fr':
+          'Aide à domicile, garde d’enfants, cuisine et soins à domicile.',
+      'sw':
+          'Wasaidizi wa nyumbani, malezi ya watoto, upishi na huduma za nyumbani.',
+      'ar': 'مساعدة منزلية ورعاية الأطفال والطهي والرعاية في المنزل.',
+    },
+    'health_medical': {
+      'rw': 'Ubuvuzi, serivisi z\'ubuzima n\'ubufasha bw\'inzobere.',
+      'fr': 'Soins de santé, services médicaux et soutien spécialisé.',
+      'sw': 'Huduma za afya, matibabu na msaada wa wataalamu.',
+      'ar': 'الرعاية الصحية والخدمات الطبية والدعم المتخصص.',
+    },
+    'traditional_cultural': {
+      'rw': 'Imihango gakondo, umuco n\'ubufasha bw\'abavuzi gakondo.',
+      'fr': 'Cérémonies traditionnelles, services culturels et guérisseurs.',
+      'sw': 'Sherehe za jadi, huduma za kitamaduni na waganga wa jadi.',
+      'ar': 'الطقوس التقليدية والخدمات الثقافية والمعالجون التقليديون.',
+    },
+    'property_real_estate': {
+      'rw': 'Ubutaka n\'amazu byo kugura, gukodesha cyangwa gushaka umukozi.',
+      'fr': 'Terrains et logements à acheter, louer ou mettre en location.',
+      'sw': 'Viwanja na nyumba za kununua, kupanga au kukodisha.',
+      'ar': 'أراضٍ ومنازل للشراء أو الإيجار أو التأجير ووكلاء عقاريون.',
     },
     'weddings_celebrations': {
       'rw':

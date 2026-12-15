@@ -457,7 +457,13 @@ class CapabilityBadge extends StatelessWidget {
                             children: [
                               Icon(Icons.edit_outlined, size: 18),
                               SizedBox(width: 8),
-                              Text('Edit'),
+                              Flexible(
+                                child: Text(
+                                  'Edit',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -470,7 +476,13 @@ class CapabilityBadge extends StatelessWidget {
                             children: [
                               const Icon(Icons.business_outlined, size: 18),
                               const SizedBox(width: 8),
-                              Text(l10n.providerTypeEditCompanyDetails),
+                              Flexible(
+                                child: Text(
+                                  l10n.providerTypeEditCompanyDetails,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -490,9 +502,15 @@ class CapabilityBadge extends StatelessWidget {
                                 size: 18,
                               ),
                               const SizedBox(width: 8),
-                              Text(capability.isPaused
-                                  ? 'Resume'
-                                  : (isJob ? 'Pause jobs' : 'Pause')),
+                              Flexible(
+                                child: Text(
+                                  capability.isPaused
+                                      ? 'Resume'
+                                      : (isJob ? 'Pause jobs' : 'Pause'),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -506,9 +524,14 @@ class CapabilityBadge extends StatelessWidget {
                               const Icon(Icons.delete_outline,
                                   size: 18, color: Colors.redAccent),
                               const SizedBox(width: 8),
-                              Text(
-                                l10n.removeService,
-                                style: const TextStyle(color: Colors.redAccent),
+                              Flexible(
+                                child: Text(
+                                  l10n.removeService,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style:
+                                      const TextStyle(color: Colors.redAccent),
+                                ),
                               ),
                             ],
                           ),
@@ -801,7 +824,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                   level: cardStatusCapability.verificationLevel,
                   status: cardDisplayStatus),
             if (!isWork &&
-                !compactCompanyService &&
+                (!compactCompanyService || isCardPendingReview) &&
                 (showFinancialParents ||
                     providerType == ProviderCategoryType.company))
               ProviderVerificationChip(

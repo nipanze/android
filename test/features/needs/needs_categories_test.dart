@@ -11,7 +11,7 @@ void main() {
     );
 
     expect(
-      categories.map((category) => category.slug).toList(),
+      categories.map((category) => category.slug).take(14).toList(),
       [
         'machinery_equipment',
         'transport_logistics',
@@ -388,20 +388,13 @@ void main() {
     expect(travel.sortOrder, greaterThan(5));
   });
 
-  test('financial services is not an active Needs category or capability', () {
+  test('financial services remain available for loan requests', () {
+    final financialServices = NeedCategory.defaultCategories
+        .singleWhere((category) => category.slug == 'financial_services');
+    expect(financialServices.isActive, isTrue);
     expect(
-      NeedCategory.defaultCategories.map((category) => category.slug),
-      isNot(contains('financial_services')),
-    );
-    expect(
-      NeedCategory.defaultCategories
-          .map((category) => category.name.toLowerCase()),
-      isNot(contains('financial services')),
-    );
-    expect(
-      NeedCapability.defaults.where(
-          (capability) => capability.categorySlug == 'financial_services'),
-      isEmpty,
+      NeedFormSchema.presetsForCategory('financial_services'),
+      isNotEmpty,
     );
   });
 

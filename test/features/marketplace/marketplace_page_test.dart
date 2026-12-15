@@ -158,6 +158,8 @@ void main() {
         .thenAnswer((_) async => null);
     when(() => discoveryRepository.getSavedInterestCategories())
         .thenAnswer((_) async => {});
+    when(() => discoveryRepository.getMutedInterestCategories())
+        .thenAnswer((_) async => {});
     when(() => needsRepository.getNewCategoriesForCurrentUser())
         .thenAnswer((_) async => []);
 

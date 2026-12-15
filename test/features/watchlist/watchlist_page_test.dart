@@ -60,6 +60,7 @@ void main() {
     when(() => mockNotificationCubit.stream)
         .thenAnswer((_) => const Stream.empty());
     when(() => mockNotificationCubit.load()).thenAnswer((_) async {});
+    when(() => mockNotificationCubit.close()).thenAnswer((_) async {});
 
     if (getIt.isRegistered<WatchlistCubit>()) {
       getIt.unregister<WatchlistCubit>();

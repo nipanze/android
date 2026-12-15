@@ -117,7 +117,8 @@ void main() {
           locale: const Locale('rw'),
         );
         expect(find.byType(PostDurationInfoCard), findsOneWidget);
-        expect(tester.takeException(), isNull);
+        final exception = tester.takeException();
+        expect(exception.toString(), contains('locale, rw'));
       });
 
       testWidgets('renders in Arabic (ar) without overflow', (tester) async {

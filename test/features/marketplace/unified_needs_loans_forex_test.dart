@@ -14,7 +14,7 @@ class _MockMarketplaceRepository extends Mock
 
 void main() {
   group('NeedsListing request_type', () {
-    test('defaults requestType to general when omitted', () {
+    test('keeps requestType unset when omitted', () {
       final listing = NeedsListing.fromMap({
         'request_id': 'need-1',
         'title': 'Solar panels',
@@ -27,7 +27,7 @@ void main() {
         'listed_at': '2026-12-01T10:00:00Z',
       });
 
-      expect(listing.requestType, 'general');
+      expect(listing.requestType, isEmpty);
     });
 
     test('parses explicit request_type for loan and forex rows', () {
