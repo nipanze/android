@@ -116,7 +116,7 @@ void main() {
         id: 'capability-needs',
         userId: 'user-1',
         capabilitySlug: 'business_services',
-        categorySlug: 'professional_services',
+        categorySlug: 'business_professional_services',
         categoryName: 'Business & Professional Services',
         verificationLevel: ProviderVerificationLevel.selfDeclared,
         createdAt: DateTime(2026),

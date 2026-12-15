@@ -150,7 +150,8 @@ void main() {
   }
 
   group('PostingSystemPage picker & theme', () {
-    testWidgets('renders picker header, search, popular prompts, and fallback card in light and dark mode',
+    testWidgets(
+        'renders picker header, search, popular prompts, and fallback card in light and dark mode',
         (tester) async {
       for (final mode in [ThemeMode.light, ThemeMode.dark]) {
         await tester.pumpWidget(buildApp(themeMode: mode));
@@ -209,7 +210,8 @@ void main() {
       expect(find.text('POPULAR'), findsOneWidget);
     });
 
-    testWidgets('navigates to full form with category and preset when tapping a search preset',
+    testWidgets(
+        'navigates to full form with category and preset when tapping a search preset',
         (tester) async {
       await tester.pumpWidget(buildApp());
       await tester.pumpAndSettle();
@@ -223,7 +225,7 @@ void main() {
       expect(navigatedRoutes, isNotEmpty);
       expect(
         navigatedRoutes.last,
-        '/needs/create/full?category=professional_services&preset=Accounting',
+        '/needs/create/full?category=business_professional_services&preset=Accounting',
       );
     });
 
@@ -270,7 +272,8 @@ void main() {
   });
 
   group('PostingSystemPage Driving permit flow', () {
-    testWidgets('validates form fields, supports Other location, and submits request',
+    testWidgets(
+        'validates form fields, supports Other location, and submits request',
         (tester) async {
       when(
         () => needsRepository.createRequest(
@@ -364,7 +367,7 @@ void main() {
         () => needsRepository.createRequest(
           title: 'Driving permit: New licence',
           specification: 'I need help with a driving licence or permit.',
-          categorySlug: 'professional_services',
+          categorySlug: 'business_professional_services',
           categoryName: any(named: 'categoryName'),
           details: {
             'service_type': 'Driving School & Driver Training',
@@ -448,7 +451,7 @@ void main() {
         {
           'kind': 'driving_permit',
           'title': 'Driving permit: Renew',
-          'category_slug': 'professional_services',
+          'category_slug': 'business_professional_services',
           'location': 'Kampala',
         },
         id: 'draft-1',
@@ -480,7 +483,7 @@ void main() {
         {
           'kind': 'driving_permit',
           'title': 'Driving permit: Upgrade class',
-          'category_slug': 'professional_services',
+          'category_slug': 'business_professional_services',
           'need': 'Upgrade class',
           'where': 'Kampala',
           'when': 'Flexible',

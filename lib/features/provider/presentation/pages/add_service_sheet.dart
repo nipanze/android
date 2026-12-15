@@ -214,7 +214,7 @@ const _directIdentityGateCategorySlugs = <String>{
   'construction_building',
   'machinery_equipment',
   'technology_digital',
-  'professional_services',
+  'business_professional_services',
   'marketing_promotion',
   'health_medical',
 };
@@ -287,7 +287,7 @@ String _financeUiGroupSlug(NeedCapability capability) {
 const _providerCategoryOrder = <String, int>{
   'technology_digital': 0,
   'marketing_promotion': 1,
-  'professional_services': 2,
+  'business_professional_services': 2,
   'education_training': 3,
   'events_production': 4,
   'events_celebrations': 4,
@@ -302,7 +302,7 @@ const _providerCategoryOrder = <String, int>{
   'machinery_equipment': 10,
   'agriculture_agribusiness': 11,
   'pets_animal_services': 12,
-  'specialized_products': 13,
+  'procurement_sourcing': 13,
   'travel_international': 14,
   'domestic_household': 15,
   'health_medical': 16,
@@ -1013,7 +1013,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (!mounted) return;
 
     List<NeedCapability> filteredCaps;
-    if (cat.slug == 'professional_services') {
+    if (cat.slug == 'business_professional_services') {
       filteredCaps = caps
           .where((capability) =>
               capability.slug != _marketingServicesSlug &&
@@ -1163,7 +1163,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                           'energy_utilities',
                           'beauty_fashion_styling',
                           'transport_logistics',
-                          'specialized_products',
+                          'procurement_sourcing',
                           'travel_international',
                           'domestic_household',
                         }.contains(cat.slug)

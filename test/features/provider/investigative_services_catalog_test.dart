@@ -4,9 +4,9 @@ import 'package:nipanze/features/provider/domain/entities/provider_service_role.
 void main() {
   test('Business individual Investigator role offers investigation specialties',
       () {
-    final role =
-        ProviderServiceRole.defaultsForCategory('professional_services')
-            .singleWhere((item) => item.slug == 'investigator');
+    final role = ProviderServiceRole.defaultsForCategory(
+            'business_professional_services')
+        .singleWhere((item) => item.slug == 'investigator');
 
     expect(role.name, 'Investigator');
     expect(role.capabilitySlug, 'work_investigator');

@@ -393,7 +393,7 @@ class ProviderServiceRole {
       name: 'Accountant / Finance Officer',
       description: 'Bookkeeping, tax compliance, and auditing',
       kindQuestion: 'What area?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_accountant_finance_officer',
       kinds: [
         ProviderRoleOption(slug: 'bookkeeping', name: 'Bookkeeping'),
@@ -423,7 +423,7 @@ class ProviderServiceRole {
       name: 'Lawyer / Legal Officer',
       description: 'Contracts, company law, and dispute advisory',
       kindQuestion: 'What area?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_lawyer_legal_officer',
       kinds: [
         ProviderRoleOption(slug: 'corporate', name: 'Corporate'),
@@ -448,7 +448,7 @@ class ProviderServiceRole {
       name: 'Engineer',
       description: 'Civil, structural, electrical, or mechanical engineering',
       kindQuestion: 'Which discipline?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_engineer',
       kinds: [
         ProviderRoleOption(slug: 'civil', name: 'Civil'),
@@ -476,7 +476,7 @@ class ProviderServiceRole {
       name: 'Architect',
       description: 'Building design, technical drawings, and approvals',
       kindQuestion: 'What do you design?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_architect_designer',
       kinds: [
         ProviderRoleOption(slug: 'buildings', name: 'Buildings'),
@@ -497,7 +497,7 @@ class ProviderServiceRole {
       name: 'Interior Designer',
       description: 'Interior layouts, finishes, and space planning',
       kindQuestion: 'What do you design?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_interior_designer',
       qualifications: [
         ProviderRoleQualification(
@@ -509,7 +509,7 @@ class ProviderServiceRole {
       name: 'Landscape Designer',
       description: 'Landscape and outdoor space design',
       kindQuestion: 'What do you design?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_landscape_designer',
       qualifications: [
         ProviderRoleQualification(
@@ -521,7 +521,7 @@ class ProviderServiceRole {
       name: 'HR Officer / Manager',
       description: 'Recruitment, payroll, and staff management',
       kindQuestion: 'What area?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_hr_officer_manager',
       kinds: [
         ProviderRoleOption(slug: 'recruitment', name: 'Recruitment'),
@@ -548,7 +548,7 @@ class ProviderServiceRole {
       name: 'Business Administrator / Office Manager',
       description: 'Day-to-day office operations and admin',
       kindQuestion: 'What kind of admin work?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_business_administrator_office_manager',
       kinds: [
         ProviderRoleOption(
@@ -582,7 +582,7 @@ class ProviderServiceRole {
       name: 'Consultant',
       description: 'Strategic, management, or financial consulting',
       kindQuestion: 'Advisory area?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_consultant',
       kinds: [
         ProviderRoleOption(slug: 'strategy', name: 'Strategy'),
@@ -606,7 +606,7 @@ class ProviderServiceRole {
       name: 'Investigator',
       description: 'Conduct authorized business and claims investigations',
       kindQuestion: 'What investigations do you handle?',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       capabilitySlug: 'work_investigator',
       kinds: [
         ProviderRoleOption(
@@ -622,12 +622,12 @@ class ProviderServiceRole {
       ],
     ),
     ProviderServiceRole(
-      slug: 'professional_services_project_manager',
+      slug: 'business_professional_services_project_manager',
       name: 'Project Manager',
       description: 'Manage professional client projects',
       kindQuestion: 'What kind of projects?',
-      categorySlug: 'professional_services',
-      capabilitySlug: 'work_professional_services_project_manager',
+      categorySlug: 'business_professional_services',
+      capabilitySlug: 'work_business_professional_services_project_manager',
       kinds: [
         ProviderRoleOption(slug: 'business', name: 'Business'),
         ProviderRoleOption(slug: 'compliance', name: 'Compliance'),
@@ -2174,7 +2174,7 @@ class ProviderServiceRole {
       name: 'Procurement Officer / Manager',
       description: 'Sourcing, purchasing, and vendor contracts',
       kindQuestion: 'What do you buy?',
-      categorySlug: 'specialized_products',
+      categorySlug: 'procurement_sourcing',
       capabilitySlug: 'work_procurement_officer_manager',
       kinds: [
         ProviderRoleOption(slug: 'industrial', name: 'Industrial'),
@@ -2202,7 +2202,7 @@ class ProviderServiceRole {
       name: 'Sourcing Agent',
       description: 'Product finding, supplier vetting, and quality check',
       kindQuestion: 'Where do you source?',
-      categorySlug: 'specialized_products',
+      categorySlug: 'procurement_sourcing',
       capabilitySlug: 'work_sourcing_agent',
       kinds: [
         ProviderRoleOption(slug: 'local', name: 'Local'),
@@ -2231,7 +2231,7 @@ class ProviderServiceRole {
       name: 'Clearing & Customs Agent',
       description: 'Customs clearance, port documentation, and import duties',
       kindQuestion: 'What do you handle?',
-      categorySlug: 'specialized_products',
+      categorySlug: 'procurement_sourcing',
       capabilitySlug: 'work_clearing_customs_agent',
       kinds: [
         ProviderRoleOption(slug: 'imports', name: 'Imports'),

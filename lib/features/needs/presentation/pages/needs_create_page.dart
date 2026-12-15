@@ -33,7 +33,7 @@ import '../../domain/models/need_form_schema.dart';
 const _providerStyleNeedCategoryLabels = <String, String>{
   'technology_digital': 'Technology & Digital',
   'marketing_promotion': 'Marketing & Promotion',
-  'professional_services': 'Business & Professional Services',
+  'business_professional_services': 'Business & Professional Services',
   'education_training': 'Education & Training',
   'events_production': 'Events & Celebrations',
   'events_celebrations': 'Events & Celebrations',
@@ -47,7 +47,7 @@ const _providerStyleNeedCategoryLabels = <String, String>{
   'transport_logistics': 'Transport & Logistics',
   'machinery_equipment': 'Machinery & Equipment',
   'agriculture_agribusiness': 'Agriculture & Agribusiness',
-  'specialized_products': 'Specialized Products & Procurement',
+  'procurement_sourcing': 'Procurement & Sourcing',
   'travel_international': 'Travel & International',
   'domestic_household': 'Domestic & Household',
   'health_medical': 'Health & Medical',
@@ -290,9 +290,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       categorySlug == 'financial_services' ||
       categorySlug == 'machinery_equipment' ||
       categorySlug == 'transport_logistics' ||
-      categorySlug == 'specialized_products' ||
+      categorySlug == 'procurement_sourcing' ||
       categorySlug == 'construction_building' ||
-      categorySlug == 'professional_services' ||
+      categorySlug == 'business_professional_services' ||
       categorySlug == 'travel_international' ||
       categorySlug == 'agriculture_agribusiness' ||
       categorySlug == 'pets_animal_services' ||
@@ -322,9 +322,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
   String _capabilityTargetLabel(String categorySlug) => switch (categorySlug) {
         'financial_services' => 'Finance',
         'machinery_equipment' => 'Machinery',
-        'specialized_products' => 'Sourcing',
+        'procurement_sourcing' => 'Sourcing',
         'construction_building' => 'Construction',
-        'professional_services' => 'Business',
+        'business_professional_services' => 'Business',
         'travel_international' => 'Travel',
         'agriculture_agribusiness' => 'Agriculture',
         'pets_animal_services' => 'Pets',
@@ -341,9 +341,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
         'music_video' =>
           'Photo & Video',
         'beauty_fashion_styling' => 'Beauty',
-        'domestic_household' => 'Domestic',
+        'domestic_household' => 'Domestic & Household',
         'health_medical' => 'Health',
-        'traditional_cultural' => 'Traditional & Cultural',
+        'traditional_cultural' => 'Traditional & Cultural Services',
         'property_real_estate' => 'Property',
         _ => 'Transport',
       };
@@ -469,10 +469,10 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       RegExp(r'\[[^\]]+\]').hasMatch(_titleController.text.trim());
 
   double _detailsFieldBottomPadding(NeedFormField field) {
-    if (_categorySlug == 'specialized_products') {
+    if (_categorySlug == 'procurement_sourcing') {
       return field.key == 'delivery_location' ? 0 : 8;
     }
-    if (_categorySlug == 'professional_services') {
+    if (_categorySlug == 'business_professional_services') {
       return field.key == 'deliverable' ? 0 : 8;
     }
     if (_categorySlug == 'machinery_equipment' ||
@@ -626,9 +626,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
       final providerGroup = switch (_categorySlug) {
         'financial_services' => 'Finance',
         'machinery_equipment' => 'Machinery',
-        'specialized_products' => 'Sourcing',
+        'procurement_sourcing' => 'Sourcing',
         'construction_building' => 'Construction',
-        'professional_services' => 'Business',
+        'business_professional_services' => 'Business',
         'travel_international' => 'Travel',
         'agriculture_agribusiness' => 'Agriculture',
         'pets_animal_services' => 'Pets',
@@ -645,9 +645,9 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
         'music_video' =>
           'Photo & Video',
         'beauty_fashion_styling' => 'Beauty',
-        'domestic_household' => 'Domestic',
+        'domestic_household' => 'Domestic & Household',
         'health_medical' => 'Health',
-        'traditional_cultural' => 'Traditional & Cultural',
+        'traditional_cultural' => 'Traditional & Cultural Services',
         'property_real_estate' => 'Property',
         _ => 'Transport & Logistics',
       };
@@ -3120,7 +3120,7 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
                             _categorySlug != 'energy_utilities' &&
                             _categorySlug != 'transport_logistics' &&
                             _categorySlug != 'construction_building' &&
-                            _categorySlug != 'professional_services' &&
+                            _categorySlug != 'business_professional_services' &&
                             _categorySlug != 'technology_digital' &&
                             _categorySlug != 'marketing_promotion' &&
                             _categorySlug != 'education_training')

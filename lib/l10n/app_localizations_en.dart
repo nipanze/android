@@ -2646,14 +2646,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsCategoryMachineryEquipment => 'Machinery & Equipment';
 
   @override
-  String get needsCategoryProfessionalServices => 'Professional Services';
+  String get needsCategoryProfessionalServices =>
+      'Business & Professional Services';
 
   @override
   String get needsCategoryTransportLogistics => 'Transport & Logistics';
 
   @override
-  String get needsCategorySpecializedProducts =>
-      'Specialized Products & Procurement';
+  String get needsCategorySpecializedProducts => 'Procurement & Sourcing';
 
   @override
   String get needsMakeOffer => 'Make an Offer';

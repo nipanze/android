@@ -789,7 +789,7 @@ void main() {
               ));
       when(mockNeedsRepo.getCategories).thenAnswer((_) async => const [
             NeedCategory(
-              slug: 'professional_services',
+              slug: 'business_professional_services',
               name: 'Professional & Business Services',
               icon: '🧑‍💼',
               sortOrder: 2,
@@ -801,7 +801,7 @@ void main() {
           .thenAnswer((_) async => const [
                 NeedCapability(
                   slug: 'company_registration',
-                  categorySlug: 'professional_services',
+                  categorySlug: 'business_professional_services',
                   name: 'Company Registration',
                   isActive: true,
                   serviceGroupSlug: 'finance_legal',
@@ -809,7 +809,7 @@ void main() {
                 ),
                 NeedCapability(
                   slug: 'legal_services',
-                  categorySlug: 'professional_services',
+                  categorySlug: 'business_professional_services',
                   name: 'Legal Services',
                   isActive: true,
                   serviceGroupSlug: 'finance_legal',
@@ -817,19 +817,19 @@ void main() {
                 ),
                 NeedCapability(
                   slug: 'marketing_services',
-                  categorySlug: 'professional_services',
+                  categorySlug: 'business_professional_services',
                   name: 'Marketing & Promotion',
                   isActive: true,
                 ),
                 NeedCapability(
                   slug: 'advertising_campaigns',
-                  categorySlug: 'professional_services',
+                  categorySlug: 'business_professional_services',
                   name: 'Advertising Campaigns',
                   isActive: true,
                 ),
                 NeedCapability(
                   slug: 'tiktok_promotion',
-                  categorySlug: 'professional_services',
+                  categorySlug: 'business_professional_services',
                   name: 'TikTok Promotion',
                   isActive: true,
                 ),
@@ -1502,7 +1502,7 @@ void main() {
         verificationLevel: ProviderVerificationLevel.providerVerified,
         createdAt: DateTime.now(),
         capabilityName: 'Driving School / Driver Training',
-        categorySlug: 'professional_services',
+        categorySlug: 'business_professional_services',
         categoryName: 'Professional Services',
         categoryIcon: '🧑‍💼',
       );

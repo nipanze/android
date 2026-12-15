@@ -15,9 +15,9 @@ void main() {
       [
         'machinery_equipment',
         'transport_logistics',
-        'specialized_products',
+        'procurement_sourcing',
         'construction_building',
-        'professional_services',
+        'business_professional_services',
         'travel_international',
         'agriculture_agribusiness',
         'energy_utilities',
@@ -99,8 +99,8 @@ void main() {
 
   test('service labels follow the app locale when no country override exists',
       () {
-    final category = NeedCategory.defaultCategories
-        .firstWhere((category) => category.slug == 'professional_services');
+    final category = NeedCategory.defaultCategories.firstWhere(
+        (category) => category.slug == 'business_professional_services');
     final capability = NeedCapability.defaults
         .firstWhere((capability) => capability.slug == 'company_registration');
 
@@ -118,7 +118,7 @@ void main() {
         icon: '🚜',
       ),
       NeedCategory(
-        slug: 'professional_services',
+        slug: 'business_professional_services',
         name: 'Professional & Business Services',
         icon: '🧑‍💼',
       ),
@@ -128,8 +128,8 @@ void main() {
         icon: '🚚',
       ),
       NeedCategory(
-        slug: 'specialized_products',
-        name: 'Specialized Products & Procurement',
+        slug: 'procurement_sourcing',
+        name: 'Procurement & Sourcing',
         icon: '🔎',
       ),
       NeedCategory(
@@ -276,9 +276,9 @@ void main() {
   test('all need categories have usable guidance and field explanations', () {
     const catalogCategorySlugs = [
       'machinery_equipment',
-      'professional_services',
+      'business_professional_services',
       'transport_logistics',
-      'specialized_products',
+      'procurement_sourcing',
       'construction_building',
       'agriculture_agribusiness',
       'technology_digital',
@@ -432,7 +432,7 @@ void main() {
         'Driving School appears under Professional Services and NOT Transport & Logistics',
         () {
       final professionalServicesCapabilities = NeedCapability.defaults
-          .where((c) => c.categorySlug == 'professional_services')
+          .where((c) => c.categorySlug == 'business_professional_services')
           .toList();
       final transportLogisticsCapabilities = NeedCapability.defaults
           .where((c) => c.categorySlug == 'transport_logistics')
@@ -451,7 +451,7 @@ void main() {
 
       final drivingSchoolCap = professionalServicesCapabilities
           .firstWhere((c) => c.slug == 'driving_school');
-      expect(drivingSchoolCap.categorySlug, 'professional_services');
+      expect(drivingSchoolCap.categorySlug, 'business_professional_services');
       expect(drivingSchoolCap.nameForCountry('UG'),
           'Driving School / Driver Training');
       expect(drivingSchoolCap.nameForCountry('KE'),
@@ -462,7 +462,7 @@ void main() {
         'Professional Services form presets and quick values include Driving School',
         () {
       final presets =
-          NeedFormSchema.presetsForCategory('professional_services');
+          NeedFormSchema.presetsForCategory('business_professional_services');
       expect(
         presets.map((p) => p.label),
         contains('Driving school'),
@@ -484,20 +484,20 @@ void main() {
         'verification_level': 'provider_verified',
         'created_at': '2026-10-01T12:00:00Z',
         'capability_name': 'Driving School / Driver Training',
-        'category_slug': 'professional_services',
+        'category_slug': 'business_professional_services',
         'category_name': 'Professional Services',
         'category_icon': '🧑‍💼',
       };
       final cap = NeedCapability.fromMap({
         'slug': 'driving_school',
-        'category_slug': 'professional_services',
+        'category_slug': 'business_professional_services',
         'name': 'Driving School / Driver Training',
       });
 
       expect(cap.slug, 'driving_school');
-      expect(cap.categorySlug, 'professional_services');
+      expect(cap.categorySlug, 'business_professional_services');
       expect(map['capability_slug'], 'driving_school');
-      expect(map['category_slug'], 'professional_services');
+      expect(map['category_slug'], 'business_professional_services');
       expect(map['category_name'], 'Professional Services');
     });
 

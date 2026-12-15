@@ -22,16 +22,18 @@ void main() {
         expect(limits.durationForNeedsCategory('machinery_equipment'), 14);
       });
 
-      test('professional_services is 14 days', () {
-        expect(limits.durationForNeedsCategory('professional_services'), 14);
+      test('business_professional_services is 14 days', () {
+        expect(
+            limits.durationForNeedsCategory('business_professional_services'),
+            14);
       });
 
       test('transport_logistics is 7 days', () {
         expect(limits.durationForNeedsCategory('transport_logistics'), 7);
       });
 
-      test('specialized_products is 14 days', () {
-        expect(limits.durationForNeedsCategory('specialized_products'), 14);
+      test('procurement_sourcing is 14 days', () {
+        expect(limits.durationForNeedsCategory('procurement_sourcing'), 14);
       });
 
       test('travel_international is 14 days', () {
@@ -61,8 +63,10 @@ void main() {
         const custom = PlatformLimits(
           needsDurationByCategory: {'transport_logistics': 10},
         );
-        // professional_services not in custom map → switch fallback
-        expect(custom.durationForNeedsCategory('professional_services'), 14);
+        // business_professional_services not in custom map → switch fallback
+        expect(
+            custom.durationForNeedsCategory('business_professional_services'),
+            14);
       });
     });
 

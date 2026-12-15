@@ -4853,7 +4853,7 @@ abstract class AppLocalizations {
   /// No description provided for @needsCategoryProfessionalServices.
   ///
   /// In en, this message translates to:
-  /// **'Professional Services'**
+  /// **'Business & Professional Services'**
   String get needsCategoryProfessionalServices;
 
   /// No description provided for @needsCategoryTransportLogistics.
@@ -4865,7 +4865,7 @@ abstract class AppLocalizations {
   /// No description provided for @needsCategorySpecializedProducts.
   ///
   /// In en, this message translates to:
-  /// **'Specialized Products & Procurement'**
+  /// **'Procurement & Sourcing'**
   String get needsCategorySpecializedProducts;
 
   /// No description provided for @needsMakeOffer.

@@ -115,7 +115,7 @@ class NeedFormSchema {
       specificationHelper:
           'Mention required capacity, attachments, condition, or site constraints.',
     ),
-    'professional_services': NeedFormGuidance(
+    'business_professional_services': NeedFormGuidance(
       titleHint: 'e.g. I need an accountant for my small business',
       specificationHint:
           'Add any extra requirements not covered by the fields above',
@@ -128,7 +128,7 @@ class NeedFormSchema {
       specificationHelper:
           'Mention fragile items, loading support, or special handling needs.',
     ),
-    'specialized_products': NeedFormGuidance(
+    'procurement_sourcing': NeedFormGuidance(
       titleHint: 'Looking for [product or part needed]',
       specificationHint:
           'Add any other requirements not covered by the fields above',
@@ -558,7 +558,7 @@ class NeedFormSchema {
         },
       ),
     ],
-    'professional_services': [
+    'business_professional_services': [
       NeedFormPreset(
         label: 'Accounting',
         providerCapabilitySlug: 'accounting_tax',
@@ -734,7 +734,7 @@ class NeedFormSchema {
             'Our shop needs weekday deliveries of packaged orders, with each parcel checked against a collection list and handed to the named recipient.',
       ),
     ],
-    'specialized_products': [
+    'procurement_sourcing': [
       NeedFormPreset(
         label: 'Bulk purchase',
         providerCapabilitySlug: 'bulk_procurement',
@@ -2639,7 +2639,7 @@ class NeedFormSchema {
         label: 'Machine operator required',
       ),
     ],
-    'professional_services': [
+    'business_professional_services': [
       NeedFormField.text(
         'service_type',
         label: 'Specialist service required',
@@ -2668,7 +2668,7 @@ class NeedFormSchema {
         hint: 'e.g. Town B',
       ),
     ],
-    'specialized_products': [
+    'procurement_sourcing': [
       NeedFormField.text(
         'quantity',
         label: 'Quantity or volume',

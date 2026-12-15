@@ -9,7 +9,7 @@ class NeedsListing {
     required this.title,
     required this.specification,
     required this.category,
-    this.categorySlug = 'specialized_products',
+    this.categorySlug = 'procurement_sourcing',
     this.categoryIcon = '🔎',
     this.capabilitySlug,
     this.details = const {},
@@ -51,8 +51,8 @@ class NeedsListing {
           '',
       category: map['category'] as String? ??
           map['need_type'] as String? ??
-          'Specialized Products & Procurement',
-      categorySlug: map['category_slug'] as String? ?? 'specialized_products',
+          'Procurement & Sourcing',
+      categorySlug: map['category_slug'] as String? ?? 'procurement_sourcing',
       categoryIcon: map['category_icon'] as String? ?? '🔎',
       capabilitySlug: map['capability_slug'] as String?,
       details: detailsMap,

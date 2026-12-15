@@ -13,7 +13,7 @@ import '../domain/models/need_offer.dart';
 const _providerCatalogCategorySlugs = <String>{
   'technology_digital',
   'marketing_promotion',
-  'professional_services',
+  'business_professional_services',
   'education_training',
   'events_production',
   'photo_video_music_talent',
@@ -24,7 +24,7 @@ const _providerCatalogCategorySlugs = <String>{
   'machinery_equipment',
   'agriculture_agribusiness',
   'pets_animal_services',
-  'specialized_products',
+  'procurement_sourcing',
   'travel_international',
   'domestic_household',
   'health_medical',

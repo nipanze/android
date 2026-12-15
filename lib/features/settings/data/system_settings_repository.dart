@@ -25,9 +25,9 @@ class PlatformLimits {
     this.forexListingDurationDays = 7,
     this.needsDurationByCategory = const {
       'machinery_equipment': 14,
-      'professional_services': 14,
+      'business_professional_services': 14,
       'transport_logistics': 7,
-      'specialized_products': 14,
+      'procurement_sourcing': 14,
       'travel_international': 14,
     },
     this.marketRateBaselinePct = 10.0,
@@ -57,9 +57,9 @@ class PlatformLimits {
       needsDurationByCategory[slug] ??
       switch (slug) {
         'machinery_equipment' => 14,
-        'professional_services' => 14,
+        'business_professional_services' => 14,
         'transport_logistics' => 7,
-        'specialized_products' => 14,
+        'procurement_sourcing' => 14,
         'travel_international' => 14,
         _ => 14,
       };
@@ -119,16 +119,16 @@ class SystemSettingsRepository {
                   map['needs_default_duration_machinery_equipment_days'] ??
                       '') ??
               14,
-          'professional_services': int.tryParse(
-                  map['needs_default_duration_professional_services_days'] ??
+          'business_professional_services': int.tryParse(
+                  map['needs_default_duration_business_professional_services_days'] ??
                       '') ??
               14,
           'transport_logistics': int.tryParse(
                   map['needs_default_duration_transport_logistics_days'] ??
                       '') ??
               7,
-          'specialized_products': int.tryParse(
-                  map['needs_default_duration_specialized_products_days'] ??
+          'procurement_sourcing': int.tryParse(
+                  map['needs_default_duration_procurement_sourcing_days'] ??
                       '') ??
               14,
           'travel_international': int.tryParse(

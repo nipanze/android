@@ -189,7 +189,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
           'title': _need == null
               ? 'Driving permit request'
               : 'Driving permit: $_need',
-          'category_slug': 'professional_services',
+          'category_slug': 'business_professional_services',
           'need': _need,
           'where': _where,
           'when': _when,
@@ -285,7 +285,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       '🪪',
       'Need',
       'Matching people',
-      category: 'professional_services',
+      category: 'business_professional_services',
     ),
     _PostingPrompt(
       'Visa',
@@ -306,7 +306,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     _PostingPrompt('Transport', 'Cargo, moving', '🚚', 'Need', 'Everyone',
         category: 'transport_logistics'),
     _PostingPrompt('Business', 'Legal, registration', '💼', 'Need', 'Everyone',
-        category: 'professional_services'),
+        category: 'business_professional_services'),
     _PostingPrompt('Energy', 'Solar, boreholes', '⚡', 'Need', 'Everyone',
         category: 'energy_utilities'),
     _PostingPrompt(
@@ -589,13 +589,14 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     setState(() => _busy = true);
     try {
       final country = EastAfricaCountries.findByCode(auth.user.country);
-      final category = NeedCategory.findBySlug('professional_services');
+      final category =
+          NeedCategory.findBySlug('business_professional_services');
       final id = await getIt<NeedsRepository>().createRequest(
         title: 'Driving permit: $_need',
         specification: _details.text.trim().isEmpty
             ? 'I need help with a driving licence or permit.'
             : _details.text.trim(),
-        categorySlug: 'professional_services',
+        categorySlug: 'business_professional_services',
         categoryName: category.name,
         details: {
           'service_type': 'Driving School & Driver Training',

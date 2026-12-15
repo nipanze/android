@@ -927,7 +927,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
           _OfferSuggestion(
               'List what the price includes', ['included', 'includes']),
         ],
-      'professional_services' => const <_OfferSuggestion>[
+      'business_professional_services' => const <_OfferSuggestion>[
           _OfferSuggestion(
               'Mention relevant experience', ['experience', 'years']),
           _OfferSuggestion(
@@ -940,7 +940,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
           _OfferSuggestion(
               'Reference previous work', ['previous work', 'portfolio']),
         ],
-      'specialized_products' => const <_OfferSuggestion>[
+      'procurement_sourcing' => const <_OfferSuggestion>[
           _OfferSuggestion(
               'Specify product or brand', ['product', 'brand', 'model']),
           _OfferSuggestion('State quantity', ['quantity', 'units', 'pieces']),

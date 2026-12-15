@@ -468,7 +468,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
       'forex' ||
       'currency_exchange' =>
         'You exchange currency',
-      'professional_services' => 'You provide business services',
+      'business_professional_services' => 'You provide business services',
       'transport_logistics' => 'You provide transport services',
       'technology_digital' => 'You provide technology services',
       'agriculture_agribusiness' => 'You provide agricultural services',
@@ -476,7 +476,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
       'education_training' => 'You provide education services',
       'health_medical' => 'You provide health services',
       'property_real_estate' => 'You provide property services',
-      'specialized_products' => 'You sell goods',
+      'procurement_sourcing' => 'You sell goods',
       'events_celebrations' => 'You provide event services',
       'photo_video_talent' => 'You provide creative services',
       'beauty_fashion_styling' => 'You provide personal care services',

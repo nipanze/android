@@ -175,8 +175,8 @@ class _ProFiltersSheetState extends State<_ProFiltersSheet> {
     _needType = const {
       'machinery_equipment',
       'transport_logistics',
-      'professional_services',
-      'specialized_products',
+      'business_professional_services',
+      'procurement_sourcing',
     }.contains(criteria.needType)
         ? criteria.needType
         : '';
@@ -750,8 +750,8 @@ class _ProFiltersSheetState extends State<_ProFiltersSheet> {
                         ('Any type', ''),
                         ('Equipment', 'machinery_equipment'),
                         ('Logistics', 'transport_logistics'),
-                        ('Services', 'professional_services'),
-                        ('Procurement', 'specialized_products'),
+                        ('Services', 'business_professional_services'),
+                        ('Procurement', 'procurement_sourcing'),
                       ]
                           .map((entry) => DropdownMenuItem(
                               value: entry.$2, child: Text(entry.$1)))

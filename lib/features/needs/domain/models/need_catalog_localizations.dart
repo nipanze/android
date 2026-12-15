@@ -415,7 +415,7 @@ class NeedCatalogLocalizations {
       'sw': 'Mashine na vifaa',
       'ar': 'الآلات والمعدات',
     },
-    'professional_services': {
+    'business_professional_services': {
       'rw': 'Ubucuruzi n\'Inzobere',
       'fr': 'Affaires et services professionnels',
       'sw': 'Biashara na Huduma za Kitaalamu',
@@ -427,7 +427,7 @@ class NeedCatalogLocalizations {
       'sw': 'Usafiri na ugavi',
       'ar': 'النقل والخدمات اللوجستية',
     },
-    'specialized_products': {
+    'procurement_sourcing': {
       'rw': 'Kugura no Gutangwa kw\'Ibicuruzwa',
       'fr': 'Approvisionnement et sourcing',
       'sw': 'Ununuzi na Ugavi wa Bidhaa',
@@ -557,7 +557,7 @@ class NeedCatalogLocalizations {
           'Kukodisha au kutafuta mashine nzito, vifaa vya viwandani na jenereta.',
       'ar': 'استئجار أو توفير الآلات الثقيلة والمعدات الصناعية والمولدات.',
     },
-    'professional_services': {
+    'business_professional_services': {
       'rw':
           'Shaka abanyamategeko, abacungamari, abajyanama, ba injeniyeri n\'abanyamwuga mu bucuruzi.',
       'fr':
@@ -575,7 +575,7 @@ class NeedCatalogLocalizations {
           'Usafirishaji wa mizigo mizito, vifurushi, barua, kuhama na usambazaji wa jumla.',
       'ar': 'نقل الشحنات الثقيلة والبضائع والبريد والأثاث والتوصيلات بالجملة.',
     },
-    'specialized_products': {
+    'procurement_sourcing': {
       'rw':
           'Kugura byinshi, ibicuruzwa bitumizwa mu mahanga, ibice by\'inganda n\'ibintu bigoye kubona.',
       'fr':

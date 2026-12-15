@@ -36,13 +36,13 @@ void main() {
         {
           'result_type': 'service',
           'slug': 'driving_school_driver_training',
-          'category_slug': 'professional_services',
+          'category_slug': 'business_professional_services',
           'label': 'Driving School / Driver Training',
         },
         {
           'result_type': 'service',
           'slug': 'driving_school',
-          'category_slug': 'professional_services',
+          'category_slug': 'business_professional_services',
           'label': 'Driving School / Driver Training',
         },
       ]);

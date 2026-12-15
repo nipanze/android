@@ -66,7 +66,7 @@ void main() {
       title: 'Business service request',
       specification: 'Service needed',
       category: 'Professional Services',
-      categorySlug: 'professional_services',
+      categorySlug: 'business_professional_services',
       budget: 100000,
       currency: 'UGX',
       location: 'Kampala',
@@ -145,7 +145,7 @@ void main() {
         return MarketplaceCubit(mockRepo);
       },
       act: (cubit) => cubit.setMatchingNeedsCategories(
-        {'professional_services'},
+        {'business_professional_services'},
       ),
       expect: () => [
         isA<MarketplaceLoading>(),
