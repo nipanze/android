@@ -1680,6 +1680,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     opportunityCount: oppCount,
                     categoryTier: capTier,
                     activationCost: capCost,
+                    activationPlanLabel: idKey == 'company'
+                        ? widget.l10n.providerPlanPro
+                        : widget.l10n.providerPlanProvider,
                     subscriptionValid: subValid,
                     hasExpiredSubscription: hasExpiredSubscription,
                     cannotActivateDueToLimit: pointsNeeded > 0,
