@@ -44,13 +44,17 @@ class ProviderServicesPage extends StatelessWidget {
   const ProviderServicesPage({
     super.key,
     this.openAddServiceOnLoad = false,
+    this.serviceOnlyForOffer = false,
     this.preselectedCategorySlug,
+    this.requiredCapabilitySlug,
     this.originRequestId,
     this.intendedAction,
   });
 
   final bool openAddServiceOnLoad;
+  final bool serviceOnlyForOffer;
   final String? preselectedCategorySlug;
+  final String? requiredCapabilitySlug;
   final String? originRequestId;
   final String? intendedAction;
 
@@ -65,7 +69,9 @@ class ProviderServicesPage extends StatelessWidget {
       ],
       child: _ProviderServicesView(
         openAddServiceOnLoad: openAddServiceOnLoad,
+        serviceOnlyForOffer: serviceOnlyForOffer,
         preselectedCategorySlug: preselectedCategorySlug,
+        requiredCapabilitySlug: requiredCapabilitySlug,
         originRequestId: originRequestId,
         intendedAction: intendedAction,
       ),
@@ -76,13 +82,17 @@ class ProviderServicesPage extends StatelessWidget {
 class _ProviderServicesView extends StatefulWidget {
   const _ProviderServicesView({
     required this.openAddServiceOnLoad,
+    required this.serviceOnlyForOffer,
     this.preselectedCategorySlug,
+    this.requiredCapabilitySlug,
     this.originRequestId,
     this.intendedAction,
   });
 
   final bool openAddServiceOnLoad;
+  final bool serviceOnlyForOffer;
   final String? preselectedCategorySlug;
+  final String? requiredCapabilitySlug;
   final String? originRequestId;
   final String? intendedAction;
 
@@ -258,6 +268,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               _showAddSheet(
                 context,
                 preselectedCategorySlug: widget.preselectedCategorySlug,
+                requiredCapabilitySlug: widget.requiredCapabilitySlug,
+                serviceOnlyForOffer: widget.serviceOnlyForOffer,
               );
             }
           });
@@ -361,6 +373,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
   Future<void> _showAddSheet(
     BuildContext context, {
     String? preselectedCategorySlug,
+    String? requiredCapabilitySlug,
+    bool serviceOnlyForOffer = false,
     String? initialProofRoleSlug,
     bool initialCompanyCertification = false,
   }) async {
@@ -436,6 +450,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               loaded.capabilities.any((c) => c.isWork))
           : true,
       preselectedCategorySlug: preselectedCategorySlug,
+      requiredCapabilitySlug: requiredCapabilitySlug,
+      serviceOnlyForOffer: serviceOnlyForOffer,
       initialPersonalName: initialPersonalName,
       initialDistrict: initialDistrict,
       initialPersonalAvatarUrl: initialPersonalAvatarUrl,
@@ -1699,6 +1715,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                   categoryTier: capTier,
                   activationCost: capCost,
+                  activationPlanLabel: idKey == 'company'
+                      ? widget.l10n.providerPlanPro
+                      : widget.l10n.providerPlanProvider,
                   subscriptionValid: subValid,
                   hasExpiredSubscription: hasExpiredSubscription,
                   cannotActivateDueToLimit: pointsNeeded > 0,

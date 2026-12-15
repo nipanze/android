@@ -4637,4 +4637,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'تم تخطي $roles لعدم رفع الإثبات المطلوب.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'قم بالترقية إلى $plan للتفعيل';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'الخدمات التي تقدمها';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'اختر الخدمات التي تقدمها للعملاء.';
 }

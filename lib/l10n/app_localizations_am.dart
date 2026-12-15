@@ -4580,4 +4580,16 @@ class AppLocalizationsAm extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'አስፈላጊው ማስረጃ ስላልተሰቀለ $roles ታልፏል።';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'ለማንቃት ወደ $plan ያሳድጉ';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'የሚያቀርቧቸው አገልግሎቶች';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'ለደንበኞች የሚያቀርቧቸውን አገልግሎቶች ይምረጡ።';
 }

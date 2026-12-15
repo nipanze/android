@@ -79,6 +79,7 @@ class CapabilityBadge extends StatelessWidget {
     this.pendingReviewOverride = false,
     this.categoryTier,
     this.activationCost,
+    this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
@@ -101,6 +102,7 @@ class CapabilityBadge extends StatelessWidget {
   final bool pendingReviewOverride;
   final String? categoryTier;
   final int? activationCost;
+  final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
@@ -388,6 +390,7 @@ class CapabilityBadge extends StatelessWidget {
                           hasExpiredSubscription: hasExpiredSubscription ||
                               capability.activationStatus == 'expired',
                           cannotActivateDueToLimit: cannotActivateDueToLimit,
+                          activationPlanLabel: activationPlanLabel,
                           onActivate: onActivate,
                           onViewStatus: onTap,
                           onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
@@ -541,6 +544,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.onAddProof,
     this.categoryTier,
     this.activationCost,
+    this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
@@ -561,6 +565,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final ValueChanged<ProviderCapability>? onAddProof;
   final String? categoryTier;
   final int? activationCost;
+  final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
@@ -824,6 +829,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               hasExpiredSubscription: hasExpiredSubscription ||
                   cardStatusCapability.activationStatus == 'expired',
               cannotActivateDueToLimit: cannotActivateDueToLimit,
+              activationPlanLabel: activationPlanLabel,
               onActivate: onActivate == null
                   ? null
                   : () => onActivate!(cardStatusCapability),
@@ -1307,6 +1313,7 @@ class _CapabilityContextualAction extends StatelessWidget {
     this.isJob = false,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
+    this.activationPlanLabel,
     this.onActivate,
     this.onViewStatus,
     this.onResubmitEvidence,
@@ -1319,6 +1326,7 @@ class _CapabilityContextualAction extends StatelessWidget {
   final bool isJob;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
+  final String? activationPlanLabel;
   final VoidCallback? onActivate;
   final VoidCallback? onViewStatus;
   final VoidCallback? onResubmitEvidence;
@@ -1353,9 +1361,11 @@ class _CapabilityContextualAction extends StatelessWidget {
           onManageServices,
         ),
       ProviderCapabilityActionState.subscriptionExpired => (
-          hasExpiredSubscription
-              ? l10n.providerActionRenewSubscription
-              : l10n.providerUpgradeExplorePlans,
+          activationPlanLabel == null
+              ? (hasExpiredSubscription
+                  ? l10n.providerActionRenewSubscription
+                  : l10n.providerUpgradeExplorePlans)
+              : l10n.providerUpgradePlanToActivate(activationPlanLabel!),
           Icons.workspace_premium_rounded,
           onRenewSubscription,
         ),

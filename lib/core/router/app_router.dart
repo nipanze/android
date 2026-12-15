@@ -367,7 +367,10 @@ class AppRouter {
           ProviderServicesPage(
             openAddServiceOnLoad:
                 (state.extra as Map?)?['openAddService'] == true,
+            serviceOnlyForOffer:
+                (state.extra as Map?)?['serviceOnlyForOffer'] == true,
             preselectedCategorySlug: state.uri.queryParameters['category'],
+            requiredCapabilitySlug: state.uri.queryParameters['capability'],
             originRequestId: state.uri.queryParameters['requestId'],
             intendedAction: state.uri.queryParameters['intendedAction'],
           ),

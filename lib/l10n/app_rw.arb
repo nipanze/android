@@ -2007,5 +2007,8 @@
   "pricingProActivationPoints": "Amanota {points} yo gukoresha serivisi (Ikigo n'Umuntu)",
   "pricingActivationTierCostsTitle": "Ibiciro by'amanota yo gukoresha serivisi",
   "pricingActivationTierCostsBody": "Icyiciro A: {tierA} · Icyiciro B: {tierB} · Icyiciro C: {tierC}",
-  "providerSkippedRolesWithoutProof": "Yasize {roles} kuko icyemezo gisabwa kitoherejwe."
+  "providerSkippedRolesWithoutProof": "Yasize {roles} kuko icyemezo gisabwa kitoherejwe.",
+  "providerUpgradePlanToActivate": "Kuzamura kuri {plan} kugira ngo utangize",
+  "providerTypeIndividualServicesTitle": "Serivisi utanga",
+  "providerTypeIndividualServicesHint": "Hitamo serivisi uha abakiriya."
 }

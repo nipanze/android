@@ -4669,4 +4669,16 @@ class AppLocalizationsSo extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Waxaa laga booday $roles maxaa yeelay caddayntii loo baahnaa lama soo gelin.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'U dallacsi $plan si aad u hawlgeliso';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'Adeegyada aad bixiso';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'Dooro adeegyada aad macaamiisha siiso.';
 }

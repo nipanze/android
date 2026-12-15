@@ -4668,4 +4668,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Imeruka $roles kwa sababu uthibitisho unaohitajika haukupakiwa.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'Panda daraja hadi $plan ili kuwasha huduma';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'Huduma unazotoa';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'Chagua huduma unazowapa wateja.';
 }

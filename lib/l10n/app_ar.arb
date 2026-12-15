@@ -2007,5 +2007,8 @@
   "pricingProActivationPoints": "{points} نقطة تفعيل للخدمات (شركة وفردي)",
   "pricingActivationTierCostsTitle": "تكلفة نقاط تفعيل الخدمات",
   "pricingActivationTierCostsBody": "الفئة A: {tierA} · الفئة B: {tierB} · الفئة C: {tierC}",
-  "providerSkippedRolesWithoutProof": "تم تخطي {roles} لعدم رفع الإثبات المطلوب."
+  "providerSkippedRolesWithoutProof": "تم تخطي {roles} لعدم رفع الإثبات المطلوب.",
+  "providerUpgradePlanToActivate": "قم بالترقية إلى {plan} للتفعيل",
+  "providerTypeIndividualServicesTitle": "الخدمات التي تقدمها",
+  "providerTypeIndividualServicesHint": "اختر الخدمات التي تقدمها للعملاء."
 }

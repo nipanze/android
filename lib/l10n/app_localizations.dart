@@ -8281,6 +8281,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped {roles} because required proof was not uploaded.'**
   String providerSkippedRolesWithoutProof(String roles);
+
+  /// No description provided for @providerUpgradePlanToActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade to {plan} to activate'**
+  String providerUpgradePlanToActivate(String plan);
+
+  /// No description provided for @providerTypeIndividualServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Services you provide'**
+  String get providerTypeIndividualServicesTitle;
+
+  /// No description provided for @providerTypeIndividualServicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select the services you provide to clients.'**
+  String get providerTypeIndividualServicesHint;
 }
 
 class _AppLocalizationsDelegate

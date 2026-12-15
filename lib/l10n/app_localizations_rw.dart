@@ -4673,4 +4673,16 @@ class AppLocalizationsRw extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Yasize $roles kuko icyemezo gisabwa kitoherejwe.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'Kuzamura kuri $plan kugira ngo utangize';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'Serivisi utanga';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'Hitamo serivisi uha abakiriya.';
 }

@@ -304,11 +304,15 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
     final route = need == null
         ? destination
         : '$destination?category=${Uri.encodeQueryComponent(need.categorySlug)}'
+            '${need.capabilitySlug == null ? '' : '&capability=${Uri.encodeQueryComponent(need.capabilitySlug!)}'}'
             '&requestId=${Uri.encodeQueryComponent(need.requestId)}'
             '&intendedAction=makeOffer';
     await context.push<void>(
       route,
-      extra: {'openAddService': openAddService},
+      extra: {
+        'openAddService': openAddService,
+        'serviceOnlyForOffer': openAddService && resumeOffer,
+      },
     );
     if (!mounted) return;
     context.read<AuthBloc>().add(const AuthProfileRefreshRequested());

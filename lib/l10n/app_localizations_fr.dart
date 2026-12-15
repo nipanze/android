@@ -4711,4 +4711,17 @@ class AppLocalizationsFr extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return '$roles ignoré(s) car la preuve requise n\'a pas été téléversée.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'Passez au forfait $plan pour activer';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle =>
+      'Services que vous fournissez';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'Sélectionnez les services que vous proposez aux clients.';
 }

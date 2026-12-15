@@ -394,6 +394,8 @@ class AddServiceSheet extends StatefulWidget {
     this.workProfilesEnabled = true,
     this.initialJobsMode = false,
     this.initialProofRoleSlug,
+    this.serviceOnlyForOffer = false,
+    this.requiredCapabilitySlug,
     this.initialCompanyCertification = false,
     this.onFinancialServicesContinue,
   });
@@ -413,6 +415,8 @@ class AddServiceSheet extends StatefulWidget {
   final bool workProfilesEnabled;
   final bool initialJobsMode;
   final String? initialProofRoleSlug;
+  final bool serviceOnlyForOffer;
+  final String? requiredCapabilitySlug;
   final bool initialCompanyCertification;
   final Future<String?> Function(ProviderCapabilitySelection selection)?
       onFinancialServicesContinue;
@@ -429,6 +433,8 @@ class AddServiceSheet extends StatefulWidget {
     bool workProfilesEnabled = true,
     bool initialJobsMode = false,
     String? initialProofRoleSlug,
+    bool serviceOnlyForOffer = false,
+    String? requiredCapabilitySlug,
     bool initialCompanyCertification = false,
     Future<String?> Function(ProviderCapabilitySelection selection)?
         onFinancialServicesContinue,
@@ -474,6 +480,8 @@ class AddServiceSheet extends StatefulWidget {
               workProfilesEnabled: workProfilesEnabled,
               initialJobsMode: initialJobsMode,
               initialProofRoleSlug: initialProofRoleSlug,
+              serviceOnlyForOffer: serviceOnlyForOffer,
+              requiredCapabilitySlug: requiredCapabilitySlug,
               initialCompanyCertification: initialCompanyCertification,
               onFinancialServicesContinue: onFinancialServicesContinue,
             ),
@@ -698,10 +706,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   ProviderCapabilitySelection _selection({bool? capabilitiesSaved}) {
     final slugs = <String>[];
-    if (_providerType != ProviderCategoryType.individual ||
-        _financeProviderCategorySlugs.contains(_selectedCategory?.slug)) {
-      slugs.addAll(_selected);
-    }
+    slugs.addAll(_selected);
     final metadataBySlug = <String, Map<String, dynamic>>{};
 
     if (_selected.contains(_audienceCapabilitySlug)) {
@@ -735,6 +740,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final companyPath = _providerType == ProviderCategoryType.company &&
         widget.initialProofRoleSlug == null;
     final canEditWorkRoles = _categoryWorkProfilesEnabled &&
+        !widget.serviceOnlyForOffer &&
         (_providerType == ProviderCategoryType.individual ||
             widget.initialProofRoleSlug != null);
     if (canEditWorkRoles) {
@@ -1048,6 +1054,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
             !_otherCatchAllProviderServiceSlugs.contains(capability.slug))
         .toList();
 
+    final requiredService = widget.requiredCapabilitySlug == null
+        ? null
+        : filteredCaps
+            .where((capability) =>
+                capability.slug == widget.requiredCapabilitySlug)
+            .firstOrNull;
+    if (widget.serviceOnlyForOffer && requiredService != null) {
+      _selected.add(requiredService.slug);
+    }
+
     // Filter out work roles from the services section ("WHAT I OFFER") so they
     // are only inside the jobs flow ("What role do you do?").
     filteredCaps = filteredCaps
@@ -1093,6 +1109,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
     setState(() {
       _categoryCapabilities = filteredCaps;
+      _selectedServiceGroupSlug =
+          widget.serviceOnlyForOffer ? requiredService?.serviceGroupSlug : null;
       _categoryRoles = roles;
       _identityExistingSlugs = Set.of(_identityExistingSlugs);
       _providerTypeRequired = needsProviderType;
@@ -1143,32 +1161,34 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _loading = false;
       _step = widget.initialCompanyCertification
           ? 5
-          : widget.initialProofRoleSlug != null && _selectedRoles.isNotEmpty
-              ? 3
-              : cat.slug == _financialCategorySlug
-                  ? (providerType == null ? 4 : 1)
-                  : _directIdentityGateCategorySlugs.contains(cat.slug)
+          : widget.serviceOnlyForOffer
+              ? (providerType == null ? 4 : 1)
+              : widget.initialProofRoleSlug != null && _selectedRoles.isNotEmpty
+                  ? 3
+                  : cat.slug == _financialCategorySlug
                       ? (providerType == null ? 4 : 1)
-                      : const {
-                          'traditional_cultural',
-                          'property_real_estate',
-                          'education_training',
-                          'agriculture_agribusiness',
-                          'photo_video_music_talent',
-                          'photo_video_talent',
-                          'music_video',
-                          'events_production',
-                          'events_celebrations',
-                          'weddings_celebrations',
-                          'energy_utilities',
-                          'beauty_fashion_styling',
-                          'transport_logistics',
-                          'procurement_sourcing',
-                          'travel_international',
-                          'domestic_household',
-                        }.contains(cat.slug)
+                      : _directIdentityGateCategorySlugs.contains(cat.slug)
                           ? (providerType == null ? 4 : 1)
-                          : 8;
+                          : const {
+                              'traditional_cultural',
+                              'property_real_estate',
+                              'education_training',
+                              'agriculture_agribusiness',
+                              'photo_video_music_talent',
+                              'photo_video_talent',
+                              'music_video',
+                              'events_production',
+                              'events_celebrations',
+                              'weddings_celebrations',
+                              'energy_utilities',
+                              'beauty_fashion_styling',
+                              'transport_logistics',
+                              'procurement_sourcing',
+                              'travel_international',
+                              'domestic_household',
+                            }.contains(cat.slug)
+                              ? (providerType == null ? 4 : 1)
+                              : 8;
       final requestedRoleIndex = widget.initialProofRoleSlug == null
           ? -1
           : _selectedRoles.toList().indexOf(widget.initialProofRoleSlug!);
@@ -2466,7 +2486,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       removingRoleSlugs:
                                                                           _removingRoleSlugs,
                                                                       iWantJobs:
-                                                                          _categoryWorkProfilesEnabled,
+                                                                          _categoryWorkProfilesEnabled &&
+                                                                              !widget.serviceOnlyForOffer,
                                                                       companyType:
                                                                           _providerType !=
                                                                               ProviderCategoryType.individual,
@@ -4576,8 +4597,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
     final showRoles = iWantJobs && individualType && roles.isNotEmpty;
-    final hasServices =
-        (companyType || financeProviderCategory) && selected.isNotEmpty;
+    final showServices = companyType ||
+        financeProviderCategory ||
+        (individualType && !iWantJobs);
+    final hasServices = showServices && selected.isNotEmpty;
     final hasRoles = showRoles && selectedRoles.isNotEmpty;
 
     return Stack(
@@ -4696,7 +4719,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               ),
 
             // ── Service capability rows (grouped, flat list style) ──
-            if (companyType)
+            if (showServices && companyType)
               Row(children: [
                 Expanded(
                   child: Container(
@@ -4718,8 +4741,8 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   ),
                 ),
               ]),
-            if (companyType) const SizedBox(height: 12),
-            if (companyType)
+            if (showServices && companyType) const SizedBox(height: 12),
+            if (showServices && companyType)
               Text(
                 l10n.providerTypeStepOneOfTwo,
                 style: TextStyle(
@@ -4729,25 +4752,31 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   color: serviceAccent,
                 ),
               ),
-            if (companyType) const SizedBox(height: 8),
-            if (companyType)
+            if (showServices && companyType) const SizedBox(height: 8),
+            if (showServices && companyType)
               Text(
-                companyType
-                    ? l10n.providerTypeWhatWeOffer
-                    : 'Services you provide',
+                l10n.providerTypeWhatWeOffer,
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
-            if (companyType) const SizedBox(height: 4),
-            if (companyType)
+            if (showServices && individualType)
+              Text(
+                l10n.providerTypeIndividualServicesTitle,
+                style: Theme.of(context)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            if (showServices) const SizedBox(height: 4),
+            if (showServices)
               Text(
                   companyType
                       ? l10n.providerTypeCompanyServicesHint
-                      : 'Select the services you provide to clients.',
+                      : l10n.providerTypeIndividualServicesHint,
                   style: TextStyle(fontSize: 12, color: text2)),
-            if (companyType) const SizedBox(height: 10),
+            if (showServices) const SizedBox(height: 10),
 
             if (financialServicePath) ...[
               _FinancialLoanGroupsTile(
@@ -4781,7 +4810,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             ],
 
             if (!individualInvestmentOpportunities &&
-                (companyType || financeProviderCategory) &&
+                showServices &&
                 !financialServicePath)
               for (final (groupSlug, groupName, caps) in orderedGroups) ...[
                 if (groupName != null && groupName.isNotEmpty) ...[

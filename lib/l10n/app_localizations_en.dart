@@ -4643,4 +4643,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Skipped $roles because required proof was not uploaded.';
   }
+
+  @override
+  String providerUpgradePlanToActivate(String plan) {
+    return 'Upgrade to $plan to activate';
+  }
+
+  @override
+  String get providerTypeIndividualServicesTitle => 'Services you provide';
+
+  @override
+  String get providerTypeIndividualServicesHint =>
+      'Select the services you provide to clients.';
 }
