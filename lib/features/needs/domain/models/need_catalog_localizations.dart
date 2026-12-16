@@ -81,6 +81,203 @@ class NeedCatalogLocalizations {
     },
   };
 
+  static const _travelRoleNames = <String, Map<String, String>>{
+    'tour_guide': {
+      'en': 'Tour Guide',
+      'sw': 'Mwongoza watalii',
+      'fr': 'Guide touristique',
+      'rw': 'Umuyobozi w’ingendo',
+      'ar': 'مرشد سياحي',
+      'am': 'የጉብኝት መሪ',
+      'so': 'Hagaha dalxiiska',
+    },
+    'travel_agent_consultant': {
+      'en': 'Travel Agent',
+      'sw': 'Wakala wa usafiri',
+      'fr': 'Agent de voyage',
+      'rw': 'Umukozi ushinzwe ingendo',
+      'ar': 'وكيل سفر',
+      'am': 'የጉዞ ወኪል',
+      'so': 'Wakiilka safarka',
+    },
+    'operations_manager': {
+      'en': 'Operations Manager',
+      'sw': 'Msimamizi wa shughuli',
+      'fr': 'Responsable des opérations',
+      'rw': 'Umuyobozi w’ibikorwa',
+      'ar': 'مدير العمليات',
+      'am': 'የሥራ አስኪያጅ',
+      'so': 'Maareeyaha hawlaha',
+    },
+  };
+
+  static const _travelRoleDescriptions = <String, Map<String, String>>{
+    'tour_guide': {
+      'sw': 'Ongoza ziara, ukiendesha au bila kuendesha',
+      'fr': 'Guidez des circuits, avec ou sans conduite',
+      'rw': 'Yobora ingendo, utwara cyangwa udatwara',
+      'ar': 'قد الجولات مع القيادة أو بدونها',
+      'am': 'በመንዳት ወይም ያለመንዳት ጉብኝቶችን ይምሩ',
+      'so': 'Hag dalxiisyo, adigoo wada ama aan wadin',
+    },
+    'travel_agent_consultant': {
+      'sw': 'Uza na kuhifadhi safari, ndege na visa',
+      'fr': 'Vendez et réservez des voyages, vols et visas',
+      'rw': 'Tegura kandi ubike ingendo, indege na viza',
+      'ar': 'بع واحجز الرحلات والطيران والتأشيرات',
+      'am': 'ጉዞ፣ በረራ እና ቪዛ ይሽጡ እና ያስይዙ',
+      'so': 'Iibi oo qabso safarro, duulimaadyo iyo fiisooyin',
+    },
+    'operations_manager': {
+      'sw': 'Simamia wafanyakazi, magari na uhifadhi',
+      'fr': 'Gérez les équipes, la flotte et les réservations',
+      'rw': 'Genzura abakozi, ibinyabiziga n’ibyatumijwe',
+      'ar': 'أدر الموظفين والأسطول والحجوزات',
+      'am': 'ሰራተኞችን፣ ተሽከርካሪዎችን እና ቦታ ማስያዣዎችን ያስተዳድሩ',
+      'so': 'Maamul shaqaalaha, gaadiidka iyo ballansashada',
+    },
+  };
+
+  static const _travelOptionNames = <String, Map<String, String>>{
+    'wildlife_safari': {
+      'sw': 'Wanyamapori',
+      'fr': 'Faune',
+      'rw': 'Inyamaswa zo mu gasozi',
+      'ar': 'الحياة البرية'
+    },
+    'city_tours': {
+      'sw': 'Ziara za jiji',
+      'fr': 'Visites de ville',
+      'rw': 'Ingendo zo mu mujyi',
+      'ar': 'جولات المدينة'
+    },
+    'tours_packages': {
+      'sw': 'Vifurushi vya ziara',
+      'fr': 'Forfaits touristiques',
+      'rw': 'Ingendo ziteguye',
+      'ar': 'باقات الجولات'
+    },
+    'airport_transfers': {
+      'sw': 'Usafiri wa uwanja wa ndege',
+      'fr': 'Transferts aéroport',
+      'rw': 'Ubwikorezi bwo ku kibuga cy’indege',
+      'ar': 'النقل من وإلى المطار'
+    },
+    'hajj_umrah': {
+      'sw': 'Hija na Umra',
+      'fr': 'Hajj et Omra',
+      'rw': 'Hija na Umura',
+      'ar': 'الحج والعمرة'
+    },
+    'drive_guests': {
+      'sw': 'Pia huwaendesha wageni',
+      'fr': 'Je conduis aussi les visiteurs',
+      'rw': 'Nanjye ntwara abashyitsi',
+      'ar': 'أقود الضيوف أيضًا'
+    },
+    'safari_vehicle': {
+      'sw': 'Gari la safari',
+      'fr': 'Véhicule de safari',
+      'rw': 'Imodoka ya safari',
+      'ar': 'مركبة سفاري'
+    },
+    'minibus': {
+      'sw': 'Basi dogo',
+      'fr': 'Minibus',
+      'rw': 'Imodoka nto',
+      'ar': 'حافلة صغيرة'
+    },
+    'car': {'sw': 'Gari', 'fr': 'Voiture', 'rw': 'Imodoka', 'ar': 'سيارة'},
+    'flights': {
+      'sw': 'Tiketi za ndege',
+      'fr': 'Vols',
+      'rw': 'Indege',
+      'ar': 'الرحلات الجوية'
+    },
+    'visas': {'sw': 'Visa', 'fr': 'Visas', 'rw': 'Viza', 'ar': 'التأشيرات'},
+    'relocation': {
+      'sw': 'Kuhama',
+      'fr': 'Déménagement',
+      'rw': 'Kwimuka',
+      'ar': 'الانتقال'
+    },
+    'staff': {
+      'sw': 'Wafanyakazi',
+      'fr': 'Personnel',
+      'rw': 'Abakozi',
+      'ar': 'الموظفون'
+    },
+    'fleet': {
+      'sw': 'Magari',
+      'fr': 'Flotte',
+      'rw': 'Ibinyabiziga',
+      'ar': 'الأسطول'
+    },
+    'bookings': {
+      'sw': 'Uhifadhi',
+      'fr': 'Réservations',
+      'rw': 'Ibyatumijwe',
+      'ar': 'الحجوزات'
+    },
+    'suppliers': {
+      'sw': 'Wasambazaji',
+      'fr': 'Fournisseurs',
+      'rw': 'Abatanga ibikoresho',
+      'ar': 'الموردون'
+    },
+  };
+
+  static const _travelQualificationNames = <String, Map<String, String>>{
+    'tourism_board_guide_licence': {
+      'sw': 'Leseni ya mwongoza watalii',
+      'fr': 'Licence de guide touristique',
+      'rw': 'Uruhushya rw’umuyobozi w’ingendo',
+      'ar': 'رخصة مرشد سياحي'
+    },
+    'valid_driving_licence_class': {
+      'sw': 'Leseni ya udereva',
+      'fr': 'Permis de conduire',
+      'rw': 'Uruhushya rwo gutwara',
+      'ar': 'رخصة قيادة'
+    },
+    'travel_agency_licence': {
+      'sw': 'Leseni ya wakala au barua ya mwajiri',
+      'fr': 'Licence d’agence ou lettre de l’employeur',
+      'rw': 'Uruhushya rw’ikigo cyangwa ibaruwa y’umukoresha',
+      'ar': 'ترخيص وكالة أو خطاب جهة العمل'
+    },
+    'iata_certification': {
+      'sw': 'Uthibitisho wa IATA au tiketi',
+      'fr': 'Justificatif IATA ou de billetterie',
+      'rw': 'Icyemezo cya IATA cyangwa amatike',
+      'ar': 'إثبات IATA أو إصدار التذاكر'
+    },
+    'hajj_operator_authorisation': {
+      'sw': 'Idhini ya mwendeshaji wa Hija/Umra',
+      'fr': 'Autorisation d’opérateur Hajj/Omra',
+      'rw': 'Uruhushya rw’utegura Hija/Umura',
+      'ar': 'تصريح مشغل الحج والعمرة'
+    },
+    'external_recruitment_licence': {
+      'sw': 'Leseni ya ajira za nje ya nchi',
+      'fr': 'Licence de recrutement à l’étranger',
+      'rw': 'Uruhushya rwo gushaka abakozi mu mahanga',
+      'ar': 'ترخيص توظيف خارجي'
+    },
+    'operations_reference_letter': {
+      'sw': 'Barua ya ajira au rejea',
+      'fr': 'Lettre d’emploi ou de référence',
+      'rw': 'Ibaruwa y’akazi cyangwa iy’icyemezo',
+      'ar': 'خطاب توظيف أو مرجع'
+    },
+    'fleet_vehicle_proof': {
+      'sw': 'Bima ya gari au kitabu cha gari',
+      'fr': 'Assurance ou carnet du véhicule',
+      'rw': 'Ubwishingizi cyangwa igitabo cy’ikinyabiziga',
+      'ar': 'تأمين المركبة أو سجلها'
+    },
+  };
+
   static const _animalNames = <String, Map<String, String>>{
     'dogs': {'sw': 'Mbwa', 'fr': 'Chiens', 'rw': 'Imbwa', 'ar': 'كلاب'},
     'cats': {'sw': 'Paka', 'fr': 'Chats', 'rw': 'Injangwe', 'ar': 'قطط'},
@@ -173,15 +370,27 @@ class NeedCatalogLocalizations {
   };
 
   static String? providerRoleName(String? localeCode, String roleSlug) =>
-      _petsRoleNames[roleSlug]?[localeCode?.toLowerCase()];
+      _petsRoleNames[roleSlug]?[localeCode?.toLowerCase()] ??
+      _travelRoleNames[roleSlug]?[localeCode?.toLowerCase()];
+
+  static String providerRoleDescription(
+    String? localeCode,
+    String roleSlug,
+    String fallback,
+  ) =>
+      _travelRoleDescriptions[roleSlug]?[localeCode?.toLowerCase()] ?? fallback;
 
   static String providerAnimalName(
           String? localeCode, String slug, String fallback) =>
-      _animalNames[slug]?[localeCode?.toLowerCase()] ?? fallback;
+      _animalNames[slug]?[localeCode?.toLowerCase()] ??
+      _travelOptionNames[slug]?[localeCode?.toLowerCase()] ??
+      fallback;
 
   static String providerQualificationName(
           String? localeCode, String slug, String fallback) =>
-      _petQualificationNames[slug]?[localeCode?.toLowerCase()] ?? fallback;
+      _petQualificationNames[slug]?[localeCode?.toLowerCase()] ??
+      _travelQualificationNames[slug]?[localeCode?.toLowerCase()] ??
+      fallback;
 
   static String providerAnimalQuestion(
     String? localeCode,
@@ -675,8 +884,7 @@ class NeedCatalogLocalizations {
     },
     'domestic_household': {
       'rw': 'Abafasha mu rugo, kurera abana, guteka no kwita ku bantu mu rugo.',
-      'fr':
-          'Aide à domicile, garde d’enfants, cuisine et soins à domicile.',
+      'fr': 'Aide à domicile, garde d’enfants, cuisine et soins à domicile.',
       'sw':
           'Wasaidizi wa nyumbani, malezi ya watoto, upishi na huduma za nyumbani.',
       'ar': 'مساعدة منزلية ورعاية الأطفال والطهي والرعاية في المنزل.',

@@ -2010,5 +2010,22 @@
   "providerSkippedRolesWithoutProof": "Yasize {roles} kuko icyemezo gisabwa kitoherejwe.",
   "providerUpgradePlanToActivate": "Kuzamura kuri {plan} kugira ngo utangize",
   "providerTypeIndividualServicesTitle": "Serivisi utanga",
-  "providerTypeIndividualServicesHint": "Hitamo serivisi uha abakiriya."
+  "providerTypeIndividualServicesHint": "Hitamo serivisi uha abakiriya.",
+  "travelNextDetails": "Komeza: ongeraho ibisobanuro",
+  "travelTourQuestion": "Ni izihe ngendo ziyobowe utanga?",
+  "travelAlsoDriveGuests": "Nanjye ntwara abashyitsi",
+  "travelVehicleQuestion": "Imodoka bwoko ki?",
+  "travelAgentQuestion": "Ukora iki?",
+  "travelRelocationQuestion": "Ufasha abantu kubona akazi mu mahanga?",
+  "travelYes": "Yego",
+  "travelNoOnlyMoving": "Oya, kwimuka gusa",
+  "travelOperationsQuestion": "Ushinzwe iki?",
+  "travelProofStepTitle": "Ibyemezo n’igihe cyo gukora",
+  "travelProofSubtitle": "Ushobora kubika ubu ukohereza ibyangombwa nyuma. Uruhare ruzagaragara ibyemezo byemejwe.",
+  "travelYearsExperience": "Imyaka y’uburambe",
+  "travelWillingToTravel": "Wemera gukora ingendo cyangwa kwimuka",
+  "travelStepTwoOfThree": "INTAMBWE YA 2 KURI 3",
+  "travelStepThreeOfThree": "INTAMBWE YA 3 KURI 3",
+  "travelNextProofSave": "Komeza: ibyemezo no kubika",
+  "travelUnderOne": "Munsi ya 1"
 }

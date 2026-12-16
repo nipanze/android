@@ -4724,4 +4724,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'Sélectionnez les services que vous proposez aux clients.';
+
+  @override
+  String get travelNextDetails => 'Suivant : ajouter des détails';
+
+  @override
+  String get travelTourQuestion => 'Quels circuits proposez-vous ?';
+
+  @override
+  String get travelAlsoDriveGuests => 'Je conduis aussi les visiteurs';
+
+  @override
+  String get travelVehicleQuestion => 'Quel véhicule ?';
+
+  @override
+  String get travelAgentQuestion => 'Que prenez-vous en charge ?';
+
+  @override
+  String get travelRelocationQuestion =>
+      'Aidez-vous des personnes à trouver un emploi à l’étranger ?';
+
+  @override
+  String get travelYes => 'Oui';
+
+  @override
+  String get travelNoOnlyMoving => 'Non, déménagement uniquement';
+
+  @override
+  String get travelOperationsQuestion => 'Que gérez-vous ?';
+
+  @override
+  String get travelProofStepTitle => 'Justificatifs et disponibilités';
+
+  @override
+  String get travelProofSubtitle =>
+      'Vous pouvez enregistrer maintenant et envoyer les justificatifs plus tard. Le rôle sera publié après leur approbation.';
+
+  @override
+  String get travelYearsExperience => 'Années d’expérience';
+
+  @override
+  String get travelWillingToTravel => 'Prêt à voyager ou à déménager';
+
+  @override
+  String get travelStepTwoOfThree => 'ÉTAPE 2 SUR 3';
+
+  @override
+  String get travelStepThreeOfThree => 'ÉTAPE 3 SUR 3';
+
+  @override
+  String get travelNextProofSave => 'Suivant : justificatifs et enregistrer';
+
+  @override
+  String get travelUnderOne => 'Moins de 1';
 }

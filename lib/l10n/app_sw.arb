@@ -2010,5 +2010,22 @@
   "providerSkippedRolesWithoutProof": "Imeruka {roles} kwa sababu uthibitisho unaohitajika haukupakiwa.",
   "providerUpgradePlanToActivate": "Panda daraja hadi {plan} ili kuwasha huduma",
   "providerTypeIndividualServicesTitle": "Huduma unazotoa",
-  "providerTypeIndividualServicesHint": "Chagua huduma unazowapa wateja."
+  "providerTypeIndividualServicesHint": "Chagua huduma unazowapa wateja.",
+  "travelNextDetails": "Endelea: ongeza maelezo",
+  "travelTourQuestion": "Unatoa ziara za aina gani?",
+  "travelAlsoDriveGuests": "Pia huwaendesha wageni",
+  "travelVehicleQuestion": "Gari la aina gani?",
+  "travelAgentQuestion": "Unashughulikia nini?",
+  "travelRelocationQuestion": "Unawasaidia watu kupata kazi nje ya nchi?",
+  "travelYes": "Ndiyo",
+  "travelNoOnlyMoving": "Hapana, kuhama pekee",
+  "travelOperationsQuestion": "Unasimamia nini?",
+  "travelProofStepTitle": "Uthibitisho na upatikanaji",
+  "travelProofSubtitle": "Unaweza kuhifadhi sasa na kupakia baadaye. Jukumu litaonekana baada ya uthibitisho kuidhinishwa.",
+  "travelYearsExperience": "Miaka ya uzoefu",
+  "travelWillingToTravel": "Uko tayari kusafiri au kuhama?",
+  "travelStepTwoOfThree": "HATUA YA 2 KATI YA 3",
+  "travelStepThreeOfThree": "HATUA YA 3 KATI YA 3",
+  "travelNextProofSave": "Endelea: uthibitisho na uhifadhi",
+  "travelUnderOne": "Chini ya 1"
 }

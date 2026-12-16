@@ -2103,5 +2103,22 @@
   "providerSkippedRolesWithoutProof": "አስፈላጊው ማስረጃ ስላልተሰቀለ {roles} ታልፏል።",
   "providerUpgradePlanToActivate": "ለማንቃት ወደ {plan} ያሳድጉ",
   "providerTypeIndividualServicesTitle": "የሚያቀርቧቸው አገልግሎቶች",
-  "providerTypeIndividualServicesHint": "ለደንበኞች የሚያቀርቧቸውን አገልግሎቶች ይምረጡ።"
+  "providerTypeIndividualServicesHint": "ለደንበኞች የሚያቀርቧቸውን አገልግሎቶች ይምረጡ።",
+  "travelNextDetails": "ቀጣይ፦ ዝርዝር ጨምር",
+  "travelTourQuestion": "ምን ዓይነት ጉብኝቶች ትመራለህ?",
+  "travelAlsoDriveGuests": "እኔም እንግዶችን እነዳለሁ",
+  "travelVehicleQuestion": "ምን ዓይነት ተሽከርካሪ?",
+  "travelAgentQuestion": "ምን ትይዛለህ?",
+  "travelRelocationQuestion": "ሰዎች በውጭ አገር ሥራ እንዲያገኙ ትረዳለህ?",
+  "travelYes": "አዎ",
+  "travelNoOnlyMoving": "አይ፣ መንቀሳቀስ ብቻ",
+  "travelOperationsQuestion": "ምን ትቆጣጠራለህ?",
+  "travelProofStepTitle": "ማስረጃ እና ተገኝነት",
+  "travelProofSubtitle": "አሁን ማስቀመጥ እና ማስረጃ በኋላ መጫን ይችላሉ። ማስረጃው ከተፈቀደ በኋላ ሚናው ይታያል።",
+  "travelYearsExperience": "የሥራ ልምድ ዓመታት",
+  "travelWillingToTravel": "ለመጓዝ ወይም ለመዛወር ፈቃደኛ",
+  "travelStepTwoOfThree": "ደረጃ 2 ከ 3",
+  "travelStepThreeOfThree": "ደረጃ 3 ከ 3",
+  "travelNextProofSave": "ቀጣይ፦ ማስረጃ እና አስቀምጥ",
+  "travelUnderOne": "ከ1 ያነሰ"
 }

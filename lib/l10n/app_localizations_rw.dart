@@ -4685,4 +4685,57 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'Hitamo serivisi uha abakiriya.';
+
+  @override
+  String get travelNextDetails => 'Komeza: ongeraho ibisobanuro';
+
+  @override
+  String get travelTourQuestion => 'Ni izihe ngendo ziyobowe utanga?';
+
+  @override
+  String get travelAlsoDriveGuests => 'Nanjye ntwara abashyitsi';
+
+  @override
+  String get travelVehicleQuestion => 'Imodoka bwoko ki?';
+
+  @override
+  String get travelAgentQuestion => 'Ukora iki?';
+
+  @override
+  String get travelRelocationQuestion =>
+      'Ufasha abantu kubona akazi mu mahanga?';
+
+  @override
+  String get travelYes => 'Yego';
+
+  @override
+  String get travelNoOnlyMoving => 'Oya, kwimuka gusa';
+
+  @override
+  String get travelOperationsQuestion => 'Ushinzwe iki?';
+
+  @override
+  String get travelProofStepTitle => 'Ibyemezo n’igihe cyo gukora';
+
+  @override
+  String get travelProofSubtitle =>
+      'Ushobora kubika ubu ukohereza ibyangombwa nyuma. Uruhare ruzagaragara ibyemezo byemejwe.';
+
+  @override
+  String get travelYearsExperience => 'Imyaka y’uburambe';
+
+  @override
+  String get travelWillingToTravel => 'Wemera gukora ingendo cyangwa kwimuka';
+
+  @override
+  String get travelStepTwoOfThree => 'INTAMBWE YA 2 KURI 3';
+
+  @override
+  String get travelStepThreeOfThree => 'INTAMBWE YA 3 KURI 3';
+
+  @override
+  String get travelNextProofSave => 'Komeza: ibyemezo no kubika';
+
+  @override
+  String get travelUnderOne => 'Munsi ya 1';
 }

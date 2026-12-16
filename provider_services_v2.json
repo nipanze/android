@@ -1026,10 +1026,22 @@
           "name": "Investigator",
           "kind_question": "What investigations do you handle?",
           "kinds": [
-            { "id": "corporate_fraud_theft", "name": "Corporate fraud and theft investigations" },
-            { "id": "business_due_diligence", "name": "Business due diligence" },
-            { "id": "insurance_claims", "name": "Insurance claims investigations" },
-            { "id": "background_reference_checks", "name": "Background and reference checks" }
+            {
+              "id": "corporate_fraud_theft",
+              "name": "Corporate fraud and theft investigations"
+            },
+            {
+              "id": "business_due_diligence",
+              "name": "Business due diligence"
+            },
+            {
+              "id": "insurance_claims",
+              "name": "Insurance claims investigations"
+            },
+            {
+              "id": "background_reference_checks",
+              "name": "Background and reference checks"
+            }
           ],
           "is_active": true,
           "database_slug": "work_investigator"
@@ -4650,7 +4662,7 @@
       "work_roles": [
         {
           "id": "travel_agent_consultant",
-          "name": "Travel Agent / Consultant",
+          "name": "Travel Agent",
           "kind_question": "What do you handle?",
           "kinds": [
             {
@@ -4659,11 +4671,15 @@
             },
             {
               "id": "tours_packages",
-              "name": "Tours & packages"
+              "name": "Tour packages"
             },
             {
               "id": "visas",
               "name": "Visas"
+            },
+            {
+              "id": "airport_transfers",
+              "name": "Airport transfers"
             },
             {
               "id": "hajj_umrah",
@@ -4676,19 +4692,28 @@
           ],
           "qualifications": [
             {
-              "id": "iata_certification",
-              "name": "IATA certification",
-              "is_evidence": false
-            },
-            {
               "id": "travel_agency_licence",
-              "name": "Travel agency licence",
-              "is_evidence": false
+              "name": "Agency licence or employer letter",
+              "is_evidence": true,
+              "is_required_proof": true
             },
             {
-              "id": "2_years_experience",
-              "name": "2+ years experience",
-              "is_evidence": false
+              "id": "iata_certification",
+              "name": "IATA or ticketing proof",
+              "is_evidence": true,
+              "is_required_proof": true
+            },
+            {
+              "id": "hajj_operator_authorisation",
+              "name": "Hajj/Umrah operator authorisation",
+              "is_evidence": true,
+              "is_required_proof": true
+            },
+            {
+              "id": "external_recruitment_licence",
+              "name": "External recruitment licence",
+              "is_evidence": true,
+              "is_required_proof": true
             }
           ],
           "is_active": true,
@@ -4701,7 +4726,7 @@
           "kinds": [
             {
               "id": "wildlife_safari",
-              "name": "Wildlife safari"
+              "name": "Wildlife"
             },
             {
               "id": "cultural",
@@ -4709,32 +4734,46 @@
             },
             {
               "id": "city_tours",
-              "name": "City tours"
+              "name": "City"
             },
             {
               "id": "adventure",
               "name": "Adventure"
+            },
+            {
+              "id": "drive_guests",
+              "name": "I also drive guests"
+            },
+            {
+              "id": "safari_vehicle",
+              "name": "Safari vehicle"
+            },
+            {
+              "id": "minibus",
+              "name": "Minibus"
+            },
+            {
+              "id": "car",
+              "name": "Car"
             }
           ],
           "qualifications": [
             {
               "id": "tourism_board_guide_licence",
-              "name": "Tourism board guide licence",
-              "is_evidence": false
+              "name": "Guide licence",
+              "is_evidence": true,
+              "is_required_proof": true
             },
             {
-              "id": "first_aid_certificate",
-              "name": "First aid certificate",
-              "is_evidence": false
-            },
-            {
-              "id": "languages_spoken",
-              "name": "Languages spoken",
-              "is_evidence": false
+              "id": "valid_driving_licence_class",
+              "name": "Driving licence",
+              "is_evidence": true,
+              "is_required_proof": true
             }
           ],
           "is_active": true,
-          "database_slug": "work_tour_guide"
+          "database_slug": "work_tour_guide",
+          "description": "Lead tours, with or without driving"
         },
         {
           "id": "driver_guide",
@@ -4771,37 +4810,43 @@
               "is_evidence": false
             }
           ],
-          "is_active": true,
+          "is_active": false,
           "database_slug": "work_driver_guide"
         },
         {
           "id": "operations_manager",
           "name": "Operations Manager",
-          "kind_question": "What scope?",
+          "kind_question": "What do you manage?",
           "kinds": [
             {
-              "id": "tours",
-              "name": "Tours"
+              "id": "staff",
+              "name": "Staff"
             },
             {
-              "id": "visa_documentation",
-              "name": "Visa & documentation"
+              "id": "fleet",
+              "name": "Fleet"
             },
             {
-              "id": "travel_desk",
-              "name": "Travel desk"
+              "id": "bookings",
+              "name": "Bookings"
+            },
+            {
+              "id": "suppliers",
+              "name": "Suppliers"
             }
           ],
           "qualifications": [
             {
-              "id": "tourism_diploma_degree",
-              "name": "Tourism diploma / degree",
-              "is_evidence": false
+              "id": "operations_reference_letter",
+              "name": "Employment or reference letter",
+              "is_evidence": true,
+              "is_required_proof": true
             },
             {
-              "id": "managed_3_staff",
-              "name": "Managed 3+ staff",
-              "is_evidence": false
+              "id": "fleet_vehicle_proof",
+              "name": "Vehicle insurance or logbook",
+              "is_evidence": true,
+              "is_required_proof": true
             }
           ],
           "is_active": true,
@@ -4810,7 +4855,47 @@
       ],
       "is_active": true,
       "identity_rule": "individual_roles_only_company_services_only",
-      "database_slug": "travel_international"
+      "database_slug": "travel_international",
+      "proof_requirements": [
+        {
+          "role_id": "tour_guide",
+          "qualification_id": "tourism_board_guide_licence"
+        },
+        {
+          "role_id": "tour_guide",
+          "qualification_id": "valid_driving_licence_class",
+          "when_kind": "drive_guests"
+        },
+        {
+          "role_id": "travel_agent_consultant",
+          "qualification_id": "travel_agency_licence"
+        },
+        {
+          "role_id": "travel_agent_consultant",
+          "qualification_id": "iata_certification",
+          "when_kind": "flights"
+        },
+        {
+          "role_id": "travel_agent_consultant",
+          "qualification_id": "hajj_operator_authorisation",
+          "when_kind": "hajj_umrah"
+        },
+        {
+          "role_id": "travel_agent_consultant",
+          "qualification_id": "external_recruitment_licence",
+          "when_kind": "relocation",
+          "when_answer": "jobs_abroad=yes"
+        },
+        {
+          "role_id": "operations_manager",
+          "qualification_id": "operations_reference_letter"
+        },
+        {
+          "role_id": "operations_manager",
+          "qualification_id": "fleet_vehicle_proof",
+          "when_kind": "fleet"
+        }
+      ]
     },
     {
       "id": "domestic_household",

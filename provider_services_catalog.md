@@ -1352,56 +1352,48 @@ Selections are multi-select per role. Selecting **Other animals** requires a pro
 
 ### Individual roles
 
-#### Travel Agent / Consultant
+#### Travel Agent
 
 **Database slug:** `work_travel_agent_consultant`
 **Status:** Available
 **Question:** What do you handle?
-**Kinds:** Flights · Tours & packages · Visas · Hajj & Umrah · Relocation
+**Kinds:** Flights · Tour packages · Visas · Airport transfers · Hajj & Umrah · Relocation
 
 | Qualification | Evidence required |
 |---|---|
-| IATA certification | No |
-| Travel agency licence | No |
-| 2+ years experience | No |
+| Agency licence or employer letter | Required for role approval |
+| IATA or ticketing proof | Required when Flights is selected |
+| Hajj/Umrah operator authorisation | Required when Hajj & Umrah is selected |
+| External recruitment licence | Required for Relocation when jobs abroad is selected |
 
 #### Tour Guide
 
 **Database slug:** `work_tour_guide`
 **Status:** Available
 **Question:** What tours?
-**Kinds:** Wildlife safari · Cultural · City tours · Adventure
+**Kinds:** Wildlife · Cultural · City · Adventure; optional guest driving with Safari vehicle · Minibus · Car
 
 | Qualification | Evidence required |
 |---|---|
-| Tourism board guide licence | No |
-| First aid certificate | No |
-| Languages spoken | No |
+| Guide licence | Required for role approval |
+| Driving licence | Required when guest driving is selected |
 
-#### Driver-Guide
+#### Legacy Driver-Guide
 
-**Database slug:** `work_driver_guide`
-**Status:** Available
-**Question:** What vehicle?
-**Kinds:** Safari vehicle · Minibus · Airport transfers
-
-| Qualification | Evidence required |
-|---|---|
-| Valid driving licence (class) | No |
-| Tourism licence | No |
-| Clean driving record | No |
+**Database slug:** `work_driver_guide` (retained for existing profiles and migration)
+**Status:** Migration review required; the existing catalog has vehicle choices but does not record whether the provider guides.
 
 #### Operations Manager
 
 **Database slug:** `work_operations_manager`
 **Status:** Available
-**Question:** What scope?
-**Kinds:** Tours · Visa & documentation · Travel desk
+**Question:** What do you manage?
+**Kinds:** Staff · Fleet · Bookings · Suppliers
 
 | Qualification | Evidence required |
 |---|---|
-| Tourism diploma / degree | No |
-| Managed 3+ staff | No |
+| Employment or reference letter | Required for role approval |
+| Vehicle insurance or logbook | Required when Fleet is selected |
 
 ## 16. 🏠 Domestic
 

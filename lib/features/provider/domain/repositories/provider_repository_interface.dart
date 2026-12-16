@@ -7,6 +7,7 @@ import '../entities/provider_category_type.dart';
 import '../entities/provider_company_profile.dart';
 import '../entities/provider_opportunity.dart';
 import '../entities/provider_service_role.dart';
+import '../entities/travel_work_profile_policy.dart';
 
 abstract class IProviderRepository {
   Future<bool> capabilityProfilesEnabled();
@@ -154,4 +155,5 @@ abstract class IProviderRepository {
     String? categorySlug,
     String? capabilitySlug,
   });
+  Future<List<TravelProofRequirement>> getTravelProofRequirements();
 }

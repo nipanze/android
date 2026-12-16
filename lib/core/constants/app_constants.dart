@@ -32,6 +32,8 @@ class TableNames {
   static const String capabilityRoles = 'capability_roles';
   static const String roleKinds = 'role_kinds';
   static const String roleQualifications = 'role_qualifications';
+  static const String travelRoleProofRequirements =
+      'travel_role_proof_requirements';
   static const String jobProfiles = 'job_profiles';
   static const String jobProfileRoles = 'job_profile_roles';
   static const String jobProfileRoleWorkTypes = 'job_profile_role_work_types';

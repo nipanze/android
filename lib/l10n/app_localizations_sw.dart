@@ -4680,4 +4680,57 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'Chagua huduma unazowapa wateja.';
+
+  @override
+  String get travelNextDetails => 'Endelea: ongeza maelezo';
+
+  @override
+  String get travelTourQuestion => 'Unatoa ziara za aina gani?';
+
+  @override
+  String get travelAlsoDriveGuests => 'Pia huwaendesha wageni';
+
+  @override
+  String get travelVehicleQuestion => 'Gari la aina gani?';
+
+  @override
+  String get travelAgentQuestion => 'Unashughulikia nini?';
+
+  @override
+  String get travelRelocationQuestion =>
+      'Unawasaidia watu kupata kazi nje ya nchi?';
+
+  @override
+  String get travelYes => 'Ndiyo';
+
+  @override
+  String get travelNoOnlyMoving => 'Hapana, kuhama pekee';
+
+  @override
+  String get travelOperationsQuestion => 'Unasimamia nini?';
+
+  @override
+  String get travelProofStepTitle => 'Uthibitisho na upatikanaji';
+
+  @override
+  String get travelProofSubtitle =>
+      'Unaweza kuhifadhi sasa na kupakia baadaye. Jukumu litaonekana baada ya uthibitisho kuidhinishwa.';
+
+  @override
+  String get travelYearsExperience => 'Miaka ya uzoefu';
+
+  @override
+  String get travelWillingToTravel => 'Uko tayari kusafiri au kuhama?';
+
+  @override
+  String get travelStepTwoOfThree => 'HATUA YA 2 KATI YA 3';
+
+  @override
+  String get travelStepThreeOfThree => 'HATUA YA 3 KATI YA 3';
+
+  @override
+  String get travelNextProofSave => 'Endelea: uthibitisho na uhifadhi';
+
+  @override
+  String get travelUnderOne => 'Chini ya 1';
 }

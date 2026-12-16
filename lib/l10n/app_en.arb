@@ -2206,5 +2206,22 @@
     }
   },
   "providerTypeIndividualServicesTitle": "Services you provide",
-  "providerTypeIndividualServicesHint": "Select the services you provide to clients."
+  "providerTypeIndividualServicesHint": "Select the services you provide to clients.",
+  "travelNextDetails": "Next: add details",
+  "travelTourQuestion": "What tours?",
+  "travelAlsoDriveGuests": "I also drive guests",
+  "travelVehicleQuestion": "What vehicle?",
+  "travelAgentQuestion": "What do you handle?",
+  "travelRelocationQuestion": "Do you help people get jobs abroad?",
+  "travelYes": "Yes",
+  "travelNoOnlyMoving": "No, only moving",
+  "travelOperationsQuestion": "What do you manage?",
+  "travelProofStepTitle": "Proof and availability",
+  "travelProofSubtitle": "You can save now and upload later. A role goes live once its proof is approved.",
+  "travelYearsExperience": "Years of experience",
+  "travelWillingToTravel": "Willing to travel / relocate",
+  "travelStepTwoOfThree": "STEP 2 OF 3",
+  "travelStepThreeOfThree": "STEP 3 OF 3",
+  "travelNextProofSave": "Next: proof and save",
+  "travelUnderOne": "Under 1"
 }

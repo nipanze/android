@@ -2103,5 +2103,22 @@
   "providerSkippedRolesWithoutProof": "Waxaa laga booday {roles} maxaa yeelay caddayntii loo baahnaa lama soo gelin.",
   "providerUpgradePlanToActivate": "U dallacsi {plan} si aad u hawlgeliso",
   "providerTypeIndividualServicesTitle": "Adeegyada aad bixiso",
-  "providerTypeIndividualServicesHint": "Dooro adeegyada aad macaamiisha siiso."
+  "providerTypeIndividualServicesHint": "Dooro adeegyada aad macaamiisha siiso.",
+  "travelNextDetails": "Xiga: ku dar faahfaahin",
+  "travelTourQuestion": "Dalxiisyo noocee ah ayaad qabataa?",
+  "travelAlsoDriveGuests": "Sidoo kale martida waan wadaa",
+  "travelVehicleQuestion": "Gaari noocee ah?",
+  "travelAgentQuestion": "Maxaad qabataa?",
+  "travelRelocationQuestion": "Ma ka caawisaa dadka inay shaqo dibadda ka helaan?",
+  "travelYes": "Haa",
+  "travelNoOnlyMoving": "Maya, guuritaan keliya",
+  "travelOperationsQuestion": "Maxaad maamushaa?",
+  "travelProofStepTitle": "Caddeyn iyo helitaan",
+  "travelProofSubtitle": "Hadda waad kaydin kartaa oo caddeynta waad soo gelin kartaa mar dambe. Doorku wuu muuqanayaa marka caddeynta la ansixiyo.",
+  "travelYearsExperience": "Sannadaha waayo-aragnimada",
+  "travelWillingToTravel": "Diyaar u ah safar ama guuritaan",
+  "travelStepTwoOfThree": "TALLAABADA 2 EE 3",
+  "travelStepThreeOfThree": "TALLAABADA 3 EE 3",
+  "travelNextProofSave": "Xiga: caddeyn oo kaydi",
+  "travelUnderOne": "Ka yar 1"
 }

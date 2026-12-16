@@ -4681,4 +4681,57 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'Dooro adeegyada aad macaamiisha siiso.';
+
+  @override
+  String get travelNextDetails => 'Xiga: ku dar faahfaahin';
+
+  @override
+  String get travelTourQuestion => 'Dalxiisyo noocee ah ayaad qabataa?';
+
+  @override
+  String get travelAlsoDriveGuests => 'Sidoo kale martida waan wadaa';
+
+  @override
+  String get travelVehicleQuestion => 'Gaari noocee ah?';
+
+  @override
+  String get travelAgentQuestion => 'Maxaad qabataa?';
+
+  @override
+  String get travelRelocationQuestion =>
+      'Ma ka caawisaa dadka inay shaqo dibadda ka helaan?';
+
+  @override
+  String get travelYes => 'Haa';
+
+  @override
+  String get travelNoOnlyMoving => 'Maya, guuritaan keliya';
+
+  @override
+  String get travelOperationsQuestion => 'Maxaad maamushaa?';
+
+  @override
+  String get travelProofStepTitle => 'Caddeyn iyo helitaan';
+
+  @override
+  String get travelProofSubtitle =>
+      'Hadda waad kaydin kartaa oo caddeynta waad soo gelin kartaa mar dambe. Doorku wuu muuqanayaa marka caddeynta la ansixiyo.';
+
+  @override
+  String get travelYearsExperience => 'Sannadaha waayo-aragnimada';
+
+  @override
+  String get travelWillingToTravel => 'Diyaar u ah safar ama guuritaan';
+
+  @override
+  String get travelStepTwoOfThree => 'TALLAABADA 2 EE 3';
+
+  @override
+  String get travelStepThreeOfThree => 'TALLAABADA 3 EE 3';
+
+  @override
+  String get travelNextProofSave => 'Xiga: caddeyn oo kaydi';
+
+  @override
+  String get travelUnderOne => 'Ka yar 1';
 }

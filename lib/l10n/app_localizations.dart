@@ -8299,6 +8299,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select the services you provide to clients.'**
   String get providerTypeIndividualServicesHint;
+
+  /// No description provided for @travelNextDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: add details'**
+  String get travelNextDetails;
+
+  /// No description provided for @travelTourQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What tours?'**
+  String get travelTourQuestion;
+
+  /// No description provided for @travelAlsoDriveGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'I also drive guests'**
+  String get travelAlsoDriveGuests;
+
+  /// No description provided for @travelVehicleQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What vehicle?'**
+  String get travelVehicleQuestion;
+
+  /// No description provided for @travelAgentQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you handle?'**
+  String get travelAgentQuestion;
+
+  /// No description provided for @travelRelocationQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you help people get jobs abroad?'**
+  String get travelRelocationQuestion;
+
+  /// No description provided for @travelYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get travelYes;
+
+  /// No description provided for @travelNoOnlyMoving.
+  ///
+  /// In en, this message translates to:
+  /// **'No, only moving'**
+  String get travelNoOnlyMoving;
+
+  /// No description provided for @travelOperationsQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you manage?'**
+  String get travelOperationsQuestion;
+
+  /// No description provided for @travelProofStepTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proof and availability'**
+  String get travelProofStepTitle;
+
+  /// No description provided for @travelProofSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can save now and upload later. A role goes live once its proof is approved.'**
+  String get travelProofSubtitle;
+
+  /// No description provided for @travelYearsExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Years of experience'**
+  String get travelYearsExperience;
+
+  /// No description provided for @travelWillingToTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Willing to travel / relocate'**
+  String get travelWillingToTravel;
+
+  /// No description provided for @travelStepTwoOfThree.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 2 OF 3'**
+  String get travelStepTwoOfThree;
+
+  /// No description provided for @travelStepThreeOfThree.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP 3 OF 3'**
+  String get travelStepThreeOfThree;
+
+  /// No description provided for @travelNextProofSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Next: proof and save'**
+  String get travelNextProofSave;
+
+  /// No description provided for @travelUnderOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Under 1'**
+  String get travelUnderOne;
 }
 
 class _AppLocalizationsDelegate

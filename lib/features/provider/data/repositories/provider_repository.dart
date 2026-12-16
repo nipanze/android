@@ -15,6 +15,7 @@ import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/entities/provider_service_role.dart';
+import '../../domain/entities/travel_work_profile_policy.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 
 @LazySingleton(as: IProviderRepository)
@@ -1320,5 +1321,28 @@ class ProviderRepository implements IProviderRepository {
     } catch (_) {}
 
     return ProviderServiceRole.defaultsForCategory(categorySlug);
+  }
+
+  @override
+  Future<List<TravelProofRequirement>> getTravelProofRequirements() async {
+    try {
+      final rows = await _client
+          .from(TableNames.travelRoleProofRequirements)
+          .select(
+            'role_slug, qualification_slug, required_kind_slug, '
+            'required_answer_key, required_answer_value, display_name',
+          )
+          .eq('is_active', true);
+      final requirements = (rows as List)
+          .whereType<Map>()
+          .map((row) => TravelProofRequirement.fromMap(
+                row.cast<String, dynamic>(),
+              ))
+          .toList();
+      if (requirements.isNotEmpty) return requirements;
+    } catch (_) {
+      // Keep the travel sheet usable before the catalog patch is deployed.
+    }
+    return TravelWorkProfilePolicy.requirements;
   }
 }

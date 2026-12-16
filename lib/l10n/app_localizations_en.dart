@@ -4655,4 +4655,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'Select the services you provide to clients.';
+
+  @override
+  String get travelNextDetails => 'Next: add details';
+
+  @override
+  String get travelTourQuestion => 'What tours?';
+
+  @override
+  String get travelAlsoDriveGuests => 'I also drive guests';
+
+  @override
+  String get travelVehicleQuestion => 'What vehicle?';
+
+  @override
+  String get travelAgentQuestion => 'What do you handle?';
+
+  @override
+  String get travelRelocationQuestion => 'Do you help people get jobs abroad?';
+
+  @override
+  String get travelYes => 'Yes';
+
+  @override
+  String get travelNoOnlyMoving => 'No, only moving';
+
+  @override
+  String get travelOperationsQuestion => 'What do you manage?';
+
+  @override
+  String get travelProofStepTitle => 'Proof and availability';
+
+  @override
+  String get travelProofSubtitle =>
+      'You can save now and upload later. A role goes live once its proof is approved.';
+
+  @override
+  String get travelYearsExperience => 'Years of experience';
+
+  @override
+  String get travelWillingToTravel => 'Willing to travel / relocate';
+
+  @override
+  String get travelStepTwoOfThree => 'STEP 2 OF 3';
+
+  @override
+  String get travelStepThreeOfThree => 'STEP 3 OF 3';
+
+  @override
+  String get travelNextProofSave => 'Next: proof and save';
+
+  @override
+  String get travelUnderOne => 'Under 1';
 }

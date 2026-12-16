@@ -2010,5 +2010,22 @@
   "providerSkippedRolesWithoutProof": "تم تخطي {roles} لعدم رفع الإثبات المطلوب.",
   "providerUpgradePlanToActivate": "قم بالترقية إلى {plan} للتفعيل",
   "providerTypeIndividualServicesTitle": "الخدمات التي تقدمها",
-  "providerTypeIndividualServicesHint": "اختر الخدمات التي تقدمها للعملاء."
+  "providerTypeIndividualServicesHint": "اختر الخدمات التي تقدمها للعملاء.",
+  "travelNextDetails": "التالي: أضف التفاصيل",
+  "travelTourQuestion": "ما الجولات التي تقدمها؟",
+  "travelAlsoDriveGuests": "أقود الضيوف أيضًا",
+  "travelVehicleQuestion": "ما نوع المركبة؟",
+  "travelAgentQuestion": "ما الخدمات التي تتولاها؟",
+  "travelRelocationQuestion": "هل تساعد الأشخاص في الحصول على وظائف بالخارج؟",
+  "travelYes": "نعم",
+  "travelNoOnlyMoving": "لا، نقل الأمتعة فقط",
+  "travelOperationsQuestion": "ما الذي تديره؟",
+  "travelProofStepTitle": "الإثبات والتوافر",
+  "travelProofSubtitle": "يمكنك الحفظ الآن وإضافة المستندات لاحقًا. سيظهر الدور بعد الموافقة على إثباته.",
+  "travelYearsExperience": "سنوات الخبرة",
+  "travelWillingToTravel": "مستعد للسفر أو الانتقال",
+  "travelStepTwoOfThree": "الخطوة ٢ من ٣",
+  "travelStepThreeOfThree": "الخطوة ٣ من ٣",
+  "travelNextProofSave": "التالي: الإثبات والحفظ",
+  "travelUnderOne": "أقل من سنة"
 }

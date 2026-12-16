@@ -2017,5 +2017,22 @@
   "providerSkippedRolesWithoutProof": "{roles} ignoré(s) car la preuve requise n'a pas été téléversée.",
   "providerUpgradePlanToActivate": "Passez au forfait {plan} pour activer",
   "providerTypeIndividualServicesTitle": "Services que vous fournissez",
-  "providerTypeIndividualServicesHint": "Sélectionnez les services que vous proposez aux clients."
+  "providerTypeIndividualServicesHint": "Sélectionnez les services que vous proposez aux clients.",
+  "travelNextDetails": "Suivant : ajouter des détails",
+  "travelTourQuestion": "Quels circuits proposez-vous ?",
+  "travelAlsoDriveGuests": "Je conduis aussi les visiteurs",
+  "travelVehicleQuestion": "Quel véhicule ?",
+  "travelAgentQuestion": "Que prenez-vous en charge ?",
+  "travelRelocationQuestion": "Aidez-vous des personnes à trouver un emploi à l’étranger ?",
+  "travelYes": "Oui",
+  "travelNoOnlyMoving": "Non, déménagement uniquement",
+  "travelOperationsQuestion": "Que gérez-vous ?",
+  "travelProofStepTitle": "Justificatifs et disponibilités",
+  "travelProofSubtitle": "Vous pouvez enregistrer maintenant et envoyer les justificatifs plus tard. Le rôle sera publié après leur approbation.",
+  "travelYearsExperience": "Années d’expérience",
+  "travelWillingToTravel": "Prêt à voyager ou à déménager",
+  "travelStepTwoOfThree": "ÉTAPE 2 SUR 3",
+  "travelStepThreeOfThree": "ÉTAPE 3 SUR 3",
+  "travelNextProofSave": "Suivant : justificatifs et enregistrer",
+  "travelUnderOne": "Moins de 1"
 }

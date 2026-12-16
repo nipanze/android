@@ -4592,4 +4592,56 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'ለደንበኞች የሚያቀርቧቸውን አገልግሎቶች ይምረጡ።';
+
+  @override
+  String get travelNextDetails => 'ቀጣይ፦ ዝርዝር ጨምር';
+
+  @override
+  String get travelTourQuestion => 'ምን ዓይነት ጉብኝቶች ትመራለህ?';
+
+  @override
+  String get travelAlsoDriveGuests => 'እኔም እንግዶችን እነዳለሁ';
+
+  @override
+  String get travelVehicleQuestion => 'ምን ዓይነት ተሽከርካሪ?';
+
+  @override
+  String get travelAgentQuestion => 'ምን ትይዛለህ?';
+
+  @override
+  String get travelRelocationQuestion => 'ሰዎች በውጭ አገር ሥራ እንዲያገኙ ትረዳለህ?';
+
+  @override
+  String get travelYes => 'አዎ';
+
+  @override
+  String get travelNoOnlyMoving => 'አይ፣ መንቀሳቀስ ብቻ';
+
+  @override
+  String get travelOperationsQuestion => 'ምን ትቆጣጠራለህ?';
+
+  @override
+  String get travelProofStepTitle => 'ማስረጃ እና ተገኝነት';
+
+  @override
+  String get travelProofSubtitle =>
+      'አሁን ማስቀመጥ እና ማስረጃ በኋላ መጫን ይችላሉ። ማስረጃው ከተፈቀደ በኋላ ሚናው ይታያል።';
+
+  @override
+  String get travelYearsExperience => 'የሥራ ልምድ ዓመታት';
+
+  @override
+  String get travelWillingToTravel => 'ለመጓዝ ወይም ለመዛወር ፈቃደኛ';
+
+  @override
+  String get travelStepTwoOfThree => 'ደረጃ 2 ከ 3';
+
+  @override
+  String get travelStepThreeOfThree => 'ደረጃ 3 ከ 3';
+
+  @override
+  String get travelNextProofSave => 'ቀጣይ፦ ማስረጃ እና አስቀምጥ';
+
+  @override
+  String get travelUnderOne => 'ከ1 ያነሰ';
 }

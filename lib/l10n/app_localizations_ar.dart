@@ -4649,4 +4649,57 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get providerTypeIndividualServicesHint =>
       'اختر الخدمات التي تقدمها للعملاء.';
+
+  @override
+  String get travelNextDetails => 'التالي: أضف التفاصيل';
+
+  @override
+  String get travelTourQuestion => 'ما الجولات التي تقدمها؟';
+
+  @override
+  String get travelAlsoDriveGuests => 'أقود الضيوف أيضًا';
+
+  @override
+  String get travelVehicleQuestion => 'ما نوع المركبة؟';
+
+  @override
+  String get travelAgentQuestion => 'ما الخدمات التي تتولاها؟';
+
+  @override
+  String get travelRelocationQuestion =>
+      'هل تساعد الأشخاص في الحصول على وظائف بالخارج؟';
+
+  @override
+  String get travelYes => 'نعم';
+
+  @override
+  String get travelNoOnlyMoving => 'لا، نقل الأمتعة فقط';
+
+  @override
+  String get travelOperationsQuestion => 'ما الذي تديره؟';
+
+  @override
+  String get travelProofStepTitle => 'الإثبات والتوافر';
+
+  @override
+  String get travelProofSubtitle =>
+      'يمكنك الحفظ الآن وإضافة المستندات لاحقًا. سيظهر الدور بعد الموافقة على إثباته.';
+
+  @override
+  String get travelYearsExperience => 'سنوات الخبرة';
+
+  @override
+  String get travelWillingToTravel => 'مستعد للسفر أو الانتقال';
+
+  @override
+  String get travelStepTwoOfThree => 'الخطوة ٢ من ٣';
+
+  @override
+  String get travelStepThreeOfThree => 'الخطوة ٣ من ٣';
+
+  @override
+  String get travelNextProofSave => 'التالي: الإثبات والحفظ';
+
+  @override
+  String get travelUnderOne => 'أقل من سنة';
 }

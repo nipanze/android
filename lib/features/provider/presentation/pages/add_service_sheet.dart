@@ -24,6 +24,7 @@ import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/entities/provider_service_role.dart';
+import '../../domain/entities/travel_work_profile_policy.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../widgets/company_details_step.dart';
@@ -504,6 +505,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   String? _selectedServiceGroupSlug;
   String? _selectedFinanceUiGroupSlug;
   List<ProviderServiceRole> _categoryRoles = [];
+  List<TravelProofRequirement> _travelProofRequirements =
+      TravelWorkProfilePolicy.requirements;
   Set<String> _identityExistingSlugs = {};
   final Set<String> _selected = {};
 
@@ -515,6 +518,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   final Map<String, Set<String>> _kindsByRole = {};
   final Map<String, String> _otherAnimalsByRole = {};
   final Map<String, Set<String>> _qualificationsByRole = {};
+  final Map<String, String> _answersByRole = {};
   final Map<String, String> _yearsExperienceByRole = {};
   final Map<String, String> _availabilityByRole = {};
   final Map<String, Set<String>> _languagesByRole = {};
@@ -606,19 +610,44 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Map<String, dynamic> _buildWorkMetadata(String roleSlug) {
+    final sharedRoleSlug = _selectedRoles.firstOrNull ?? roleSlug;
+    final preferenceRoleSlug =
+        _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug
+            ? sharedRoleSlug
+            : roleSlug;
+    final selectedKinds = _kindsByRole[roleSlug] ?? <String>{};
+    final qualificationIds = {...?_qualificationsByRole[roleSlug]};
+    if (_selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug) {
+      qualificationIds.addAll(
+        TravelWorkProfilePolicy.requiredFor(
+          selectedRoles: _selectedRoles,
+          kindsByRole: _kindsByRole,
+          answersByRole: _answersByRole,
+          policy: _travelProofRequirements,
+        )
+            .where((requirement) => requirement.roleSlug == roleSlug)
+            .map((requirement) => requirement.qualificationSlug),
+      );
+    }
     return {
       'role_id': roleSlug,
       'is_role_active': true,
-      'kind_ids': (_kindsByRole[roleSlug] ?? {}).toList(),
+      'kind_ids': selectedKinds.toList(),
       if (_otherAnimalsByRole[roleSlug]?.trim().isNotEmpty == true)
         'other_animals_description': _otherAnimalsByRole[roleSlug]!.trim(),
-      'qualification_ids': (_qualificationsByRole[roleSlug] ?? {}).toList(),
-      if (_yearsExperienceByRole[roleSlug] != null)
-        'years_experience': _yearsExperienceByRole[roleSlug],
-      if (_availabilityByRole[roleSlug] != null)
-        'availability': _availabilityByRole[roleSlug],
-      'languages': (_languagesByRole[roleSlug] ?? {'English'}).toList(),
-      'willing_to_travel': _willingToTravelByRole[roleSlug] ?? false,
+      'qualification_ids': qualificationIds.toList(),
+      if (_selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug)
+        'travel_answers': {
+          if (_answersByRole[roleSlug] != null)
+            'jobs_abroad': _answersByRole[roleSlug],
+        },
+      if (_yearsExperienceByRole[preferenceRoleSlug] != null)
+        'years_experience': _yearsExperienceByRole[preferenceRoleSlug],
+      if (_availabilityByRole[preferenceRoleSlug] != null)
+        'availability': _availabilityByRole[preferenceRoleSlug],
+      'languages':
+          (_languagesByRole[preferenceRoleSlug] ?? {'English'}).toList(),
+      'willing_to_travel': _willingToTravelByRole[preferenceRoleSlug] ?? false,
       if (_expectedPayAmountByRole[roleSlug] != null &&
           _expectedPayAmountByRole[roleSlug]!.isNotEmpty)
         'expected_pay': {
@@ -637,6 +666,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         (metadata['qualification_ids'] as List? ?? const [])
             .map((value) => value.toString())
             .toSet();
+    final travelAnswers = metadata['travel_answers'];
+    if (travelAnswers is Map && travelAnswers['jobs_abroad'] != null) {
+      _answersByRole[roleSlug] = travelAnswers['jobs_abroad'].toString();
+    }
     if (metadata['other_animals_description'] != null) {
       _otherAnimalsByRole[roleSlug] =
           metadata['other_animals_description'].toString();
@@ -1000,6 +1033,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (roles.isEmpty) {
       roles = ProviderServiceRole.defaultsForCategory(cat.slug);
     }
+    final travelRequirements =
+        cat.slug == TravelWorkProfilePolicy.categorySlug &&
+                widget.capabilityProfilesEnabled
+            ? await widget.providerRepository.getTravelProofRequirements()
+            : TravelWorkProfilePolicy.requirements;
     if (roles.isEmpty) {
       final workCaps = caps.where((c) =>
           c.serviceGroupSlug == 'work_roles' || c.slug.startsWith('work_'));
@@ -1111,6 +1149,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _selectedServiceGroupSlug =
           widget.serviceOnlyForOffer ? requiredService?.serviceGroupSlug : null;
       _categoryRoles = roles;
+      _travelProofRequirements = travelRequirements;
       _identityExistingSlugs = Set.of(_identityExistingSlugs);
       _providerTypeRequired = needsProviderType;
       _providerType = providerType;
@@ -2302,13 +2341,31 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               roles: _categoryRoles
                                                                   .where((role) =>
                                                                       _selectedRoles
-                                                                          .contains(
-                                                                              role.slug))
+                                                                          .contains(role
+                                                                              .slug))
+                                                                  .where((role) =>
+                                                                      !widget
+                                                                          .capabilityProfilesEnabled ||
+                                                                      _selectedCategory
+                                                                              ?.slug !=
+                                                                          TravelWorkProfilePolicy
+                                                                              .categorySlug ||
+                                                                      role.slug !=
+                                                                          TravelWorkProfilePolicy
+                                                                              .legacyDriverGuideRole)
                                                                   .toList(),
                                                               selectedKindsByRole:
                                                                   _kindsByRole,
                                                               otherAnimalsByRole:
                                                                   _otherAnimalsByRole,
+                                                              answersByRole:
+                                                                  _answersByRole,
+                                                              travelMode: _selectedCategory
+                                                                          ?.slug ==
+                                                                      TravelWorkProfilePolicy
+                                                                          .categorySlug &&
+                                                                  widget
+                                                                      .capabilityProfilesEnabled,
                                                               onOtherAnimalsChanged: (roleSlug,
                                                                       value) =>
                                                                   _otherAnimalsByRole[
@@ -2332,8 +2389,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .accent,
                                                                   roles: _categoryRoles
                                                                       .where((r) =>
-                                                                          _selectedRoles
-                                                                              .contains(r.slug))
+                                                                          _selectedRoles.contains(r
+                                                                              .slug))
+                                                                      .where((r) =>
+                                                                          !widget
+                                                                              .capabilityProfilesEnabled ||
+                                                                          _selectedCategory?.slug !=
+                                                                              TravelWorkProfilePolicy
+                                                                                  .categorySlug ||
+                                                                          r.slug !=
+                                                                              TravelWorkProfilePolicy.legacyDriverGuideRole)
                                                                       .toList(),
                                                                   existingCapabilities:
                                                                       widget
@@ -2343,6 +2408,18 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .providerRepository,
                                                                   qualificationsByRole:
                                                                       _qualificationsByRole,
+                                                                  kindsByRole:
+                                                                      _kindsByRole,
+                                                                  answersByRole:
+                                                                      _answersByRole,
+                                                                  travelRequirements:
+                                                                      _travelProofRequirements,
+                                                                  travelMode: _selectedCategory
+                                                                              ?.slug ==
+                                                                          TravelWorkProfilePolicy
+                                                                              .categorySlug &&
+                                                                      widget
+                                                                          .capabilityProfilesEnabled,
                                                                   yearsExperienceByRole:
                                                                       _yearsExperienceByRole,
                                                                   availabilityByRole:
@@ -2469,8 +2546,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               }
                                                                               return (capability.serviceGroupSlug ?? 'services') == groupSlug;
                                                                             }).toList(),
-                                                                      roles:
-                                                                          _categoryRoles,
+                                                                      roles: _categoryRoles
+                                                                          .where((role) =>
+                                                                              !widget.capabilityProfilesEnabled ||
+                                                                              _selectedCategory?.slug != TravelWorkProfilePolicy.categorySlug ||
+                                                                              (role.slug != TravelWorkProfilePolicy.legacyDriverGuideRole && role.slug != 'visa_assistance_specialist'))
+                                                                          .toList(),
                                                                       existingSlugs:
                                                                           _identityExistingSlugs,
                                                                       selected:
@@ -2486,6 +2567,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       iWantJobs:
                                                                           _categoryWorkProfilesEnabled &&
                                                                               !widget.serviceOnlyForOffer,
+                                                                      travelWorkProfile:
+                                                                          _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug &&
+                                                                              widget.capabilityProfilesEnabled,
                                                                       companyType:
                                                                           _providerType !=
                                                                               ProviderCategoryType.individual,
@@ -4503,6 +4587,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     required this.approvedProofCounts,
     required this.removingRoleSlugs,
     required this.iWantJobs,
+    this.travelWorkProfile = false,
     required this.companyType,
     required this.providerType,
     this.savingServices = false,
@@ -4528,6 +4613,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
   final Map<String, int> approvedProofCounts;
   final Set<String> removingRoleSlugs;
   final bool iWantJobs;
+  final bool travelWorkProfile;
   final bool companyType;
   final ProviderCategoryType? providerType;
   final bool savingServices;
@@ -4975,6 +5061,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   border: border,
                   text2: text2,
                   accentColor: serviceAccent,
+                  travelWorkProfile: travelWorkProfile,
                   onTap: removingRoleSlugs.contains(role.slug)
                       ? null
                       : () => onToggleRole(role.slug),
@@ -5019,7 +5106,9 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                 onPressed: hasRoles ? onNextKind : null,
                 child: Text(
                   hasRoles
-                      ? l10n.providerTypeNextKind
+                      ? categorySlug == TravelWorkProfilePolicy.categorySlug
+                          ? l10n.travelNextDetails
+                          : l10n.providerTypeNextKind
                       : l10n.selectAtLeastOneRole,
                   style: const TextStyle(
                       fontWeight: FontWeight.w700, fontSize: 15),
@@ -5840,6 +5929,7 @@ class _RoleCard extends StatelessWidget {
     required this.border,
     required this.text2,
     required this.accentColor,
+    this.travelWorkProfile = false,
     required this.onTap,
   });
 
@@ -5851,6 +5941,7 @@ class _RoleCard extends StatelessWidget {
   final Color border;
   final Color text2;
   final Color accentColor;
+  final bool travelWorkProfile;
   final VoidCallback? onTap;
 
   @override
@@ -5859,6 +5950,7 @@ class _RoleCard extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).languageCode;
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -5912,7 +6004,11 @@ class _RoleCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _roleDisplayName(context, role),
+                    travelWorkProfile
+                        ? NeedCatalogLocalizations.providerRoleName(
+                                locale, role.slug) ??
+                            role.name
+                        : _roleDisplayName(context, role),
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
                       fontSize: 14,
@@ -5921,9 +6017,15 @@ class _RoleCard extends StatelessWidget {
                   if ((role.description ?? role.kindQuestion) != null) ...[
                     const SizedBox(height: 2),
                     Text(
-                      role.categorySlug == 'pets_animal_services'
-                          ? _roleQuestion(context, role)
-                          : role.description ?? role.kindQuestion!,
+                      travelWorkProfile
+                          ? NeedCatalogLocalizations.providerRoleDescription(
+                              locale,
+                              role.slug,
+                              role.description ?? role.kindQuestion ?? '',
+                            )
+                          : role.categorySlug == 'pets_animal_services'
+                              ? _roleQuestion(context, role)
+                              : role.description ?? role.kindQuestion!,
                       style: TextStyle(fontSize: 12, color: text2),
                     ),
                   ],
@@ -6006,12 +6108,14 @@ class _KindChip extends StatelessWidget {
     required this.accentColor,
     required this.selected,
     required this.onTap,
+    this.locked = false,
   });
 
   final String label;
   final Color accentColor;
   final bool selected;
   final VoidCallback onTap;
+  final bool locked;
 
   @override
   Widget build(BuildContext context) {
@@ -6049,6 +6153,11 @@ class _KindChip extends StatelessWidget {
                     selected ? accent : Theme.of(context).colorScheme.onSurface,
               ),
             ),
+            if (locked) ...[
+              const SizedBox(width: 4),
+              Icon(Icons.lock_outline_rounded,
+                  size: 12, color: Colors.amber.shade800),
+            ],
           ],
         ),
       ),
@@ -6065,6 +6174,8 @@ class _KindsStepView extends StatefulWidget {
       required this.roles,
       required this.selectedKindsByRole,
       required this.otherAnimalsByRole,
+      this.answersByRole = const {},
+      this.travelMode = false,
       required this.onOtherAnimalsChanged,
       required this.scrollController,
       required this.onNext});
@@ -6072,6 +6183,8 @@ class _KindsStepView extends StatefulWidget {
   final List<ProviderServiceRole> roles;
   final Map<String, Set<String>> selectedKindsByRole;
   final Map<String, String> otherAnimalsByRole;
+  final Map<String, String> answersByRole;
+  final bool travelMode;
   final void Function(String roleSlug, String value) onOtherAnimalsChanged;
   final ScrollController scrollController;
   final VoidCallback onNext;
@@ -6080,6 +6193,146 @@ class _KindsStepView extends StatefulWidget {
 }
 
 class _KindsStepViewState extends State<_KindsStepView> {
+  void _toggleTravelKind(String roleSlug, String kindSlug) {
+    final values = widget.selectedKindsByRole.putIfAbsent(
+      roleSlug,
+      () => <String>{},
+    );
+    setState(() {
+      if (!values.add(kindSlug)) values.remove(kindSlug);
+      if (roleSlug == TravelWorkProfilePolicy.agentRole &&
+          kindSlug == 'relocation' &&
+          !values.contains(kindSlug)) {
+        widget.answersByRole.remove(roleSlug);
+      }
+    });
+  }
+
+  Widget _travelChips(
+    String roleSlug,
+    Map<String, String> options, {
+    Set<String> locked = const {},
+  }) =>
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final entry in options.entries)
+            _KindChip(
+              label: entry.value,
+              accentColor: widget.accentColor,
+              selected:
+                  (widget.selectedKindsByRole[roleSlug] ?? const {}).contains(
+                entry.key,
+              ),
+              locked: locked.contains(entry.key),
+              onTap: () => _toggleTravelKind(roleSlug, entry.key),
+            ),
+        ],
+      );
+
+  Map<String, String> _catalogOptions(
+    ProviderServiceRole role,
+    Map<String, String> fallback,
+  ) =>
+      {
+        for (final key in fallback.keys)
+          key: NeedCatalogLocalizations.providerAnimalName(
+            Localizations.localeOf(context).languageCode,
+            key,
+            role.kinds.where((kind) => kind.slug == key).firstOrNull?.name ??
+                fallback[key]!,
+          ),
+      };
+
+  Widget _travelRoleDetails(ProviderServiceRole role) {
+    final l10n = AppLocalizations.of(context)!;
+    final slug = role.slug;
+    final kinds = widget.selectedKindsByRole.putIfAbsent(slug, () => {});
+    if (slug == TravelWorkProfilePolicy.guideRole) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.travelTourQuestion),
+          const SizedBox(height: 8),
+          _travelChips(
+            slug,
+            _catalogOptions(role, TravelWorkProfilePolicy.guideTours),
+          ),
+          const SizedBox(height: 8),
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(l10n.travelAlsoDriveGuests),
+            value: kinds.contains('drive_guests'),
+            onChanged: (enabled) {
+              setState(() {
+                if (enabled) {
+                  kinds.add('drive_guests');
+                } else {
+                  kinds.remove('drive_guests');
+                  kinds.removeAll(TravelWorkProfilePolicy.guideVehicles.keys);
+                }
+              });
+            },
+          ),
+          if (kinds.contains('drive_guests')) ...[
+            Text(l10n.travelVehicleQuestion),
+            const SizedBox(height: 8),
+            _travelChips(
+              slug,
+              _catalogOptions(role, TravelWorkProfilePolicy.guideVehicles),
+            ),
+          ],
+        ],
+      );
+    }
+    if (slug == TravelWorkProfilePolicy.agentRole) {
+      final relocation = kinds.contains('relocation');
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.travelAgentQuestion),
+          const SizedBox(height: 8),
+          _travelChips(
+            slug,
+            _catalogOptions(role, TravelWorkProfilePolicy.agentServices),
+            locked: const {'flights', 'hajj_umrah', 'relocation'},
+          ),
+          if (relocation) ...[
+            const SizedBox(height: 10),
+            Text(l10n.travelRelocationQuestion,
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 6),
+            Wrap(spacing: 8, children: [
+              for (final answer in {
+                'yes': l10n.travelYes,
+                'no': l10n.travelNoOnlyMoving,
+              }.entries)
+                _KindChip(
+                  label: answer.value,
+                  accentColor: widget.accentColor,
+                  selected: widget.answersByRole[slug] == answer.key,
+                  onTap: () => setState(
+                    () => widget.answersByRole[slug] = answer.key,
+                  ),
+                ),
+            ]),
+          ],
+        ],
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l10n.travelOperationsQuestion),
+        const SizedBox(height: 8),
+        _travelChips(slug,
+            _catalogOptions(role, TravelWorkProfilePolicy.operationsScopes),
+            locked: const {'fleet'}),
+      ],
+    );
+  }
+
   String _instruction(ProviderServiceRole role) {
     final locale = Localizations.localeOf(context).languageCode;
     if (role.categorySlug == 'pets_animal_services') {
@@ -6098,25 +6351,36 @@ class _KindsStepViewState extends State<_KindsStepView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final border = dark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = dark ? AppColors.text2Dark : AppColors.text2Light;
-    final ready = widget.roles.isNotEmpty &&
-        widget.roles.every((r) =>
-            r.kinds.isEmpty ||
-            ((widget.selectedKindsByRole[r.slug] ?? const <String>{})
-                    .isNotEmpty &&
-                (!(widget.selectedKindsByRole[r.slug] ?? const <String>{})
-                        .contains('other_animals') ||
-                    (widget.otherAnimalsByRole[r.slug]?.trim().isNotEmpty ??
-                        false))));
+    final relocationNeedsAnswer = widget.travelMode &&
+        widget.roles.any((role) =>
+            role.slug == TravelWorkProfilePolicy.agentRole &&
+            (widget.selectedKindsByRole[role.slug] ?? const {})
+                .contains('relocation')) &&
+        !{'yes', 'no'}.contains(
+          widget.answersByRole[TravelWorkProfilePolicy.agentRole],
+        );
+    final ready = widget.travelMode
+        ? !relocationNeedsAnswer
+        : (widget.roles.isNotEmpty &&
+            widget.roles.every((r) =>
+                r.kinds.isEmpty ||
+                ((widget.selectedKindsByRole[r.slug] ?? const <String>{})
+                        .isNotEmpty &&
+                    (!(widget.selectedKindsByRole[r.slug] ?? const <String>{})
+                            .contains('other_animals') ||
+                        (widget.otherAnimalsByRole[r.slug]?.trim().isNotEmpty ??
+                            false)))));
     return Stack(children: [
       ListView(
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
           children: [
             _RoleProgressIndicator(step: 2, accentColor: widget.accentColor),
-            Text('STEP 2 OF 3',
+            Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 3',
                 style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -6144,13 +6408,17 @@ class _KindsStepViewState extends State<_KindsStepView> {
                           style: const TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w700)),
                       const SizedBox(height: 6),
-                      Text(_roleQuestion(context, role),
-                          style: TextStyle(fontSize: 13, color: text2)),
-                      const SizedBox(height: 3),
-                      Text(_instruction(role),
-                          style: TextStyle(fontSize: 11, color: text2)),
+                      if (!widget.travelMode)
+                        Text(_roleQuestion(context, role),
+                            style: TextStyle(fontSize: 13, color: text2)),
+                      if (!widget.travelMode) const SizedBox(height: 3),
+                      if (!widget.travelMode)
+                        Text(_instruction(role),
+                            style: TextStyle(fontSize: 11, color: text2)),
                       const SizedBox(height: 10),
-                      if (role.kinds.isEmpty)
+                      if (widget.travelMode)
+                        _travelRoleDetails(role)
+                      else if (role.kinds.isEmpty)
                         Text('No extra details needed for this role.',
                             style: TextStyle(fontSize: 12, color: text2))
                       else
@@ -6171,8 +6439,9 @@ class _KindsStepViewState extends State<_KindsStepView> {
                               }),
                             )
                         ]),
-                      if ((widget.selectedKindsByRole[role.slug] ?? const {})
-                          .contains('other_animals')) ...[
+                      if (!widget.travelMode &&
+                          (widget.selectedKindsByRole[role.slug] ?? const {})
+                              .contains('other_animals')) ...[
                         const SizedBox(height: 10),
                         TextFormField(
                           initialValue: widget.otherAnimalsByRole[role.slug],
@@ -6194,7 +6463,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
                         ),
                       ],
                       const SizedBox(height: 8),
-                      if (role.kinds.isNotEmpty)
+                      if (!widget.travelMode && role.kinds.isNotEmpty)
                         Text(
                             '${(widget.selectedKindsByRole[role.slug] ?? const <String>{}).length} ${Localizations.localeOf(context).languageCode == 'fr' ? 'sélectionnés' : Localizations.localeOf(context).languageCode == 'sw' ? 'zimechaguliwa' : Localizations.localeOf(context).languageCode == 'rw' ? 'byatoranyijwe' : Localizations.localeOf(context).languageCode == 'ar' ? 'محدد' : 'selected'}',
                             style: TextStyle(
@@ -6216,7 +6485,10 @@ class _KindsStepViewState extends State<_KindsStepView> {
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12))),
             onPressed: ready ? widget.onNext : null,
-            child: const Text('Next: add qualifications',
+            child: Text(
+                widget.travelMode
+                    ? l10n.travelProofStepTitle
+                    : 'Next: add qualifications',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           )),
     ]);
@@ -6233,6 +6505,10 @@ class _QualificationsStepView extends StatefulWidget {
     required this.existingCapabilities,
     required this.providerRepository,
     required this.qualificationsByRole,
+    required this.kindsByRole,
+    required this.answersByRole,
+    this.travelRequirements = const [],
+    this.travelMode = false,
     required this.yearsExperienceByRole,
     required this.availabilityByRole,
     required this.languagesByRole,
@@ -6252,6 +6528,10 @@ class _QualificationsStepView extends StatefulWidget {
   final List<ProviderCapability> existingCapabilities;
   final IProviderRepository providerRepository;
   final Map<String, Set<String>> qualificationsByRole;
+  final Map<String, Set<String>> kindsByRole;
+  final Map<String, String> answersByRole;
+  final List<TravelProofRequirement> travelRequirements;
+  final bool travelMode;
   final Map<String, String> yearsExperienceByRole;
   final Map<String, String> availabilityByRole;
   final Map<String, Set<String>> languagesByRole;
@@ -6275,13 +6555,12 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
   final Map<String, String> _claimStatusOverrides = {};
   bool _hasChanges = false;
 
-  final _experienceOptions = ['Under 1', '1-2', '2-5', '0-10', '10+'];
-  final _availabilityOptions = [
-    'Full-time',
-    'Part-time',
-    'Contract / project',
-    'Weekends only'
-  ];
+  List<String> get _experienceOptions => widget.travelMode
+      ? const ['Under 1', '1-2', '2-5', '5-10', '10+']
+      : const ['Under 1', '1-2', '2-5', '0-10', '10+'];
+  List<String> get _availabilityOptions => widget.travelMode
+      ? const ['Full-time', 'Part-time', 'Contract', 'Weekends']
+      : const ['Full-time', 'Part-time', 'Contract / project', 'Weekends only'];
   final _languageOptions = [
     'English',
     'Swahili',
@@ -6295,6 +6574,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
   void initState() {
     super.initState();
     final firstRoleSlug = widget.roles.firstOrNull?.slug ?? '';
+    _hasChanges = widget.travelMode;
     _amountController.text =
         widget.expectedPayAmountByRole[firstRoleSlug] ?? '';
   }
@@ -6340,10 +6620,13 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
         (qualification) => _requiredProofIsReady(role, qualification),
       );
 
-  bool get _hasAnyReadyRole => widget.roles.any(_roleProofsReady);
+  bool get _hasAnyReadyRole =>
+      widget.travelMode || widget.roles.any(_roleProofsReady);
 
   void _handleSave() {
-    final missing = widget.roles.where((r) => !_roleProofsReady(r)).toList();
+    final missing = widget.travelMode
+        ? const <ProviderServiceRole>[]
+        : widget.roles.where((r) => !_roleProofsReady(r)).toList();
     if (missing.isNotEmpty) {
       widget.onDropRoles?.call(missing);
     }
@@ -6459,6 +6742,16 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
     final text2 =
         Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6);
     final primaryRoleSlug = widget.roles.firstOrNull?.slug ?? '';
+    final travelRequirementSlugs = widget.travelMode
+        ? TravelWorkProfilePolicy.requiredFor(
+            selectedRoles: widget.roles.map((role) => role.slug).toSet(),
+            kindsByRole: widget.kindsByRole,
+            answersByRole: widget.answersByRole,
+            policy: widget.travelRequirements.isEmpty
+                ? null
+                : widget.travelRequirements,
+          ).map((requirement) => requirement.qualificationSlug).toSet()
+        : const <String>{};
 
     return Stack(
       children: [
@@ -6468,7 +6761,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           children: [
             _RoleProgressIndicator(step: 3, accentColor: widget.accentColor),
             Text(
-              'STEP 3 OF 3',
+              widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 3',
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
@@ -6478,19 +6771,26 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             ),
             const SizedBox(height: 12),
             Text(
-              'Qualifications & proof',
+              widget.travelMode
+                  ? l10n.travelNextProofSave
+                  : 'Qualifications & proof',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
             ),
             const SizedBox(height: 4),
-            Text(
-              'More ticks and proofs mean better job matches.',
-              style: TextStyle(fontSize: 12, color: text2),
-            ),
+            if (!widget.travelMode)
+              Text(
+                'More ticks and proofs mean better job matches.',
+                style: TextStyle(fontSize: 12, color: text2),
+              ),
             const SizedBox(height: 16),
 
             // Qualifications checkboxes per role (flat list with dividers matching Image F)
+            if (widget.travelMode) ...[
+              Text(l10n.travelProofSubtitle),
+              const SizedBox(height: 16),
+            ],
             for (final role in widget.roles) ...[
               if (widget.roles.length > 1 || role.requiresProof) ...[
                 Padding(
@@ -6502,7 +6802,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   ),
                 ),
               ],
-              if (role.requiresProof) ...[
+              if (role.requiresProof && !widget.travelMode) ...[
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(
@@ -6542,11 +6842,18 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               // Catalogs may still contain legacy per-role experience
               // qualifications, so omit those from this checklist.
               for (final qual in role.qualifications.where(
-                (qual) => !qual.slug.contains('years_experience'),
+                (qual) =>
+                    !qual.slug.contains('years_experience') &&
+                    (!widget.travelMode ||
+                        travelRequirementSlugs.contains(qual.slug)),
               ))
                 Builder(builder: (ctx) {
                   final roleQuals = widget.qualificationsByRole
                       .putIfAbsent(role.slug, () => {});
+                  if (widget.travelMode &&
+                      travelRequirementSlugs.contains(qual.slug)) {
+                    roleQuals.add(qual.slug);
+                  }
                   final evidenceDraft = widget.evidenceDrafts
                       .where((draft) =>
                           draft.roleSlug == role.slug &&
@@ -6656,7 +6963,28 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      _roleQualificationName(context, qual),
+                                      widget.travelMode
+                                          ? NeedCatalogLocalizations
+                                              .providerQualificationName(
+                                              Localizations.localeOf(context)
+                                                  .languageCode,
+                                              qual.slug,
+                                              widget.travelRequirements
+                                                      .where((requirement) =>
+                                                          requirement
+                                                                  .roleSlug ==
+                                                              role.slug &&
+                                                          requirement
+                                                                  .qualificationSlug ==
+                                                              qual.slug)
+                                                      .firstOrNull
+                                                      ?.label ??
+                                                  qual.name,
+                                            )
+                                          : _roleQualificationName(
+                                              context,
+                                              qual,
+                                            ),
                                       style: const TextStyle(
                                         fontSize: 13.5,
                                         fontWeight: FontWeight.w500,
@@ -6759,8 +7087,10 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             ],
 
             // Years of experience
-            const Text(
-              'Years of experience',
+            Text(
+              widget.travelMode
+                  ? l10n.travelYearsExperience
+                  : 'Years of experience',
               style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 8),
@@ -6798,7 +7128,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                           ),
                         ),
                         child: Text(
-                          exp,
+                          widget.travelMode && exp == 'Under 1'
+                              ? AppLocalizations.of(ctx)!.travelUnderOne
+                              : exp,
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w600,
@@ -6814,7 +7146,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             ),
             const SizedBox(height: 16),
 
-            if (widget.showSharedPreferencesHint) ...[
+            if (widget.showSharedPreferencesHint && !widget.travelMode) ...[
               Text(
                 l10n.providerWorkPreferencesSharedHint,
                 style: TextStyle(
@@ -6838,7 +7170,15 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               children: [
                 for (final avail in _availabilityOptions)
                   ChoiceChip(
-                    label: Text(avail),
+                    label: Text(widget.travelMode
+                        ? switch (avail) {
+                            'Full-time' => l10n.fullTime,
+                            'Part-time' => l10n.partTime,
+                            'Contract' => l10n.contract,
+                            'Weekends' => l10n.weekends,
+                            _ => avail,
+                          }
+                        : avail),
                     selected:
                         widget.availabilityByRole[primaryRoleSlug] == avail,
                     selectedColor: widget.accentColor.withValues(alpha: 0.2),
@@ -6854,9 +7194,9 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             const SizedBox(height: 16),
 
             // Languages spoken
-            const Text(
-              'Languages spoken',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+            Text(
+              widget.travelMode ? 'Languages' : 'Languages spoken',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -6889,7 +7229,10 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             // Willing to travel
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
-              title: const Text('Willing to travel / relocate',
+              title: Text(
+                  widget.travelMode
+                      ? l10n.travelWillingToTravel
+                      : 'Willing to travel / relocate',
                   style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
               value: widget.willingToTravelByRole[primaryRoleSlug] ?? false,
               thumbColor: WidgetStateProperty.resolveWith((states) {
@@ -6921,68 +7264,70 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             ),
             const SizedBox(height: 12),
 
-            // Expected pay
-            Text(
-              l10n.expectedPay,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  flex: 3,
-                  child: TextField(
-                    controller: _amountController,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText:
-                          l10n.amountLabelWithCurrency(widget.defaultCurrency),
-                      prefixText: '${widget.defaultCurrency} ',
-                      border: const OutlineInputBorder(),
+            if (!widget.travelMode) ...[
+              Text(
+                l10n.expectedPay,
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    flex: 3,
+                    child: TextField(
+                      controller: _amountController,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      decoration: InputDecoration(
+                        labelText: l10n
+                            .amountLabelWithCurrency(widget.defaultCurrency),
+                        prefixText: '${widget.defaultCurrency} ',
+                        border: const OutlineInputBorder(),
+                      ),
+                      onChanged: (val) {
+                        widget.expectedPayAmountByRole[primaryRoleSlug] = val;
+                      },
                     ),
-                    onChanged: (val) {
-                      widget.expectedPayAmountByRole[primaryRoleSlug] = val;
-                    },
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
-                  child: DropdownButtonFormField<String>(
-                    initialValue:
-                        widget.expectedPayPeriodByRole[primaryRoleSlug] ??
-                            'month',
-                    decoration: InputDecoration(
-                      labelText: l10n.payPeriod,
-                      border: const OutlineInputBorder(),
-                    ),
-                    items: [
-                      for (final p in _payPeriods)
-                        DropdownMenuItem(
-                          value: p,
-                          child: Text(
-                            '/ ${switch (p) {
-                              'hour' => l10n.perHour,
-                              'day' => l10n.perDay,
-                              'week' => l10n.perWeek,
-                              'month' => l10n.perMonth,
-                              'project' => l10n.perProject,
-                              _ => p,
-                            }}',
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 2,
+                    child: DropdownButtonFormField<String>(
+                      initialValue:
+                          widget.expectedPayPeriodByRole[primaryRoleSlug] ??
+                              'month',
+                      decoration: InputDecoration(
+                        labelText: l10n.payPeriod,
+                        border: const OutlineInputBorder(),
+                      ),
+                      items: [
+                        for (final p in _payPeriods)
+                          DropdownMenuItem(
+                            value: p,
+                            child: Text(
+                              '/ ${switch (p) {
+                                'hour' => l10n.perHour,
+                                'day' => l10n.perDay,
+                                'week' => l10n.perWeek,
+                                'month' => l10n.perMonth,
+                                'project' => l10n.perProject,
+                                _ => p,
+                              }}',
+                            ),
                           ),
-                        ),
-                    ],
-                    onChanged: (val) {
-                      setState(() {
-                        widget.expectedPayPeriodByRole[primaryRoleSlug] =
-                            val ?? 'month';
-                      });
-                    },
+                      ],
+                      onChanged: (val) {
+                        setState(() {
+                          widget.expectedPayPeriodByRole[primaryRoleSlug] =
+                              val ?? 'month';
+                        });
+                      },
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ],
         ),
 
@@ -7000,10 +7345,12 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: _hasAnyReadyRole && _hasChanges ? _handleSave : null,
-            child: const Text(
-              'Save work profile',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+            onPressed: widget.travelMode || (_hasAnyReadyRole && _hasChanges)
+                ? _handleSave
+                : null,
+            child: Text(
+              l10n.saveWorkProfile,
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
           ),
         ),
