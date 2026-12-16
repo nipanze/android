@@ -14761,7 +14761,7 @@ values
   ('beauty_fashion_styling', 'Beauty, Fashion & Styling', '💄', 15, true),
   ('domestic_household', 'Domestic & Household', '🏠', 16, true),
   ('health_medical', 'Health & Medical', '⚕️', 17, true),
-  ('traditional_cultural', 'Traditional & Cultural Services', '🪘', 18, true),
+  ('traditional_cultural', 'Traditional & Cultural', '🪘', 18, true),
   ('financial_services', 'Finance & Investments', '💰', 19, true),
   ('property_real_estate', 'Property & Real Estate', '🏡', 20, true),
   ('investment_services', 'Investment Services', '📈', 21, true),

@@ -5,6 +5,17 @@ import 'package:nipanze/features/needs/domain/models/need_category.dart';
 import 'package:nipanze/features/needs/domain/models/need_form_schema.dart';
 
 void main() {
+  test('new provider and needs categories use the canonical labels', () {
+    final labels = {
+      for (final category in NeedCategory.defaultCategories)
+        category.slug: category.name,
+    };
+
+    expect(labels['domestic_household'], 'Domestic & Household');
+    expect(labels['health_medical'], 'Health & Medical');
+    expect(labels['traditional_cultural'], 'Traditional & Cultural');
+  });
+
   test('categories follow the Uganda demand order for display', () {
     final categories = NeedCategory.sortForDisplay(
       NeedCategory.defaultCategories.reversed,

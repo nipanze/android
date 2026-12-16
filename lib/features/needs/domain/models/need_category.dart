@@ -327,7 +327,7 @@ class NeedCategory {
     ),
     NeedCategory(
       slug: 'traditional_cultural',
-      name: 'Traditional & Cultural Services',
+      name: 'Traditional & Cultural',
       icon: '🪘',
       description: 'Traditional ceremonies, cultural services and healing.',
       sortOrder: 17,

@@ -2613,7 +2613,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get needsCategoryEducation => 'Education';
 
   @override
-  String get needsCategoryHealth => 'Health';
+  String get needsCategoryHealth => 'Health & Medical';
 
   @override
   String get needsCategoryHomeEnergy => 'Home & energy';

@@ -4990,7 +4990,7 @@ values
   ('domestic_household', 'Domestic & Household', '🏠', 15, 'House help, childcare, home cooking and care at home', false),
   ('health_medical', 'Health & Medical', '⚕️', 16, 'Nurses, doctors, specialists, clinics and care', false),
   ('business_investment', 'Business & Investment', '💼', 17, 'Angel investors, mentors and startup support', false),
-  ('traditional_cultural', 'Traditional & Cultural Services', '🪘', 18, 'Traditional ceremonies, prayers, healing and culture', false)
+  ('traditional_cultural', 'Traditional & Cultural', '🪘', 18, 'Traditional ceremonies, prayers, healing and culture', false)
 on conflict (slug) do update set name = excluded.name, icon = excluded.icon,
   sort_order = excluded.sort_order, description = excluded.description;
 update public.need_categories set
@@ -10795,7 +10795,7 @@ update public.need_categories as c set name = v.name, sort_order = v.sort_order,
   ('travel_international', 'Travel & International', 14),
   ('domestic_household', 'Domestic & Household', 15),
   ('health_medical', 'Health & Medical', 16),
-  ('traditional_cultural', 'Traditional & Cultural Services', 17),
+  ('traditional_cultural', 'Traditional & Cultural', 17),
   ('financial_services', 'Loans and Financing', 18)
 ) as v(slug, name, sort_order) where c.slug = v.slug;
 
@@ -11303,7 +11303,7 @@ from (values
   ('health_medical', 'Health & Medical'),
   ('business_investment', 'Business & Investment'),
   ('financial_services', 'Finance & Investments'),
-  ('traditional_cultural', 'Traditional & Cultural Services')
+  ('traditional_cultural', 'Traditional & Cultural')
 ) as labels(slug, name)
 where categories.slug = labels.slug;
 

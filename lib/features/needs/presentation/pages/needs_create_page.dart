@@ -314,8 +314,8 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
           'Photo & Video',
         'beauty_fashion_styling' => 'Beauty',
         'domestic_household' => 'Domestic & Household',
-        'health_medical' => 'Health',
-        'traditional_cultural' => 'Traditional & Cultural Services',
+        'health_medical' => 'Health & Medical',
+        'traditional_cultural' => 'Traditional & Cultural',
         'property_real_estate' => 'Property',
         _ => 'Transport',
       };
@@ -645,8 +645,8 @@ class _NeedsCreatePageState extends State<NeedsCreatePage> {
           'Photo & Video',
         'beauty_fashion_styling' => 'Beauty',
         'domestic_household' => 'Domestic & Household',
-        'health_medical' => 'Health',
-        'traditional_cultural' => 'Traditional & Cultural Services',
+        'health_medical' => 'Health & Medical',
+        'traditional_cultural' => 'Traditional & Cultural',
         'property_real_estate' => 'Property',
         _ => 'Transport & Logistics',
       };
