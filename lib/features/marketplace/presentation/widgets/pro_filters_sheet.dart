@@ -1261,6 +1261,8 @@ class _ToggleTile extends StatelessWidget {
               onChanged: onChanged,
               activeThumbColor: AppColors.proPurple,
               activeTrackColor: AppColors.proPurple.withValues(alpha: 0.35),
+              trackOutlineColor:
+                  const WidgetStatePropertyAll(Colors.transparent),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ],
