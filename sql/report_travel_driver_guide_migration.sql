@@ -37,6 +37,88 @@ select count(*) as legacy_driver_guide_assignments,
          as provider_verified_assignments
 from classified;
 
+-- Other selections whose meaning changes in the new catalog. These must be
+-- reviewed and explicitly mapped before any migration UPDATE is written.
+with legacy as (
+  select pc.id as provider_capability_id,
+         pc.user_id,
+         pc.capability_slug,
+         coalesce(pc.metadata->>'role_id',
+                  replace(pc.capability_slug, 'work_', '')) as role_slug,
+         coalesce(pc.metadata->'kind_ids', '[]'::jsonb) as kind_ids
+  from public.provider_capabilities pc
+  where pc.capability_slug in (
+    'work_operations_manager',
+    'work_travel_agent_consultant',
+    'work_driver_guide'
+  )
+     or pc.metadata->>'role_id' in (
+       'operations_manager', 'travel_agent_consultant', 'driver_guide'
+     )
+), classified as (
+  select l.*,
+         array(
+           select k.value
+           from jsonb_array_elements_text(l.kind_ids) k(value)
+           where (l.role_slug = 'operations_manager'
+                  and k.value in ('tours', 'visa_documentation', 'travel_desk'))
+              or (l.role_slug = 'driver_guide'
+                  and k.value = 'airport_transfers')
+           order by k.value
+         ) as moved_kinds
+  from legacy l
+)
+select role_slug,
+       count(*) as provider_rows,
+       count(*) filter (where 'tours' = any(moved_kinds)) as ops_tours,
+       count(*) filter (where 'visa_documentation' = any(moved_kinds))
+         as ops_visa_documentation,
+       count(*) filter (where 'travel_desk' = any(moved_kinds)) as ops_travel_desk,
+       count(*) filter (where 'airport_transfers' = any(moved_kinds))
+         as driver_guide_airport_transfers
+from classified
+group by role_slug
+order by role_slug;
+
+-- Record-level review for every old kind that needs an explicit mapping.
+with legacy as (
+  select pc.id as provider_capability_id,
+         pc.user_id,
+         pc.capability_slug,
+         coalesce(pc.metadata->>'role_id',
+                  replace(pc.capability_slug, 'work_', '')) as role_slug,
+         coalesce(pc.metadata->'kind_ids', '[]'::jsonb) as kind_ids
+  from public.provider_capabilities pc
+  where pc.capability_slug in (
+    'work_operations_manager',
+    'work_travel_agent_consultant',
+    'work_driver_guide'
+  )
+     or pc.metadata->>'role_id' in (
+       'operations_manager', 'travel_agent_consultant', 'driver_guide'
+     )
+), classified as (
+  select l.*,
+         array(
+           select k.value
+           from jsonb_array_elements_text(l.kind_ids) k(value)
+           where (l.role_slug = 'operations_manager'
+                  and k.value in ('tours', 'visa_documentation', 'travel_desk'))
+              or (l.role_slug = 'driver_guide'
+                  and k.value = 'airport_transfers')
+           order by k.value
+         ) as moved_kinds
+  from legacy l
+)
+select provider_capability_id,
+       user_id,
+       role_slug,
+       moved_kinds,
+       kind_ids as all_existing_kind_choices
+from classified
+where cardinality(moved_kinds) > 0
+order by role_slug, provider_capability_id;
+
 -- Row-level review: no user profile/contact fields are selected. Qualification
 -- claim states and evidence counts are needed to preserve verification.
 with legacy as (

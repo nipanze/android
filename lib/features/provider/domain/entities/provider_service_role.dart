@@ -2260,6 +2260,7 @@ class ProviderServiceRole {
       kinds: [
         ProviderRoleOption(slug: 'flights', name: 'Flights'),
         ProviderRoleOption(slug: 'tours_packages', name: 'Tours & packages'),
+        ProviderRoleOption(slug: 'visas', name: 'Visas'),
         ProviderRoleOption(slug: 'hajj_umrah', name: 'Hajj & Umrah'),
         ProviderRoleOption(slug: 'relocation', name: 'Relocation'),
       ],
@@ -2422,6 +2423,8 @@ class ProviderServiceRole {
       capabilitySlug: 'work_operations_manager',
       kinds: [
         ProviderRoleOption(slug: 'tours', name: 'Tours'),
+        ProviderRoleOption(
+            slug: 'visa_documentation', name: 'Visa & documentation'),
         ProviderRoleOption(slug: 'travel_desk', name: 'Travel desk'),
       ],
       qualifications: [

@@ -112,6 +112,33 @@ class TravelWorkProfilePolicy {
         }
         return true;
       }).toList(growable: false);
+
+  /// Returns selected roles that are missing a required Step 2 detail.
+  static Set<String> rolesMissingDetails({
+    required Set<String> selectedRoles,
+    required Map<String, Set<String>> kindsByRole,
+    required Map<String, String> answersByRole,
+  }) {
+    final missing = <String>{};
+    for (final role in selectedRoles) {
+      final kinds = kindsByRole[role] ?? const <String>{};
+      if (role == guideRole) {
+        final hasTour = kinds.any(guideTours.containsKey);
+        final drivesGuests = kinds.contains('drive_guests');
+        final hasVehicle = kinds.any(guideVehicles.containsKey);
+        if (!hasTour || (drivesGuests && !hasVehicle)) missing.add(role);
+      } else if (role == agentRole) {
+        final hasService = kinds.any(agentServices.containsKey);
+        final relocationAnswered = !kinds.contains('relocation') ||
+            const {'yes', 'no'}.contains(answersByRole[role]);
+        if (!hasService || !relocationAnswered) missing.add(role);
+      } else if (role == operationsRole &&
+          !kinds.any(operationsScopes.containsKey)) {
+        missing.add(role);
+      }
+    }
+    return missing;
+  }
 }
 
 class TravelProofRequirement {

@@ -148,9 +148,22 @@ as $$
 declare
   v_category_slug text;
   v_role_slug text;
+  v_profiles_enabled text;
   v_required_keys text[];
   v_verified_count integer;
 begin
+  select setting_value
+    into v_profiles_enabled
+  from public.system_settings
+  where setting_key = 'capability_profiles_enabled'
+    and country is null
+    and is_public = true
+  limit 1;
+
+  if lower(coalesce(v_profiles_enabled, 'false')) not in ('true', '1') then
+    return new;
+  end if;
+
   select nc.category_slug
     into v_category_slug
   from public.need_capabilities nc

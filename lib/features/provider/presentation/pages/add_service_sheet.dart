@@ -1033,6 +1033,18 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (roles.isEmpty) {
       roles = ProviderServiceRole.defaultsForCategory(cat.slug);
     }
+    if (cat.slug == TravelWorkProfilePolicy.categorySlug &&
+        !widget.capabilityProfilesEnabled) {
+      const legacyTravelRoleSlugs = {
+        TravelWorkProfilePolicy.guideRole,
+        TravelWorkProfilePolicy.agentRole,
+        TravelWorkProfilePolicy.legacyDriverGuideRole,
+        TravelWorkProfilePolicy.operationsRole,
+      };
+      roles = ProviderServiceRole.defaultsForCategory(cat.slug)
+          .where((role) => legacyTravelRoleSlugs.contains(role.slug))
+          .toList();
+    }
     final travelRequirements =
         cat.slug == TravelWorkProfilePolicy.categorySlug &&
                 widget.capabilityProfilesEnabled
@@ -6355,16 +6367,15 @@ class _KindsStepViewState extends State<_KindsStepView> {
     final dark = Theme.of(context).brightness == Brightness.dark;
     final border = dark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = dark ? AppColors.text2Dark : AppColors.text2Light;
-    final relocationNeedsAnswer = widget.travelMode &&
-        widget.roles.any((role) =>
-            role.slug == TravelWorkProfilePolicy.agentRole &&
-            (widget.selectedKindsByRole[role.slug] ?? const {})
-                .contains('relocation')) &&
-        !{'yes', 'no'}.contains(
-          widget.answersByRole[TravelWorkProfilePolicy.agentRole],
-        );
+    final missingTravelDetails = widget.travelMode
+        ? TravelWorkProfilePolicy.rolesMissingDetails(
+            selectedRoles: widget.roles.map((role) => role.slug).toSet(),
+            kindsByRole: widget.selectedKindsByRole,
+            answersByRole: widget.answersByRole,
+          )
+        : const <String>{};
     final ready = widget.travelMode
-        ? !relocationNeedsAnswer
+        ? missingTravelDetails.isEmpty
         : (widget.roles.isNotEmpty &&
             widget.roles.every((r) =>
                 r.kinds.isEmpty ||
@@ -6487,9 +6498,10 @@ class _KindsStepViewState extends State<_KindsStepView> {
             onPressed: ready ? widget.onNext : null,
             child: Text(
                 widget.travelMode
-                    ? l10n.travelProofStepTitle
+                    ? l10n.travelNextProofSave
                     : 'Next: add qualifications',
-                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
           )),
     ]);
   }
@@ -7091,7 +7103,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               widget.travelMode
                   ? l10n.travelYearsExperience
                   : 'Years of experience',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
             ),
             const SizedBox(height: 8),
             Wrap(
@@ -7233,7 +7245,8 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   widget.travelMode
                       ? l10n.travelWillingToTravel
                       : 'Willing to travel / relocate',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
               value: widget.willingToTravelByRole[primaryRoleSlug] ?? false,
               thumbColor: WidgetStateProperty.resolveWith((states) {
                 final scheme = Theme.of(context).colorScheme;

@@ -280,6 +280,8 @@ shared/widgets/      # + NeedCard, CategoryChip, CapabilityBadge, ProviderVerifi
 
 **Provider Services update (2026-11-26):** Added Pets & Animal Services with veterinary care, training, grooming, sitting, boarding, transport, breeding, and nutrition roles. Provider profiles can declare multiple animal specializations; animal requests include an animal type and the existing work-role capability and offer pipeline narrows matching to compatible providers. Apply `sql/patch_pets_animal_services.sql` after the provider work-profile catalogue. The legacy Veterinary / Livestock Officer role and capability slugs are retained and moved to the new category so existing provider records remain linked.
 
+**Travel work profile update (2026-12-17):** The flagged Travel & International job flow now groups Tour Guide, Travel Agent, and Operations Manager into role, details, and proof/availability steps. Conditional proof rules are seeded by `sql/patch_travel_work_profile_rules.sql`; apply it to a staging Cloud project before trying the flow. To try it, enable the existing capability/work-profile flags, open Provider Services, choose Travel & International as an Individual, and select the job roles. The legacy Driver-Guide and Operations Manager selection migration remains pending the read-only report in `sql/report_travel_driver_guide_migration.sql` and review of its results.
+
 ---
 
 # PART 2 — HOW TO IMPLEMENT

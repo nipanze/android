@@ -31,7 +31,7 @@ void main() {
     });
 
     test('travel agent proof depends on selected services and answer', () {
-      final agent = TravelWorkProfilePolicy.agentRole;
+      const agent = TravelWorkProfilePolicy.agentRole;
       expect(
         requirements(
           roles: {agent},
@@ -82,7 +82,7 @@ void main() {
     });
 
     test('operations fleet proof appears only when fleet is selected', () {
-      final ops = TravelWorkProfilePolicy.operationsRole;
+      const ops = TravelWorkProfilePolicy.operationsRole;
       expect(
         requirements(roles: {
           ops
