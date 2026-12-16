@@ -1273,6 +1273,44 @@ void main() {
           find.textContaining('Company · Transport & Logistics'), findsNothing);
     });
 
+    testWidgets('Grouped work card wraps category names on narrow layouts',
+        (tester) async {
+      final job = ProviderCapability(
+        id: 'work-job-2',
+        userId: 'user-1',
+        capabilitySlug: 'work_administrator',
+        capabilityType: 'work',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.now(),
+        capabilityName: 'Business Administrator',
+        categorySlug: 'business_professional_services',
+        categoryName: 'Business & Professional Services',
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        SizedBox(
+          width: 320,
+          child: GroupedWorkCapabilityCard(
+            capabilities: [job],
+            providerType: ProviderCategoryType.individual,
+            opportunityCount: 0,
+            onTap: (_) {},
+            onEdit: (_) {},
+            onTogglePause: (_, __) {},
+            onRemove: (_) {},
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      final categoryHeader = find.text(
+        'Individual · Business & Professional Services',
+      );
+      expect(categoryHeader, findsOneWidget);
+      expect(tester.getSize(categoryHeader).height, greaterThan(14));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
         'GroupedWorkCapabilityCard renders unapproved work role pill pale and approved golden',
         (tester) async {

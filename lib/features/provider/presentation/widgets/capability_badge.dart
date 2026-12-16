@@ -730,8 +730,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
                 child: Text('$providerLabel · $category',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: text2))),
           ]),
           if (showFinancialParents)

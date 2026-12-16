@@ -156,16 +156,19 @@ void main() {
         return MarketplaceCubit(mockRepo);
       },
       act: (cubit) => cubit.setMatchingNeedsCategories(
-        {'business_professional_services'},
+        {'machinery_equipment', 'business_professional_services'},
       ),
       expect: () => [
         isA<MarketplaceLoading>(),
         isA<MarketplaceLoaded>()
             .having((state) => state.moduleFilter, 'module',
                 MarketplaceModule.needs)
-            .having((state) => state.listings.length, 'matching Needs', 1)
-            .having((state) => state.listings.first.requestId,
-                'matching request', 'need-services'),
+            .having((state) => state.listings.length, 'matching Needs', 2)
+            .having(
+          (state) => state.listings.map((item) => item.requestId).toSet(),
+          'matching requests',
+          {'need-equipment', 'need-services'},
+        ),
       ],
     );
 
