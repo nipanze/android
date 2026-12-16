@@ -10716,7 +10716,7 @@ values
   ,('d1000000-0000-0000-0000-000000000012',
    'Maternity Ward Supplies',
    'Delivery kits, sterilisation supplies, and washable sheets for a rural maternity ward.',
-   'Health', 1600000, 'UGX', 'Fort Portal', 'UG', 'Urgent', 'active', now() - interval '5 days 5 hours', true)
+   'Procurement & Sourcing', 1600000, 'UGX', 'Fort Portal', 'UG', 'Urgent', 'active', now() - interval '5 days 5 hours', true)
   ,('d1000000-0000-0000-0000-000000000013',
    'Beehives and Protective Gear',
    'Ten modern hives, smoker, veil, and protective suits for a new beekeeping group.',

@@ -2091,7 +2091,7 @@ WITH test_needs AS (
     ('technology_digital', 'Website setup for local cafe', 'Need a simple mobile-friendly website with menu and contact details.', 900000, 'Kampala', 'Flexible', '{"system_type":"Website development"}'::jsonb),
     ('business_professional_services', 'Employment contract review', 'Looking for a legal professional to review a draft employment contract.', 350000, 'Entebbe', 'This month', '{"service_needed":"Legal review"}'::jsonb),
     ('construction_building', 'Electrical inspection for rental units', 'Need an electrician to inspect wiring and provide a safety report.', 450000, 'Mukono', 'Within 30 days', '{"project_type":"Electrical inspection","project_size":"Rental units"}'::jsonb),
-    ('business_professional_services', 'Business logo and brand guide', 'Seeking a designer for a logo and a short brand usage guide.', 500000, 'Kampala', 'Flexible', '{"service_needed":"Graphic design"}'::jsonb),
+    ('technology_digital', 'Business logo and brand guide', 'Seeking a designer for a logo and a short brand usage guide.', 500000, 'Kampala', 'Flexible', '{"service_needed":"Graphic design"}'::jsonb),
     ('business_professional_services', 'Bookkeeping cleanup', 'Need help organizing six months of receipts and sales records.', 280000, 'Fort Portal', 'This month', '{"service_needed":"Bookkeeping cleanup"}'::jsonb),
     ('construction_building', 'Land survey for family plot', 'Looking for a licensed surveyor to mark plot boundaries.', 650000, 'Hoima', 'Within 30 days', '{"project_type":"Land survey","project_size":"Family plot"}'::jsonb),
     ('procurement_sourcing', 'Laptop batteries for repair shop', 'Need a batch of replacement laptop batteries for common models.', 750000, 'Kampala', 'Within 30 days', '{"item_needed":"Laptop batteries","quantity":10}'::jsonb),
@@ -2168,7 +2168,9 @@ WITH test_needs AS (
   WHERE category_slug IN (
     'machinery_equipment', 'business_professional_services',
     'transport_logistics', 'procurement_sourcing', 'travel_international'
-  ) OR (category_slug = 'technology_digital' AND title = 'Website setup for local cafe')
+  ) OR (category_slug = 'technology_digital' AND title IN (
+      'Website setup for local cafe', 'Business logo and brand guide'
+    ))
     OR (category_slug = 'construction_building' AND title IN (
       'Electrical inspection for rental units', 'Land survey for family plot'
     ))
@@ -2242,7 +2244,7 @@ SELECT
       AND numbered.title = 'Architectural plan review' THEN 'architecture_services'
     WHEN numbered.category_slug = 'business_professional_services'
       AND numbered.title = 'Employment contract review' THEN 'legal_services'
-    WHEN numbered.category_slug = 'business_professional_services'
+    WHEN numbered.category_slug = 'technology_digital'
       AND numbered.title = 'Business logo and brand guide' THEN NULL
     WHEN numbered.category_slug = 'business_professional_services'
       AND numbered.title = 'Company registration guidance' THEN 'company_registration'

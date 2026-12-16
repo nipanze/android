@@ -1,5 +1,22 @@
 -- Correct seeded sample requests whose subject belongs to another category.
 update public.needs_requests
+set category = (select name from public.need_categories where slug = 'procurement_sourcing'),
+    category_slug = 'procurement_sourcing',
+    capability_slug = 'bulk_procurement',
+    details = jsonb_build_object('item_needed', 'Maternity ward supplies')
+where title like '%Maternity Ward Supplies%'
+  and specification like 'Delivery kits, sterilisation supplies, and washable sheets for a rural maternity ward.%';
+
+update public.needs_requests
+set category = (select name from public.need_categories where slug = 'technology_digital'),
+    category_slug = 'technology_digital',
+    capability_slug = null,
+    details = jsonb_build_object('service_needed', 'Graphic design')
+where title like '[TEST %] Business logo and brand guide'
+  and category_slug = 'business_professional_services'
+  and specification like 'Seeking a designer for a logo and a short brand usage guide.%';
+
+update public.needs_requests
 set category = (select name from public.need_categories where slug = 'technology_digital'),
     category_slug = 'technology_digital',
     capability_slug = 'website_development',
