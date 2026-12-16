@@ -4787,7 +4787,7 @@ abstract class AppLocalizations {
   /// No description provided for @needsCategoryHealth.
   ///
   /// In en, this message translates to:
-  /// **'Health'**
+  /// **'Health & Medical'**
   String get needsCategoryHealth;
 
   /// No description provided for @needsCategoryHomeEnergy.
