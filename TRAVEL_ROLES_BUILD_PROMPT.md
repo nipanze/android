@@ -103,3 +103,54 @@ Below the uploads, ask once for all roles:
 - Screenshots at 390px of each step, plus the Relocation and Fleet states
 - A short "how to try it"
 - List of any document names that need legal confirmation before launch (Uganda Tourism Board licence, Hajj/Umrah authorisation, external recruitment licence)
+
+---
+
+# Company settings (Offering as Business / Organization)
+
+Applies to **Travel & International > Offer services** when the user is offering as a Business / Organization. All rules in section 0 apply. Where this section differs from the individual flow above, this section wins for companies only.
+
+## C1. Principle
+Companies are lower risk than individuals. **No per-service documents, locks or "Needs proof" badges.** Every company uploads the same two general documents, whatever services it ticks.
+
+## C2. Three steps
+Use the same blue accent on all three steps (no purple: this is an offer flow).
+
+**Step 1 of 3: Services offered by your company** (`Next: company details`)
+- Bookings: `Flight Tickets & Bookings` `Accommodation` `Airport Transfers` `Tour Packages`
+- Documents & Cover: `Visas & Travel Documents` `Travel Insurance`
+- Specialised: `Hajj & Umrah` `International Relocation`
+- Footer shows only the service count ("2 services"). No "No roles".
+
+**Step 2 of 3: Company details** (`Next: proof and save`)
+- Helper text: "Your logo, name and description are public. Registration number, contacts and documents are private."
+- Logo (optional), company name (required), description, business email, business phone, registration number, team size, where they work.
+- Years in business: `Under 1` `1–2` `2–5` `5–10` `10+` (same ranges as individuals).
+
+**Step 3 of 3: Verify your company** (`Save company profile`)
+- Business registration certificate (required for approval)
+- Operating licence or permit, hint "For example a trading or tourism licence" (required for approval)
+- JPG, PNG or PDF, up to 5 MB each
+- Switch: "I am authorized to represent this business" (required to save)
+
+## C3. Behaviour
+- Saving is allowed without the documents. The company goes live only after both are approved.
+- Approval is per company for this category and covers all its ticked Travel services. Adding another Travel service later does not ask for new documents.
+- Remove the "International Relocation needs its own approved proof" notice and any per-service proof gate for companies in this category. Check server-side gates too, and report any that would still block an approved company.
+- Individual rules are unchanged.
+
+## C4. Overlaps and existing data
+- Merge `Visa Assistance` and `Travel Documentation` into one visible option, `Visas & Travel Documents`.
+- Hide `Travel Consultation` from the picker.
+- Do not delete or rename slugs. Propose a mapping for existing rows, include counts in the dry-run report, and wait for my OK.
+- Do not auto-approve existing companies as part of this change.
+
+## C5. Acceptance tests
+1. Company ticks Hajj & Umrah + Relocation: step 3 shows only the two general documents.
+2. Company ticks all services: still only the two documents, each once.
+3. Save with no documents and the switch on: succeeds, hidden from clients.
+4. Save with the switch off: blocked with a clear message.
+5. Only one document approved: not live. Both approved: all ticked services live.
+6. Approved company adds Travel Insurance: live without new uploads.
+7. Visas & Travel Documents appears once; Travel Consultation does not appear.
+8. Individual flow tests 1 to 13 still pass.

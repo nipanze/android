@@ -219,6 +219,54 @@ const _directIdentityGateCategorySlugs = <String>{
   'health_medical',
 };
 
+List<NeedCapability> _travelCompanyCapabilities(
+  List<NeedCapability> capabilities,
+) {
+  const visibleSlugs = <String>{
+    'flight_tickets',
+    'hotel_accommodation',
+    'airport_transfers',
+    'tour_packages',
+    'visa_assistance',
+    'travel_insurance',
+    'hajj_umrah',
+    'international_relocation',
+  };
+  return capabilities
+      .where((capability) => visibleSlugs.contains(capability.slug))
+      .map((capability) {
+    final group = switch (capability.slug) {
+      'flight_tickets' ||
+      'hotel_accommodation' ||
+      'airport_transfers' ||
+      'tour_packages' =>
+        ('bookings', 'Bookings'),
+      'visa_assistance' || 'travel_insurance' => (
+          'documents_cover',
+          'Documents & Cover'
+        ),
+      _ => ('specialised', 'Specialised'),
+    };
+    final name = capability.slug == 'visa_assistance'
+        ? 'Visas & Travel Documents'
+        : capability.slug == 'hotel_accommodation'
+            ? 'Accommodation'
+            : capability.name;
+    return NeedCapability(
+      slug: capability.slug,
+      categorySlug: capability.categorySlug,
+      name: name,
+      baseName: capability.baseName,
+      isActive: capability.isActive,
+      uiGroupSlug: capability.uiGroupSlug,
+      serviceGroupSlug: group.$1,
+      serviceGroupName: group.$2,
+      serviceSortOrder: capability.serviceSortOrder,
+      verificationPolicy: capability.verificationPolicy,
+    );
+  }).toList();
+}
+
 String _roleDisplayName(BuildContext context, ProviderServiceRole role) {
   final locale = Localizations.localeOf(context).languageCode;
   return NeedCatalogLocalizations.providerRoleName(locale, role.slug) ??
@@ -2541,23 +2589,27 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       capabilities: _selectedCategory?.slug == 'forex_money_services' &&
                                                                               _providerType == ProviderCategoryType.individual
                                                                           ? const []
-                                                                          : _categoryCapabilities.where((capability) {
-                                                                              final groupSlug = _selectedServiceGroupSlug;
-                                                                              if (groupSlug == null) {
-                                                                                return true;
-                                                                              }
-                                                                              if (_selectedCategory?.slug == _financialCategorySlug) {
-                                                                                if (const {
-                                                                                  'loans',
-                                                                                  'forex',
-                                                                                  'saccos_cooperatives',
-                                                                                  'investment_opportunities',
-                                                                                }.contains(groupSlug)) {
-                                                                                  return _financeUiGroupSlug(capability) == groupSlug;
-                                                                                }
-                                                                              }
-                                                                              return (capability.serviceGroupSlug ?? 'services') == groupSlug;
-                                                                            }).toList(),
+                                                                          : _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug && _providerType == ProviderCategoryType.company
+                                                                              ? _travelCompanyCapabilities(
+                                                                                  _categoryCapabilities,
+                                                                                )
+                                                                              : _categoryCapabilities.where((capability) {
+                                                                                  final groupSlug = _selectedServiceGroupSlug;
+                                                                                  if (groupSlug == null) {
+                                                                                    return true;
+                                                                                  }
+                                                                                  if (_selectedCategory?.slug == _financialCategorySlug) {
+                                                                                    if (const {
+                                                                                      'loans',
+                                                                                      'forex',
+                                                                                      'saccos_cooperatives',
+                                                                                      'investment_opportunities',
+                                                                                    }.contains(groupSlug)) {
+                                                                                      return _financeUiGroupSlug(capability) == groupSlug;
+                                                                                    }
+                                                                                  }
+                                                                                  return (capability.serviceGroupSlug ?? 'services') == groupSlug;
+                                                                                }).toList(),
                                                                       roles: _categoryRoles
                                                                           .where((role) =>
                                                                               !widget.capabilityProfilesEnabled ||
@@ -4687,7 +4739,11 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final individualInvestmentOpportunities =
         individualType && categorySlug == 'investment_opportunities';
     final serviceAccent =
-        individualType ? AppColors.accent : AppColors.proPurple;
+        companyMode && categorySlug == TravelWorkProfilePolicy.categorySlug
+            ? const Color(0xFF216EEF)
+            : individualType
+                ? AppColors.accent
+                : AppColors.proPurple;
     final canSaveFinancialChanges = financeProviderCategory &&
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
@@ -4839,7 +4895,9 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             if (showServices && companyType) const SizedBox(height: 12),
             if (showServices && companyType)
               Text(
-                l10n.providerTypeStepOneOfTwo,
+                categorySlug == TravelWorkProfilePolicy.categorySlug
+                    ? 'STEP 1 OF 3'
+                    : l10n.providerTypeStepOneOfTwo,
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
@@ -4850,7 +4908,9 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             if (showServices && companyType) const SizedBox(height: 8),
             if (showServices && companyType)
               Text(
-                l10n.providerTypeWhatWeOffer,
+                categorySlug == TravelWorkProfilePolicy.categorySlug
+                    ? 'Services offered by your company'
+                    : l10n.providerTypeWhatWeOffer,
                 style: Theme.of(context)
                     .textTheme
                     .titleMedium
@@ -5162,7 +5222,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   ),
                 ),
                 onPressed: hasServices || hasRoles ? onSaveServices : null,
-                child: Text(l10n.providerTypeNextCompanyDetails,
+                child: Text(
+                    categorySlug == TravelWorkProfilePolicy.categorySlug
+                        ? 'Next: company details'
+                        : l10n.providerTypeNextCompanyDetails,
                     style: const TextStyle(
                         fontWeight: FontWeight.w700, fontSize: 15)),
               )

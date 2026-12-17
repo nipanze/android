@@ -79,6 +79,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   String? _logoPath;
   Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
+  int _travelSubstep = 0;
+
+  bool get _isTravelCompany => widget.categorySlug == 'travel_international';
 
   bool get _companyIdentityLocked => _verificationSubmissions.any(
         (submission) => submission['status']?.toString() == 'approved',
@@ -89,6 +92,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty);
 
   bool get _hasRequiredCompanyDocuments {
+    if (_isTravelCompany) return true;
     if (!widget.requireCompanyDocuments) return true;
     return const ['business_registration', 'business_licence'].every((type) {
       final status = _submissionFor(type)?['status']?.toString();
@@ -115,7 +119,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   }
 
   static const _teamSizes = ['1-5', '6-20', '21-50', '50+'];
-  static const _businessYears = ['<1', '1-2', '3-5', '6-10', '10+'];
+  static const _businessYears = [
+    '<1',
+    '1-2',
+    '2-5',
+    '5-10',
+    '10+',
+  ];
 
   @override
   void initState() {
@@ -491,6 +501,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
   Future<void> _save() async {
     if (_saving) return;
+    if (_isTravelCompany && !widget.representativeAuthorized) {
+      setState(() {
+        _saveError =
+            'Turn on “I am authorized to represent this business” before saving.';
+      });
+      return;
+    }
     if (!_hasRequiredCompanyDocuments) {
       final l10n = AppLocalizations.of(context)!;
       setState(() => _saveError = widget.entitySubtype ==
@@ -530,8 +547,379 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     }
   }
 
+  Widget _buildTravelCompanyView(
+    BuildContext context,
+  ) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final text2 = theme.colorScheme.onSurfaceVariant;
+    final cardBorder = theme.colorScheme.outlineVariant;
+    final cardColor = theme.colorScheme.surface;
+    const accent = Color(0xFF216EEF);
+
+    Widget progress() => Row(
+          children: [
+            _progressSegment(accent),
+            const SizedBox(width: 6),
+            _progressSegment(accent),
+            const SizedBox(width: 6),
+            _progressSegment(accent),
+          ],
+        );
+
+    Widget field({
+      required TextEditingController controller,
+      required String label,
+      int maxLines = 1,
+      TextInputType? keyboardType,
+    }) =>
+        TextField(
+          controller: controller,
+          maxLines: maxLines,
+          keyboardType: keyboardType,
+          onChanged: (_) => _notifyDraftChanged(),
+          decoration: InputDecoration(
+            labelText: label,
+            border: const OutlineInputBorder(),
+          ),
+        );
+
+    if (_travelSubstep == 0) {
+      return Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              children: [
+                progress(),
+                const SizedBox(height: 12),
+                Text(
+                  'STEP 2 OF 3',
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.7,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text('Company details', style: theme.textTheme.headlineMedium),
+                const SizedBox(height: 4),
+                Text(
+                  'Your logo, name and description are public. Registration number, contacts and documents are private.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: text2),
+                ),
+                const SizedBox(height: 16),
+                Material(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(15),
+                  child: InkWell(
+                    onTap: _uploadingLogo ? null : _pickCompanyLogo,
+                    borderRadius: BorderRadius.circular(15),
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        border: Border.all(color: cardBorder),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 62,
+                            height: 62,
+                            clipBehavior: Clip.antiAlias,
+                            decoration: BoxDecoration(
+                              color: theme.colorScheme.surfaceContainerHighest,
+                              border: Border.all(color: accent),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: _uploadingLogo
+                                ? const Center(
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : _buildCompanyLogoImage(
+                                    const Icon(
+                                      Icons.business_rounded,
+                                      size: 30,
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              _hasCompanyLogo
+                                  ? 'Change company logo'
+                                  : 'Add logo (optional)',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.upload_rounded, color: accent),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                field(
+                  controller: _companyNameController,
+                  label: 'Company name (required)',
+                ),
+                const SizedBox(height: 12),
+                field(
+                  controller: _descriptionController,
+                  label: 'Description',
+                  maxLines: 3,
+                ),
+                const SizedBox(height: 12),
+                field(
+                  controller: _contactEmailController,
+                  label: 'Business email',
+                  keyboardType: TextInputType.emailAddress,
+                ),
+                const SizedBox(height: 12),
+                field(
+                  controller: _contactPhoneController,
+                  label: 'Business phone',
+                  keyboardType: TextInputType.phone,
+                ),
+                const SizedBox(height: 12),
+                field(
+                  controller: _registrationController,
+                  label: 'Registration number',
+                ),
+                const SizedBox(height: 14),
+                Text('Team size',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                _ChoiceChips(
+                  label: '',
+                  values: _teamSizes,
+                  selected: _teamSize,
+                  labels: const ['1–5', '6–20', '21–50', '50+'],
+                  onSelected: (value) {
+                    setState(() => _teamSize = value);
+                    _notifyDraftChanged();
+                  },
+                ),
+                const SizedBox(height: 14),
+                Text('Years in business',
+                    style: theme.textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 8),
+                _ChoiceChips(
+                  label: '',
+                  values: _businessYears,
+                  selected: _yearsInBusiness,
+                  labels: const ['Under 1', '1–2', '2–5', '5–10', '10+'],
+                  onSelected: (value) {
+                    setState(() => _yearsInBusiness = value);
+                    _notifyDraftChanged();
+                  },
+                ),
+                const SizedBox(height: 12),
+                field(
+                  controller: _areasController,
+                  label: 'Where you work',
+                ),
+              ],
+            ),
+          ),
+          SafeArea(
+            top: false,
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              decoration: BoxDecoration(
+                color: cardColor,
+                border: Border(top: BorderSide(color: cardBorder)),
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: accent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: () {
+                    if (_companyNameController.text.trim().isEmpty) {
+                      setState(
+                        () => _saveError =
+                            'Company or business name is required.',
+                      );
+                      return;
+                    }
+                    setState(() {
+                      _saveError = null;
+                      _travelSubstep = 1;
+                    });
+                  },
+                  child: const Text('Next: proof and save'),
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            children: [
+              progress(),
+              const SizedBox(height: 12),
+              Text(
+                'STEP 3 OF 3',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text('Verify your company',
+                  style: theme.textTheme.headlineMedium),
+              const SizedBox(height: 4),
+              Text(
+                'Saving is allowed without documents. Your company goes live after both documents are approved.',
+                style: theme.textTheme.bodySmall?.copyWith(color: text2),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  border: Border.all(color: cardBorder),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(
+                  children: [
+                    _companyDocumentRow(
+                      documentType: 'business_registration',
+                      title: 'Business registration certificate',
+                      l10n: l10n,
+                      theme: theme,
+                      text2: text2,
+                    ),
+                    _companyDocumentRow(
+                      documentType: 'business_licence',
+                      title: 'Operating licence or permit',
+                      l10n: l10n,
+                      theme: theme,
+                      text2: text2,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'For example a trading or tourism licence',
+                style: theme.textTheme.bodySmall?.copyWith(color: text2),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'JPG, PNG or PDF, up to 5 MB each',
+                style: theme.textTheme.bodySmall?.copyWith(color: text2),
+              ),
+              const SizedBox(height: 16),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  border: Border.all(color: cardBorder),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'I am authorized to represent this business',
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    Switch(
+                      value: widget.representativeAuthorized,
+                      activeThumbColor: accent,
+                      onChanged: (value) => widget.onPresentationChanged?.call({
+                        'representative_authorized': value,
+                        'display_mode':
+                            value ? 'company_with_representative' : 'company',
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+              if (_saveError != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _saveError!,
+                  style: TextStyle(color: theme.colorScheme.error),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            decoration: BoxDecoration(
+              color: cardColor,
+              border: Border(top: BorderSide(color: cardBorder)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '${widget.serviceCount} ${widget.serviceCount == 1 ? 'service' : 'services'}',
+                  style: theme.textTheme.bodySmall?.copyWith(color: text2),
+                ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed:
+                        _saving || widget.serviceCount == 0 ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Text('Save company profile'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_isTravelCompany) return _buildTravelCompanyView(context);
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
