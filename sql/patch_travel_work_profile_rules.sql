@@ -51,11 +51,11 @@ insert into public.role_qualifications
 values
   ('tour_guide', 'tourism_board_guide_licence', 'Guide licence', true, true, 10),
   ('tour_guide', 'valid_driving_licence_class', 'Driving licence', true, true, 20),
-  ('travel_agent_consultant', 'travel_agency_licence', 'Agency licence or employer letter', true, true, 10),
+  ('travel_agent_consultant', 'travel_agency_licence', 'Travel agency licence or travel employer letter', true, true, 10),
   ('travel_agent_consultant', 'iata_certification', 'IATA or ticketing proof', true, true, 20),
   ('travel_agent_consultant', 'hajj_operator_authorisation', 'Hajj/Umrah operator authorisation', true, true, 30),
   ('travel_agent_consultant', 'external_recruitment_licence', 'External recruitment licence', true, true, 40),
-  ('operations_manager', 'operations_reference_letter', 'Employment or reference letter', true, true, 10),
+  ('operations_manager', 'operations_reference_letter', 'Reference confirming operations management experience', true, true, 10),
   ('operations_manager', 'fleet_vehicle_proof', 'Vehicle insurance or logbook', true, true, 20)
 on conflict (role_slug, slug) do update
 set name = excluded.name,
@@ -100,11 +100,11 @@ insert into public.travel_role_proof_requirements
 values
   ('tour_guide', 'tourism_board_guide_licence', null, null, null, 'Guide licence'),
   ('tour_guide', 'valid_driving_licence_class', 'drive_guests', null, null, 'Driving licence'),
-  ('travel_agent_consultant', 'travel_agency_licence', null, null, null, 'Agency licence or employer letter'),
+  ('travel_agent_consultant', 'travel_agency_licence', null, null, null, 'Travel agency licence or travel employer letter'),
   ('travel_agent_consultant', 'iata_certification', 'flights', null, null, 'IATA or ticketing proof'),
   ('travel_agent_consultant', 'hajj_operator_authorisation', 'hajj_umrah', null, null, 'Hajj/Umrah operator authorisation'),
   ('travel_agent_consultant', 'external_recruitment_licence', 'relocation', 'jobs_abroad', 'yes', 'External recruitment licence'),
-  ('operations_manager', 'operations_reference_letter', null, null, null, 'Employment or reference letter'),
+  ('operations_manager', 'operations_reference_letter', null, null, null, 'Reference confirming operations management experience'),
   ('operations_manager', 'fleet_vehicle_proof', 'fleet', null, null, 'Vehicle insurance or logbook')
 on conflict (role_slug, qualification_slug) do update
 set required_kind_slug = excluded.required_kind_slug,

@@ -56,7 +56,7 @@ class TravelWorkProfilePolicy {
     TravelProofRequirement(
       roleSlug: agentRole,
       qualificationSlug: 'travel_agency_licence',
-      label: 'Agency licence or employer letter',
+      label: 'Travel agency licence or travel employer letter',
     ),
     TravelProofRequirement(
       roleSlug: agentRole,
@@ -81,7 +81,7 @@ class TravelWorkProfilePolicy {
     TravelProofRequirement(
       roleSlug: operationsRole,
       qualificationSlug: 'operations_reference_letter',
-      label: 'Employment or reference letter',
+      label: 'Reference confirming operations management experience',
     ),
     TravelProofRequirement(
       roleSlug: operationsRole,

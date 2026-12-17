@@ -241,10 +241,12 @@ class NeedCatalogLocalizations {
       'ar': 'رخصة قيادة'
     },
     'travel_agency_licence': {
-      'sw': 'Leseni ya wakala au barua ya mwajiri',
-      'fr': 'Licence d’agence ou lettre de l’employeur',
-      'rw': 'Uruhushya rw’ikigo cyangwa ibaruwa y’umukoresha',
-      'ar': 'ترخيص وكالة أو خطاب جهة العمل'
+      'en': 'Travel agency licence or travel employer letter',
+      'sw': 'Leseni ya wakala wa safari au barua ya mwajiri wa safari',
+      'fr': 'Licence d’agence de voyages ou lettre d’un employeur du tourisme',
+      'rw':
+          'Uruhushya rw’ikigo cy’ingendo cyangwa ibaruwa y’umukoresha mu ngendo',
+      'ar': 'ترخيص وكالة سفر أو خطاب من جهة عمل في مجال السفر'
     },
     'iata_certification': {
       'sw': 'Uthibitisho wa IATA au tiketi',
@@ -265,10 +267,11 @@ class NeedCatalogLocalizations {
       'ar': 'ترخيص توظيف خارجي'
     },
     'operations_reference_letter': {
-      'sw': 'Barua ya ajira au rejea',
-      'fr': 'Lettre d’emploi ou de référence',
-      'rw': 'Ibaruwa y’akazi cyangwa iy’icyemezo',
-      'ar': 'خطاب توظيف أو مرجع'
+      'en': 'Reference confirming operations management experience',
+      'sw': 'Barua ya rejea inayothibitisha uzoefu wa usimamizi wa shughuli',
+      'fr': 'Référence confirmant une expérience en gestion des opérations',
+      'rw': 'Ibaruwa yemeza uburambe mu micungire y’imirimo',
+      'ar': 'مرجع يؤكد الخبرة في إدارة العمليات'
     },
     'fleet_vehicle_proof': {
       'sw': 'Bima ya gari au kitabu cha gari',
