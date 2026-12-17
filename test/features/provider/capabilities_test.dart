@@ -388,6 +388,54 @@ void main() {
     expect(find.text('Company verification'), findsOneWidget);
   });
 
+  testWidgets(
+      'Travel company uses the company details design before verification',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: CompanyDetailsStep(
+          categorySlug: 'travel_international',
+          serviceCount: 2,
+          roleCount: 0,
+          initialProfile: null,
+          companyName: '',
+          providerRepository: mockRepo,
+          onDraftChanged: (_) {},
+          onSave: ({required profile}) async {},
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Company details'), findsOneWidget);
+    final continueButton =
+        find.widgetWithText(FilledButton, 'Next: proof and save');
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+    await tester.enterText(find.byType(TextField).first, 'Acme Travel');
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
+
+    final companyDetailsList = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Business contact details'),
+      200,
+      scrollable: companyDetailsList,
+    );
+    expect(find.text('Business contact details'), findsOneWidget);
+    expect(find.text('Business registration certificate'), findsNothing);
+    expect(find.text('Next: proof and save'), findsOneWidget);
+
+    await tester.tap(find.text('Next: proof and save'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Verify your company'), findsOneWidget);
+    expect(find.text('Business registration certificate'), findsOneWidget);
+    expect(find.text('I am authorized to represent this business'),
+        findsOneWidget);
+  });
+
   testWidgets('Company proof uploads use the general company-document flow',
       (tester) async {
     final originalFileSelector = FileSelectorPlatform.instance;

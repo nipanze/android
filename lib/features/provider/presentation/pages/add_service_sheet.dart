@@ -4739,11 +4739,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final individualInvestmentOpportunities =
         individualType && categorySlug == 'investment_opportunities';
     final serviceAccent =
-        companyMode && categorySlug == TravelWorkProfilePolicy.categorySlug
-            ? const Color(0xFF216EEF)
-            : individualType
-                ? AppColors.accent
-                : AppColors.proPurple;
+        individualType ? AppColors.accent : AppColors.proPurple;
     final canSaveFinancialChanges = financeProviderCategory &&
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
@@ -4881,16 +4877,39 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: border,
-                      borderRadius: BorderRadius.circular(2),
+                if (categorySlug == TravelWorkProfilePolicy.categorySlug) ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
                     ),
                   ),
-                ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Container(
+                      height: 3,
+                      decoration: BoxDecoration(
+                        color: border,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                ],
               ]),
             if (showServices && companyType) const SizedBox(height: 12),
             if (showServices && companyType)

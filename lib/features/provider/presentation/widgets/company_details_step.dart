@@ -427,7 +427,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           else
             TextButton.icon(
               style: TextButton.styleFrom(
-                foregroundColor: theme.colorScheme.primary,
+                foregroundColor: AppColors.proPurple,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 minimumSize: const Size(0, 40),
               ),
@@ -551,19 +551,25 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     BuildContext context,
   ) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final text2 = theme.colorScheme.onSurfaceVariant;
     final cardBorder = theme.colorScheme.outlineVariant;
     final cardColor = theme.colorScheme.surface;
-    const accent = Color(0xFF216EEF);
+    const accent = AppColors.proPurple;
 
-    Widget progress() => Row(
+    Widget progress(int step) => Row(
           children: [
-            _progressSegment(accent),
-            const SizedBox(width: 6),
-            _progressSegment(accent),
-            const SizedBox(width: 6),
-            _progressSegment(accent),
+            for (var index = 1; index <= 3; index++) ...[
+              if (index > 1) const SizedBox(width: 6),
+              Expanded(
+                child: _progressSegment(
+                  index <= step
+                      ? accent
+                      : (isDark ? AppColors.borderDark : AppColors.borderLight),
+                ),
+              ),
+            ],
           ],
         );
 
@@ -591,7 +597,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               children: [
-                progress(),
+                progress(2),
                 const SizedBox(height: 12),
                 Text(
                   'STEP 2 OF 3',
@@ -774,7 +780,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             children: [
-              progress(),
+              progress(3),
               const SizedBox(height: 12),
               Text(
                 'STEP 3 OF 3',
@@ -919,7 +925,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
   @override
   Widget build(BuildContext context) {
-    if (_isTravelCompany) return _buildTravelCompanyView(context);
+    if (_isTravelCompany && _travelSubstep == 1) {
+      return _buildTravelCompanyView(context);
+    }
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
@@ -937,6 +945,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final warningText =
         isDark ? const Color(0xFFFFC66D) : const Color(0xFFAA6500);
     final text2 = theme.colorScheme.onSurfaceVariant;
+    const accent = AppColors.proPurple;
     final allCount = widget.serviceCount + widget.roleCount;
     final representativeName = widget.representativeName.trim();
     final representativePhoto = widget.representativeAvatarUrl?.trim();
@@ -959,21 +968,32 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
               Row(children: [
-                Expanded(child: _progressSegment(theme.colorScheme.primary)),
+                Expanded(child: _progressSegment(accent)),
                 const SizedBox(width: 6),
-                Expanded(child: _progressSegment(theme.colorScheme.primary)),
+                Expanded(
+                  child: _progressSegment(
+                    _isTravelCompany ? accent : theme.colorScheme.primary,
+                  ),
+                ),
+                if (_isTravelCompany) ...[
+                  const SizedBox(width: 6),
+                  Expanded(child: _progressSegment(accent)),
+                ],
               ]),
               const SizedBox(height: 12),
-              Text(l10n.companyStepTwoOfTwo,
+              Text(_isTravelCompany ? 'STEP 2 OF 3' : l10n.companyStepTwoOfTwo,
                   style: theme.textTheme.labelSmall?.copyWith(
-                      color: theme.colorScheme.primary,
+                      color: accent,
                       fontWeight: FontWeight.w800,
                       letterSpacing: 0.7)),
               const SizedBox(height: 5),
-              Text('$entityName details',
+              Text(_isTravelCompany ? 'Company details' : '$entityName details',
                   style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
-              Text(l10n.companyDetailsSubtitle,
+              Text(
+                  _isTravelCompany
+                      ? 'Your logo, name and description are public. Registration number, contacts and documents are private.'
+                      : l10n.companyDetailsSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 16),
               Text(l10n.providerIdentityDisplayHeading,
@@ -1000,8 +1020,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                           clipBehavior: Clip.antiAlias,
                           decoration: BoxDecoration(
                             color: nestedSurface,
-                            border:
-                                Border.all(color: theme.colorScheme.primary),
+                            border: Border.all(color: accent),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: _uploadingLogo
@@ -1014,9 +1033,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                                   ),
                                 )
                               : _buildCompanyLogoImage(
-                                  Icon(
+                                  const Icon(
                                     Icons.upload_rounded,
-                                    color: theme.colorScheme.primary,
+                                    color: accent,
                                     size: 26,
                                   ),
                                 ),
@@ -1072,9 +1091,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
                 onChanged: _companyIdentityLocked
                     ? null
-                    : (value) => widget.onPresentationChanged?.call({
+                    : (value) {
+                        setState(() {});
+                        widget.onPresentationChanged?.call({
                           'display_name': value,
-                        }),
+                        });
+                      },
               ),
               const SizedBox(height: 5),
               Text(
@@ -1152,56 +1174,60 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 onChanged: (_) => _notifyDraftChanged(),
               ),
               const SizedBox(height: 14),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  border: Border.all(color: cardBorder),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(l10n.providerIdentityAuthority,
-                              style: TextStyle(
-                                color: cardText,
-                                fontWeight: FontWeight.w700,
-                              )),
-                          const SizedBox(height: 3),
-                          Text(
-                            l10n.providerIdentityRepresentativeHelper,
-                            style: TextStyle(color: cardMuted, height: 1.3),
-                          ),
-                        ],
+              Visibility(
+                visible: !_isTravelCompany,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: cardColor,
+                    border: Border.all(color: cardBorder),
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(l10n.providerIdentityAuthority,
+                                style: TextStyle(
+                                  color: cardText,
+                                  fontWeight: FontWeight.w700,
+                                )),
+                            const SizedBox(height: 3),
+                            Text(
+                              l10n.providerIdentityRepresentativeHelper,
+                              style: TextStyle(color: cardMuted, height: 1.3),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    Switch(
-                      value: widget.representativeAuthorized,
-                      thumbColor: WidgetStateProperty.resolveWith((states) =>
-                          states.contains(WidgetState.selected)
-                              ? theme.colorScheme.onPrimary
-                              : theme.colorScheme.onSurfaceVariant),
-                      trackColor: WidgetStateProperty.resolveWith(
-                          (states) => states.contains(WidgetState.selected)
-                              ? theme.colorScheme.primary
-                              : isDark
-                                  ? theme.colorScheme.surfaceContainerHighest
-                                  : theme.colorScheme.outlineVariant),
-                      trackOutlineColor: WidgetStateProperty.resolveWith(
-                          (states) => states.contains(WidgetState.selected)
-                              ? theme.colorScheme.primary
-                              : theme.colorScheme.outlineVariant),
-                      onChanged: (value) => widget.onPresentationChanged?.call({
-                        'representative_authorized': value,
-                        'display_mode':
-                            value ? 'company_with_representative' : 'company',
-                      }),
-                    ),
-                  ],
+                      Switch(
+                        value: widget.representativeAuthorized,
+                        thumbColor: WidgetStateProperty.resolveWith((states) =>
+                            states.contains(WidgetState.selected)
+                                ? theme.colorScheme.onPrimary
+                                : theme.colorScheme.onSurfaceVariant),
+                        trackColor: WidgetStateProperty.resolveWith(
+                            (states) => states.contains(WidgetState.selected)
+                                ? accent
+                                : isDark
+                                    ? theme.colorScheme.surfaceContainerHighest
+                                    : theme.colorScheme.outlineVariant),
+                        trackOutlineColor: WidgetStateProperty.resolveWith(
+                            (states) => states.contains(WidgetState.selected)
+                                ? accent
+                                : theme.colorScheme.outlineVariant),
+                        onChanged: (value) =>
+                            widget.onPresentationChanged?.call({
+                          'representative_authorized': value,
+                          'display_mode':
+                              value ? 'company_with_representative' : 'company',
+                        }),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               if (widget.representativeAuthorized) ...[
@@ -1326,7 +1352,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     child: TextButton(
                       onPressed: widget.onChangeProfile,
                       style: TextButton.styleFrom(
-                        foregroundColor: theme.colorScheme.primary,
+                        foregroundColor: accent,
                         padding: const EdgeInsets.symmetric(horizontal: 2),
                       ),
                       child: Text(l10n.providerCompanyNameEdit),
@@ -1364,7 +1390,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                           isOrganization
                               ? Icons.account_balance_outlined
                               : Icons.business_outlined,
-                          color: theme.colorScheme.primary,
+                          color: accent,
                         ),
                       ),
                     ),
@@ -1451,13 +1477,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   setState(() => _yearsInBusiness = value);
                   _notifyDraftChanged();
                 },
-                labels: [
-                  l10n.companyYearsUnderOne,
-                  l10n.companyYearsOneToTwo,
-                  l10n.companyYearsThreeToFive,
-                  l10n.companyYearsSixToTen,
-                  l10n.companyYearsTenPlus,
-                ],
+                labels: _isTravelCompany
+                    ? const ['Under 1', '1–2', '2–5', '5–10', '10+']
+                    : [
+                        l10n.companyYearsUnderOne,
+                        l10n.companyYearsOneToTwo,
+                        l10n.companyYearsThreeToFive,
+                        l10n.companyYearsSixToTen,
+                        l10n.companyYearsTenPlus,
+                      ],
               ),
               const SizedBox(height: 18),
               Text(l10n.companyServiceAreas,
@@ -1478,94 +1506,97 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 5),
               Text(l10n.companyServiceAreasHint,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                        isOrganization
-                            ? 'Organization legitimacy review'
-                            : l10n.companyVerificationTitle,
-                        style: theme.textTheme.titleSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: nestedSurface,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(_companyStatusLabel(l10n),
-                        style: theme.textTheme.labelSmall
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 5),
-              Text(
-                widget.requireCompanyDocuments
-                    ? isOrganization
-                        ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
-                        : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
-                    : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
-                style: theme.textTheme.bodySmall?.copyWith(color: text2),
-              ),
-              const SizedBox(height: 12),
-              Container(
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  border: Border.all(color: cardBorder),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Column(
+              if (!_isTravelCompany) ...[
+                const SizedBox(height: 20),
+                Row(
                   children: [
-                    _companyDocumentRow(
-                      documentType: 'business_registration',
-                      title: isOrganization
-                          ? 'Organization registration / institutional legitimacy'
-                          : l10n.companyVerificationRegistration,
-                      l10n: l10n,
-                      theme: theme,
-                      text2: text2,
+                    Expanded(
+                      child: Text(
+                          isOrganization
+                              ? 'Organization legitimacy review'
+                              : l10n.companyVerificationTitle,
+                          style: theme.textTheme.titleSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)),
                     ),
-                    _companyDocumentRow(
-                      documentType: 'business_licence',
-                      title: isOrganization
-                          ? 'Institutional authorization (where applicable)'
-                          : l10n.companyVerificationLicence,
-                      l10n: l10n,
-                      theme: theme,
-                      text2: text2,
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: nestedSurface,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(_companyStatusLabel(l10n),
+                          style: theme.textTheme.labelSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)),
                     ),
                   ],
                 ),
-              ),
-              if (!widget.requireCompanyDocuments) ...[
+                const SizedBox(height: 5),
+                Text(
+                  widget.requireCompanyDocuments
+                      ? isOrganization
+                          ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
+                          : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
+                      : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
+                  style: theme.textTheme.bodySmall?.copyWith(color: text2),
+                ),
                 const SizedBox(height: 12),
                 Container(
-                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: nestedSurface,
-                    borderRadius: BorderRadius.circular(13),
+                    color: cardColor,
+                    border: Border.all(color: cardBorder),
+                    borderRadius: BorderRadius.circular(15),
                   ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
                     children: [
-                      Icon(Icons.info_outline_rounded, size: 17, color: text2),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _serviceVerificationNote,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: text2,
-                            height: 1.35,
-                          ),
-                        ),
+                      _companyDocumentRow(
+                        documentType: 'business_registration',
+                        title: isOrganization
+                            ? 'Organization registration / institutional legitimacy'
+                            : l10n.companyVerificationRegistration,
+                        l10n: l10n,
+                        theme: theme,
+                        text2: text2,
+                      ),
+                      _companyDocumentRow(
+                        documentType: 'business_licence',
+                        title: isOrganization
+                            ? 'Institutional authorization (where applicable)'
+                            : l10n.companyVerificationLicence,
+                        l10n: l10n,
+                        theme: theme,
+                        text2: text2,
                       ),
                     ],
                   ),
                 ),
+                if (!widget.requireCompanyDocuments) ...[
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: nestedSurface,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.info_outline_rounded,
+                            size: 17, color: text2),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _serviceVerificationNote,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: text2,
+                              height: 1.35,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ],
               if (_saveError != null) ...[
                 const SizedBox(height: 12),
@@ -1597,8 +1628,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Column(children: [
                 Text(
-                  l10n.companySelectionCount(
-                      widget.serviceCount, widget.roleCount),
+                  _isTravelCompany
+                      ? '${widget.serviceCount} ${widget.serviceCount == 1 ? 'service' : 'services'}'
+                      : l10n.companySelectionCount(
+                          widget.serviceCount, widget.roleCount),
                   style: theme.textTheme.bodySmall?.copyWith(color: text2),
                 ),
                 const SizedBox(height: 8),
@@ -1607,23 +1640,35 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   height: 50,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: const Color(0xFF216EEF),
+                      backgroundColor: accent,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                     onPressed: _saving ||
-                            allCount == 0 ||
-                            !_hasRequiredCompanyDocuments
+                            (_isTravelCompany
+                                ? widget.serviceCount == 0 ||
+                                    _companyNameController.text.trim().isEmpty
+                                : allCount == 0 ||
+                                    !_hasRequiredCompanyDocuments)
                         ? null
-                        : _save,
+                        : _isTravelCompany
+                            ? () => setState(() {
+                                  _saveError = null;
+                                  _travelSubstep = 1;
+                                })
+                            : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : Text(l10n.companySave),
+                        : Text(
+                            _isTravelCompany
+                                ? 'Next: proof and save'
+                                : l10n.companySave,
+                          ),
                   ),
                 ),
               ]),
@@ -1663,6 +1708,7 @@ class _ChoiceChips extends StatelessWidget {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final colors = theme.colorScheme;
+    const accent = AppColors.proPurple;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -1679,20 +1725,16 @@ class _ChoiceChips extends StatelessWidget {
                 label: Text(labels[i]),
                 selected: selected == values[i],
                 onSelected: (_) => onSelected(values[i]),
-                selectedColor:
-                    colors.primary.withValues(alpha: isDark ? 0.2 : 0.1),
+                selectedColor: accent.withValues(alpha: isDark ? 0.2 : 0.1),
                 backgroundColor:
                     isDark ? colors.surfaceContainerHighest : colors.surface,
                 side: BorderSide(
-                  color: selected == values[i]
-                      ? colors.primary
-                      : colors.outlineVariant,
+                  color: selected == values[i] ? accent : colors.outlineVariant,
                 ),
-                checkmarkColor: colors.primary,
+                checkmarkColor: accent,
                 labelStyle: TextStyle(
-                  color: selected == values[i]
-                      ? colors.primary
-                      : colors.onSurfaceVariant,
+                  color:
+                      selected == values[i] ? accent : colors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
                 materialTapTargetSize: MaterialTapTargetSize.padded,
