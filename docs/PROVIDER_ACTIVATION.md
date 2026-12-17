@@ -22,8 +22,9 @@ are separate from a provider's credit score, reputation rating, and reviews.
 
 Users may register any number of capabilities. Registration alone does not use
 points. A category's tier cost is charged once, the first time that provider
-unlocks the category. Unlocks are permanent and recorded in activation
-history. Later switching between previously unlocked categories is free.
+unlocks the category, regardless of how many capabilities they register in
+that category. Unlocks are permanent and recorded in activation history. Later
+switching between previously unlocked categories is free.
 Deactivating a category does not remove its unlock history or refund points.
 Unlocking a new category requires enough unused points under the user's plan.
 Examples:
@@ -78,25 +79,31 @@ Registration does not activate a capability, and verification does not activate 
 
 ## Lifetime unlock policy
 
-The `provider_activation_policy` singleton stores the individual and company allowances, tier costs, and required plan IDs. Defaults are 5 individual points, 12 company points, and costs A=1, B=2, C=3. Category tier comes from `need_categories.verification_tier`; activation cost is not duplicated into app category data. `provider_activation_restrictions` lets administrators block activation by category. Both tables have admin-only RLS policies.
+The `provider_activation_policy` singleton stores the individual and company allowances, tier costs, and required plan IDs. Defaults are 5 individual points, 12 company points, and costs A=1, B=2, C=3. Usage is counted by distinct unlocked category and identity, not by capability row. Category tier comes from `need_categories.verification_tier`; activation cost is not duplicated into app category data. `provider_activation_restrictions` lets administrators block activation by category. Both tables have admin-only RLS policies.
 
 `get_provider_activation_policy()` provides a read-only client view. Activation status reports whether the category has already been permanently unlocked, its first-time cost, and the plan's remaining unlock capacity. The activation RPC records the unlock once; switching back to an unlocked category is free. Subscription, verification, category restrictions, and administrator suspension continue to gate operation and offers.
 
 Company and individual unlock allowances are tracked by identity type and
 plan. Downgrading does not erase previously unlocked categories. Existing
 unlocks remain available, but additional unlocks wait until the current plan
-has enough capacity. Switching between identities does not clear the unlock
-ledger. Subscription status gates operation and offers, but does not erase
-unlock history. Changing the policy never deletes registrations, evidence,
-ratings, reviews, offers, or connections.
+has enough capacity. The legacy backfill only grants unlocks to categories
+with evidence of prior activation (`activated_at`, active activation status,
+or activation history); registration by itself is not treated as an unlock.
+Every registered capability in a previously unlocked category is associated
+with that same category unlock. Switching between identities does not clear
+the unlock ledger. Subscription status gates operation and offers, but does
+not erase unlock history. Changing the policy never deletes registrations,
+evidence, ratings, reviews, offers, or connections.
 
 ## Applying the database SQL
 
-The SQL directory is consolidated to `schema.sql`, `seed.sql`, and `patch.sql`.
-For an existing database, apply `sql/patch.sql` after the base schema. For a
-fresh database, follow the setup order documented in the repository README.
-The activation SQL is included in `patch.sql`; the former standalone patch
-files have been merged there.
+For an existing database, apply `sql/patch.sql` after the base schema, then
+apply `sql/20261218013000_provider_activation_category_accounting.sql` in the
+Supabase cloud SQL editor. This follow-up backfills previously activated
+categories, switches point accounting to one charge per category, and ends
+with a per-user report of registered/unlocked category counts and point usage.
+For a fresh database, follow the setup order documented in the repository
+README, then apply the same follow-up SQL.
 
 ## Client policy
 

@@ -30,6 +30,7 @@ ProviderCapability _cap({
   String categoryName = 'Home Services',
   bool isActive = false,
   String? activationStatus = 'inactive',
+  DateTime? activatedAt,
   ProviderVerificationLevel verificationLevel =
       ProviderVerificationLevel.selfDeclared,
   ProviderCapabilityStatus? status,
@@ -47,6 +48,7 @@ ProviderCapability _cap({
       createdAt: DateTime.utc(2026, 12, 12),
       isActive: isActive,
       activationStatus: activationStatus,
+      activatedAt: activatedAt,
       status: status,
       pendingEvidenceCount: pendingEvidenceCount,
       rejectedEvidenceCount: rejectedEvidenceCount,
@@ -72,8 +74,8 @@ void main() {
     when(() => mockRepo.capabilityProfilesEnabled())
         .thenAnswer((_) async => true);
     when(() => mockRepo.workProfilesEnabled()).thenAnswer((_) async => false);
-    when(() => mockRepo.getMyCategoryTypes())
-        .thenAnswer((_) async => {'home_services': ProviderCategoryType.individual});
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer(
+        (_) async => {'home_services': ProviderCategoryType.individual});
     when(() => mockRepo.getProviderOpportunities()).thenAnswer((_) async => []);
     when(() => mockRepo.getActivationPolicy()).thenAnswer((_) async => {
           'individual_allowance': 5,
@@ -98,15 +100,15 @@ void main() {
           ),
         ]);
 
-    when(() => mockProfileRepo.getProfile()).thenAnswer((_) async =>
-        const UserProfile(
-          id: 'user-1',
-          email: 'provider@example.com',
-          accountStatus: 'active',
-          fullName: 'Test Provider',
-          subscriptionPlan: 'lender',
-          subscriptionStatus: 'active',
-        ));
+    when(() => mockProfileRepo.getProfile())
+        .thenAnswer((_) async => const UserProfile(
+              id: 'user-1',
+              email: 'provider@example.com',
+              accountStatus: 'active',
+              fullName: 'Test Provider',
+              subscriptionPlan: 'lender',
+              subscriptionStatus: 'active',
+            ));
 
     getIt.registerSingleton<IProviderRepository>(mockRepo);
     getIt.registerSingleton<NeedsRepository>(mockNeedsRepo);
@@ -119,7 +121,8 @@ void main() {
     await getIt.reset();
   });
 
-  testWidgets('CapabilityBadge renders all 6 contextual states without duplicates',
+  testWidgets(
+      'CapabilityBadge renders all 6 contextual states without duplicates',
       (tester) async {
     Future<void> pumpBadge({
       required ProviderCapability cap,
@@ -141,7 +144,9 @@ void main() {
 
     // 1. Not activated
     await pumpBadge(
-      cap: _cap(activationStatus: 'inactive', status: ProviderCapabilityStatus.inactive),
+      cap: _cap(
+          activationStatus: 'inactive',
+          status: ProviderCapabilityStatus.inactive),
     );
     expect(find.text('Activate Services'), findsOneWidget);
     expect(find.text('Tier B · 2 pts'), findsOneWidget);
@@ -227,7 +232,8 @@ void main() {
     expect(find.text('Explore Plans'), findsOneWidget);
   });
 
-  test('CapabilitiesCubit preserves CapabilitiesLoaded when activateCapability throws',
+  test(
+      'CapabilitiesCubit preserves CapabilitiesLoaded when activateCapability throws',
       () async {
     when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
           _cap(activationStatus: 'inactive'),
@@ -260,6 +266,15 @@ void main() {
             isActive: true,
             activationStatus: 'active',
             status: ProviderCapabilityStatus.active,
+          ),
+          _cap(
+            id: 'cap-3',
+            slug: 'carpentry',
+            categorySlug: 'home_services',
+            isActive: false,
+            activationStatus: 'expired',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.expired,
           ),
           _cap(
             id: 'cap-2',

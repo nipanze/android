@@ -1502,20 +1502,24 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 ProviderCategoryType.individual)
             .name;
 
-    final activeTiersByIdentity = <String, List<String>>{
-      'individual': <String>[],
-      'company': <String>[],
+    final unlockedTiersByIdentity = <String, Map<String, String>>{
+      'individual': <String, String>{},
+      'company': <String, String>{},
     };
     for (final cap in caps) {
       if (!cap.isWork &&
           (cap.activatedAt != null ||
-              (cap.isActive && cap.activationStatus == 'active'))) {
+              (cap.isActive && cap.activationStatus == 'active')) &&
+          cap.categorySlug != null) {
         final id = identityFor(cap);
-        activeTiersByIdentity
-            .putIfAbsent(id, () => <String>[])
-            .add(tierFor(cap));
+        unlockedTiersByIdentity.putIfAbsent(
+            id, () => <String, String>{})[cap.categorySlug!] = tierFor(cap);
       }
     }
+    final activeTiersByIdentity = unlockedTiersByIdentity.map(
+      (identity, categoryTiers) =>
+          MapEntry(identity, categoryTiers.values.toList()),
+    );
 
     final showCompanyAllowance =
         caps.any((c) => !c.isWork && identityFor(c) == 'company');

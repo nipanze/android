@@ -82,8 +82,13 @@ select ok(position('pc.is_active' in pg_get_functiondef('private.require_eligibl
 select ok(position('status = ''active''' in pg_get_functiondef('private.active_provider_plan(uuid)'::regprocedure))>0
   and position('expires_at' in pg_get_functiondef('private.active_provider_plan(uuid)'::regprocedure))>0,
   'expired subscriptions do not satisfy offer eligibility');
-select ok(position('v_used+v_cost>v_allowance' in pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))>0,
-  'tier point limits are enforced by the activation RPC');
+select ok(position('provider_unlocked_points' in
+    pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))>0
+  and position('not v_unlocked' in
+    pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))>0
+  and position('select distinct' in
+    pg_get_functiondef('private.provider_unlocked_points(uuid,text)'::regprocedure))>0,
+  'activation RPC charges each unlocked category once');
 select ok(position('individual_plan' in pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0,
   'Individual capabilities require the Provider plan');
 select ok(position('company_plan' in pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0,
