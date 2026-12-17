@@ -25,6 +25,8 @@ class TableNames {
   static const String providerIdentityPresentations =
       'provider_identity_presentations';
   static const String providerCompanyProfiles = 'provider_company_profiles';
+  static const String providerServiceRegistrationDrafts =
+      'provider_service_registration_drafts';
   static const String providerCompanyVerificationSubmissions =
       'provider_company_verification_submissions';
   static const String providerCapabilityEvidence =

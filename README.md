@@ -76,6 +76,11 @@ Loans (💰) and Forex (💱) remain first-class markets alongside these, not su
 
 ### Provider capabilities (what you can help people with)
 
+Unfinished company service registrations are saved privately per account for up
+to seven days, then automatically removed. Apply
+`sql/20261217170000_provider_service_registration_drafts.sql` after the provider
+capability schema to enable database-backed draft recovery.
+
 Loans & Financing company onboarding offers four selectable service groups:
 Personal Loans, Business Financing, Asset Financing, and Property Financing.
 The legacy `personal_financing` catalog slug remains for existing provider

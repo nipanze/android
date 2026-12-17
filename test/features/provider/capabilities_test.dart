@@ -334,19 +334,59 @@ void main() {
     when(() => mockRepo.getCompanyVerificationSubmissions(any()))
         .thenAnswer((_) async => []);
     when(() => mockRepo.getCompanyProfile(any())).thenAnswer((_) async => null);
+    Map<String, dynamic>? persistedRegistrationDraft;
+    when(() => mockRepo.getCompanyRegistrationDrafts()).thenAnswer(
+      (_) async => persistedRegistrationDraft == null
+          ? []
+          : [
+              {
+                'category_slug': 'machinery_equipment',
+                'draft': persistedRegistrationDraft,
+              },
+            ],
+    );
+    when(() => mockRepo.saveCompanyRegistrationDraft(
+          categorySlug: any(named: 'categorySlug'),
+          draft: any(named: 'draft'),
+        )).thenAnswer((invocation) async {
+      persistedRegistrationDraft =
+          invocation.namedArguments[#draft] as Map<String, dynamic>;
+    });
+    when(() => mockRepo.deleteCompanyRegistrationDraft(any()))
+        .thenAnswer((_) async {
+      persistedRegistrationDraft = null;
+    });
+    when(() => mockRepo.saveCompanyCategory(
+          categorySlug: any(named: 'categorySlug'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+          roleCapabilitySlugs: any(named: 'roleCapabilitySlugs'),
+          profile: any(named: 'profile'),
+          evidence: any(named: 'evidence'),
+          presentation: any(named: 'presentation'),
+        )).thenAnswer((_) async {});
 
     await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: AddServiceSheet(
-          existingSlugs: const {},
-          preselectedCategorySlug: 'machinery_equipment',
-          needsRepository: needsRepo,
-          providerRepository: mockRepo,
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: ElevatedButton(
+            onPressed: () => AddServiceSheet.show(
+              context,
+              existingSlugs: const {},
+              preselectedCategorySlug: 'machinery_equipment',
+              initialContactEmail: 'rep@example.com',
+              initialContactPhone: '+256700000000',
+              initialUserId: testUser.id,
+              needsRepository: needsRepo,
+              providerRepository: mockRepo,
+            ),
+            child: const Text('Open registration'),
+          ),
         ),
       ),
     )));
+    await tester.tap(find.text('Open registration'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Earthmoving'));
     await tester.pumpAndSettle();
@@ -380,6 +420,8 @@ void main() {
     await tester.tap(find.text('Next: company details'));
     await tester.pumpAndSettle();
     expect(find.text('Company details'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'Acme Travel');
+    await tester.pumpAndSettle();
     expect(
       tester
           .widget<FilledButton>(
@@ -397,6 +439,47 @@ void main() {
       scrollable: companyDetailsList,
     );
     expect(find.text('Company verification'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Business contact details'),
+      -200,
+      scrollable: companyDetailsList,
+    );
+    List<String?> fieldValues() => tester
+        .widgetList<TextField>(find.byType(TextField))
+        .map((field) => field.controller?.text)
+        .toList();
+    expect(fieldValues(), contains('rep@example.com'));
+    expect(fieldValues(), contains('+256700000000'));
+    final businessEmail = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.labelText == 'Email',
+    );
+    await tester.enterText(businessEmail, 'custom@example.com');
+    await tester.pumpAndSettle();
+
+    Navigator.of(tester.element(find.byType(AddServiceSheet))).pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(find.text('Open registration'));
+    await tester.pumpAndSettle();
+    expect(find.text('Company details'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+      'Acme Travel',
+    );
+    final reopenedDetailsList = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Business contact details'),
+      200,
+      scrollable: reopenedDetailsList,
+    );
+    expect(fieldValues(), contains('custom@example.com'));
+    await tester.ensureVisible(find.text('Save company profile'));
+    await tester.tap(find.text('Save company profile'));
+    await tester.pumpAndSettle();
+    verify(() => mockRepo.deleteCompanyRegistrationDraft('machinery_equipment'))
+        .called(1);
+    expect(persistedRegistrationDraft, isNull);
   });
 
   testWidgets(
@@ -411,20 +494,32 @@ void main() {
         )
         .map((bar) => (bar.decoration! as BoxDecoration).color)
         .toList();
+    var representativeAuthorized = false;
+    var saved = false;
 
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: CompanyDetailsStep(
-          categorySlug: 'travel_international',
-          serviceCount: 2,
-          roleCount: 0,
-          initialProfile: null,
-          companyName: '',
-          providerRepository: mockRepo,
-          onDraftChanged: (_) {},
-          onSave: ({required profile}) async {},
+        body: StatefulBuilder(
+          builder: (context, setState) => CompanyDetailsStep(
+            categorySlug: 'travel_international',
+            serviceCount: 2,
+            roleCount: 0,
+            initialProfile: null,
+            companyName: '',
+            representativeName: 'Test Representative',
+            representativeAuthorized: representativeAuthorized,
+            onPresentationChanged: (presentation) => setState(() {
+              representativeAuthorized =
+                  presentation['representative_authorized'] == true;
+            }),
+            providerRepository: mockRepo,
+            onDraftChanged: (_) {},
+            onSave: ({required profile}) async {
+              saved = true;
+            },
+          ),
         ),
       ),
     ));
@@ -458,6 +553,22 @@ void main() {
     expect(find.text('Business registration certificate'), findsOneWidget);
     expect(find.text('I am authorized to represent this business'),
         findsOneWidget);
+
+    final saveButton =
+        find.widgetWithText(FilledButton, 'Save company profile');
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNull);
+    final authorizationSwitch = tester.widget<Switch>(find.byType(Switch));
+    expect(
+      authorizationSwitch.activeTrackColor,
+      AppColors.proPurple.withValues(alpha: 0.35),
+    );
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(saveButton).onPressed, isNotNull);
+
+    await tester.tap(saveButton);
+    await tester.pump();
+    expect(saved, isTrue);
   });
 
   testWidgets('Company proof uploads use the general company-document flow',
@@ -517,11 +628,11 @@ void main() {
       scrollable: companyDetailsList,
     );
     await tester.scrollUntilVisible(
-      find.widgetWithText(TextButton, 'Upload').first,
+      find.byTooltip('Upload').first,
       100,
       scrollable: companyDetailsList,
     );
-    await tester.tap(find.widgetWithText(TextButton, 'Upload').first);
+    await tester.tap(find.byTooltip('Upload').first);
     await tester.pumpAndSettle();
 
     verify(() => mockRepo.uploadCompanyVerificationDocument(

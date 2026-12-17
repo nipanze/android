@@ -200,6 +200,62 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<List<Map<String, dynamic>>> getCompanyRegistrationDrafts() async {
+    final uid = _uid;
+    if (uid == null) return const [];
+    try {
+      final rows = await _client
+          .from(TableNames.providerServiceRegistrationDrafts)
+          .select('category_slug, draft, updated_at')
+          .eq('user_id', uid)
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+          .order('updated_at', ascending: false);
+      return (rows as List)
+          .whereType<Map>()
+          .map((row) => row.cast<String, dynamic>())
+          .toList();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> saveCompanyRegistrationDraft({
+    required String categorySlug,
+    required Map<String, dynamic> draft,
+  }) async {
+    final uid = _uid;
+    if (uid == null) throw const AuthException('Not authenticated');
+    try {
+      await _client.from(TableNames.providerServiceRegistrationDrafts).upsert(
+        {
+          'user_id': uid,
+          'category_slug': categorySlug,
+          'draft': draft,
+        },
+        onConflict: 'user_id,category_slug',
+      );
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> deleteCompanyRegistrationDraft(String categorySlug) async {
+    final uid = _uid;
+    if (uid == null) throw const AuthException('Not authenticated');
+    try {
+      await _client
+          .from(TableNames.providerServiceRegistrationDrafts)
+          .delete()
+          .eq('user_id', uid)
+          .eq('category_slug', categorySlug);
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<String> uploadCompanyLogo({
     required String categorySlug,
     required String fileName,

@@ -30,6 +30,12 @@ abstract class IProviderRepository {
     required Map<String, dynamic> presentation,
   });
   Future<ProviderCompanyProfile?> getCompanyProfile(String categorySlug);
+  Future<List<Map<String, dynamic>>> getCompanyRegistrationDrafts();
+  Future<void> saveCompanyRegistrationDraft({
+    required String categorySlug,
+    required Map<String, dynamic> draft,
+  });
+  Future<void> deleteCompanyRegistrationDraft(String categorySlug);
   Future<String> uploadCompanyLogo({
     required String categorySlug,
     required String fileName,

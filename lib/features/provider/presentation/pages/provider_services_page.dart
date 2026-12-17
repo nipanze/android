@@ -417,6 +417,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     final initialPersonalName = profileState is ProfileCubitLoaded
         ? profileState.profile.fullName?.trim() ?? ''
         : '';
+    final initialContactEmail =
+        profileState is ProfileCubitLoaded ? profileState.profile.email : null;
+    final initialContactPhone =
+        profileState is ProfileCubitLoaded ? profileState.profile.phone : null;
+    final initialUserId =
+        profileState is ProfileCubitLoaded ? profileState.profile.id : null;
     final initialDistrict = profileState is ProfileCubitLoaded
         ? profileState.profile.district
         : null;
@@ -453,6 +459,9 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       requiredCapabilitySlug: requiredCapabilitySlug,
       serviceOnlyForOffer: serviceOnlyForOffer,
       initialPersonalName: initialPersonalName,
+      initialContactEmail: initialContactEmail,
+      initialContactPhone: initialContactPhone,
+      initialUserId: initialUserId,
       initialDistrict: initialDistrict,
       initialPersonalAvatarUrl: initialPersonalAvatarUrl,
       defaultCurrency: defaultCurrency,

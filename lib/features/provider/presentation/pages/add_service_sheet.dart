@@ -422,6 +422,67 @@ class PendingRoleEvidenceDraft {
   final Uint8List bytes;
 }
 
+class _CompanyRegistrationDraft {
+  const _CompanyRegistrationDraft({
+    required this.categorySlug,
+    required this.step,
+    required this.selectedServices,
+    required this.serviceGroupSlug,
+    required this.entitySubtype,
+    required this.companyProfile,
+    required this.identityPresentation,
+    required this.representativeAuthorized,
+  });
+
+  static _CompanyRegistrationDraft? fromRow(Map<String, dynamic> row) {
+    final payload = row['draft'];
+    if (payload is! Map) return null;
+    final values = payload.cast<String, dynamic>();
+    final step = int.tryParse(values['step']?.toString() ?? '');
+    final categorySlug = row['category_slug']?.toString();
+    if ((step != 1 && step != 5) ||
+        categorySlug == null ||
+        categorySlug.isEmpty) {
+      return null;
+    }
+    final presentation = values['identity_presentation'];
+    final companyProfile = values['company_profile'];
+    return _CompanyRegistrationDraft(
+      categorySlug: categorySlug,
+      step: step!,
+      selectedServices: (values['selected_services'] as List? ?? const [])
+          .map((value) => value.toString())
+          .toSet(),
+      serviceGroupSlug: values['service_group_slug']?.toString(),
+      entitySubtype: values['entity_subtype']?.toString(),
+      companyProfile:
+          companyProfile is Map ? companyProfile.cast<String, dynamic>() : null,
+      identityPresentation:
+          presentation is Map ? presentation.cast<String, dynamic>() : const {},
+      representativeAuthorized: values['representative_authorized'] == true,
+    );
+  }
+
+  final String categorySlug;
+  final int step;
+  final Set<String> selectedServices;
+  final String? serviceGroupSlug;
+  final String? entitySubtype;
+  final Map<String, dynamic>? companyProfile;
+  final Map<String, dynamic> identityPresentation;
+  final bool representativeAuthorized;
+
+  Map<String, dynamic> toJson() => {
+        'step': step,
+        'selected_services': selectedServices.toList(),
+        'service_group_slug': serviceGroupSlug,
+        'entity_subtype': entitySubtype,
+        'company_profile': companyProfile,
+        'identity_presentation': identityPresentation,
+        'representative_authorized': representativeAuthorized,
+      };
+}
+
 /// Bottom sheet for adding provider capabilities and work profiles.
 class AddServiceSheet extends StatefulWidget {
   const AddServiceSheet({
@@ -433,6 +494,9 @@ class AddServiceSheet extends StatefulWidget {
     this.preselectedCategorySlug,
     this.defaultCurrency = 'UGX',
     this.initialPersonalName,
+    this.initialContactEmail,
+    this.initialContactPhone,
+    this.initialUserId,
     this.initialDistrict,
     this.initialPersonalAvatarUrl,
     required this.needsRepository,
@@ -454,6 +518,9 @@ class AddServiceSheet extends StatefulWidget {
   final String? preselectedCategorySlug;
   final String defaultCurrency;
   final String? initialPersonalName;
+  final String? initialContactEmail;
+  final String? initialContactPhone;
+  final String? initialUserId;
   final String? initialDistrict;
   final String? initialPersonalAvatarUrl;
   final NeedsRepository needsRepository;
@@ -488,6 +555,9 @@ class AddServiceSheet extends StatefulWidget {
     String? preselectedCategorySlug,
     String defaultCurrency = 'UGX',
     String? initialPersonalName,
+    String? initialContactEmail,
+    String? initialContactPhone,
+    String? initialUserId,
     String? initialDistrict,
     String? initialPersonalAvatarUrl,
   }) {
@@ -519,6 +589,9 @@ class AddServiceSheet extends StatefulWidget {
               preselectedCategorySlug: preselectedCategorySlug,
               defaultCurrency: defaultCurrency,
               initialPersonalName: initialPersonalName,
+              initialContactEmail: initialContactEmail,
+              initialContactPhone: initialContactPhone,
+              initialUserId: initialUserId,
               initialDistrict: initialDistrict,
               initialPersonalAvatarUrl: initialPersonalAvatarUrl,
               needsRepository: needsRepository,
@@ -598,9 +671,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   List<Map<String, dynamic>> _companyVerificationSubmissions = const [];
   bool _loadingCompanyDetails = false;
   bool _savingCompanyDetails = false;
+  bool _companyRegistrationSaved = false;
+  bool _draftSaveErrorShown = false;
+  Timer? _companyDraftSaveTimer;
+  Future<void> _companyDraftSaveQueue = Future<void>.value();
   bool _savingFinancialServices = false;
   bool _showFinancialServicesPreview = false;
-  bool _allowCompanyExit = false;
   ProviderCategoryType? _savedProviderType;
   Map<String, dynamic> _identityPresentation = {};
   int _pendingIdentityOffers = 0;
@@ -648,6 +724,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   @override
   void dispose() {
+    _companyDraftSaveTimer?.cancel();
     _audienceCountController.dispose();
     _audienceLocationController.dispose();
     _audienceInterestController.dispose();
@@ -983,12 +1060,48 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _loading = false;
     });
 
+    _CompanyRegistrationDraft? cachedDraft;
+    if (_canRestoreCompanyDraft) {
+      try {
+        final rows =
+            await widget.providerRepository.getCompanyRegistrationDrafts();
+        final drafts = rows
+            .map(_CompanyRegistrationDraft.fromRow)
+            .whereType<_CompanyRegistrationDraft>()
+            .toList();
+        cachedDraft = widget.preselectedCategorySlug == null
+            ? drafts.firstOrNull
+            : drafts
+                .where((draft) =>
+                    draft.categorySlug == widget.preselectedCategorySlug)
+                .firstOrNull;
+      } catch (error) {
+        OfflineService().reportRequestFailure(error);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(userFacingErrorMessage(error))),
+          );
+        }
+      }
+    }
+
+    NeedCategory? resumeCategory;
     if (widget.preselectedCategorySlug != null) {
-      final cat = cats.firstWhere(
-        (c) => c.slug == widget.preselectedCategorySlug,
+      resumeCategory = cats.firstWhere(
+        (category) => category.slug == widget.preselectedCategorySlug,
         orElse: () => cats.first,
       );
+    } else if (cachedDraft != null) {
+      resumeCategory = cats
+          .where((category) => category.slug == cachedDraft!.categorySlug)
+          .firstOrNull;
+    }
+    if (resumeCategory != null) {
+      final cat = resumeCategory;
       await _selectCategory(cat);
+      if (cachedDraft != null && cachedDraft.categorySlug == cat.slug) {
+        await _restoreCompanyDraft(cachedDraft);
+      }
     }
   }
 
@@ -1292,6 +1405,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _selectedServiceGroupSlug = groupSlug;
       _step = _providerTypeRequired && _savedProviderType == null ? 4 : 1;
     });
+    _scheduleCompanyDraftSave();
   }
 
   void _selectFinanceUiGroup(String groupSlug) {
@@ -1302,6 +1416,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           ? 4
           : (groupSlug == 'loans' ? 9 : 1);
     });
+    _scheduleCompanyDraftSave();
   }
 
   void _toggleLoanGroup(String groupSlug, List<NeedCapability> capabilities) {
@@ -1316,6 +1431,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _selected.addAll(slugs);
       }
     });
+    _scheduleCompanyDraftSave();
   }
 
   Future<void> _openCatalogResult(Map<String, dynamic> result) async {
@@ -1422,6 +1538,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           _savedProviderType = type;
           _savingProviderType = false;
         });
+        _scheduleCompanyDraftSave();
       }
     } catch (e) {
       if (!mounted) return;
@@ -1487,6 +1604,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _providerTypeError = null;
       _step = 5;
     });
+    _scheduleCompanyDraftSave();
     try {
       final submissions = await widget.providerRepository
           .getCompanyVerificationSubmissions(categorySlug);
@@ -1544,8 +1662,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }) async {
     final categorySlug = _selectedCategory?.slug;
     if (categorySlug == null || _savingCompanyDetails) return;
+    _companyDraftSaveTimer?.cancel();
     setState(() => _savingCompanyDetails = true);
     try {
+      await _companyDraftSaveQueue;
       await widget.providerRepository.saveCompanyCategory(
         categorySlug: categorySlug,
         serviceSlugs: _selected.toList(),
@@ -1572,8 +1692,24 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
               _representativeProfileName.trim().isNotEmpty,
         },
       );
+      _companyRegistrationSaved = true;
+      try {
+        await widget.providerRepository
+            .deleteCompanyRegistrationDraft(categorySlug);
+        _draftSaveErrorShown = false;
+      } catch (error) {
+        OfflineService().reportRequestFailure(error);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Company profile saved, but its temporary draft could not be removed.',
+              ),
+            ),
+          );
+        }
+      }
       if (mounted) {
-        setState(() => _allowCompanyExit = true);
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) Navigator.of(context).pop(_selection());
         });
@@ -1904,63 +2040,117 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
   }
 
-  bool get _hasUnsavedCompanyDraft {
-    if (_providerType != ProviderCategoryType.company) return false;
-    if (_step == 5) return true;
-    if (_step != 1) return false;
-    final existingServices = _categoryCapabilities
-        .where((capability) => widget.existingSlugs.contains(capability.slug))
-        .map((capability) => capability.slug)
-        .toSet();
-    final existingRoles = _categoryRoles
-        .where((role) => widget.existingSlugs
-            .contains(role.capabilitySlug ?? 'work_${role.slug}'))
-        .map((role) => role.slug)
-        .toSet();
-    return !_sameSet(existingServices, _selected) ||
-        !_sameSet(existingRoles, _selectedRoles);
+  bool get _canRestoreCompanyDraft =>
+      widget.initialUserId != null &&
+      !widget.serviceOnlyForOffer &&
+      !widget.initialCompanyCertification &&
+      widget.initialProofRoleSlug == null;
+
+  _CompanyRegistrationDraft? _currentCompanyRegistrationDraft() {
+    final categorySlug = _selectedCategory?.slug;
+    if (!_canRestoreCompanyDraft ||
+        _savingCompanyDetails ||
+        _companyRegistrationSaved ||
+        categorySlug == null ||
+        _providerType != ProviderCategoryType.company ||
+        (_step != 1 && _step != 5)) {
+      return null;
+    }
+    return _CompanyRegistrationDraft(
+      categorySlug: categorySlug,
+      step: _step,
+      selectedServices: Set.of(_selected),
+      serviceGroupSlug: _selectedServiceGroupSlug,
+      entitySubtype: _providerEntitySubtype?.name,
+      companyProfile: _companyProfile?.toJson(),
+      identityPresentation: Map.of(_identityPresentation),
+      representativeAuthorized: _representativeAuthorized,
+    );
   }
 
-  static bool _sameSet(Set<String> first, Set<String> second) =>
-      first.length == second.length && first.containsAll(second);
+  void _scheduleCompanyDraftSave() {
+    final draft = _currentCompanyRegistrationDraft();
+    if (draft == null) return;
+    _companyDraftSaveTimer?.cancel();
+    _companyDraftSaveTimer = Timer(const Duration(milliseconds: 600), () {
+      if (!mounted) return;
+      _enqueueCompanyRegistrationDraftSave(
+        draft,
+        messenger: ScaffoldMessenger.maybeOf(context),
+      );
+    });
+  }
 
-  Future<void> _confirmCompanyExit() async {
-    final l10n = AppLocalizations.of(context)!;
-    final continueToDetails = _step == 1;
-    final discard = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.companyLeaveTitle),
-        content: Text(continueToDetails
-            ? l10n.companyLeaveSelectionsMessage
-            : l10n.companyLeaveDetailsMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.companyLeaveKeepEditing),
-          ),
-          if (continueToDetails)
-            OutlinedButton(
-              onPressed: () => Navigator.pop(dialogContext, null),
-              child: Text(l10n.providerTypeNextCompanyDetails),
-            ),
-          FilledButton.tonal(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.companyLeaveDiscard),
-          ),
-        ],
-      ),
+  void _enqueueCompanyRegistrationDraftSave(
+    _CompanyRegistrationDraft draft, {
+    ScaffoldMessengerState? messenger,
+  }) {
+    _companyDraftSaveQueue = _companyDraftSaveQueue.then((_) async {
+      try {
+        await widget.providerRepository.saveCompanyRegistrationDraft(
+          categorySlug: draft.categorySlug,
+          draft: draft.toJson(),
+        );
+        _draftSaveErrorShown = false;
+      } catch (error) {
+        OfflineService().reportRequestFailure(error);
+        if (!_draftSaveErrorShown) {
+          _draftSaveErrorShown = true;
+          if (messenger?.mounted == true) {
+            messenger!.showSnackBar(
+              SnackBar(content: Text(userFacingErrorMessage(error))),
+            );
+          }
+        }
+      }
+    });
+  }
+
+  void _saveCompanyDraftForExit() {
+    _companyDraftSaveTimer?.cancel();
+    final draft = _currentCompanyRegistrationDraft();
+    if (draft == null) return;
+    _enqueueCompanyRegistrationDraftSave(
+      draft,
+      messenger: ScaffoldMessenger.maybeOf(context),
     );
+  }
+
+  Future<void> _restoreCompanyDraft(
+    _CompanyRegistrationDraft draft,
+  ) async {
+    final availableServices =
+        _categoryCapabilities.map((capability) => capability.slug).toSet();
+    setState(() {
+      _providerType = ProviderCategoryType.company;
+      _savedProviderType = ProviderCategoryType.company;
+      _providerEntitySubtype =
+          ProviderEntitySubtype.fromValue(draft.entitySubtype) ??
+              ProviderEntitySubtype.company;
+      _selected
+        ..clear()
+        ..addAll(draft.selectedServices.intersection(availableServices));
+      _selectedServiceGroupSlug = draft.serviceGroupSlug;
+      _identityPresentation = Map.of(draft.identityPresentation);
+      _representativeAuthorized = draft.representativeAuthorized;
+      _companyDisplayName =
+          _identityPresentation['display_name']?.toString() ?? '';
+      _companyPreviewName = _companyDisplayName;
+      _step = draft.step == 5 ? 5 : 1;
+    });
+
+    if (draft.step != 5) return;
+    await _openCompanyDetails();
     if (!mounted) return;
-    if (discard == true) {
-      setState(() => _allowCompanyExit = true);
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) Navigator.of(context).pop();
+    final companyProfile = draft.companyProfile;
+    if (companyProfile == null) return;
+    setState(() {
+      _companyProfile = ProviderCompanyProfile.fromMap({
+        ...companyProfile,
+        'category_slug': draft.categorySlug,
+        'entity_subtype': draft.entitySubtype,
       });
-    } else if (discard == null && continueToDetails) {
-      await _openCompanyDetails();
-    }
+    });
   }
 
   @override
@@ -1975,13 +2165,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
 
     return PopScope<Object?>(
-      canPop: (!_hasUnsavedCompanyDraft || _allowCompanyExit) &&
-          !_savingFinancialServices,
+      canPop: !_savingFinancialServices,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (_hasUnsavedCompanyDraft) {
-          _confirmCompanyExit();
-        }
+        if (didPop) _saveCompanyDraftForExit();
       },
       child: DraggableScrollableSheet(
         // Recreate the sheet for each category so an old scroll offset cannot
@@ -2318,6 +2504,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           'display_name']
                                                                       ?.toString() ??
                                                                   '',
+                                                          initialContactEmail:
+                                                              widget
+                                                                  .initialContactEmail,
+                                                          initialContactPhone:
+                                                              widget
+                                                                  .initialContactPhone,
                                                           locationHint: widget
                                                               .initialDistrict,
                                                           representativeName:
@@ -2327,30 +2519,33 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                           representativeAuthorized:
                                                               _representativeAuthorized,
                                                           onPresentationChanged:
-                                                              (presentation) =>
-                                                                  setState(() {
-                                                            _identityPresentation =
-                                                                {
-                                                              ..._identityPresentation,
-                                                              ...presentation,
-                                                              'representative_name':
-                                                                  _representativeProfileName,
-                                                            };
-                                                            _representativeAuthorized =
-                                                                presentation[
-                                                                        'representative_authorized'] ==
-                                                                    true;
-                                                            final name =
-                                                                presentation[
-                                                                        'display_name']
-                                                                    ?.toString();
-                                                            if (name != null) {
-                                                              _companyDisplayName =
-                                                                  name;
-                                                              _companyPreviewName =
-                                                                  name;
-                                                            }
-                                                          }),
+                                                              (presentation) {
+                                                            setState(() {
+                                                              _identityPresentation =
+                                                                  {
+                                                                ..._identityPresentation,
+                                                                ...presentation,
+                                                                'representative_name':
+                                                                    _representativeProfileName,
+                                                              };
+                                                              _representativeAuthorized =
+                                                                  presentation[
+                                                                          'representative_authorized'] ==
+                                                                      true;
+                                                              final name =
+                                                                  presentation[
+                                                                          'display_name']
+                                                                      ?.toString();
+                                                              if (name !=
+                                                                  null) {
+                                                                _companyDisplayName =
+                                                                    name;
+                                                                _companyPreviewName =
+                                                                    name;
+                                                              }
+                                                            });
+                                                            _scheduleCompanyDraftSave();
+                                                          },
                                                           onChangeProfile:
                                                               _changeRepresentativeProfile,
                                                           verificationSubmissions:
@@ -2362,6 +2557,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                             setState(() =>
                                                                 _companyProfile =
                                                                     profile);
+                                                            _scheduleCompanyDraftSave();
                                                             final logoPath =
                                                                 profile
                                                                     .logoPath;
@@ -2643,6 +2839,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                             _selected.add(slug);
                                                                           }
                                                                         });
+                                                                        _scheduleCompanyDraftSave();
                                                                       },
                                                                       onToggleRole:
                                                                           _toggleRoleSelection,

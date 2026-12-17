@@ -23,6 +23,8 @@ class CompanyDetailsStep extends StatefulWidget {
     required this.roleCount,
     required this.initialProfile,
     required this.companyName,
+    this.initialContactEmail,
+    this.initialContactPhone,
     this.representativeName = '',
     this.representativeAvatarUrl,
     this.representativeAuthorized = false,
@@ -45,6 +47,8 @@ class CompanyDetailsStep extends StatefulWidget {
   final int roleCount;
   final ProviderCompanyProfile? initialProfile;
   final String companyName;
+  final String? initialContactEmail;
+  final String? initialContactPhone;
   final String representativeName;
   final String? representativeAvatarUrl;
   final bool representativeAuthorized;
@@ -136,8 +140,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     _areasController.text = profile?.serviceAreas.join(', ') ?? '';
     _organizationTypeController.text = profile?.organizationType ?? '';
     _descriptionController.text = profile?.description ?? '';
-    _contactEmailController.text = profile?.contactEmail ?? '';
-    _contactPhoneController.text = profile?.contactPhone ?? '';
+    _contactEmailController.text =
+        _firstNonEmpty(profile?.contactEmail, widget.initialContactEmail);
+    _contactPhoneController.text =
+        _firstNonEmpty(profile?.contactPhone, widget.initialContactPhone);
     _representativePositionController.text =
         profile?.representativePosition ?? '';
     _teamSize = profile?.teamSize;
@@ -205,6 +211,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         FormatException(:final message) => message,
         _ => userFacingErrorMessage(error),
       };
+
+  static String _firstNonEmpty(String? preferred, String? fallback) {
+    if (preferred?.trim().isNotEmpty == true) return preferred!;
+    return fallback ?? '';
+  }
 
   Future<void> _loadCompanyLogo(String path) async {
     try {
@@ -425,33 +436,38 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   size: 18, color: theme.disabledColor),
             )
           else
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.proPurple,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                minimumSize: const Size(0, 40),
-              ),
-              onPressed: _uploadingDocumentType == null && !pending
-                  ? () => _pickCompanyDocument(
-                        selectedDocumentType: documentType,
-                        existing: submission,
-                      )
-                  : null,
-              icon: pending
-                  ? const Icon(Icons.hourglass_top_rounded, size: 18)
-                  : uploading
-                      ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+            Tooltip(
+              message: pending
+                  ? l10n.companyVerificationPending
+                  : submission == null
+                      ? 'Upload'
+                      : 'Replace',
+              child: TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.proPurple,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  minimumSize: const Size(0, 40),
+                ),
+                onPressed: _uploadingDocumentType == null && !pending
+                    ? () => _pickCompanyDocument(
+                          selectedDocumentType: documentType,
+                          existing: submission,
                         )
-                      : const Icon(Icons.upload_file_rounded, size: 18),
-              label: Text(
-                pending
-                    ? l10n.companyVerificationPending
+                    : null,
+                icon: pending
+                    ? const Icon(Icons.hourglass_top_rounded, size: 18)
+                    : uploading
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.upload_file_rounded, size: 18),
+                label: pending
+                    ? Text(l10n.companyVerificationPending)
                     : submission == null
-                        ? 'Upload'
-                        : 'Replace',
+                        ? const SizedBox.shrink()
+                        : const Text('Replace'),
               ),
             ),
           if (submission != null)
@@ -855,6 +871,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     Switch(
                       value: widget.representativeAuthorized,
                       activeThumbColor: accent,
+                      activeTrackColor: accent.withValues(alpha: 0.35),
+                      trackOutlineColor: WidgetStateProperty.resolveWith(
+                        (states) => states.contains(WidgetState.selected)
+                            ? accent.withValues(alpha: 0.35)
+                            : cardBorder,
+                      ),
                       onChanged: (value) => widget.onPresentationChanged?.call({
                         'representative_authorized': value,
                         'display_mode':
@@ -864,6 +886,18 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   ],
                 ),
               ),
+              if (!widget.representativeAuthorized ||
+                  widget.representativeName.trim().isEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  !widget.representativeAuthorized
+                      ? 'Required to save'
+                      : 'Add your name to your Profile to continue.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: text2,
+                  ),
+                ),
+              ],
               if (_saveError != null) ...[
                 const SizedBox(height: 12),
                 Text(
@@ -900,8 +934,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed:
-                        _saving || widget.serviceCount == 0 ? null : _save,
+                    onPressed: _saving ||
+                            widget.serviceCount == 0 ||
+                            _companyNameController.text.trim().isEmpty ||
+                            !widget.representativeAuthorized ||
+                            widget.representativeName.trim().isEmpty
+                        ? null
+                        : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 20,
