@@ -22287,3 +22287,11 @@ order by l.provider_capability_id;
 -- count as a review bucket, not as permission to claim a guide profile.
 
 -- END MERGED FILE: report_travel_driver_guide_migration.sql
+
+-- ============================================================================
+-- BEGIN MERGED FILE: 20261218000000_provider_lifetime_unlock_fix.sql
+-- ============================================================================
+-- This fix is maintained in sql/20261218000000_provider_lifetime_unlock_fix.sql
+-- and may be applied directly after this consolidated patch. It makes
+-- activated_at the permanent lifetime-unlock marker and keeps reactivation free.
+-- ============================================================================

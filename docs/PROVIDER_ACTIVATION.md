@@ -1,5 +1,64 @@
 # Provider service activation
 
+## Product policy draft
+
+This document is the editable product policy for the Provider Category
+Activation System. Points permanently unlock categories; the subscription
+controls whether unlocked categories can operate in the marketplace. Points
+are separate from a provider's credit score, reputation rating, and reviews.
+
+### Category costs and account allowances
+
+| Category tier | Risk description | Activation cost |
+|---|---|---:|
+| Tier A | Low risk | 1 point |
+| Tier B | Medium risk | 2 points |
+| Tier C | High risk or regulated | 3 points |
+
+| Provider identity | Available points |
+|---|---:|
+| Individual Provider | 5 points |
+| Company / Organisation Pro | 12 points |
+
+Users may register any number of capabilities. Registration alone does not use
+points. A category's tier cost is charged once, the first time that provider
+unlocks the category. Unlocks are permanent and recorded in activation
+history. Later switching between previously unlocked categories is free.
+Deactivating a category does not remove its unlock history or refund points.
+Unlocking a new category requires enough unused points under the user's plan.
+Examples:
+
+- An Individual can activate Tier C Travel & International (3) and Tier B
+  Business & Professional Services (2), using all 5 points.
+- A Company / Organisation Pro can activate Tier C Travel & International (3),
+  Tier C Property & Real Estate (3), Tier B Machinery & Equipment (2), Tier B
+  Construction & Building (2), Tier A Events & Celebrations (1), and Tier A
+  Education & Training (1), using all 12 points.
+
+Activation also requires the applicable verification. Tier C categories
+require relevant regulatory or professional evidence. An expired subscription
+disables new offers. The database remains authoritative for eligibility and
+point enforcement.
+
+### Subscription expiry behavior
+
+When a subscription expires, registered and already activated categories
+remain active and visible on the provider's profile. The provider can continue
+viewing relevant posts on Home and can see the categories they registered.
+While there is no active subscription, the provider cannot activate additional
+categories or make offers on requests. Expiry does not remove registrations or
+deactivate existing categories. Switching between Individual and Company
+identity does not change or reset the provider's points. A plan downgrade does
+not remove previously unlocked categories. Upgrading adds the capacity defined
+by the new plan, allowing additional categories to be unlocked. All category
+verification and licensing rules continue to apply regardless of unlock or
+subscription status.
+
+The database implementation should preserve these permanent unlocks separately
+from current operating status. Subscription expiry may suspend offers, but must
+not erase unlock history or make a previously unlocked category cost points
+again.
+
 ## Architecture assessment
 
 The project already has the required provider foundation: `provider_capabilities` stores declarations and evidence links, category identity is held by `provider_category_profiles`, company evidence uses its existing submissions table, and `subscriptions` is the source for plan and expiry. The first activation patch already separated `activation_status` from registration and rechecked provider verification on offer insertion. Category tier is stored in `need_categories.verification_tier`.
@@ -17,26 +76,27 @@ Provider capabilities use four independent concepts:
 
 Registration does not activate a capability, and verification does not activate it. `is_active` and `activation_status` are changed by the server activation RPC, subscription lifecycle, or administrator suspension flow.
 
-## Point policy
+## Lifetime unlock policy
 
 The `provider_activation_policy` singleton stores the individual and company allowances, tier costs, and required plan IDs. Defaults are 5 individual points, 12 company points, and costs A=1, B=2, C=3. Category tier comes from `need_categories.verification_tier`; activation cost is not duplicated into app category data. `provider_activation_restrictions` lets administrators block activation by category. Both tables have admin-only RLS policies.
 
-`get_provider_activation_policy()` provides a read-only client view. `get_provider_activation_status(capability_id)` reports tier, cost, allowance, usage, remaining points, and any additional points needed. `activate_provider_capability(capability_id)` locks per user, rechecks verification and subscription requirements, checks restrictions and point usage, then activates atomically. The offer trigger rechecks current eligibility before every new offer.
+`get_provider_activation_policy()` provides a read-only client view. Activation status reports whether the category has already been permanently unlocked, its first-time cost, and the plan's remaining unlock capacity. The activation RPC records the unlock once; switching back to an unlocked category is free. Subscription, verification, category restrictions, and administrator suspension continue to gate operation and offers.
 
-Company and individual allowances are tracked by identity type. Existing active services are retained as registrations when a subscription expires; offers and matching stop while keeping registrations and associated records. On renewal, the server rechecks previously activated services in activation order and restores only those that still pass verification and fit the current allowance. Changing the policy never deletes registrations, evidence, ratings, reviews, offers, or connections.
+Company and individual unlock allowances are tracked by identity type and
+plan. Downgrading does not erase previously unlocked categories. Existing
+unlocks remain available, but additional unlocks wait until the current plan
+has enough capacity. Switching between identities does not clear the unlock
+ledger. Subscription status gates operation and offers, but does not erase
+unlock history. Changing the policy never deletes registrations, evidence,
+ratings, reviews, offers, or connections.
 
-## Applying the database patches
+## Applying the database SQL
 
-Apply these standalone SQL patches in order after the provider capability, verification, and subscription schema is present:
-
-1. `sql/20261212015934_provider_activation_subscription_gating.sql`
-2. `sql/20261212090000_provider_activation_points.sql`
-3. `sql/20261212100000_secure_provider_offer_eligibility.sql`
-4. `sql/20261212110000_provider_need_offer_precheck.sql`
-5. `sql/20261212120000_fix_provider_capability_owner_read.sql`
-6. `sql/20261212130000_fix_provider_activation_status_rpc.sql`
-
-Do not apply the monolithic `sql/patch.sql` for this feature. These patches are not deployed by this change.
+The SQL directory is consolidated to `schema.sql`, `seed.sql`, and `patch.sql`.
+For an existing database, apply `sql/patch.sql` after the base schema. For a
+fresh database, follow the setup order documented in the repository README.
+The activation SQL is included in `patch.sql`; the former standalone patch
+files have been merged there.
 
 ## Client policy
 

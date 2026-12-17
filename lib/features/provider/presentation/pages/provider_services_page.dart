@@ -1507,7 +1507,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       'company': <String>[],
     };
     for (final cap in caps) {
-      if (!cap.isWork && cap.isActive && cap.activationStatus == 'active') {
+      if (!cap.isWork &&
+          (cap.activatedAt != null ||
+              (cap.isActive && cap.activationStatus == 'active'))) {
         final id = identityFor(cap);
         activeTiersByIdentity
             .putIfAbsent(id, () => <String>[])
