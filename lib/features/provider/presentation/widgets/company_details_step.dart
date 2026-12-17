@@ -791,8 +791,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
               ),
               const SizedBox(height: 5),
-              Text('Verify your company',
-                  style: theme.textTheme.headlineMedium),
+              Text('Verification', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
               Text(
                 'Saving is allowed without documents. Your company goes live after both documents are approved.',
@@ -977,7 +976,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 ),
                 if (_isTravelCompany) ...[
                   const SizedBox(width: 6),
-                  Expanded(child: _progressSegment(accent)),
+                  Expanded(
+                    child: _progressSegment(
+                      isDark ? AppColors.borderDark : AppColors.borderLight,
+                    ),
+                  ),
                 ],
               ]),
               const SizedBox(height: 12),

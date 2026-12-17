@@ -271,6 +271,17 @@ void main() {
   testWidgets(
       'Company category sheet selects multiple services without proof prompts',
       (tester) async {
+    when(() => mockVerificationService.canPerform(
+          action: any(named: 'action'),
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+          user: any(named: 'user'),
+        )).thenAnswer((_) async => const VerificationCheckResult(
+          allowed: false,
+          reason: 'identity_verification_required',
+          missingRequirements: ['identity_verification_required'],
+        ));
+
     final needsRepo = MockNeedsRepository();
     setupMockNeedsRepo(needsRepo);
     when(needsRepo.getCategories).thenAnswer((_) async => const [
@@ -391,6 +402,16 @@ void main() {
   testWidgets(
       'Travel company uses the company details design before verification',
       (tester) async {
+    List<Color?> progressColors() => tester
+        .widgetList<Container>(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is Container && widget.constraints?.maxHeight == 3,
+          ),
+        )
+        .map((bar) => (bar.decoration! as BoxDecoration).color)
+        .toList();
+
     await tester.pumpWidget(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -410,6 +431,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Company details'), findsOneWidget);
+    expect(progressColors().take(2), everyElement(AppColors.proPurple));
+    expect(progressColors().last, isNot(AppColors.proPurple));
     final continueButton =
         find.widgetWithText(FilledButton, 'Next: proof and save');
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
@@ -430,7 +453,8 @@ void main() {
     await tester.tap(find.text('Next: proof and save'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Verify your company'), findsOneWidget);
+    expect(find.text('Verification'), findsOneWidget);
+    expect(progressColors(), everyElement(AppColors.proPurple));
     expect(find.text('Business registration certificate'), findsOneWidget);
     expect(find.text('I am authorized to represent this business'),
         findsOneWidget);
