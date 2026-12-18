@@ -676,13 +676,17 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     final exp = first.metadata['years_experience']?.toString();
     final availability = first.metadata['availability']?.toString();
     final financeGroups = <String, List<ProviderCapability>>{};
+    final otherFinanceCapabilities = <ProviderCapability>[];
     if (showFinancialParents) {
       for (final capability in capabilities) {
-        financeGroups
-            .putIfAbsent(
-                _financeParent(capability.capabilitySlug) ?? 'Personal Loans',
-                () => <ProviderCapability>[])
-            .add(capability);
+        final parent = _financeParent(capability.capabilitySlug);
+        if (parent == null) {
+          otherFinanceCapabilities.add(capability);
+        } else {
+          financeGroups
+              .putIfAbsent(parent, () => <ProviderCapability>[])
+              .add(capability);
+        }
       }
     }
     return Container(
@@ -734,7 +738,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           ]),
           if (showFinancialParents)
             for (final groupName in [
-              'Personal Loans',
+              'Personal Financing',
               'Business Financing',
               'Asset Financing',
               'Property Financing',
@@ -747,6 +751,16 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         )),
                 const SizedBox(height: 3),
               ],
+          if (showFinancialParents)
+            for (final capability in otherFinanceCapabilities) ...[
+              const SizedBox(height: 8),
+              Text(
+                capability.capabilityName ?? capability.capabilitySlug,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ],
           if (!showFinancialParents)
             for (final item in capabilities) ...[
               SizedBox(height: compactCompanyService ? 5 : 8),
@@ -1226,12 +1240,8 @@ String? _financeParent(String slug) => switch (slug) {
       'university_financing' ||
       'education_loan_services' ||
       'travel_financing' ||
-      'wedding_financing' ||
-      'loan_services' ||
-      'bank_loan_agent' ||
-      'money_lender_private_lender' ||
-      'other_financial_services' =>
-        'Personal Loans',
+      'wedding_financing' =>
+        'Personal Financing',
       'business_startup_financing' ||
       'working_capital_financing' ||
       'business_expansion_financing' ||

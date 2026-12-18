@@ -205,6 +205,64 @@ void main() {
         Tristate.isTrue);
   });
 
+  testWidgets(
+      'category picker shows activated identities without registration counts',
+      (tester) async {
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'machinery_equipment',
+            name: 'Machinery & Equipment',
+            icon: '🚜',
+          ),
+        ]);
+    when(() => mockRepo.capabilityProfilesEnabled())
+        .thenAnswer((_) async => true);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'machinery_equipment': ProviderCategoryType.company,
+        });
+
+    ProviderCapability activatedCapability(ProviderCategoryType identity) =>
+        ProviderCapability(
+          id: identity.name,
+          userId: testUser.id,
+          capabilitySlug: '${identity.name}_excavator_hire',
+          capabilityType: 'service',
+          identityType: identity.name,
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          createdAt: DateTime.utc(2026, 12, 12),
+          categorySlug: 'machinery_equipment',
+          isActive: true,
+          activationStatus: 'active',
+          activatedAt: DateTime.utc(2026, 12, 12),
+        );
+
+    await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {},
+          existingCapabilities: [
+            activatedCapability(ProviderCategoryType.company),
+            activatedCapability(ProviderCategoryType.individual),
+          ],
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+        ),
+      ),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Business / Organization · Active'), findsOneWidget);
+    expect(find.byTooltip('Individual · Active'), findsOneWidget);
+    expect(find.byIcon(Icons.business_outlined), findsOneWidget);
+    expect(find.byIcon(Icons.person_outline_rounded), findsOneWidget);
+
+    expect(find.text('2'), findsNothing);
+  });
+
   testWidgets('Individual category sheet hides saved services and shows roles',
       (tester) async {
     final needsRepo = MockNeedsRepository();
@@ -1419,6 +1477,78 @@ void main() {
       expect(find.text('🚜'), findsOneWidget);
       expect(find.text('Provider Verified'), findsOneWidget);
       expect(find.text('4 opportunities'), findsOneWidget);
+    });
+
+    testWidgets('financial services card uses Loans settings labels',
+        (tester) async {
+      ProviderCapability capability({
+        required String id,
+        required String slug,
+        required String name,
+      }) =>
+          ProviderCapability(
+            id: id,
+            userId: 'user-1',
+            capabilitySlug: slug,
+            verificationLevel: ProviderVerificationLevel.selfDeclared,
+            createdAt: DateTime.now(),
+            capabilityName: name,
+            categorySlug: 'financial_services',
+            categoryName: 'Loans and Financing',
+          );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [
+            capability(
+              id: 'personal-financing',
+              slug: 'personal_loan_services',
+              name: 'Personal Loans',
+            ),
+            capability(
+              id: 'financial-advisory',
+              slug: 'financial_advisory',
+              name: 'Financial Advisory',
+            ),
+          ],
+          providerType: ProviderCategoryType.company,
+          showFinancialParents: true,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Personal Financing'), findsOneWidget);
+      expect(find.text('Financial Advisory'), findsOneWidget);
+      expect(find.text('Personal Loans'), findsNothing);
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [
+            capability(
+              id: 'legacy-loan-services',
+              slug: 'loan_services',
+              name: 'Loan Services',
+            ),
+          ],
+          providerType: ProviderCategoryType.company,
+          showFinancialParents: true,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Loan Services'), findsOneWidget);
+      expect(find.text('Personal Financing'), findsNothing);
+      expect(find.text('Personal Loans'), findsNothing);
     });
 
     testWidgets(

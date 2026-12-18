@@ -204,6 +204,23 @@ List<(String?, String?, List<NeedCapability>)> _loanMainGroups(
       .toList();
 }
 
+List<String> _selectedLoanMainGroupNames(
+  List<NeedCapability> capabilities,
+  Set<String> selected,
+) {
+  final groups = <String, List<NeedCapability>>{};
+  for (final capability in capabilities) {
+    if (!selected.contains(capability.slug)) continue;
+    final group = _financialLoanGroupSlugs[capability.slug];
+    if (group != null) {
+      groups.putIfAbsent(group, () => []).add(capability);
+    }
+  }
+  return _loanMainGroups(
+    groups.entries.map((entry) => (entry.key, null, entry.value)).toList(),
+  ).map((group) => group.$2!).toList();
+}
+
 const _directIdentityGateCategorySlugs = <String>{
   'pets_animal_services',
   'investment_services',
@@ -621,6 +638,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   int _step = 0;
   NeedCategory? _selectedCategory;
   List<NeedCategory> _categories = [];
+  Map<String, ProviderCategoryType> _categoryTypes = const {};
   List<NeedCapability> _categoryCapabilities = [];
   String? _selectedServiceGroupSlug;
   String? _selectedFinanceUiGroupSlug;
@@ -1016,6 +1034,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     );
     if (!mounted) return;
     final mostRecentByCategory = <String, DateTime>{};
+    var categoryTypes = <String, ProviderCategoryType>{};
+    if (widget.capabilityProfilesEnabled) {
+      try {
+        categoryTypes = await widget.providerRepository.getMyCategoryTypes();
+      } catch (_) {
+        // Saved capability identity types still provide a fallback indicator.
+      }
+    }
     for (final capability in widget.existingCapabilities) {
       final categorySlug = capability.categorySlug ??
           capability.metadata['category_slug']?.toString();
@@ -1057,6 +1083,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
     setState(() {
       _categories = cats;
+      _categoryTypes = categoryTypes;
       _loading = false;
     });
 
@@ -2163,6 +2190,24 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         : AppColors.proPurple;
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
+    final selectedServiceCapabilities = _categoryCapabilities
+        .where((capability) => _selected.contains(capability.slug))
+        .toList();
+    final companyServiceNames =
+        _selectedCategory?.slug == _financialCategorySlug
+            ? [
+                ..._selectedLoanMainGroupNames(
+                  _categoryCapabilities,
+                  _selected,
+                ),
+                ...selectedServiceCapabilities
+                    .where((capability) =>
+                        !_financialLoanGroupSlugs.containsKey(capability.slug))
+                    .map((capability) => capability.localizedName(localeCode)),
+              ]
+            : selectedServiceCapabilities
+                .map((capability) => capability.localizedName(localeCode))
+                .toList();
 
     return PopScope<Object?>(
       canPop: !_savingFinancialServices,
@@ -2284,6 +2329,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                   categories: _categories,
                                   existingCapabilities:
                                       widget.existingCapabilities,
+                                  categoryTypes: _categoryTypes,
                                   newCategorySlug: 'pets_animal_services',
                                   scrollController: scrollController,
                                   onSelect: _selectCategory,
@@ -2483,17 +2529,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                   _selectedCategory!,
                                                                   localeCode),
                                                           serviceCount:
-                                                              _selected.length,
-                                                          serviceNames: _categoryCapabilities
-                                                              .where((capability) =>
-                                                                  _selected.contains(
-                                                                      capability
-                                                                          .slug))
-                                                              .map((capability) =>
-                                                                  capability
-                                                                      .localizedName(
-                                                                          localeCode))
-                                                              .toList(),
+                                                              companyServiceNames
+                                                                  .length,
+                                                          serviceNames:
+                                                              companyServiceNames,
                                                           roleCount:
                                                               _selectedRoles
                                                                   .length,
@@ -4277,12 +4316,13 @@ String _inactiveCapabilityReason(ProviderCapability capability) {
 }
 
 // ---------------------------------------------------------------------------
-// Sheet B: Choose Category List with green count badge
+// Sheet B: Choose Category List
 // ---------------------------------------------------------------------------
 class _CategoryList extends StatefulWidget {
   const _CategoryList({
     required this.categories,
     required this.existingCapabilities,
+    required this.categoryTypes,
     required this.newCategorySlug,
     required this.scrollController,
     required this.onSelect,
@@ -4293,6 +4333,7 @@ class _CategoryList extends StatefulWidget {
 
   final List<NeedCategory> categories;
   final List<ProviderCapability> existingCapabilities;
+  final Map<String, ProviderCategoryType> categoryTypes;
   final String? newCategorySlug;
   final ScrollController scrollController;
   final void Function(NeedCategory) onSelect;
@@ -4310,6 +4351,23 @@ class _CategoryListState extends State<_CategoryList> {
   Timer? _searchDebounce;
   Future<List<Map<String, dynamic>>>? _results;
   bool _requesting = false;
+
+  Set<ProviderCategoryType> _activatedIdentityTypes(String categorySlug) {
+    final activatedTypes = <ProviderCategoryType>{};
+    for (final capability in widget.existingCapabilities) {
+      final capabilityCategory = capability.categorySlug ??
+          capability.metadata['category_slug']?.toString();
+      final activated = capability.activatedAt != null ||
+          (capability.isActive && capability.activationStatus == 'active');
+      if (capabilityCategory != categorySlug || !activated) continue;
+
+      final identity =
+          ProviderCategoryType.fromValue(capability.identityType) ??
+              widget.categoryTypes[categorySlug];
+      if (identity != null) activatedTypes.add(identity);
+    }
+    return activatedTypes;
+  }
 
   @override
   void dispose() {
@@ -4458,11 +4516,7 @@ class _CategoryListState extends State<_CategoryList> {
                   itemBuilder: (_, i) {
                     final cat = filtered[i];
                     final description = cat.localizedDescription(localeCode);
-                    final count = widget.existingCapabilities
-                        .where((c) =>
-                            c.categorySlug == cat.slug ||
-                            c.metadata['category_slug'] == cat.slug)
-                        .length;
+                    final activatedTypes = _activatedIdentityTypes(cat.slug);
 
                     return ListTile(
                       leading: Container(
@@ -4512,23 +4566,27 @@ class _CategoryListState extends State<_CategoryList> {
                                 ),
                               ),
                             ),
-                          if (count > 0)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 2),
-                              margin: const EdgeInsets.only(right: 6),
-                              decoration: BoxDecoration(
-                                color: Colors.green.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                    color: Colors.green.withValues(alpha: 0.4)),
-                              ),
-                              child: Text(
-                                '$count',
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.green,
+                          for (final type in activatedTypes)
+                            Padding(
+                              padding: const EdgeInsets.only(right: 6),
+                              child: Tooltip(
+                                message:
+                                    '${type == ProviderCategoryType.company ? l10n.providerBusinessOrganization : l10n.providerTypeIndividual} · ${l10n.providerCapabilityActive}',
+                                child: Container(
+                                  width: 24,
+                                  height: 24,
+                                  decoration: BoxDecoration(
+                                    color: Colors.green.withValues(alpha: 0.14),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Icon(
+                                    type == ProviderCategoryType.company
+                                        ? Icons.business_outlined
+                                        : Icons.person_outline_rounded,
+                                    size: 15,
+                                    color: Colors.green.shade700,
+                                  ),
                                 ),
                               ),
                             ),
