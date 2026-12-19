@@ -2020,23 +2020,23 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Screen A elements:
-      // A Company identity shows its services, while individual work roles
-      // stay on the individual's profile.
-      expect(find.text('All 1'), findsOneWidget);
+      // Screen A keeps profiles saved under another identity visible as
+      // separate cards, instead of hiding them when the category identity
+      // changes.
+      expect(find.text('All 2'), findsOneWidget);
       expect(find.text('Services 1'), findsOneWidget);
-      expect(find.text('Jobs 0'), findsOneWidget);
+      expect(find.text('Jobs 1'), findsOneWidget);
 
       // Cards
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Excavator Hire'), findsOneWidget);
-      expect(find.text('Machine Operator'), findsNothing);
+      expect(find.text('Machine Operator'), findsOneWidget);
 
       // Tags
       expect(find.text('Service'), findsOneWidget);
-      expect(find.text('Job'), findsNothing);
+      expect(find.text('Job'), findsOneWidget);
 
       // Work profile strip
       // Filter by Services only

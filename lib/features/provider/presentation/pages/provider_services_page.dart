@@ -1404,25 +1404,18 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     }
   }
 
-  bool _belongsToSelectedCategoryIdentity(ProviderCapability capability) {
-    final categorySlug = capability.categorySlug;
-    if (categorySlug == null) return true;
-    final selected = widget.categoryTypes[categorySlug];
-    if (selected == null) return true;
-    final capabilityIdentity = _providerIdentityForDisplay(
-      capability,
-      widget.categoryTypes,
-    );
-    return capabilityIdentity == null || capabilityIdentity == selected;
-  }
-
-  List<ProviderCapability> get _filtered {
-    final activeCapabilities = widget.capabilities.where((capability) {
-      if (!_belongsToSelectedCategoryIdentity(capability)) return false;
+  List<ProviderCapability> get _visibleCapabilities {
+    // Keep saved profiles visible after a category's current identity changes.
+    final capabilities = widget.capabilities.where((capability) {
       return !capability.isWork ||
           capability.metadata['is_role_active'] != false;
     }).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return capabilities;
+  }
+
+  List<ProviderCapability> get _filtered {
+    final activeCapabilities = _visibleCapabilities;
     switch (_filter) {
       case _CapFilter.services:
         return activeCapabilities.where((c) => !c.isWork).toList();
@@ -1435,12 +1428,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
 
   @override
   Widget build(BuildContext context) {
-    final caps = widget.capabilities.where((capability) {
-      if (!_belongsToSelectedCategoryIdentity(capability)) return false;
-      return !capability.isWork ||
-          capability.metadata['is_role_active'] != false;
-    }).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final caps = _visibleCapabilities;
     int cardCount(Iterable<ProviderCapability> capabilities) {
       final keys = <String>{};
       var ungrouped = 0;
