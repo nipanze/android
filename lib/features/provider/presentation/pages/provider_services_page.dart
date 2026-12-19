@@ -778,10 +778,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color:
-                          Theme.of(sheetContext).brightness == Brightness.dark
-                              ? AppColors.borderDark
-                              : Colors.black12,
+                      color: Theme.of(sheetContext).colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

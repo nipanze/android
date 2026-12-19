@@ -630,7 +630,7 @@ class _CountrySheetState extends State<_CountrySheet> {
                 width: 36,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: theme.dividerColor,
+                  color: theme.colorScheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),

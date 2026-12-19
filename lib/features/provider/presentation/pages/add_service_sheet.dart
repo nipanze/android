@@ -1884,7 +1884,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                     width: 40,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: isDark ? AppColors.borderDark : Colors.black12,
+                      color: Theme.of(context).colorScheme.outlineVariant,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

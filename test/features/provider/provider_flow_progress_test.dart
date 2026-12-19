@@ -180,7 +180,7 @@ void main() {
     await tester.tap(find.text('Next: review and verify'));
     await tester.pumpAndSettle();
     expect(find.text('STEP 3 OF 3'), findsOneWidget);
-    expect(find.text('Back to details'), findsOneWidget);
+    expect(find.text('Back to details'), findsNothing);
 
     final saveLabel =
         AppLocalizations.of(tester.element(find.byType(CompanyDetailsStep)))!

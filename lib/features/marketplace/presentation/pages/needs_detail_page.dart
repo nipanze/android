@@ -264,7 +264,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
                     height: 4,
                     margin: const EdgeInsets.only(bottom: 22),
                     decoration: BoxDecoration(
-                        color: theme.dividerColor,
+                        color: theme.colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(3))),
                 Icon(
                     resumeOffer

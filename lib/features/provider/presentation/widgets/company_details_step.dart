@@ -484,21 +484,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     );
   }
 
-  String get _serviceVerificationNote {
-    final names = widget.serviceNames
-        .map((name) => name.trim())
-        .where((name) => name.isNotEmpty)
-        .toList();
-    final requirement = switch (names.length) {
-      0 =>
-        'Selected services need their own approved proof before they go live.',
-      1 => '${names.single} needs its own approved proof before it goes live.',
-      _ =>
-        '${names.take(names.length - 1).join(', ')} and ${names.last} need their own approved proof before they go live.',
-    };
-    return '$requirement Add it from Provider Services after saving. JPG, PNG or PDF, up to 5 MB each.';
-  }
-
   List<Map<String, dynamic>> get _orderedSubmissions {
     final sorted = List<Map<String, dynamic>>.of(_verificationSubmissions);
     sorted.sort((a, b) => (b['created_at']?.toString() ?? '')
@@ -994,7 +979,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     ? isOrganization
                         ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
                         : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
-                    : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
+                    : 'Optional. Upload company documents for review by Nipanze.',
                 style: theme.textTheme.bodySmall?.copyWith(color: text2),
               ),
               const SizedBox(height: 16),
@@ -1054,32 +1039,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   ],
                 ),
               ),
-              if (!widget.requireCompanyDocuments) ...[
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: nestedSurface,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(Icons.info_outline_rounded, size: 17, color: text2),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _serviceVerificationNote,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: text2,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               if (_saveError != null) ...[
                 const SizedBox(height: 12),
                 Semantics(
@@ -1101,22 +1060,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               color: cardColor,
               border: Border(top: BorderSide(color: cardBorder)),
             ),
-            child: Row(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _saving
-                        ? null
-                        : () => setState(() {
-                              _saveError = null;
-                              _companySubstep = 0;
-                            }),
-                    child: const Text('Back to details'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 2,
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
                       backgroundColor: accent,

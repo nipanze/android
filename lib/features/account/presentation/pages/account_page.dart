@@ -273,7 +273,7 @@ class _AccountView extends StatelessWidget {
                       height: 4,
                       margin: const EdgeInsets.only(top: 8, bottom: 4),
                       decoration: BoxDecoration(
-                        color: sheetText.withValues(alpha: 0.35),
+                        color: Theme.of(context).colorScheme.outlineVariant,
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),

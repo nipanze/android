@@ -143,8 +143,7 @@ class _ProfileViewState extends State<_ProfileView> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color:
-                    isDark ? const Color(0xFF2D2D42) : const Color(0xFFCBD5E1),
+                color: Theme.of(context).colorScheme.outlineVariant,
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
