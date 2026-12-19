@@ -3653,6 +3653,15 @@ class AppLocalizationsEn extends AppLocalizations {
       'This tells people whether they would deal with you or with your business. You can set it differently for each category.';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'Just reviewing? Keep the current type selected and continue to return without changing it. To switch, choose the other type and confirm.';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'Keep $identity and return';
+  }
+
+  @override
   String get providerTypeIndividual => 'Individual';
 
   @override

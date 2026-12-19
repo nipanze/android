@@ -84,7 +84,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   String? _logoPath;
   Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
-  int _travelSubstep = 0;
+  int _companySubstep = 0;
 
   bool get _isTravelCompany => widget.categorySlug == 'travel_international';
 
@@ -568,7 +568,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     BuildContext context,
   ) {
     final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final text2 = theme.colorScheme.onSurfaceVariant;
     final cardBorder = theme.colorScheme.outlineVariant;
@@ -597,7 +596,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           ),
         );
 
-    if (_travelSubstep == 0) {
+    if (_companySubstep == 0) {
       return Column(
         children: [
           Expanded(
@@ -769,7 +768,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     }
                     setState(() {
                       _saveError = null;
-                      _travelSubstep = 1;
+                      _companySubstep = 1;
                     });
                   },
                   child: const Text('Next: proof and save'),
@@ -952,10 +951,207 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     );
   }
 
+  Widget _buildCompanyVerificationView(BuildContext context) {
+    final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final text2 = theme.colorScheme.onSurfaceVariant;
+    final cardColor = theme.colorScheme.surface;
+    final cardBorder = theme.colorScheme.outlineVariant;
+    final nestedSurface = theme.colorScheme.surfaceContainerHighest;
+    final isOrganization =
+        widget.entitySubtype == ProviderEntitySubtype.organization;
+    const accent = AppColors.proPurple;
+
+    return Column(
+      children: [
+        Expanded(
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+            children: [
+              const ProviderFlowProgress(
+                step: 3,
+                providerType: ProviderCategoryType.company,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'STEP 3 OF 3',
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 0.7,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                isOrganization
+                    ? 'Review and verify'
+                    : l10n.companyVerificationTitle,
+                style: theme.textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                widget.requireCompanyDocuments
+                    ? isOrganization
+                        ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
+                        : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
+                    : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
+                style: theme.textTheme.bodySmall?.copyWith(color: text2),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isOrganization
+                          ? 'Organization legitimacy review'
+                          : l10n.companyVerificationTitle,
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: nestedSurface,
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      _companyStatusLabel(l10n),
+                      style: theme.textTheme.labelSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  border: Border.all(color: cardBorder),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Column(
+                  children: [
+                    _companyDocumentRow(
+                      documentType: 'business_registration',
+                      title: isOrganization
+                          ? 'Organization registration / institutional legitimacy'
+                          : l10n.companyVerificationRegistration,
+                      l10n: l10n,
+                      theme: theme,
+                      text2: text2,
+                    ),
+                    _companyDocumentRow(
+                      documentType: 'business_licence',
+                      title: isOrganization
+                          ? 'Institutional authorization (where applicable)'
+                          : l10n.companyVerificationLicence,
+                      l10n: l10n,
+                      theme: theme,
+                      text2: text2,
+                    ),
+                  ],
+                ),
+              ),
+              if (!widget.requireCompanyDocuments) ...[
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: nestedSurface,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline_rounded, size: 17, color: text2),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _serviceVerificationNote,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: text2,
+                            height: 1.35,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+              if (_saveError != null) ...[
+                const SizedBox(height: 12),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    _saveError!,
+                    style: TextStyle(color: theme.colorScheme.error),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            decoration: BoxDecoration(
+              color: cardColor,
+              border: Border(top: BorderSide(color: cardBorder)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _saving
+                        ? null
+                        : () => setState(() {
+                              _saveError = null;
+                              _companySubstep = 0;
+                            }),
+                    child: const Text('Back to details'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: accent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed:
+                        _saving || !_hasRequiredCompanyDocuments ? null : _save,
+                    child: _saving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(l10n.companySave),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    if (_isTravelCompany && _travelSubstep == 1) {
-      return _buildTravelCompanyView(context);
+    if (_companySubstep == 1) {
+      return _isTravelCompany
+          ? _buildTravelCompanyView(context)
+          : _buildCompanyVerificationView(context);
     }
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
@@ -996,7 +1192,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
-              ProviderFlowProgress(
+              const ProviderFlowProgress(
                 step: 2,
                 providerType: ProviderCategoryType.company,
               ),
@@ -1526,112 +1722,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 5),
               Text(l10n.companyServiceAreasHint,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
-              if (!_isTravelCompany) ...[
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                          isOrganization
-                              ? 'Organization legitimacy review'
-                              : l10n.companyVerificationTitle,
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: nestedSurface,
-                        borderRadius: BorderRadius.circular(18),
-                      ),
-                      child: Text(_companyStatusLabel(l10n),
-                          style: theme.textTheme.labelSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  widget.requireCompanyDocuments
-                      ? isOrganization
-                          ? 'Organization registration + institutional authorization · ${l10n.requiredField}'
-                          : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}'
-                      : 'Optional. Upload documents for manual review by Nipanze. A registration certificate does not authorize regulated services; those are verified separately, per service.',
-                  style: theme.textTheme.bodySmall?.copyWith(color: text2),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    border: Border.all(color: cardBorder),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Column(
-                    children: [
-                      _companyDocumentRow(
-                        documentType: 'business_registration',
-                        title: isOrganization
-                            ? 'Organization registration / institutional legitimacy'
-                            : l10n.companyVerificationRegistration,
-                        l10n: l10n,
-                        theme: theme,
-                        text2: text2,
-                      ),
-                      _companyDocumentRow(
-                        documentType: 'business_licence',
-                        title: isOrganization
-                            ? 'Institutional authorization (where applicable)'
-                            : l10n.companyVerificationLicence,
-                        l10n: l10n,
-                        theme: theme,
-                        text2: text2,
-                      ),
-                    ],
-                  ),
-                ),
-                if (!widget.requireCompanyDocuments) ...[
-                  const SizedBox(height: 12),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: nestedSurface,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.info_outline_rounded,
-                            size: 17, color: text2),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            _serviceVerificationNote,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: text2,
-                              height: 1.35,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
               if (_saveError != null) ...[
                 const SizedBox(height: 12),
                 Semantics(
                   liveRegion: true,
                   child: Text(_saveError!,
                       style: TextStyle(color: theme.colorScheme.error)),
-                ),
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: _saving ? null : _save,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.retry),
-                  ),
                 ),
               ],
             ],
@@ -1667,28 +1763,28 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     ),
                     onPressed: _saving ||
                             (_isTravelCompany
-                                ? widget.serviceCount == 0 ||
-                                    _companyNameController.text.trim().isEmpty
-                                : allCount == 0 ||
-                                    !_hasRequiredCompanyDocuments)
+                                ? widget.serviceCount == 0
+                                : allCount == 0)
                         ? null
-                        : _isTravelCompany
-                            ? () => setState(() {
-                                  _saveError = null;
-                                  _travelSubstep = 1;
-                                })
-                            : _save,
-                    child: _saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : Text(
-                            _isTravelCompany
-                                ? 'Next: proof and save'
-                                : l10n.companySave,
-                          ),
+                        : () {
+                            if (_companyNameController.text.trim().isEmpty) {
+                              setState(() => _saveError = widget
+                                          .entitySubtype ==
+                                      ProviderEntitySubtype.organization
+                                  ? 'Organization name is required.'
+                                  : 'Company or business name is required.');
+                              return;
+                            }
+                            setState(() {
+                              _saveError = null;
+                              _companySubstep = 1;
+                            });
+                          },
+                    child: Text(
+                      _isTravelCompany
+                          ? 'Next: proof and save'
+                          : 'Next: review and verify',
+                    ),
                   ),
                 ),
               ]),
@@ -1698,14 +1794,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       ],
     );
   }
-
-  Widget _progressSegment(Color color) => Container(
-        height: 3,
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(2),
-        ),
-      );
 }
 
 class _ChoiceChips extends StatelessWidget {

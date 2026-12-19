@@ -1646,6 +1646,15 @@
   "providerTypeOffering": "Unatoa huduma katika kategoria hii",
   "providerTypeTitle": "Nani anayetoa huduma?",
   "providerTypeSubtitle": "Hii inawaeleza watu kama watawasiliana nawe au na biashara yako. Unaweza kuweka tofauti kwa kila aina.",
+  "providerTypeReviewPrompt": "Unakagua tu? Acha aina ya sasa imechaguliwa, kisha endelea kurudi bila kubadilisha chochote. Ili kubadilisha, chagua aina nyingine na uthibitishe.",
+  "providerTypeKeepAndReturn": "Hifadhi {identity} na urudi",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "Mtu binafsi",
   "providerTypeIndividualDesc": "Ninatoa ujuzi wangu binafsi moja kwa moja kwa wateja, kama mfanyakazi huru au mfanyakazi.",
   "providerTypeFinancialIndividualDesc": "Ninatoa ufadhili kwa jina langu chini ya utambulisho wangu wa Mtu Binafsi.",

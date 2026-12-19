@@ -3663,6 +3663,15 @@ class AppLocalizationsSo extends AppLocalizations {
       'Tani waxay dadka u sheegaysaa inay adiga kula macaamilayaan ama ganacsigaaga. Qayb kasta si gaar ah ayaad ugu dejin kartaa.';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'Ma dib baad u eegaysaa oo keliya? Ka tag nooca hadda jira oo la doortay, dabadeed sii wad si aad ugu noqoto adigoon waxba beddelin. Si aad u beddesho, dooro nooca kale oo xaqiiji.';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'Hay $identity oo ku noqo';
+  }
+
+  @override
   String get providerTypeIndividual => 'Qof gaar ah';
 
   @override

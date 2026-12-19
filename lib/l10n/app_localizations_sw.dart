@@ -3669,6 +3669,15 @@ class AppLocalizationsSw extends AppLocalizations {
       'Hii inawaeleza watu kama watawasiliana nawe au na biashara yako. Unaweza kuweka tofauti kwa kila aina.';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'Unakagua tu? Acha aina ya sasa imechaguliwa, kisha endelea kurudi bila kubadilisha chochote. Ili kubadilisha, chagua aina nyingine na uthibitishe.';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'Hifadhi $identity na urudi';
+  }
+
+  @override
   String get providerTypeIndividual => 'Mtu binafsi';
 
   @override

@@ -1646,6 +1646,15 @@
   "providerTypeOffering": "Utanga serivisi muri iki cyiciro",
   "providerTypeTitle": "Ni nde utanga serivisi?",
   "providerTypeSubtitle": "Ibi bifasha abantu kumenya niba bazakorana nawe cyangwa n’ubucuruzi bwawe. Ushobora kubihitamo ukundi kuri buri cyiciro.",
+  "providerTypeReviewPrompt": "Urimo kugenzura gusa? Siga ubwoko buhari bwatoranyijwe, ukomeze usubire utagize icyo uhindura. Kugira ngo uhindure, hitamo ubundi bwoko kandi ubyemeze.",
+  "providerTypeKeepAndReturn": "Siga {identity} maze usubire",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "Umuntu ku giti cye",
   "providerTypeIndividualDesc": "Ntanga ubumenyi bwanjye ku bakiriya ku giti cyanjye, ndi umwigenga cyangwa umukozi.",
   "providerTypeFinancialIndividualDesc": "Ntanga inkunga mu izina ryanjye, nk'Umuntu ku giti cye.",

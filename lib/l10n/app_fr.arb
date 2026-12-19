@@ -1653,6 +1653,15 @@
   "providerTypeOffering": "Offre dans cette catégorie",
   "providerTypeTitle": "Qui propose le service ?",
   "providerTypeSubtitle": "Cela indique aux personnes si elles traiteront avec vous ou votre entreprise. Vous pouvez choisir différemment pour chaque catégorie.",
+  "providerTypeReviewPrompt": "Vous vérifiez simplement ? Gardez le type actuel sélectionné et continuez pour revenir sans rien modifier. Pour changer, choisissez l’autre type et confirmez.",
+  "providerTypeKeepAndReturn": "Garder {identity} et revenir",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "Particulier",
   "providerTypeIndividualDesc": "Je propose directement mes compétences personnelles aux clients, en tant qu’indépendant ou salarié.",
   "providerTypeFinancialIndividualDesc": "Je propose des financements en mon nom, sous mon identité individuelle.",

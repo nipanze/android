@@ -26,6 +26,9 @@ class ProviderTypeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final accent = type == ProviderCategoryType.company
+        ? AppColors.proPurple
+        : AppColors.accent;
     return Semantics(
       inMutuallyExclusiveGroup: true,
       selected: selected,
@@ -42,11 +45,9 @@ class ProviderTypeCard extends StatelessWidget {
             constraints: const BoxConstraints(minHeight: 60),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: selected
-                  ? colors.primary.withValues(alpha: .08)
-                  : colors.surface,
+              color: selected ? accent.withValues(alpha: .08) : colors.surface,
               border: Border.all(
-                color: selected ? colors.primary : colors.outlineVariant,
+                color: selected ? accent : colors.outlineVariant,
                 width: selected ? 2 : 1,
               ),
               borderRadius: BorderRadius.circular(12),
@@ -56,7 +57,7 @@ class ProviderTypeCard extends StatelessWidget {
                   type == ProviderCategoryType.individual
                       ? Icons.person_outline
                       : Icons.business_outlined,
-                  color: colors.primary),
+                  color: accent),
               const SizedBox(width: 12),
               Expanded(
                   child: Column(
@@ -99,7 +100,7 @@ class ProviderTypeCard extends StatelessWidget {
                         style: Theme.of(context).textTheme.bodySmall),
                   ])),
               Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked,
-                  color: selected ? colors.primary : colors.outline),
+                  color: selected ? accent : colors.outline),
             ]),
           ),
         ),

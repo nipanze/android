@@ -3649,6 +3649,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'يوضح هذا للناس ما إذا كانوا سيتعاملون معك أو مع شركتك. يمكنك تحديد ذلك بشكل مختلف لكل فئة.';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'هل تريد التحقق فقط؟ اترك النوع الحالي محددًا ثم تابع للعودة دون تغيير أي شيء. للتبديل، اختر النوع الآخر وأكد.';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'الاحتفاظ بـ $identity والعودة';
+  }
+
+  @override
   String get providerTypeIndividual => 'فرد';
 
   @override

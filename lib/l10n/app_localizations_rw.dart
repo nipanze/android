@@ -3671,6 +3671,15 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ibi bifasha abantu kumenya niba bazakorana nawe cyangwa n’ubucuruzi bwawe. Ushobora kubihitamo ukundi kuri buri cyiciro.';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'Urimo kugenzura gusa? Siga ubwoko buhari bwatoranyijwe, ukomeze usubire utagize icyo uhindura. Kugira ngo uhindure, hitamo ubundi bwoko kandi ubyemeze.';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'Siga $identity maze usubire';
+  }
+
+  @override
   String get providerTypeIndividual => 'Umuntu ku giti cye';
 
   @override

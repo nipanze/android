@@ -6608,6 +6608,18 @@ abstract class AppLocalizations {
   /// **'This tells people whether they would deal with you or with your business. You can set it differently for each category.'**
   String get providerTypeSubtitle;
 
+  /// No description provided for @providerTypeReviewPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Just reviewing? Keep the current type selected and continue to return without changing it. To switch, choose the other type and confirm.'**
+  String get providerTypeReviewPrompt;
+
+  /// No description provided for @providerTypeKeepAndReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {identity} and return'**
+  String providerTypeKeepAndReturn(String identity);
+
   /// No description provided for @providerTypeIndividual.
   ///
   /// In en, this message translates to:

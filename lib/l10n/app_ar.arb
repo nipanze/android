@@ -1646,6 +1646,15 @@
   "providerTypeOffering": "تقدم في هذه الفئة",
   "providerTypeTitle": "من الذي يقدم الخدمة؟",
   "providerTypeSubtitle": "يوضح هذا للناس ما إذا كانوا سيتعاملون معك أو مع شركتك. يمكنك تحديد ذلك بشكل مختلف لكل فئة.",
+  "providerTypeReviewPrompt": "هل تريد التحقق فقط؟ اترك النوع الحالي محددًا ثم تابع للعودة دون تغيير أي شيء. للتبديل، اختر النوع الآخر وأكد.",
+  "providerTypeKeepAndReturn": "الاحتفاظ بـ {identity} والعودة",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "فرد",
   "providerTypeIndividualDesc": "أقدم مهاراتي الشخصية مباشرةً للعملاء بصفتي مستقلاً أو عاملاً.",
   "providerTypeFinancialIndividualDesc": "أقدم التمويل باسمي ضمن هويتي الفردية.",

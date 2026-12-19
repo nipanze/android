@@ -1499,7 +1499,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final slug = _selectedCategory?.slug;
     if (type == null || slug == null || _savingProviderType) return;
     if (type == ProviderCategoryType.company &&
-        _providerEntitySubtype == null) {
+        _providerEntitySubtype == null &&
+        _savedProviderType != type) {
       return;
     }
     final presentation = <String, dynamic>{
@@ -3234,9 +3235,6 @@ class ProviderTypeStep extends StatelessWidget {
     final currentTypeName = currentType == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
-    final selectedTypeName = selected == ProviderCategoryType.company
-        ? l10n.providerBusinessOrganization
-        : l10n.providerTypeIndividual;
     final selectedAccent = selected == ProviderCategoryType.company
         ? AppColors.proPurple
         : AppColors.accent;
@@ -3263,7 +3261,39 @@ class ProviderTypeStep extends StatelessWidget {
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 8),
-              Text(l10n.providerTypeSubtitle),
+              if (currentType == null)
+                Text(l10n.providerTypeSubtitle)
+              else
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: selectedAccent.withValues(alpha: 0.08),
+                    border: Border.all(
+                      color: selectedAccent.withValues(alpha: 0.22),
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.info_outline_rounded,
+                        size: 18,
+                        color: selectedAccent,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.providerTypeReviewPrompt,
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodySmall
+                              ?.copyWith(height: 1.35),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 18),
               Semantics(
                 container: true,
@@ -3338,51 +3368,6 @@ class ProviderTypeStep extends StatelessWidget {
                   ],
                 ),
               ),
-              if (currentType != null &&
-                  selected != null &&
-                  currentType != selected) ...[
-                const SizedBox(height: 10),
-                Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.06),
-                    border: Border.all(
-                      color: Theme.of(context)
-                          .colorScheme
-                          .primary
-                          .withValues(alpha: 0.22),
-                    ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.info_outline_rounded,
-                        size: 18,
-                        color: Theme.of(context).colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'You currently offer ${categoryName.isEmpty ? 'this category' : categoryName} as $currentTypeName. Choosing $selectedTypeName asks you to confirm the switch. ${l10n.providerIdentityDataKept}',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                color: Theme.of(context).colorScheme.onSurface,
-                                height: 1.3,
-                              ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
               const SizedBox(height: 12),
               if (error != null) ...[
                 const SizedBox(height: 12),
@@ -3427,7 +3412,8 @@ class ProviderTypeStep extends StatelessWidget {
                 onPressed: saving ||
                         selected == null ||
                         (selected == ProviderCategoryType.company &&
-                            entitySubtype == null)
+                            entitySubtype == null &&
+                            selected != currentType)
                     ? null
                     : onContinue,
                 child: saving
@@ -3437,7 +3423,11 @@ class ProviderTypeStep extends StatelessWidget {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Text(
-                        l10n.btnContinue,
+                        currentType != null && selected == currentType
+                            ? l10n.providerTypeKeepAndReturn(currentTypeName)
+                            : currentType != null
+                                ? l10n.providerIdentityReviewTitle
+                                : l10n.btnContinue,
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
@@ -4608,32 +4598,17 @@ class _CategoryListState extends State<_CategoryList> {
 // Category capability selection for provider services and work roles.
 // ---------------------------------------------------------------------------
 class _RoleProgressIndicator extends StatelessWidget {
-  const _RoleProgressIndicator({required this.step, required this.accentColor});
+  const _RoleProgressIndicator({required this.step});
 
   final int step;
-  final Color accentColor;
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final inactive = isDark ? AppColors.borderDark : const Color(0xFFE2E6EE);
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          for (var index = 1; index <= 3; index++) ...[
-            if (index > 1) const SizedBox(width: 6),
-            Expanded(
-              child: Container(
-                height: 3,
-                decoration: BoxDecoration(
-                  color: index <= step ? accentColor : inactive,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-          ],
-        ],
+      child: ProviderFlowProgress(
+        step: step,
+        providerType: ProviderCategoryType.individual,
       ),
     );
   }
@@ -5112,7 +5087,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
 
             // ── Service capability rows (grouped, flat list style) ──
             if (showServices && companyType)
-              ProviderFlowProgress(
+              const ProviderFlowProgress(
                 step: 1,
                 providerType: ProviderCategoryType.company,
               ),
@@ -5313,15 +5288,15 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             // ── Jobs: role selection ───────────────────────────────
             if (showRoles) ...[
               const SizedBox(height: 0),
-              _RoleProgressIndicator(step: 1, accentColor: serviceAccent),
+              const _RoleProgressIndicator(step: 1),
               if (individualType)
                 Text(
                   l10n.providerTypeStepOneOfThree,
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
-                    color: text2,
+                    color: AppColors.accent,
                   ),
                 ),
               if (companyMode) const Divider(height: 24),
@@ -6675,13 +6650,13 @@ class _KindsStepViewState extends State<_KindsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
           children: [
-            _RoleProgressIndicator(step: 2, accentColor: widget.accentColor),
+            const _RoleProgressIndicator(step: 2),
             Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 3',
-                style: TextStyle(
+                style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: .6,
-                    color: text2)),
+                    color: AppColors.accent)),
             const SizedBox(height: 12),
             Text('Role details',
                 style: Theme.of(context)
@@ -7056,14 +7031,14 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
           children: [
-            _RoleProgressIndicator(step: 3, accentColor: widget.accentColor),
+            const _RoleProgressIndicator(step: 3),
             Text(
               widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 3',
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
-                color: text2,
+                color: AppColors.accent,
               ),
             ),
             const SizedBox(height: 12),

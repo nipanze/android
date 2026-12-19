@@ -1746,6 +1746,15 @@
   "providerTypeOffering": "Waxa qaybtan lagu bixinayo",
   "providerTypeTitle": "Yaa adeegga bixinaya?",
   "providerTypeSubtitle": "Tani waxay dadka u sheegaysaa inay adiga kula macaamilayaan ama ganacsigaaga. Qayb kasta si gaar ah ayaad ugu dejin kartaa.",
+  "providerTypeReviewPrompt": "Ma dib baad u eegaysaa oo keliya? Ka tag nooca hadda jira oo la doortay, dabadeed sii wad si aad ugu noqoto adigoon waxba beddelin. Si aad u beddesho, dooro nooca kale oo xaqiiji.",
+  "providerTypeKeepAndReturn": "Hay {identity} oo ku noqo",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "Qof gaar ah",
   "providerTypeIndividualDesc": "Waxaan xirfadahayga gaarka ah si toos ah ugu bixiyaa macaamiisha anigoo ah qof iskii u shaqeysta ama shaqaale.",
   "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",

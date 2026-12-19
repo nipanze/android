@@ -3613,6 +3613,15 @@ class AppLocalizationsAm extends AppLocalizations {
       'ሰዎች ከእርስዎ ጋር ወይም ከንግድ ድርጅትዎ ጋር እንደሚሰሩ ይገልጻል። ለእያንዳንዱ ምድብ በተለየ ሁኔታ ማዘጋጀት ይችላሉ።';
 
   @override
+  String get providerTypeReviewPrompt =>
+      'እንደገና ለማየት ብቻ ነው? አሁኑን አይነት ተመርጦ ይቆይ፣ ምንም ሳይቀይሩ ለመመለስ ይቀጥሉ። ለመቀየር ሌላውን አይነት ይምረጡ እና ያረጋግጡ።';
+
+  @override
+  String providerTypeKeepAndReturn(String identity) {
+    return 'እንደ $identity አቆይ እና ተመለስ';
+  }
+
+  @override
   String get providerTypeIndividual => 'ግለሰብ';
 
   @override

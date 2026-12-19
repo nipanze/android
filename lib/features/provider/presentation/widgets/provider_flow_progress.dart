@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/app_constants.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/entities/provider_category_type.dart';
 
@@ -10,7 +9,7 @@ class ProviderFlowProgress extends StatelessWidget {
     super.key,
     required this.step,
     required this.providerType,
-  });
+  }) : assert(step >= 1 && step <= 3);
 
   final int step;
   final ProviderCategoryType providerType;

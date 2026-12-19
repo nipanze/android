@@ -1746,6 +1746,15 @@
   "providerTypeOffering": "Offering in this category",
   "providerTypeTitle": "Who is offering?",
   "providerTypeSubtitle": "This tells people whether they would deal with you or with your business. You can set it differently for each category.",
+  "providerTypeReviewPrompt": "Just reviewing? Keep the current type selected and continue to return without changing it. To switch, choose the other type and confirm.",
+  "providerTypeKeepAndReturn": "Keep {identity} and return",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "Individual",
   "providerTypeIndividualDesc": "I offer my personal skills directly to clients, as a freelancer or worker.",
   "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",

@@ -1746,6 +1746,15 @@
   "providerTypeOffering": "በዚህ ምድብ የሚቀርበው",
   "providerTypeTitle": "ማን እያቀረበ ነው?",
   "providerTypeSubtitle": "ሰዎች ከእርስዎ ጋር ወይም ከንግድ ድርጅትዎ ጋር እንደሚሰሩ ይገልጻል። ለእያንዳንዱ ምድብ በተለየ ሁኔታ ማዘጋጀት ይችላሉ።",
+  "providerTypeReviewPrompt": "እንደገና ለማየት ብቻ ነው? አሁኑን አይነት ተመርጦ ይቆይ፣ ምንም ሳይቀይሩ ለመመለስ ይቀጥሉ። ለመቀየር ሌላውን አይነት ይምረጡ እና ያረጋግጡ።",
+  "providerTypeKeepAndReturn": "እንደ {identity} አቆይ እና ተመለስ",
+  "@providerTypeKeepAndReturn": {
+    "placeholders": {
+      "identity": {
+        "type": "String"
+      }
+    }
+  },
   "providerTypeIndividual": "ግለሰብ",
   "providerTypeIndividualDesc": "እንደ ፍሪላንሰር ወይም ሠራተኛ የግል ክህሎቶቼን በቀጥታ ለደንበኞች አቀርባለሁ።",
   "providerTypeFinancialIndividualDesc": "I provide financing in my own name under my Individual identity.",
