@@ -1624,8 +1624,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets(
-        'GroupedWorkCapabilityCard renders unapproved work role pill pale and approved golden',
+    testWidgets('GroupedWorkCapabilityCard hides work role specificity chips',
         (tester) async {
       final unapproved = ProviderCapability(
         id: 'cap-sec-pending',
@@ -1662,10 +1661,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final palePillText =
-          tester.widget<Text>(find.text('Penetration Testing').last);
-      expect(palePillText.style?.color, isNot(Colors.amber.shade900));
-      expect(palePillText.style?.color, isNot(Colors.amber.shade300));
+      expect(find.text('Penetration Testing'), findsNothing);
 
       final approved = ProviderCapability(
         id: 'cap-sec-approved',
@@ -1702,9 +1698,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final goldenPillText =
-          tester.widget<Text>(find.text('Penetration Testing').last);
-      expect(goldenPillText.style?.color, Colors.amber.shade900);
+      expect(find.text('Penetration Testing'), findsNothing);
 
       final noCredentials = ProviderCapability(
         id: 'cap-it-tech',
@@ -1733,8 +1727,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      final purplePillText = tester.widget<Text>(find.text('Hardware Repair'));
-      expect(purplePillText.style?.color, AppColors.accent);
+      expect(find.text('Hardware Repair'), findsNothing);
 
       final inactiveSecurity = ProviderCapability(
         id: 'cap-sec-inactive',
@@ -1820,8 +1813,8 @@ void main() {
     });
 
     testWidgets(
-        'CapabilityBadge distinguishes claimed and reviewed '
-        'qualifications', (tester) async {
+        'CapabilityBadge hides claimed and reviewed '
+        'qualification details', (tester) async {
       final cap = ProviderCapability(
         id: 'cap-qualification-1',
         userId: 'u-1',
@@ -1867,9 +1860,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Self-declared'), findsNothing);
-      expect(find.textContaining('Portfolio or GitHub link'), findsOneWidget);
-      expect(find.textContaining('Nipanze verified'), findsOneWidget);
-      expect(find.textContaining('Nipanze review pending'), findsOneWidget);
+      expect(find.textContaining('Portfolio or GitHub link'), findsNothing);
+      expect(find.textContaining('Nipanze verified'), findsNothing);
+      expect(find.textContaining('Nipanze review pending'), findsNothing);
       expect(cap.isVerified, isFalse);
     });
 

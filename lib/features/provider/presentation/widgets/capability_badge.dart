@@ -84,6 +84,7 @@ class CapabilityBadge extends StatelessWidget {
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
     this.categoryTier,
+    this.categoryCapabilityCount = 1,
     this.activationCost,
     this.activationPlanLabel,
     this.subscriptionValid = true,
@@ -107,6 +108,7 @@ class CapabilityBadge extends StatelessWidget {
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
   final String? categoryTier;
+  final int categoryCapabilityCount;
   final int? activationCost;
   final String? activationPlanLabel;
   final bool subscriptionValid;
@@ -204,9 +206,6 @@ class CapabilityBadge extends StatelessWidget {
     } else if (capability.verificationPolicy ==
         ProviderVerificationPolicy.optionalProof) {
       statusNote = l10n.providerPolicyProofLater;
-    } else if (isJob && capability.qualificationIds.isNotEmpty) {
-      statusNote =
-          '${capability.qualificationIds.length} qualifications declared';
     } else {
       statusNote = l10n.providerPolicyProofLater;
     }
@@ -294,35 +293,6 @@ class CapabilityBadge extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(l10n.providerTypeHiddenCompanyOnly,
                             style: TextStyle(fontSize: 11, color: text2)),
-                      ],
-                      if (isJob && capability.kindIds.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Wrap(
-                          spacing: 4,
-                          runSpacing: 2,
-                          children: capability.kindIds.take(3).map((k) {
-                            return Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 6, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: identityAccent.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(4),
-                                border: Border.all(
-                                  color: identityAccent.withValues(alpha: 0.3),
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Text(
-                                _formatSlug(k),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: identityAccent,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
                       ],
                       const SizedBox(height: 6),
                       Wrap(
@@ -574,6 +544,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.onRenewSubscription,
     this.onAddProof,
     this.categoryTier,
+    this.categoryCapabilityCount = 1,
     this.activationCost,
     this.activationPlanLabel,
     this.subscriptionValid = true,
@@ -595,6 +566,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final VoidCallback? onRenewSubscription;
   final ValueChanged<ProviderCapability>? onAddProof;
   final String? categoryTier;
+  final int categoryCapabilityCount;
   final int? activationCost;
   final String? activationPlanLabel;
   final bool subscriptionValid;
@@ -673,8 +645,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             : AppLocalizations.of(context)!.providerTypeIndividual;
     final compactCompanyService =
         !isWork && providerType == ProviderCategoryType.company;
-    final exp = first.metadata['years_experience']?.toString();
-    final availability = first.metadata['availability']?.toString();
     final financeGroups = <String, List<ProviderCapability>>{};
     final otherFinanceCapabilities = <ProviderCapability>[];
     if (showFinancialParents) {
@@ -733,7 +703,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         fontWeight: FontWeight.w700))),
             const SizedBox(width: 8),
             Expanded(
-                child: Text('$providerLabel · $category',
+                child: Text(
+                    '$providerLabel · $category ($categoryCapabilityCount)',
                     style: TextStyle(color: text2))),
           ]),
           if (showFinancialParents)
@@ -810,23 +781,16 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                                 level: item.verificationLevel,
                                 status: itemDisplayStatus),
                           ],
-                          if (item.kindIds.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Wrap(
-                                spacing: 4,
-                                runSpacing: 2,
-                                children: item.kindIds
-                                    .map((kind) => _MiniPill(
-                                          label: _formatSlug(kind),
-                                          tone: miniPillTone,
-                                        ))
-                                    .toList()),
-                          ],
                         ]));
               }),
             ],
           SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
+            _CapabilityStatePill(
+              capability: cardStatusCapability,
+              displayStatus: cardDisplayStatus,
+              pendingReviewOverride: pendingReviewOverride,
+            ),
             if (isWork &&
                 !showFinancialParents &&
                 cardDisplayStatus != ProviderCapabilityStatus.active)
@@ -882,24 +846,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onRenewSubscription: onRenewSubscription,
             ),
           SizedBox(height: compactCompanyService ? 2 : 8),
-          if (isWork && !showFinancialParents)
-            Text(
-                '${capabilities.fold<int>(0, (count, item) => count + item.qualificationIds.length)} qualifications declared',
-                style: Theme.of(context)
-                    .textTheme
-                    .bodySmall
-                    ?.copyWith(color: text2, fontStyle: FontStyle.italic)),
-          if (exp != null || availability != null) ...[
-            const SizedBox(height: 8),
-            Text(
-                [
-                  if (exp != null) '$exp experience',
-                  if (availability != null) availability
-                ].join(' · '),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: text2,
-                    )),
-          ],
         ])),
         if (!isCardPendingReview)
           PopupMenuButton<String>(
@@ -959,44 +905,11 @@ class _CapabilityProfileSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final metadata = capability.metadata;
     final engagements = capability.engagements;
-    final roles = capability.roles;
     final details = <String>[
       if (engagements.contains('service')) 'Provides service',
       if (engagements.contains('work')) 'Available for jobs',
-      if (metadata['years_experience'] != null)
-        '${metadata['years_experience']} experience',
-      if (metadata['availability'] != null) metadata['availability'].toString(),
-      if (metadata['willing_to_travel'] == true) 'Willing to travel',
     ];
-
-    final roleLabels = roles
-        .map((role) {
-          final roleId = role['role_id']?.toString();
-          final kinds = (role['kind_ids'] as List? ?? const [])
-              .map((kind) => kind.toString())
-              .join(', ');
-          if (roleId == null || roleId.isEmpty) return null;
-          return kinds.isEmpty
-              ? _formatSlug(roleId)
-              : '${_formatSlug(roleId)}: $kinds';
-        })
-        .whereType<String>()
-        .toList();
-
-    final qualificationLabels = capability.roleQualificationClaims.map((claim) {
-      final name = claim['qualification_name']?.toString() ??
-          _formatSlug(claim['qualification_slug']?.toString() ?? '');
-      final status = switch (claim['status']) {
-        'pending_review' => 'Nipanze review pending',
-        'verified' => 'Nipanze verified',
-        'rejected' => 'Evidence rejected',
-        'expired' => 'Verification expired',
-        _ => AppLocalizations.of(context)!.providerCapabilityActive,
-      };
-      return '$name · $status';
-    }).toList();
 
     final evidenceParts = <String>[
       if (capability.pendingEvidenceCount > 0)
@@ -1010,8 +923,6 @@ class _CapabilityProfileSummary extends StatelessWidget {
     ];
 
     if (details.isEmpty &&
-        roleLabels.isEmpty &&
-        qualificationLabels.isEmpty &&
         evidenceParts.isEmpty &&
         capability.latestRejectReason == null) {
       return const SizedBox.shrink();
@@ -1030,24 +941,6 @@ class _CapabilityProfileSummary extends StatelessWidget {
                   color: text2,
                 ),
           ),
-        if (roleLabels.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          Text(
-            roleLabels.join(' · '),
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: text2,
-                ),
-          ),
-        ],
-        if (qualificationLabels.isNotEmpty) ...[
-          const SizedBox(height: 3),
-          Text(
-            'Qualifications: ${qualificationLabels.join(' · ')}',
-            style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: text2,
-                ),
-          ),
-        ],
         if (evidenceParts.isNotEmpty) ...[
           const SizedBox(height: 5),
           Wrap(

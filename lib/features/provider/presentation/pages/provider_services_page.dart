@@ -1656,6 +1656,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final idKey =
                     (providerType ?? ProviderCategoryType.individual).name;
                 final capTier = cap.isWork ? null : tierFor(cap);
+                final categoryCapabilityCount = group.length;
                 final capCost =
                     capTier == null ? null : policy.costForTier(capTier);
                 final subValid = cap.isWork ||
@@ -1679,6 +1680,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
                     categoryTier: capTier,
+                    categoryCapabilityCount: categoryCapabilityCount,
                     activationCost: capCost,
                     activationPlanLabel: idKey == 'company'
                         ? widget.l10n.providerPlanPro
@@ -1717,6 +1719,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   ),
                   providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                   categoryTier: capTier,
+                  categoryCapabilityCount: categoryCapabilityCount,
                   activationCost: capCost,
                   activationPlanLabel: idKey == 'company'
                       ? widget.l10n.providerPlanPro
