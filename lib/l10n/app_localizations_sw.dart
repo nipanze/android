@@ -3515,6 +3515,10 @@ class AppLocalizationsSw extends AppLocalizations {
       'Inahitajika. Weka jina la kampuni au biashara.';
 
   @override
+  String get providerCompanyNameLocked =>
+      'Jina hili limefungwa kwa kuwa linahusishwa na uthibitisho wa kampuni ulioidhinishwa.';
+
+  @override
   String get providerCompanyNameFromPreviousStep =>
       'Jina la kampuni kutoka hatua iliyotangulia';
 

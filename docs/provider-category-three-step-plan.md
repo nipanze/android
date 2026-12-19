@@ -14,5 +14,5 @@ Every provider category follows the same three-stage setup. The chosen identity 
 - Company categories use step 1 for services, step 2 for company details, and step 3 for document review and saving; travel retains its dedicated verification screen.
 - Individual role setup uses service/role selection, role details, and qualifications/proof with a blue accent.
 - The identity selector uses purple for Company / Organization and blue for Individual.
-- The identity-change prompt offers an explicit “keep current type and return” action, separate from reviewing a switch.
+- The identity-change prompt offers “keep current type and return” directly from the switch confirmation, separate from reviewing a switch.
 - Existing category specific fields and document requirements are preserved.

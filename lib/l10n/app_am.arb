@@ -1656,6 +1656,7 @@
   "providerIdentityPublicPreview": "Preview of your public profile",
   "providerIdentityRepresentativeHelper": "Only if you are allowed to act for this business.",
   "providerCompanyNameRequired": "Required. Enter your company or business name.",
+  "providerCompanyNameLocked": "Locked because this name is linked to approved company proof.",
   "providerCompanyNameFromPreviousStep": "Company name from the previous step",
   "providerCompanyNameEdit": "Edit",
   "providerIdentitySwitchTitle": "ወደ {identity} መቀየር ይፈልጋሉ?",

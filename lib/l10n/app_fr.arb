@@ -1563,6 +1563,7 @@
   "providerIdentityPublicPreview": "Aperçu de votre profil public",
   "providerIdentityRepresentativeHelper": "Uniquement si vous êtes autorisé à agir pour cette entreprise.",
   "providerCompanyNameRequired": "Obligatoire. Saisissez le nom de votre entreprise.",
+  "providerCompanyNameLocked": "Ce nom est verrouillé car il est lié aux justificatifs approuvés de votre entreprise.",
   "providerCompanyNameFromPreviousStep": "Nom de l’entreprise de l’étape précédente",
   "providerCompanyNameEdit": "Modifier",
   "providerIdentitySwitchTitle": "Passer à {identity} ?",

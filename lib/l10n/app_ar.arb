@@ -1556,6 +1556,7 @@
   "providerIdentityPublicPreview": "معاينة ملفك العام",
   "providerIdentityRepresentativeHelper": "فقط إذا كان مسموحًا لك بالتصرف نيابةً عن هذا النشاط التجاري.",
   "providerCompanyNameRequired": "مطلوب. أدخل اسم الشركة أو النشاط التجاري.",
+  "providerCompanyNameLocked": "هذا الاسم مقفل لأنه مرتبط بإثباتات الشركة المعتمدة.",
   "providerCompanyNameFromPreviousStep": "اسم الشركة من الخطوة السابقة",
   "providerCompanyNameEdit": "تعديل",
   "providerIdentitySwitchTitle": "التبديل إلى {identity}؟",

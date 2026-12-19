@@ -1316,9 +1316,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               ),
               const SizedBox(height: 5),
               Text(
-                  isOrganization
-                      ? 'Enter the official organization name.'
-                      : l10n.providerCompanyNameRequired,
+                  _companyIdentityLocked
+                      ? l10n.providerCompanyNameLocked
+                      : isOrganization
+                          ? 'Enter the official organization name.'
+                          : l10n.providerCompanyNameRequired,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               if (isOrganization) ...[
                 const SizedBox(height: 14),

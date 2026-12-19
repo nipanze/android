@@ -3549,6 +3549,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Obligatoire. Saisissez le nom de votre entreprise.';
 
   @override
+  String get providerCompanyNameLocked =>
+      'Ce nom est verrouillé car il est lié aux justificatifs approuvés de votre entreprise.';
+
+  @override
   String get providerCompanyNameFromPreviousStep =>
       'Nom de l’entreprise de l’étape précédente';
 

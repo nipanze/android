@@ -3517,6 +3517,10 @@ class AppLocalizationsRw extends AppLocalizations {
       'Birakenewe. Andika izina ry’ikigo cyangwa ubucuruzi.';
 
   @override
+  String get providerCompanyNameLocked =>
+      'Iri zina rirafunze kuko rifitanye isano n\'ibimenyetso by\'ikigo byemejwe.';
+
+  @override
   String get providerCompanyNameFromPreviousStep =>
       'Izina ry’ikigo ryo ku ntambwe ibanza';
 

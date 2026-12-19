@@ -16,6 +16,41 @@ class _TestProviderRepository implements IProviderRepository {
 }
 
 void main() {
+  testWidgets('switch confirmation returns to current setup without switching',
+      (tester) async {
+    var reviewCount = 0;
+    var keepCurrentCount = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: IdentitySwitchConfirmStep(
+            categoryName: 'Loans',
+            from: ProviderCategoryType.company,
+            to: ProviderCategoryType.individual,
+            pendingOffers: 0,
+            onContinue: () => reviewCount++,
+            onCancel: () {},
+            onKeepCurrent: () => keepCurrentCount++,
+          ),
+        ),
+      ),
+    );
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(IdentitySwitchConfirmStep)),
+    )!;
+    final keepCurrentLabel =
+        l10n.providerTypeKeepAndReturn(l10n.providerBusinessOrganization);
+    expect(find.text(l10n.providerIdentityReviewTitle), findsOneWidget);
+    expect(find.text(keepCurrentLabel), findsOneWidget);
+
+    await tester.tap(find.text(keepCurrentLabel));
+    expect(keepCurrentCount, 1);
+    expect(reviewCount, 0);
+  });
+
   testWidgets('existing identity has a clear no-switch return action',
       (tester) async {
     var continueCount = 0;

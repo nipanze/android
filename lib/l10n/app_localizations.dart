@@ -6362,6 +6362,12 @@ abstract class AppLocalizations {
   /// **'Required. Enter your company or business name.'**
   String get providerCompanyNameRequired;
 
+  /// No description provided for @providerCompanyNameLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked because this name is linked to approved company proof.'**
+  String get providerCompanyNameLocked;
+
   /// No description provided for @providerCompanyNameFromPreviousStep.
   ///
   /// In en, this message translates to:

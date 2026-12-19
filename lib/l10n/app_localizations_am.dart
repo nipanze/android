@@ -3465,6 +3465,10 @@ class AppLocalizationsAm extends AppLocalizations {
       'Required. Enter your company or business name.';
 
   @override
+  String get providerCompanyNameLocked =>
+      'Locked because this name is linked to approved company proof.';
+
+  @override
   String get providerCompanyNameFromPreviousStep =>
       'Company name from the previous step';
 

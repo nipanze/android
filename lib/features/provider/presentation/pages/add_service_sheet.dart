@@ -1545,6 +1545,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         );
       }
       if (type == ProviderCategoryType.individual &&
+          _savedProviderType == null &&
           (presentation['display_name'] as String? ?? '').trim().isNotEmpty) {
         await widget.providerRepository.saveProviderIdentityPresentation(
           categorySlug: slug,
@@ -1554,12 +1555,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       }
       if (mounted) {
         setState(() {
-          if (type == ProviderCategoryType.individual) {
-            _selected.clear();
-          } else {
-            for (final cap in _categoryCapabilities) {
-              if (widget.existingSlugs.contains(cap.slug)) {
-                _selected.add(cap.slug);
+          if (_savedProviderType == null) {
+            if (type == ProviderCategoryType.individual) {
+              _selected.clear();
+            } else {
+              for (final cap in _categoryCapabilities) {
+                if (widget.existingSlugs.contains(cap.slug)) {
+                  _selected.add(cap.slug);
+                }
               }
             }
           }
@@ -1623,6 +1626,30 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _savingProviderType = false;
       });
     }
+  }
+
+  Future<void> _keepCurrentProviderTypeAndReturn() async {
+    final type = _savedProviderType;
+    if (type == null || _savingProviderType) return;
+
+    final isCompany = type == ProviderCategoryType.company;
+    setState(() {
+      _providerType = type;
+      _providerTypeError = null;
+      _identityPresentation = {
+        ..._identityPresentation,
+        'display_mode': !isCompany
+            ? 'personal'
+            : _representativeAuthorized &&
+                    _representativeProfileName.trim().isNotEmpty
+                ? 'company_with_representative'
+                : 'company',
+        'display_name': isCompany ? _companyDisplayName : _personalDisplayName,
+        'representative_name': _representativeProfileName,
+        'representative_authorized': isCompany && _representativeAuthorized,
+      };
+    });
+    await _continueProviderType();
   }
 
   Future<void> _openCompanyDetails() async {
@@ -2470,6 +2497,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                   onContinue: () =>
                                                       setState(() => _step = 7),
                                                   onCancel: _goBack,
+                                                  onKeepCurrent:
+                                                      _keepCurrentProviderTypeAndReturn,
                                                 )
                                               : _step == 7
                                                   ? _IdentitySwitchReviewStep(
@@ -3451,6 +3480,7 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
     required this.pendingOffers,
     required this.onContinue,
     required this.onCancel,
+    required this.onKeepCurrent,
   });
 
   final String categoryName;
@@ -3459,6 +3489,7 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
   final int pendingOffers;
   final VoidCallback onContinue;
   final VoidCallback onCancel;
+  final VoidCallback onKeepCurrent;
 
   @override
   Widget build(BuildContext context) {
@@ -3788,10 +3819,32 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                     ),
                     onPressed: onContinue,
                     child: Text(
-                      l10n.btnContinue,
+                      l10n.providerIdentityReviewTitle,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: colors.primary,
+                      side: BorderSide(color: colors.outlineVariant),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: onKeepCurrent,
+                    child: Text(
+                      l10n.providerTypeKeepAndReturn(fromNameShort),
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -3809,7 +3862,7 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                     ),
                     onPressed: onCancel,
                     child: Text(
-                      l10n.cancel,
+                      l10n.btnBack,
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,

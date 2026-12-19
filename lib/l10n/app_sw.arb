@@ -1556,6 +1556,7 @@
   "providerIdentityPublicPreview": "Muhtasari wa wasifu wako wa umma",
   "providerIdentityRepresentativeHelper": "Ikiwa tu unaruhusiwa kuiwakilisha biashara hii.",
   "providerCompanyNameRequired": "Inahitajika. Weka jina la kampuni au biashara.",
+  "providerCompanyNameLocked": "Jina hili limefungwa kwa kuwa linahusishwa na uthibitisho wa kampuni ulioidhinishwa.",
   "providerCompanyNameFromPreviousStep": "Jina la kampuni kutoka hatua iliyotangulia",
   "providerCompanyNameEdit": "Hariri",
   "providerIdentitySwitchTitle": "Badilisha kuwa {identity}?",

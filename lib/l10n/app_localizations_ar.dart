@@ -3496,6 +3496,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'مطلوب. أدخل اسم الشركة أو النشاط التجاري.';
 
   @override
+  String get providerCompanyNameLocked =>
+      'هذا الاسم مقفل لأنه مرتبط بإثباتات الشركة المعتمدة.';
+
+  @override
   String get providerCompanyNameFromPreviousStep =>
       'اسم الشركة من الخطوة السابقة';
 
