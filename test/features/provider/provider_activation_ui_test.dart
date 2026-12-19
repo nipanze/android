@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -253,6 +255,53 @@ void main() {
       throwsException,
     );
     expect(cubit.state, isA<CapabilitiesLoaded>());
+    await cubit.close();
+  });
+
+  test(
+      'CapabilitiesCubit marks activation active before refreshing capabilities',
+      () async {
+    final inactiveCapability = _cap(
+      activationStatus: 'inactive',
+      status: ProviderCapabilityStatus.inactive,
+    );
+    final refreshStarted = Completer<void>();
+    final refreshedCapabilities = Completer<List<ProviderCapability>>();
+    var capabilityReads = 0;
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) {
+      capabilityReads++;
+      if (capabilityReads == 1) return Future.value([inactiveCapability]);
+      refreshStarted.complete();
+      return refreshedCapabilities.future;
+    });
+    when(() => mockRepo.activateCapability(
+          providerCapabilityId: 'cap-1',
+        )).thenAnswer((_) async {});
+
+    final cubit = CapabilitiesCubit(mockRepo);
+    await cubit.loadWithOpportunities();
+
+    final activation = cubit.activateCapability(providerCapabilityId: 'cap-1');
+    await refreshStarted.future;
+
+    final activeCapability =
+        (cubit.state as CapabilitiesLoaded).capabilities.single;
+    expect(activeCapability.activationStatus, 'active');
+    expect(activeCapability.isActive, isTrue);
+    expect(
+      resolveCapabilityActionState(
+        capability: activeCapability,
+        displayStatus: activeCapability.status,
+      ),
+      ProviderCapabilityActionState.active,
+    );
+
+    refreshedCapabilities.complete([inactiveCapability]);
+    await activation;
+    final capabilityAfterStaleRefresh =
+        (cubit.state as CapabilitiesLoaded).capabilities.single;
+    expect(capabilityAfterStaleRefresh.activationStatus, 'active');
+    expect(capabilityAfterStaleRefresh.isActive, isTrue);
     await cubit.close();
   });
 

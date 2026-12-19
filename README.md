@@ -81,10 +81,12 @@ to seven days, then automatically removed. Apply
 `sql/20261217170000_provider_service_registration_drafts.sql` after the provider
 capability schema to enable database-backed draft recovery.
 
-Loans & Financing company onboarding offers four selectable service groups:
-Personal Loans, Business Financing, Asset Financing, and Property Financing.
-The legacy `personal_financing` catalog slug remains for existing provider
-records; no capability records are removed. Apply
+Loans & Financing onboarding offers exactly four selectable service groups:
+Personal Financing, Business Financing, Asset Financing, and Property
+Financing. Detailed loan-product options are no longer user-facing
+selections; the picker and company proof summaries use these group names.
+Existing capability records, including the legacy `personal_financing` slug,
+are retained for compatibility. Apply
 `sql/patch_financial_provider_service_groups.sql` to align catalog display
 names and grouping in the database.
 
@@ -464,9 +466,9 @@ is not persisted as an offline-first store.
 ## 4.1 Single Source for Provider Capabilities
 Provider Services is the single place where a user declares what they provide across all marketplace modules (Needs, Loans, Forex):
 - **Provider Services finance categories** remain in Provider Services only; Loans & Financing, Investment Services, Investment Opportunities, Forex & Money Services, and Savings & Cooperatives are not Needs categories. Loans and Forex marketplace modules continue as standalone modules.
-- **Multi-Category Capabilities**: Users can hold capabilities across multiple categories simultaneously (e.g. Loan Services + Forex / Currency Exchange + Business Consulting + Excavator Hire).
+- **Multi-Category Capabilities**: Users can hold capabilities across multiple categories simultaneously (e.g. Personal Financing + Forex / Currency Exchange + Business Consulting + Excavator Hire).
 - **Service vs Professional Identity Separation**:
-  - **Service**: What the provider offers (e.g., Loan Services, Forex / Currency Exchange).
+  - **Service**: What the provider offers (e.g., Personal Financing, Forex / Currency Exchange).
   - **Professional Identity / Metadata**: Who they represent (Organisation/Bank name, Role, Professional Tag visibility, and Institution Matching permissions stored in capability metadata).
 - **Edit Profile Cleanup**: Income type, employer name, and monthly income are collected contextually in loan requests rather than general profile editing. Bank and professional agent blocks are moved into Provider Services capability metadata.
 - **Database Patch**: Consolidated into `sql/patch.sql` and `sql/merged.sql`.
@@ -606,7 +608,7 @@ The `/account/services` screen now shows a separate Work Profile section behind 
 
 ### Finance provider categories
 
-Finance & Investments is split into five top-level Provider Services categories: Loans & Financing (`financial_services`), Investment Services, Investment Opportunities, Forex & Money Services, and Savings & Cooperatives. Loan financing choices remain grouped within Loans & Financing. Individuals and Companies can maintain their own identity and capability selections in each category. These categories stay out of borrower Needs.
+Finance & Investments is split into five top-level Provider Services categories: Loans & Financing (`financial_services`), Investment Services, Investment Opportunities, Forex & Money Services, and Savings & Cooperatives. The Loans & Financing picker exposes only four choices—Personal Financing, Business Financing, Asset Financing, and Property Financing—instead of separate detailed loan-product options. Provider Services and company proof summaries use these group names; underlying legacy capability records remain available for compatibility. Individuals and Companies can maintain their own identity and capability selections in each category. These categories stay out of borrower Needs.
 
 Apply `sql/patch_financial_services_provider_capabilities.sql` after the v2 catalog, provider work-profile, verification-policy, provider-type verification matrix, company provider path, category-type, and identity-switch patches. Then apply `sql/patch_provider_catalog_one_word_hierarchy.sql`, followed by `sql/patch_finance_provider_top_level_categories.sql` to split existing catalog rows and copy provider identity/company presentation data into each new category. The new patch has not been run; review it in staging before production.
 

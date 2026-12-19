@@ -24,6 +24,29 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
 
   final IProviderRepository _repo;
   late final StreamSubscription<void> _connectionSubscription;
+  final Map<String, DateTime> _confirmedActivations = {};
+
+  List<ProviderCapability> _applyConfirmedActivations(
+    List<ProviderCapability> capabilities,
+  ) {
+    final capabilityIds =
+        capabilities.map((capability) => capability.id).toSet();
+    _confirmedActivations.removeWhere((id, _) => !capabilityIds.contains(id));
+    return capabilities.map((capability) {
+      final activatedAt = _confirmedActivations[capability.id];
+      if (activatedAt == null) return capability;
+      if (capability.activationStatus == 'active' ||
+          capability.activationStatus == 'expired' ||
+          capability.activationStatus == 'suspended' ||
+          (capability.activationStatus != null &&
+              !const {'inactive', 'ready', 'draft'}
+                  .contains(capability.activationStatus))) {
+        _confirmedActivations.remove(capability.id);
+        return capability;
+      }
+      return capability.markActivated(at: activatedAt);
+    }).toList();
+  }
 
   Future<Map<String, ProviderCategoryType>> _loadCategoryTypes() async {
     try {
@@ -54,7 +77,8 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _loadCategoryTypes(),
         _loadActivationPolicy(),
       ]);
-      final caps = results[0] as List<ProviderCapability>;
+      final caps =
+          _applyConfirmedActivations(results[0] as List<ProviderCapability>);
       final enabled = results[1] as bool;
       final workEnabled = results[2] as bool;
       final categoryTypes = results[3] as Map<String, ProviderCategoryType>;
@@ -85,7 +109,8 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _loadCategoryTypes(),
         _loadActivationPolicy(),
       ]);
-      final caps = results[0] as List<ProviderCapability>;
+      final caps =
+          _applyConfirmedActivations(results[0] as List<ProviderCapability>);
       final opps = results[1] as List<ProviderOpportunity>;
       final enabled = results[2] as bool;
       final workEnabled = results[3] as bool;
@@ -186,6 +211,26 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       await _repo.activateCapability(
         providerCapabilityId: providerCapabilityId,
       );
+      final activatedAt = DateTime.now();
+      _confirmedActivations[providerCapabilityId] = activatedAt;
+      final current = state;
+      if (!isClosed &&
+          current is CapabilitiesLoaded &&
+          current.capabilities
+              .any((capability) => capability.id == providerCapabilityId)) {
+        emit(CapabilitiesLoaded(
+          capabilities: current.capabilities
+              .map((capability) => capability.id == providerCapabilityId
+                  ? capability.markActivated(at: activatedAt)
+                  : capability)
+              .toList(),
+          opportunities: current.opportunities,
+          capabilityProfilesEnabled: current.capabilityProfilesEnabled,
+          workProfilesEnabled: current.workProfilesEnabled,
+          categoryTypes: current.categoryTypes,
+          activationPolicy: current.activationPolicy,
+        ));
+      }
       await loadWithOpportunities();
     } catch (e) {
       OfflineService().reportRequestFailure(e);

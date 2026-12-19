@@ -227,6 +227,36 @@ class ProviderCapability {
   final String? deactivationReason;
   final DateTime? suspendedAt;
 
+  ProviderCapability markActivated({DateTime? at}) => ProviderCapability(
+        id: id,
+        userId: userId,
+        capabilitySlug: capabilitySlug,
+        capabilityType: capabilityType,
+        identityType: identityType,
+        verificationLevel: verificationLevel,
+        evidenceUrl: evidenceUrl,
+        metadata: metadata,
+        verifiedBy: verifiedBy,
+        verifiedAt: verifiedAt,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        capabilityName: capabilityName,
+        categorySlug: categorySlug,
+        categoryName: categoryName,
+        categoryIcon: categoryIcon,
+        status: ProviderCapabilityStatus.active,
+        pendingEvidenceCount: pendingEvidenceCount,
+        approvedEvidenceCount: approvedEvidenceCount,
+        rejectedEvidenceCount: rejectedEvidenceCount,
+        expiredEvidenceCount: expiredEvidenceCount,
+        latestRejectReason: latestRejectReason,
+        roleQualificationClaims: roleQualificationClaims,
+        verificationPolicy: verificationPolicy,
+        isActive: true,
+        activationStatus: 'active',
+        activatedAt: activatedAt ?? at ?? DateTime.now(),
+      );
+
   bool get isVerified =>
       verificationLevel == ProviderVerificationLevel.providerVerified ||
       status == ProviderCapabilityStatus.providerVerified;
