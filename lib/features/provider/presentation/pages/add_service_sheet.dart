@@ -27,6 +27,7 @@ import '../../domain/entities/travel_work_profile_policy.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../widgets/company_details_step.dart';
+import '../widgets/provider_flow_progress.dart';
 
 const _marketingServicesSlug = 'marketing_services';
 const _audienceCapabilitySlug = 'i_have_an_audience';
@@ -5111,56 +5112,14 @@ class _CategoryCapabilitiesView extends StatelessWidget {
 
             // ── Service capability rows (grouped, flat list style) ──
             if (showServices && companyType)
-              Row(children: [
-                Expanded(
-                  child: Container(
-                    height: 3,
-                    decoration: BoxDecoration(
-                      color: serviceAccent,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                if (categorySlug == TravelWorkProfilePolicy.categorySlug) ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ] else ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Container(
-                      height: 3,
-                      decoration: BoxDecoration(
-                        color: border,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                ],
-              ]),
+              ProviderFlowProgress(
+                step: 1,
+                providerType: ProviderCategoryType.company,
+              ),
             if (showServices && companyType) const SizedBox(height: 12),
             if (showServices && companyType)
               Text(
-                categorySlug == TravelWorkProfilePolicy.categorySlug
-                    ? 'STEP 1 OF 3'
-                    : l10n.providerTypeStepOneOfTwo,
+                'STEP 1 OF 3',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,

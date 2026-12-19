@@ -9,6 +9,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
+import 'provider_flow_progress.dart';
 
 class CompanyDetailsStep extends StatefulWidget {
   const CompanyDetailsStep({
@@ -574,19 +575,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final cardColor = theme.colorScheme.surface;
     const accent = AppColors.proPurple;
 
-    Widget progress(int step) => Row(
-          children: [
-            for (var index = 1; index <= 3; index++) ...[
-              if (index > 1) const SizedBox(width: 6),
-              Expanded(
-                child: _progressSegment(
-                  index <= step
-                      ? accent
-                      : (isDark ? AppColors.borderDark : AppColors.borderLight),
-                ),
-              ),
-            ],
-          ],
+    Widget progress(int step) => ProviderFlowProgress(
+          step: step,
+          providerType: ProviderCategoryType.company,
         );
 
     Widget field({
@@ -1005,25 +996,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             children: [
-              Row(children: [
-                Expanded(child: _progressSegment(accent)),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: _progressSegment(
-                    _isTravelCompany ? accent : theme.colorScheme.primary,
-                  ),
-                ),
-                if (_isTravelCompany) ...[
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: _progressSegment(
-                      isDark ? AppColors.borderDark : AppColors.borderLight,
-                    ),
-                  ),
-                ],
-              ]),
+              ProviderFlowProgress(
+                step: 2,
+                providerType: ProviderCategoryType.company,
+              ),
               const SizedBox(height: 12),
-              Text(_isTravelCompany ? 'STEP 2 OF 3' : l10n.companyStepTwoOfTwo,
+              Text('STEP 2 OF 3',
                   style: theme.textTheme.labelSmall?.copyWith(
                       color: accent,
                       fontWeight: FontWeight.w800,
