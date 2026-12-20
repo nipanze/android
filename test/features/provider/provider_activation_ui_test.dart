@@ -28,6 +28,7 @@ class _MockProfileRepository extends Mock implements ProfileRepository {}
 ProviderCapability _cap({
   String id = 'cap-1',
   String slug = 'plumbing',
+  String capabilityName = 'Plumbing',
   String categorySlug = 'home_services',
   String categoryName = 'Home Services',
   bool isActive = false,
@@ -43,7 +44,7 @@ ProviderCapability _cap({
       id: id,
       userId: 'user-1',
       capabilitySlug: slug,
-      capabilityName: 'Plumbing',
+      capabilityName: capabilityName,
       categorySlug: categorySlug,
       categoryName: categoryName,
       verificationLevel: verificationLevel,
@@ -303,6 +304,50 @@ void main() {
     expect(capabilityAfterStaleRefresh.activationStatus, 'active');
     expect(capabilityAfterStaleRefresh.isActive, isTrue);
     await cubit.close();
+  });
+
+  testWidgets(
+      'ProviderServicesPage sorts operational cards before inactive cards',
+      (tester) async {
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'inactive',
+            slug: 'inactive_service',
+            capabilityName: 'Inactive Service',
+            categorySlug: 'legal_compliance',
+            categoryName: 'Legal & Compliance',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+          _cap(
+            id: 'active',
+            slug: 'active_service',
+            capabilityName: 'Active Service',
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            isActive: true,
+            activationStatus: 'active',
+            status: ProviderCapabilityStatus.active,
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'home_services': ProviderCategoryType.individual,
+          'legal_compliance': ProviderCategoryType.individual,
+        });
+
+    await tester.pumpWidget(
+          const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: const ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final activeTop = tester.getTopLeft(find.text('Active Service')).dy;
+    final inactiveTop = tester.getTopLeft(find.text('Inactive Service')).dy;
+    expect(activeTop, lessThan(inactiveTop));
   });
 
   testWidgets(

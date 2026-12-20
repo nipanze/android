@@ -1426,6 +1426,30 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     }
   }
 
+  bool _isOperationalGroup(List<ProviderCapability> group) => group.any((cap) {
+        if (cap.isPaused) return false;
+        if (cap.activationStatus != null) {
+          return cap.activationStatus == 'active';
+        }
+        if (_pendingCompanyCategories.contains(cap.categorySlug)) return false;
+        final requiresProof = cap.verificationPolicy ==
+                ProviderVerificationPolicy.requiredProof ||
+            (cap.isWork &&
+                cap.roleQualificationClaims
+                    .any((claim) => claim['is_required_proof'] == true));
+        final hasApprovedProof = cap.isWork
+            ? cap.roleQualificationClaims.any((claim) =>
+                claim['status'] == 'verified' && claim['has_evidence'] == true)
+            : cap.verificationLevel ==
+                ProviderVerificationLevel.providerVerified;
+        final displayStatus = !hasApprovedProof &&
+                requiresProof &&
+                cap.status == ProviderCapabilityStatus.active
+            ? ProviderCapabilityStatus.inactive
+            : cap.status;
+        return cap.isActive && displayStatus == ProviderCapabilityStatus.active;
+      });
+
   @override
   Widget build(BuildContext context) {
     final caps = _visibleCapabilities;
@@ -1466,9 +1490,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       }
     }
     displayItems.addAll(workGroups.values);
-    displayItems.sort(
-      (a, b) => b.first.createdAt.compareTo(a.first.createdAt),
-    );
+    displayItems.sort((a, b) {
+      final aOperational = _isOperationalGroup(a);
+      final bOperational = _isOperationalGroup(b);
+      if (aOperational != bOperational) return aOperational ? -1 : 1;
+      return b.first.createdAt.compareTo(a.first.createdAt);
+    });
     final profileState = context.watch<ProfileCubit>().state;
     final profile =
         profileState is ProfileCubitLoaded ? profileState.profile : null;
