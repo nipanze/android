@@ -1089,7 +1089,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
 
     _CompanyRegistrationDraft? cachedDraft;
-    if (_canRestoreCompanyDraft) {
+    if (widget.preselectedCategorySlug != null && _canRestoreCompanyDraft) {
       try {
         final rows =
             await widget.providerRepository.getCompanyRegistrationDrafts();
@@ -1097,12 +1097,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
             .map(_CompanyRegistrationDraft.fromRow)
             .whereType<_CompanyRegistrationDraft>()
             .toList();
-        cachedDraft = widget.preselectedCategorySlug == null
-            ? drafts.firstOrNull
-            : drafts
-                .where((draft) =>
-                    draft.categorySlug == widget.preselectedCategorySlug)
-                .firstOrNull;
+        cachedDraft = drafts
+            .where(
+                (draft) => draft.categorySlug == widget.preselectedCategorySlug)
+            .firstOrNull;
       } catch (error) {
         OfflineService().reportRequestFailure(error);
         if (mounted) {
@@ -1119,10 +1117,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         (category) => category.slug == widget.preselectedCategorySlug,
         orElse: () => cats.first,
       );
-    } else if (cachedDraft != null) {
-      resumeCategory = cats
-          .where((category) => category.slug == cachedDraft!.categorySlug)
-          .firstOrNull;
     }
     if (resumeCategory != null) {
       final cat = resumeCategory;
