@@ -4657,4 +4657,44 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'ከ1 ያነሰ';
+
+  @override
+  String get providerCategoryPointsHeader => 'የምድብ ነጥቦችዎ';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'የተመደበ: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'ጥቅም ላይ የዋለ: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'ቀሪ: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'ነቅቷል';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return '$categoryን አንቃ';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'የምድብ ደረጃ: Tier $tier\nየነጥብ ዋጋ: $cost ነጥብ\nቀሪ ሚዛን: $remaining ነጥብ\nከማንቃት በኋላ ሚዛን: $after ነጥብ';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'ይህ ምድብ ቀድሞውኑ ነቅቷል። በዚህ ምድብ ውስጥ ያሉ አገልግሎቶችን እንደገና ማንቃት ነጻ ነው (0 ነጥብ)።\nቀሪ ሚዛን: $remaining ነጥብ';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'ማንቃትን አረጋግጥ';
 }

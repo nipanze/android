@@ -4746,4 +4746,44 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'Chini ya 1';
+
+  @override
+  String get providerCategoryPointsHeader => 'Pointi Zako za Kategoria';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'Zilizotengwa: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'Zilizotumika: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'Zilizobaki: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'Imewashwa';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return 'Washa $category';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'Ngazi ya kategoria: Tier $tier\nGharama ya pointi: pointi $cost\nSalio lililobaki: pointi $remaining\nSalio baada ya kuwasha: pointi $after';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'Kategoria hii tayari imewashwa. Kuwasha tena huduma katika kategoria hii ni bure (pointi 0).\nSalio lililobaki: pointi $remaining';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'Thibitisha Kuwasha';
 }

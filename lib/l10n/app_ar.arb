@@ -2037,5 +2037,14 @@
   "travelStepTwoOfThree": "الخطوة ٢ من ٣",
   "travelStepThreeOfThree": "الخطوة ٣ من ٣",
   "travelNextProofSave": "التالي: الإثبات والحفظ",
-  "travelUnderOne": "أقل من سنة"
+  "travelUnderOne": "أقل من سنة",
+  "providerCategoryPointsHeader": "نقاط الفئات الخاصة بك",
+  "providerPointsAllocated": "المخصصة: {points}",
+  "providerPointsUsed": "المستخدمة: {points}",
+  "providerPointsRemainingLabel": "المتبقية: {points}",
+  "providerStatusActivated": "مفعّلة",
+  "providerConfirmActivationTitle": "تفعيل {category}",
+  "providerConfirmActivationBody": "مستوى الفئة: Tier {tier}\nالتكلفة: {cost} نقطة\nالرصيد المتبقي: {remaining} نقطة\nالرصيد بعد التفعيل: {after} نقطة",
+  "providerConfirmActivationAlreadyUnlocked": "هذه الفئة مفعّلة بالفعل. إعادة تفعيل الخدمات في هذه الفئة مجانية (0 نقطة).\nالرصيد المتبقي: {remaining} نقطة",
+  "providerActionConfirmActivate": "تأكيد التفعيل"
 }

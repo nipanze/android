@@ -2130,5 +2130,14 @@
   "travelStepTwoOfThree": "ደረጃ 2 ከ 3",
   "travelStepThreeOfThree": "ደረጃ 3 ከ 3",
   "travelNextProofSave": "ቀጣይ፦ ማስረጃ እና አስቀምጥ",
-  "travelUnderOne": "ከ1 ያነሰ"
+  "travelUnderOne": "ከ1 ያነሰ",
+  "providerCategoryPointsHeader": "የምድብ ነጥቦችዎ",
+  "providerPointsAllocated": "የተመደበ: {points}",
+  "providerPointsUsed": "ጥቅም ላይ የዋለ: {points}",
+  "providerPointsRemainingLabel": "ቀሪ: {points}",
+  "providerStatusActivated": "ነቅቷል",
+  "providerConfirmActivationTitle": "{category}ን አንቃ",
+  "providerConfirmActivationBody": "የምድብ ደረጃ: Tier {tier}\nየነጥብ ዋጋ: {cost} ነጥብ\nቀሪ ሚዛን: {remaining} ነጥብ\nከማንቃት በኋላ ሚዛን: {after} ነጥብ",
+  "providerConfirmActivationAlreadyUnlocked": "ይህ ምድብ ቀድሞውኑ ነቅቷል። በዚህ ምድብ ውስጥ ያሉ አገልግሎቶችን እንደገና ማንቃት ነጻ ነው (0 ነጥብ)።\nቀሪ ሚዛን: {remaining} ነጥብ",
+  "providerActionConfirmActivate": "ማንቃትን አረጋግጥ"
 }

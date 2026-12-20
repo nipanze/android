@@ -8,6 +8,7 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../domain/entities/provider_capability.dart';
+import '../../domain/entities/provider_category_activation.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -67,6 +68,14 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
+  Future<List<ProviderCategoryActivation>> _loadCategoryActivations() async {
+    try {
+      return await _repo.getCategoryActivations();
+    } catch (_) {
+      return const [];
+    }
+  }
+
   Future<void> load() async {
     if (state is! CapabilitiesLoaded) emit(const CapabilitiesLoading());
     try {
@@ -76,6 +85,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _repo.workProfilesEnabled(),
         _loadCategoryTypes(),
         _loadActivationPolicy(),
+        _loadCategoryActivations(),
       ]);
       final caps =
           _applyConfirmedActivations(results[0] as List<ProviderCapability>);
@@ -83,12 +93,15 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final workEnabled = results[2] as bool;
       final categoryTypes = results[3] as Map<String, ProviderCategoryType>;
       final activationPolicy = results[4] as ProviderActivationPolicy;
+      final categoryActivations =
+          results[5] as List<ProviderCategoryActivation>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         capabilityProfilesEnabled: enabled,
         workProfilesEnabled: workEnabled,
         categoryTypes: categoryTypes,
         activationPolicy: activationPolicy,
+        categoryActivations: categoryActivations,
       ));
     } catch (e) {
       OfflineService().reportRequestFailure(e);
@@ -108,6 +121,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _repo.workProfilesEnabled(),
         _loadCategoryTypes(),
         _loadActivationPolicy(),
+        _loadCategoryActivations(),
       ]);
       final caps =
           _applyConfirmedActivations(results[0] as List<ProviderCapability>);
@@ -116,6 +130,8 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final workEnabled = results[3] as bool;
       final categoryTypes = results[4] as Map<String, ProviderCategoryType>;
       final activationPolicy = results[5] as ProviderActivationPolicy;
+      final categoryActivations =
+          results[6] as List<ProviderCategoryActivation>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         opportunities: opps,
@@ -123,6 +139,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         workProfilesEnabled: workEnabled,
         categoryTypes: categoryTypes,
         activationPolicy: activationPolicy,
+        categoryActivations: categoryActivations,
       ));
     } catch (e) {
       OfflineService().reportRequestFailure(e);
@@ -229,6 +246,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
           workProfilesEnabled: current.workProfilesEnabled,
           categoryTypes: current.categoryTypes,
           activationPolicy: current.activationPolicy,
+          categoryActivations: current.categoryActivations,
         ));
       }
       await loadWithOpportunities();

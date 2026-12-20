@@ -98,10 +98,15 @@ evidence, ratings, reviews, offers, or connections.
 ## Applying the database SQL
 
 For an existing database, apply `sql/patch.sql` after the base schema, then
-apply `sql/20261218013000_provider_activation_category_accounting.sql` in the
-Supabase cloud SQL editor. This follow-up backfills previously activated
-categories, switches point accounting to one charge per category, and ends
-with a per-user report of registered/unlocked category counts and point usage.
+apply `sql/20261218013000_provider_activation_category_accounting.sql` and
+`sql/20261220033500_provider_category_activations_table.sql` in the
+Supabase cloud SQL editor. The latter creates the dedicated
+`public.provider_category_activations` table (separate from
+`provider_capabilities` and verification records) with a unique constraint on
+`(user_id, category_slug, identity_type)` and exposes
+`public.get_provider_category_activations()` so permanent category unlocks and
+point balances persist even if capability rows are removed or subscriptions are
+downgraded.
 For a fresh database, follow the setup order documented in the repository
 README, then apply the same follow-up SQL.
 

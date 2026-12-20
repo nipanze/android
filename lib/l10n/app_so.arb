@@ -2130,5 +2130,14 @@
   "travelStepTwoOfThree": "TALLAABADA 2 EE 3",
   "travelStepThreeOfThree": "TALLAABADA 3 EE 3",
   "travelNextProofSave": "Xiga: caddeyn oo kaydi",
-  "travelUnderOne": "Ka yar 1"
+  "travelUnderOne": "Ka yar 1",
+  "providerCategoryPointsHeader": "Dhibcahaaga Qaybaha",
+  "providerPointsAllocated": "La qoondeeyay: {points}",
+  "providerPointsUsed": "La isticmaalay: {points}",
+  "providerPointsRemainingLabel": "Haraaga: {points}",
+  "providerStatusActivated": "La hawlgeliyay",
+  "providerConfirmActivationTitle": "Hawlgeli {category}",
+  "providerConfirmActivationBody": "Heerka qaybta: Tier {tier}\nQiimaha dhibcaha: {cost} dhibic\nHaraaga hadhay: {remaining} dhibic\nHaraaga hawlgelinta kadib: {after} dhibic",
+  "providerConfirmActivationAlreadyUnlocked": "Qaybtan horay ayaa loo hawlgeliyay. Dib u hawlgelinta adeegyada qaybtan waa bilaash (0 dhibic).\nHaraaga hadhay: {remaining} dhibic",
+  "providerActionConfirmActivate": "Xaqiiji Hawlgelinta"
 }

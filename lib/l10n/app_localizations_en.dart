@@ -4720,4 +4720,44 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'Under 1';
+
+  @override
+  String get providerCategoryPointsHeader => 'Your Category Points';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'Allocated: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'Used: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'Remaining: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'Activated';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return 'Activate $category';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'Category tier: Tier $tier\nPoint cost: $cost point(s)\nRemaining balance: $remaining point(s)\nBalance after activation: $after point(s)';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'This category is already activated. Re-enabling services in this category is free (0 points).\nRemaining balance: $remaining point(s)';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'Confirm Activation';
 }

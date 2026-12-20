@@ -3,6 +3,7 @@
 import 'dart:typed_data';
 
 import '../entities/provider_capability.dart';
+import '../entities/provider_category_activation.dart';
 import '../entities/provider_category_type.dart';
 import '../entities/provider_company_profile.dart';
 import '../entities/provider_opportunity.dart';
@@ -128,6 +129,7 @@ abstract class IProviderRepository {
     required String providerCapabilityId,
   });
   Future<Map<String, dynamic>> getActivationPolicy();
+  Future<List<ProviderCategoryActivation>> getCategoryActivations();
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   });

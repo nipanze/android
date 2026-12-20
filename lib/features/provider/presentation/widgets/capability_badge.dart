@@ -101,6 +101,7 @@ class CapabilityBadge extends StatelessWidget {
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
+    this.categoryActivated = false,
   });
 
   final ProviderCapability capability;
@@ -125,6 +126,7 @@ class CapabilityBadge extends StatelessWidget {
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
+  final bool categoryActivated;
 
   @override
   Widget build(BuildContext context) {
@@ -320,12 +322,17 @@ class CapabilityBadge extends StatelessWidget {
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
-                          if (categoryTier != null && activationCost != null)
+                          if (categoryTier != null && activationCost != null) ...[
                             _TierCostPill(
                               tier: categoryTier!,
                               cost: activationCost!,
                               l10n: l10n,
                             ),
+                            _CategoryActivationStatusPill(
+                              isActivated: categoryActivated,
+                              l10n: l10n,
+                            ),
+                          ],
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -565,6 +572,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
+    this.categoryActivated = false,
   });
 
   final List<ProviderCapability> capabilities;
@@ -587,6 +595,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
+  final bool categoryActivated;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
       ? capability.roleQualificationClaims.any((claim) =>
@@ -805,12 +814,17 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
             if (!compactCompanyService &&
                 categoryTier != null &&
-                activationCost != null)
+                activationCost != null) ...[
               _TierCostPill(
                 tier: categoryTier!,
                 cost: activationCost!,
                 l10n: AppLocalizations.of(context)!,
               ),
+              _CategoryActivationStatusPill(
+                isActivated: categoryActivated,
+                l10n: AppLocalizations.of(context)!,
+              ),
+            ],
           ]),
           if (cardStatusCapability.activationStatus != 'suspended' &&
               (!isWork ||
@@ -1230,6 +1244,39 @@ class _OpportunityPill extends StatelessWidget {
         style: const TextStyle(
           fontSize: 11,
           color: AppColors.success,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryActivationStatusPill extends StatelessWidget {
+  const _CategoryActivationStatusPill({
+    required this.isActivated,
+    required this.l10n,
+  });
+
+  final bool isActivated;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final color = isActivated ? AppColors.success : scheme.onSurfaceVariant;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isActivated
+            ? l10n.providerStatusActivated
+            : l10n.providerStatusNotActivated,
+        style: TextStyle(
+          fontSize: 11,
+          color: color,
           fontWeight: FontWeight.w600,
         ),
       ),

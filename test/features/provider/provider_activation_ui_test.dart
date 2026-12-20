@@ -10,6 +10,7 @@ import 'package:nipanze/features/account/presentation/cubit/profile_cubit.dart';
 import 'package:nipanze/features/needs/data/needs_repository.dart';
 import 'package:nipanze/features/needs/domain/models/need_category.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_category_activation.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/domain/services/provider_activation_policy.dart';
@@ -39,6 +40,7 @@ ProviderCapability _cap({
   ProviderCapabilityStatus? status,
   int pendingEvidenceCount = 0,
   int rejectedEvidenceCount = 0,
+  bool isWork = false,
 }) =>
     ProviderCapability(
       id: id,
@@ -55,6 +57,7 @@ ProviderCapability _cap({
       status: status,
       pendingEvidenceCount: pendingEvidenceCount,
       rejectedEvidenceCount: rejectedEvidenceCount,
+      capabilityType: isWork ? 'work' : 'service',
     );
 
 Widget _wrap(Widget child) => MaterialApp(
@@ -404,5 +407,355 @@ void main() {
     expect(find.text('Report a user'), findsOneWidget);
     expect(find.text('Report a problem'), findsOneWidget);
     expect(find.text('Contact support'), findsOneWidget);
+  });
+
+  testWidgets(
+      'ProviderServicesPage displays Allocated/Used/Remaining, Activated status, and confirmation dialog before activating',
+      (tester) async {
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
+          ProviderCategoryActivation(
+            categorySlug: 'home_services',
+            identityType: 'individual',
+            tier: 'B',
+            pointsCost: 2,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+        ]);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'cap-1',
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            isActive: true,
+            activationStatus: 'active',
+            status: ProviderCapabilityStatus.active,
+          ),
+          _cap(
+            id: 'cap-2',
+            slug: 'legal_advice',
+            capabilityName: 'Legal Advice',
+            categorySlug: 'legal_compliance',
+            categoryName: 'Legal & Compliance',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'home_services': ProviderCategoryType.individual,
+          'legal_compliance': ProviderCategoryType.individual,
+        });
+    when(() => mockRepo.activateCapability(
+          providerCapabilityId: 'cap-2',
+        )).thenAnswer((_) async {});
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Your Category Points · Allocated: 5 · Used: 2 · Remaining: 3'),
+      findsOneWidget,
+    );
+    expect(find.text('Activated'), findsOneWidget);
+    expect(find.text('Not activated'), findsWidgets);
+
+    await tester.tap(find.text('Activate Services'));
+    await tester.pumpAndSettle();
+
+    // Confirmation dialog shows tier, cost, and remaining balance before calling RPC.
+    expect(find.text('Activate Legal & Compliance'), findsOneWidget);
+    expect(find.textContaining('Category tier: Tier C'), findsOneWidget);
+    expect(find.textContaining('3 point(s)'), findsOneWidget);
+    verifyNever(() => mockRepo.activateCapability(
+          providerCapabilityId: any(named: 'providerCapabilityId'),
+        ));
+
+    await tester.tap(find.text('Confirm Activation'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockRepo.activateCapability(providerCapabilityId: 'cap-2'))
+        .called(1);
+  });
+
+  testWidgets(
+      'ProviderServicesPage explains additional points required when allowance is insufficient',
+      (tester) async {
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
+          ProviderCategoryActivation(
+            categorySlug: 'travel_international',
+            identityType: 'individual',
+            tier: 'C',
+            pointsCost: 3,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+          ProviderCategoryActivation(
+            categorySlug: 'home_services',
+            identityType: 'individual',
+            tier: 'B',
+            pointsCost: 2,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+        ]);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'cap-2',
+            slug: 'legal_advice',
+            capabilityName: 'Legal Advice',
+            categorySlug: 'legal_compliance',
+            categoryName: 'Legal & Compliance',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'legal_compliance': ProviderCategoryType.individual,
+        });
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Your Category Points · Allocated: 5 · Used: 5 · Remaining: 0'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Activate Services'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Activation Limit Reached'), findsOneWidget);
+    expect(find.textContaining('3 additional activation point(s)'), findsOneWidget);
+    verifyNever(() => mockRepo.activateCapability(
+          providerCapabilityId: any(named: 'providerCapabilityId'),
+        ));
+  });
+
+  testWidgets(
+      'Company Pro counts activated parent categories once (12 - (2+2+3) = 5) and ignores active jobs and unactivated verified categories',
+      (tester) async {
+    when(() => mockProfileRepo.getProfile())
+        .thenAnswer((_) async => const UserProfile(
+              id: 'user-1',
+              email: 'company@example.com',
+              accountStatus: 'active',
+              fullName: 'Company Pro',
+              subscriptionPlan: 'pro',
+              subscriptionStatus: 'active',
+            ));
+    when(() => mockNeedsRepo.getCategories()).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'business_professional_services',
+            name: 'Business & Professional Services',
+            icon: '💼',
+            verificationTier: 'B',
+          ),
+          NeedCategory(
+            slug: 'construction_building',
+            name: 'Construction & Building',
+            icon: '🏗️',
+            verificationTier: 'B',
+          ),
+          NeedCategory(
+            slug: 'financial_services',
+            name: 'Loans and Financing',
+            icon: '💰',
+            verificationTier: 'C',
+          ),
+          NeedCategory(
+            slug: 'technology_digital',
+            name: 'Technology & Digital',
+            icon: '💻',
+            verificationTier: 'B',
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'business_professional_services': ProviderCategoryType.company,
+          'construction_building': ProviderCategoryType.company,
+          'financial_services': ProviderCategoryType.company,
+          'technology_digital': ProviderCategoryType.individual,
+        });
+
+    // 1. Active job + 3 company-verified but NOT yet activated categories -> 0 used, 12 left.
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => []);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'job-1',
+            slug: 'it_technician',
+            capabilityName: 'IT Technician',
+            categorySlug: 'technology_digital',
+            categoryName: 'Technology & Digital',
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+            isWork: true,
+          ),
+          _cap(
+            id: 'svc-1',
+            slug: 'accounting_tax',
+            capabilityName: 'Accounting & Tax',
+            categorySlug: 'business_professional_services',
+            categoryName: 'Business & Professional Services',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+          _cap(
+            id: 'svc-2',
+            slug: 'plumbing',
+            capabilityName: 'Plumbing',
+            categorySlug: 'construction_building',
+            categoryName: 'Construction & Building',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+          _cap(
+            id: 'svc-3',
+            slug: 'personal_financing',
+            capabilityName: 'Personal Financing',
+            categorySlug: 'financial_services',
+            categoryName: 'Loans and Financing',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+        ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining(
+          'Your Category Points · Allocated: 12 · Used: 0 · Remaining: 12'),
+      findsOneWidget,
+    );
+
+    // 2. All 3 company categories activated (with 2 services in Construction) -> 2+2+3 = 7 used, 5 left.
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
+          ProviderCategoryActivation(
+            categorySlug: 'business_professional_services',
+            identityType: 'company',
+            tier: 'B',
+            pointsCost: 2,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+          ProviderCategoryActivation(
+            categorySlug: 'construction_building',
+            identityType: 'company',
+            tier: 'B',
+            pointsCost: 2,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+          ProviderCategoryActivation(
+            categorySlug: 'financial_services',
+            identityType: 'company',
+            tier: 'C',
+            pointsCost: 3,
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+        ]);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'job-1',
+            slug: 'it_technician',
+            capabilityName: 'IT Technician',
+            categorySlug: 'technology_digital',
+            categoryName: 'Technology & Digital',
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+            isWork: true,
+          ),
+          _cap(
+            id: 'svc-1',
+            slug: 'accounting_tax',
+            capabilityName: 'Accounting & Tax',
+            categorySlug: 'business_professional_services',
+            categoryName: 'Business & Professional Services',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+          ),
+          _cap(
+            id: 'svc-2a',
+            slug: 'plumbing',
+            capabilityName: 'Plumbing',
+            categorySlug: 'construction_building',
+            categoryName: 'Construction & Building',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+          ),
+          _cap(
+            id: 'svc-2b',
+            slug: 'electrical',
+            capabilityName: 'Electrical',
+            categorySlug: 'construction_building',
+            categoryName: 'Construction & Building',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+          ),
+          _cap(
+            id: 'svc-3',
+            slug: 'personal_financing',
+            capabilityName: 'Personal Financing',
+            categorySlug: 'financial_services',
+            categoryName: 'Loans and Financing',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            isActive: true,
+            activationStatus: 'active',
+            activatedAt: DateTime.utc(2026, 12, 12),
+            status: ProviderCapabilityStatus.active,
+          ),
+        ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining(
+          'Your Category Points · Allocated: 12 · Used: 7 · Remaining: 5'),
+      findsOneWidget,
+    );
   });
 }

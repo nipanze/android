@@ -11,6 +11,7 @@ import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../domain/entities/provider_capability.dart';
+import '../../domain/entities/provider_category_activation.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/entities/provider_opportunity.dart';
@@ -1123,6 +1124,23 @@ class ProviderRepository implements IProviderRepository {
           : const <String, dynamic>{};
     } catch (e) {
       throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<List<ProviderCategoryActivation>> getCategoryActivations() async {
+    try {
+      final result =
+          await _client.rpc(RpcNames.getProviderCategoryActivations);
+      if (result is! List) return const [];
+      return result
+          .whereType<Map>()
+          .map((row) =>
+              ProviderCategoryActivation.fromMap(row.cast<String, dynamic>()))
+          .where((item) => item.categorySlug.isNotEmpty)
+          .toList();
+    } catch (_) {
+      return const [];
     }
   }
 

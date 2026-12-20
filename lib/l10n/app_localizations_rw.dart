@@ -4751,4 +4751,44 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'Munsi ya 1';
+
+  @override
+  String get providerCategoryPointsHeader => 'Amanota yawe y’Ibyiciro';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'Yagenewe: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'Yakoreshejwe: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'Asigaye: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'Yafunguwe';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return 'Fungura $category';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'Urwego rw’icyiciro: Tier $tier\nIkiguzi cy’amanota: amanota $cost\nAmanota asigaye: amanota $remaining\nAmanota asigara nyuma yo gufungura: amanota $after';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'Iki cyiciro cyarafunguwe mbere. Kongera gufungura serivisi muri iki cyiciro ni ubuntu (amanota 0).\nAmanota asigaye: amanota $remaining';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'Emeza Gufungura';
 }

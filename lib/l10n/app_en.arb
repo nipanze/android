@@ -2233,5 +2233,65 @@
   "travelStepTwoOfThree": "STEP 2 OF 3",
   "travelStepThreeOfThree": "STEP 3 OF 3",
   "travelNextProofSave": "Next: proof and save",
-  "travelUnderOne": "Under 1"
+  "travelUnderOne": "Under 1",
+  "providerCategoryPointsHeader": "Your Category Points",
+  "providerPointsAllocated": "Allocated: {points}",
+  "providerPointsUsed": "Used: {points}",
+  "providerPointsRemainingLabel": "Remaining: {points}",
+  "providerStatusActivated": "Activated",
+  "providerConfirmActivationTitle": "Activate {category}",
+  "providerConfirmActivationBody": "Category tier: Tier {tier}\nPoint cost: {cost} point(s)\nRemaining balance: {remaining} point(s)\nBalance after activation: {after} point(s)",
+  "providerConfirmActivationAlreadyUnlocked": "This category is already activated. Re-enabling services in this category is free (0 points).\nRemaining balance: {remaining} point(s)",
+  "providerActionConfirmActivate": "Confirm Activation",
+  "@providerPointsAllocated": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@providerPointsUsed": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@providerPointsRemainingLabel": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "@providerConfirmActivationTitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "@providerConfirmActivationBody": {
+    "placeholders": {
+      "tier": {
+        "type": "String"
+      },
+      "cost": {
+        "type": "int"
+      },
+      "remaining": {
+        "type": "int"
+      },
+      "after": {
+        "type": "int"
+      }
+    }
+  },
+  "@providerConfirmActivationAlreadyUnlocked": {
+    "placeholders": {
+      "remaining": {
+        "type": "int"
+      }
+    }
+  }
 }

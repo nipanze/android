@@ -4715,4 +4715,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'أقل من سنة';
+
+  @override
+  String get providerCategoryPointsHeader => 'نقاط الفئات الخاصة بك';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'المخصصة: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'المستخدمة: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'المتبقية: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'مفعّلة';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return 'تفعيل $category';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'مستوى الفئة: Tier $tier\nالتكلفة: $cost نقطة\nالرصيد المتبقي: $remaining نقطة\nالرصيد بعد التفعيل: $after نقطة';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'هذه الفئة مفعّلة بالفعل. إعادة تفعيل الخدمات في هذه الفئة مجانية (0 نقطة).\nالرصيد المتبقي: $remaining نقطة';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'تأكيد التفعيل';
 }

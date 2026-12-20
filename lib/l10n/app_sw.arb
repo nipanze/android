@@ -2037,5 +2037,14 @@
   "travelStepTwoOfThree": "HATUA YA 2 KATI YA 3",
   "travelStepThreeOfThree": "HATUA YA 3 KATI YA 3",
   "travelNextProofSave": "Endelea: uthibitisho na uhifadhi",
-  "travelUnderOne": "Chini ya 1"
+  "travelUnderOne": "Chini ya 1",
+  "providerCategoryPointsHeader": "Pointi Zako za Kategoria",
+  "providerPointsAllocated": "Zilizotengwa: {points}",
+  "providerPointsUsed": "Zilizotumika: {points}",
+  "providerPointsRemainingLabel": "Zilizobaki: {points}",
+  "providerStatusActivated": "Imewashwa",
+  "providerConfirmActivationTitle": "Washa {category}",
+  "providerConfirmActivationBody": "Ngazi ya kategoria: Tier {tier}\nGharama ya pointi: pointi {cost}\nSalio lililobaki: pointi {remaining}\nSalio baada ya kuwasha: pointi {after}",
+  "providerConfirmActivationAlreadyUnlocked": "Kategoria hii tayari imewashwa. Kuwasha tena huduma katika kategoria hii ni bure (pointi 0).\nSalio lililobaki: pointi {remaining}",
+  "providerActionConfirmActivate": "Thibitisha Kuwasha"
 }

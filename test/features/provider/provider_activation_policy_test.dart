@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_category_activation.dart';
 import 'package:nipanze/features/provider/domain/services/provider_activation_policy.dart';
 
 void main() {
@@ -72,5 +73,33 @@ void main() {
     expect(configured.allowanceFor('individual'), 7);
     expect(configured.costForTier('A'), 2);
     expect(configured.requiredPlanFor('individual'), 'provider');
+  });
+
+  test('matches Individual 5-point and Company Pro 12-point examples', () {
+    // Individual Provider: Travel & International (C=3) + Business & Professional Services (B=2) = 5/5
+    final individualTiers = ['C', 'B'];
+    expect(policy.activatedPoints(individualTiers), 5);
+    expect(policy.remainingPoints('individual', individualTiers), 0);
+
+    // Company Pro: Travel (C=3) + Property (C=3) + Machinery (B=2) + Construction (B=2) + Events (A=1) + Education (A=1) = 12/12
+    final companyTiers = ['C', 'C', 'B', 'B', 'A', 'A'];
+    expect(policy.activatedPoints(companyTiers), 12);
+    expect(policy.remainingPoints('company', companyTiers), 0);
+  });
+
+  test('parses ProviderCategoryActivation records', () {
+    final activation = ProviderCategoryActivation.fromMap({
+      'id': 'act-1',
+      'category_slug': 'travel_international',
+      'identity_type': 'individual',
+      'tier': 'c',
+      'points_cost': 3,
+      'activated_at': '2026-12-20T00:00:00Z',
+    });
+    expect(activation.categorySlug, 'travel_international');
+    expect(activation.identityType, 'individual');
+    expect(activation.tier, 'C');
+    expect(activation.pointsCost, 3);
+    expect(activation.activatedAt, isNotNull);
   });
 }

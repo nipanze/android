@@ -4747,4 +4747,44 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get travelUnderOne => 'Ka yar 1';
+
+  @override
+  String get providerCategoryPointsHeader => 'Dhibcahaaga Qaybaha';
+
+  @override
+  String providerPointsAllocated(int points) {
+    return 'La qoondeeyay: $points';
+  }
+
+  @override
+  String providerPointsUsed(int points) {
+    return 'La isticmaalay: $points';
+  }
+
+  @override
+  String providerPointsRemainingLabel(int points) {
+    return 'Haraaga: $points';
+  }
+
+  @override
+  String get providerStatusActivated => 'La hawlgeliyay';
+
+  @override
+  String providerConfirmActivationTitle(String category) {
+    return 'Hawlgeli $category';
+  }
+
+  @override
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after) {
+    return 'Heerka qaybta: Tier $tier\nQiimaha dhibcaha: $cost dhibic\nHaraaga hadhay: $remaining dhibic\nHaraaga hawlgelinta kadib: $after dhibic';
+  }
+
+  @override
+  String providerConfirmActivationAlreadyUnlocked(int remaining) {
+    return 'Qaybtan horay ayaa loo hawlgeliyay. Dib u hawlgelinta adeegyada qaybtan waa bilaash (0 dhibic).\nHaraaga hadhay: $remaining dhibic';
+  }
+
+  @override
+  String get providerActionConfirmActivate => 'Xaqiiji Hawlgelinta';
 }

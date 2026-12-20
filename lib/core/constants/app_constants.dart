@@ -22,6 +22,8 @@ class TableNames {
   static const String providerRoleQualificationClaims =
       'provider_role_qualification_claims';
   static const String providerCategoryProfiles = 'provider_category_profiles';
+  static const String providerCategoryActivations =
+      'provider_category_activations';
   static const String providerIdentityPresentations =
       'provider_identity_presentations';
   static const String providerCompanyProfiles = 'provider_company_profiles';
@@ -131,6 +133,8 @@ class RpcNames {
       'check_provider_need_offer_eligibility';
   static const String getProviderActivationPolicy =
       'get_provider_activation_policy';
+  static const String getProviderCategoryActivations =
+      'get_provider_category_activations';
   static const String activateProviderCapability =
       'activate_provider_capability';
   // Pro Advanced Filters (schema v4.2)

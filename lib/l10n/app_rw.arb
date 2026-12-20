@@ -2037,5 +2037,14 @@
   "travelStepTwoOfThree": "INTAMBWE YA 2 KURI 3",
   "travelStepThreeOfThree": "INTAMBWE YA 3 KURI 3",
   "travelNextProofSave": "Komeza: ibyemezo no kubika",
-  "travelUnderOne": "Munsi ya 1"
+  "travelUnderOne": "Munsi ya 1",
+  "providerCategoryPointsHeader": "Amanota yawe y’Ibyiciro",
+  "providerPointsAllocated": "Yagenewe: {points}",
+  "providerPointsUsed": "Yakoreshejwe: {points}",
+  "providerPointsRemainingLabel": "Asigaye: {points}",
+  "providerStatusActivated": "Yafunguwe",
+  "providerConfirmActivationTitle": "Fungura {category}",
+  "providerConfirmActivationBody": "Urwego rw’icyiciro: Tier {tier}\nIkiguzi cy’amanota: amanota {cost}\nAmanota asigaye: amanota {remaining}\nAmanota asigara nyuma yo gufungura: amanota {after}",
+  "providerConfirmActivationAlreadyUnlocked": "Iki cyiciro cyarafunguwe mbere. Kongera gufungura serivisi muri iki cyiciro ni ubuntu (amanota 0).\nAmanota asigaye: amanota {remaining}",
+  "providerActionConfirmActivate": "Emeza Gufungura"
 }

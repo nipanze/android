@@ -1,6 +1,7 @@
 // lib/features/provider/presentation/cubit/capabilities_state.dart
 
 import '../../domain/entities/provider_capability.dart';
+import '../../domain/entities/provider_category_activation.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/services/provider_activation_policy.dart';
@@ -25,6 +26,7 @@ class CapabilitiesLoaded extends CapabilitiesState {
     this.workProfilesEnabled = false,
     this.categoryTypes = const {},
     this.activationPolicy = const ProviderActivationPolicy(),
+    this.categoryActivations = const [],
   });
 
   final List<ProviderCapability> capabilities;
@@ -33,6 +35,7 @@ class CapabilitiesLoaded extends CapabilitiesState {
   final bool workProfilesEnabled;
   final Map<String, ProviderCategoryType> categoryTypes;
   final ProviderActivationPolicy activationPolicy;
+  final List<ProviderCategoryActivation> categoryActivations;
 }
 
 class CapabilitiesError extends CapabilitiesState {

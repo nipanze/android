@@ -8419,6 +8419,61 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under 1'**
   String get travelUnderOne;
+
+  /// No description provided for @providerCategoryPointsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Category Points'**
+  String get providerCategoryPointsHeader;
+
+  /// No description provided for @providerPointsAllocated.
+  ///
+  /// In en, this message translates to:
+  /// **'Allocated: {points}'**
+  String providerPointsAllocated(int points);
+
+  /// No description provided for @providerPointsUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used: {points}'**
+  String providerPointsUsed(int points);
+
+  /// No description provided for @providerPointsRemainingLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Remaining: {points}'**
+  String providerPointsRemainingLabel(int points);
+
+  /// No description provided for @providerStatusActivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Activated'**
+  String get providerStatusActivated;
+
+  /// No description provided for @providerConfirmActivationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate {category}'**
+  String providerConfirmActivationTitle(String category);
+
+  /// No description provided for @providerConfirmActivationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Category tier: Tier {tier}\nPoint cost: {cost} point(s)\nRemaining balance: {remaining} point(s)\nBalance after activation: {after} point(s)'**
+  String providerConfirmActivationBody(
+      String tier, int cost, int remaining, int after);
+
+  /// No description provided for @providerConfirmActivationAlreadyUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is already activated. Re-enabling services in this category is free (0 points).\nRemaining balance: {remaining} point(s)'**
+  String providerConfirmActivationAlreadyUnlocked(int remaining);
+
+  /// No description provided for @providerActionConfirmActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Activation'**
+  String get providerActionConfirmActivate;
 }
 
 class _AppLocalizationsDelegate
