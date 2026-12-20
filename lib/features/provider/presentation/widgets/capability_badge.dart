@@ -314,7 +314,8 @@ class CapabilityBadge extends StatelessWidget {
                         runSpacing: 4,
                         children: [
                           _OperationalStateChip(isOperational: isOperational),
-                          if (!isOperational)
+                          if (!isOperational &&
+                              displayStatus != ProviderCapabilityStatus.active)
                             ProviderVerificationChip(
                               level: capability.verificationLevel,
                               status: displayStatus,
@@ -803,7 +804,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
             _OperationalStateChip(isOperational: isOperational),
-            if (!isOperational)
+            if (!isOperational &&
+                cardDisplayStatus != ProviderCapabilityStatus.active)
               _CapabilityStatePill(
                 capability: cardStatusCapability,
                 displayStatus: cardDisplayStatus,
