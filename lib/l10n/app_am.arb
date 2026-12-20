@@ -2139,5 +2139,9 @@
   "providerConfirmActivationTitle": "{category}ን አንቃ",
   "providerConfirmActivationBody": "የምድብ ደረጃ: Tier {tier}\nየነጥብ ዋጋ: {cost} ነጥብ\nቀሪ ሚዛን: {remaining} ነጥብ\nከማንቃት በኋላ ሚዛን: {after} ነጥብ",
   "providerConfirmActivationAlreadyUnlocked": "ይህ ምድብ ቀድሞውኑ ነቅቷል። በዚህ ምድብ ውስጥ ያሉ አገልግሎቶችን እንደገና ማንቃት ነጻ ነው (0 ነጥብ)።\nቀሪ ሚዛን: {remaining} ነጥብ",
-  "providerActionConfirmActivate": "ማንቃትን አረጋግጥ"
+  "providerActionConfirmActivate": "ማንቃትን አረጋግጥ",
+  "providerDeletingToday": "ዛሬ ይሰረዛል",
+  "providerDeletingInDays": "{days, plural, =1{በ1 ቀን ውስጥ ይሰረዛል} other{በ{days} ቀናት ውስጥ ይሰረዛል}}",
+  "providerActionCancelRemoval": "መሰረዝን ሰርዝ",
+  "removeServiceCountdownConfirm": "ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።"
 }

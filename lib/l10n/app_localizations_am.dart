@@ -4697,4 +4697,25 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'ማንቃትን አረጋግጥ';
+
+  @override
+  String get providerDeletingToday => 'ዛሬ ይሰረዛል';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'በ$days ቀናት ውስጥ ይሰረዛል',
+      one: 'በ1 ቀን ውስጥ ይሰረዛል',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'መሰረዝን ሰርዝ';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።';
 }

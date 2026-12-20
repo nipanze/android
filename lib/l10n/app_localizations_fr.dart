@@ -4830,4 +4830,25 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'Confirmer l’activation';
+
+  @override
+  String get providerDeletingToday => 'Suppression aujourd’hui';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Suppression dans $days jours',
+      one: 'Suppression dans 1 jour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'Annuler la suppression';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai.';
 }

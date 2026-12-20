@@ -4787,4 +4787,25 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'Xaqiiji Hawlgelinta';
+
+  @override
+  String get providerDeletingToday => 'Maanta waa la tirtirayaa';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Waxaa la tirtirayaa $days maalmood gudahood',
+      one: 'Waxaa la tirtirayaa 1 maalin gudaheed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'Jooji Tirtiridda';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan.';
 }

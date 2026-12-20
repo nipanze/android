@@ -120,6 +120,7 @@ abstract class IProviderRepository {
     Map<String, dynamic> metadata = const {},
   });
   Future<void> removeCapability(String providerCapabilityId);
+  Future<void> cancelCapabilityRemoval(String providerCapabilityId);
   Future<bool> hasCapability(String capabilitySlug);
   Future<void> setCapabilityPaused({
     required String providerCapabilityId,

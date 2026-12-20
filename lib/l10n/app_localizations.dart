@@ -8474,6 +8474,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirm Activation'**
   String get providerActionConfirmActivate;
+
+  /// No description provided for @providerDeletingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting today'**
+  String get providerDeletingToday;
+
+  /// No description provided for @providerDeletingInDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Deleting in 1 day} other{Deleting in {days} days}}'**
+  String providerDeletingInDays(int days);
+
+  /// No description provided for @providerActionCancelRemoval.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Removal'**
+  String get providerActionCancelRemoval;
+
+  /// No description provided for @removeServiceCountdownConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.'**
+  String get removeServiceCountdownConfirm;
 }
 
 class _AppLocalizationsDelegate

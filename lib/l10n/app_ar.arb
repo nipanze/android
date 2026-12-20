@@ -2046,5 +2046,9 @@
   "providerConfirmActivationTitle": "تفعيل {category}",
   "providerConfirmActivationBody": "مستوى الفئة: Tier {tier}\nالتكلفة: {cost} نقطة\nالرصيد المتبقي: {remaining} نقطة\nالرصيد بعد التفعيل: {after} نقطة",
   "providerConfirmActivationAlreadyUnlocked": "هذه الفئة مفعّلة بالفعل. إعادة تفعيل الخدمات في هذه الفئة مجانية (0 نقطة).\nالرصيد المتبقي: {remaining} نقطة",
-  "providerActionConfirmActivate": "تأكيد التفعيل"
+  "providerActionConfirmActivate": "تأكيد التفعيل",
+  "providerDeletingToday": "سيتم الحذف اليوم",
+  "providerDeletingInDays": "{days, plural, =1{سيتم الحذف خلال يوم واحد} other{سيتم الحذف خلال {days} أيام}}",
+  "providerActionCancelRemoval": "إلغاء الحذف",
+  "removeServiceCountdownConfirm": "سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي."
 }

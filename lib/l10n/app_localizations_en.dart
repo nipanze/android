@@ -4760,4 +4760,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'Confirm Activation';
+
+  @override
+  String get providerDeletingToday => 'Deleting today';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Deleting in $days days',
+      one: 'Deleting in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'Cancel Removal';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.';
 }

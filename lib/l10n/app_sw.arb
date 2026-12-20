@@ -2046,5 +2046,9 @@
   "providerConfirmActivationTitle": "Washa {category}",
   "providerConfirmActivationBody": "Ngazi ya kategoria: Tier {tier}\nGharama ya pointi: pointi {cost}\nSalio lililobaki: pointi {remaining}\nSalio baada ya kuwasha: pointi {after}",
   "providerConfirmActivationAlreadyUnlocked": "Kategoria hii tayari imewashwa. Kuwasha tena huduma katika kategoria hii ni bure (pointi 0).\nSalio lililobaki: pointi {remaining}",
-  "providerActionConfirmActivate": "Thibitisha Kuwasha"
+  "providerActionConfirmActivate": "Thibitisha Kuwasha",
+  "providerDeletingToday": "Inafutwa leo",
+  "providerDeletingInDays": "{days, plural, =1{Inafutwa baada ya siku 1} other{Inafutwa baada ya siku {days}}}",
+  "providerActionCancelRemoval": "Ghairi Ufutaji",
+  "removeServiceCountdownConfirm": "Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha."
 }

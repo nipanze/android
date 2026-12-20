@@ -2139,5 +2139,9 @@
   "providerConfirmActivationTitle": "Hawlgeli {category}",
   "providerConfirmActivationBody": "Heerka qaybta: Tier {tier}\nQiimaha dhibcaha: {cost} dhibic\nHaraaga hadhay: {remaining} dhibic\nHaraaga hawlgelinta kadib: {after} dhibic",
   "providerConfirmActivationAlreadyUnlocked": "Qaybtan horay ayaa loo hawlgeliyay. Dib u hawlgelinta adeegyada qaybtan waa bilaash (0 dhibic).\nHaraaga hadhay: {remaining} dhibic",
-  "providerActionConfirmActivate": "Xaqiiji Hawlgelinta"
+  "providerActionConfirmActivate": "Xaqiiji Hawlgelinta",
+  "providerDeletingToday": "Maanta waa la tirtirayaa",
+  "providerDeletingInDays": "{days, plural, =1{Waxaa la tirtirayaa 1 maalin gudaheed} other{Waxaa la tirtirayaa {days} maalmood gudahood}}",
+  "providerActionCancelRemoval": "Jooji Tirtiridda",
+  "removeServiceCountdownConfirm": "Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan."
 }

@@ -4786,4 +4786,25 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'Thibitisha Kuwasha';
+
+  @override
+  String get providerDeletingToday => 'Inafutwa leo';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Inafutwa baada ya siku $days',
+      one: 'Inafutwa baada ya siku 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'Ghairi Ufutaji';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha.';
 }

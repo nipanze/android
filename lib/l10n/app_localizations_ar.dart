@@ -4755,4 +4755,25 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'تأكيد التفعيل';
+
+  @override
+  String get providerDeletingToday => 'سيتم الحذف اليوم';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'سيتم الحذف خلال $days أيام',
+      one: 'سيتم الحذف خلال يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'إلغاء الحذف';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي.';
 }

@@ -4791,4 +4791,25 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get providerActionConfirmActivate => 'Emeza Gufungura';
+
+  @override
+  String get providerDeletingToday => 'Irasibwa uyu munsi';
+
+  @override
+  String providerDeletingInDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Irasibwa mu minsi $days',
+      one: 'Irasibwa mu munsi 1',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get providerActionCancelRemoval => 'Hagarika Gusiba';
+
+  @override
+  String get removeServiceCountdownConfirm =>
+      'Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira.';
 }

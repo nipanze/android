@@ -2053,5 +2053,9 @@
   "providerConfirmActivationTitle": "Activer {category}",
   "providerConfirmActivationBody": "Niveau de catégorie : Tier {tier}\nCoût en points : {cost} point(s)\nSolde restant : {remaining} point(s)\nSolde après activation : {after} point(s)",
   "providerConfirmActivationAlreadyUnlocked": "Cette catégorie est déjà activée. La réactivation des services de cette catégorie est gratuite (0 point).\nSolde restant : {remaining} point(s)",
-  "providerActionConfirmActivate": "Confirmer l’activation"
+  "providerActionConfirmActivate": "Confirmer l’activation",
+  "providerDeletingToday": "Suppression aujourd’hui",
+  "providerDeletingInDays": "{days, plural, =1{Suppression dans 1 jour} other{Suppression dans {days} jours}}",
+  "providerActionCancelRemoval": "Annuler la suppression",
+  "removeServiceCountdownConfirm": "Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai."
 }

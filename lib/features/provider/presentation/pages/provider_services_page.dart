@@ -703,7 +703,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       context: context,
       builder: (dCtx) => AlertDialog(
         title: Text(l10n.removeService),
-        content: Text(l10n.removeServiceConfirm),
+        content: Text(l10n.removeServiceCountdownConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dCtx),
@@ -716,6 +716,21 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               Navigator.pop(dCtx);
               try {
                 await cubit.removeCapability(cap.id);
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        behavior: SnackBarBehavior.floating,
+                        content: Text(l10n.providerDeletingInDays(7)),
+                        action: SnackBarAction(
+                          label: l10n.providerActionCancelRemoval,
+                          onPressed: () =>
+                              unawaited(cubit.cancelCapabilityRemoval(cap.id)),
+                        ),
+                      ),
+                    );
+                }
               } catch (e) {
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -1758,6 +1773,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         .setCapabilityPaused(
                             providerCapabilityId: item.id, paused: value),
                     onRemove: (item) => widget.onRemoveCapability?.call(item),
+                    onCancelRemoval: (item) => context
+                        .read<CapabilitiesCubit>()
+                        .cancelCapabilityRemoval(item.id),
                   );
                 }
                 return CapabilityBadge(
@@ -1806,6 +1824,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onRemove: widget.onRemoveCapability != null
                       ? () => widget.onRemoveCapability!(cap)
                       : null,
+                  onCancelRemoval: () => context
+                      .read<CapabilitiesCubit>()
+                      .cancelCapabilityRemoval(cap.id),
                   onActivate: () => _handleActivateCapability(
                     context,
                     cap,

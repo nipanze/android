@@ -102,6 +102,7 @@ class CapabilityBadge extends StatelessWidget {
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
     this.categoryActivated = false,
+    this.onCancelRemoval,
   });
 
   final ProviderCapability capability;
@@ -127,6 +128,7 @@ class CapabilityBadge extends StatelessWidget {
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
   final bool categoryActivated;
+  final VoidCallback? onCancelRemoval;
 
   @override
   Widget build(BuildContext context) {
@@ -334,6 +336,11 @@ class CapabilityBadge extends StatelessWidget {
                               l10n: l10n,
                             ),
                           ],
+                          if (capability.isScheduledForRemoval)
+                            _ScheduledRemovalCountdownPill(
+                              daysRemaining: capability.daysUntilDeletion ?? 0,
+                              l10n: l10n,
+                            ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -375,7 +382,13 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ],
                         ),
-                      if (capability.activationStatus != 'suspended')
+                      if (capability.isScheduledForRemoval &&
+                          onCancelRemoval != null)
+                        _CancelRemovalAction(
+                          l10n: l10n,
+                          onCancelRemoval: onCancelRemoval!,
+                        )
+                      else if (capability.activationStatus != 'suspended')
                         _CapabilityContextualAction(
                           isJob: capability.isWork,
                           actionState: resolveCapabilityActionState(
@@ -431,6 +444,9 @@ class CapabilityBadge extends StatelessWidget {
                     ),
                     onSelected: (val) {
                       if (val == 'edit' && onEdit != null) onEdit!();
+                      if (val == 'restore' && onCancelRemoval != null) {
+                        onCancelRemoval!();
+                      }
                       if (val == 'company_details' &&
                           onEditCompanyDetails != null) {
                         onEditCompanyDetails!();
@@ -441,7 +457,28 @@ class CapabilityBadge extends StatelessWidget {
                       if (val == 'remove' && onRemove != null) onRemove!();
                     },
                     itemBuilder: (ctx) => [
-                      if (onEdit != null &&
+                      if (capability.isScheduledForRemoval &&
+                          onCancelRemoval != null)
+                        PopupMenuItem(
+                          value: 'restore',
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.undo_rounded, size: 18),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  l10n.providerActionCancelRemoval,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (!capability.isScheduledForRemoval &&
+                          onEdit != null &&
                           resolveCapabilityActionState(
                                 capability: capability,
                                 displayStatus: displayStatus,
@@ -486,7 +523,8 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (onTogglePause != null &&
+                      if (!capability.isScheduledForRemoval &&
+                          onTogglePause != null &&
                           _canToggleCapabilityPause(capability) &&
                           (!hasApprovedRoleProof || capability.isPaused))
                         PopupMenuItem(
@@ -514,7 +552,7 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (onRemove != null)
+                      if (!capability.isScheduledForRemoval && onRemove != null)
                         PopupMenuItem(
                           value: 'remove',
                           height: 40,
@@ -581,6 +619,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
     this.categoryActivated = false,
+    this.onCancelRemoval,
   });
 
   final List<ProviderCapability> capabilities;
@@ -604,6 +643,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
   final bool categoryActivated;
+  final ValueChanged<ProviderCapability>? onCancelRemoval;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
       ? capability.roleQualificationClaims.any((claim) =>
@@ -834,8 +874,29 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 l10n: AppLocalizations.of(context)!,
               ),
             ],
+            if (capabilities.any((c) => c.isScheduledForRemoval))
+              _ScheduledRemovalCountdownPill(
+                daysRemaining: capabilities
+                        .where((c) => c.isScheduledForRemoval)
+                        .map((c) => c.daysUntilDeletion ?? 0)
+                        .fold<int?>(
+                          null,
+                          (minDays, d) =>
+                              minDays == null || d < minDays ? d : minDays,
+                        ) ??
+                    0,
+                l10n: AppLocalizations.of(context)!,
+              ),
           ]),
-          if (cardStatusCapability.activationStatus != 'suspended' &&
+          if (capabilities.any((c) => c.isScheduledForRemoval) &&
+              onCancelRemoval != null)
+            _CancelRemovalAction(
+              l10n: AppLocalizations.of(context)!,
+              onCancelRemoval: () => onCancelRemoval!(
+                capabilities.firstWhere((c) => c.isScheduledForRemoval),
+              ),
+            )
+          else if (cardStatusCapability.activationStatus != 'suspended' &&
               (!isWork ||
                   cardStatusCapability.activationStatus == 'active' ||
                   (cardStatusCapability.activationStatus == 'expired' &&
@@ -873,11 +934,36 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
               onSelected: (action) {
                 if (action == 'edit') onEdit(first);
+                if (action == 'restore' && onCancelRemoval != null) {
+                  onCancelRemoval!(
+                    capabilities.firstWhere((c) => c.isScheduledForRemoval),
+                  );
+                }
                 if (action == 'remove') onRemove(first);
                 if (action == 'pause') onTogglePause(first, !first.isPaused);
               },
               itemBuilder: (_) => [
-                    if (resolveCapabilityActionState(
+                    if (capabilities.any((c) => c.isScheduledForRemoval) &&
+                        onCancelRemoval != null)
+                      PopupMenuItem(
+                        value: 'restore',
+                        height: 40,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          const Icon(Icons.undo_rounded, size: 18),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              AppLocalizations.of(context)!
+                                  .providerActionCancelRemoval,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ]),
+                      ),
+                    if (!capabilities.any((c) => c.isScheduledForRemoval) &&
+                        resolveCapabilityActionState(
                           capability: cardStatusCapability,
                           displayStatus: cardDisplayStatus,
                           pendingReviewOverride: pendingReviewOverride,
@@ -893,7 +979,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                           SizedBox(width: 8),
                           Text('Edit'),
                         ])),
-                    if (_canToggleCapabilityPause(first))
+                    if (!capabilities.any((c) => c.isScheduledForRemoval) &&
+                        _canToggleCapabilityPause(first))
                       PopupMenuItem(
                           value: 'pause',
                           height: 40,
@@ -908,8 +995,9 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                             SizedBox(width: 8),
                             Text(first.isPaused ? 'Resume' : 'Pause'),
                           ])),
-                    PopupMenuItem(
-                        value: 'remove',
+                    if (!capabilities.any((c) => c.isScheduledForRemoval))
+                      PopupMenuItem(
+                          value: 'remove',
                         height: 40,
                         padding: EdgeInsets.symmetric(horizontal: 12),
                         child: Row(children: [
@@ -1262,6 +1350,81 @@ class _OpportunityPill extends StatelessWidget {
           color: AppColors.success,
           fontWeight: FontWeight.w600,
         ),
+      ),
+    );
+  }
+}
+
+class _ScheduledRemovalCountdownPill extends StatelessWidget {
+  const _ScheduledRemovalCountdownPill({
+    required this.daysRemaining,
+    required this.l10n,
+  });
+
+  final int daysRemaining;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = daysRemaining <= 0
+        ? l10n.providerDeletingToday
+        : l10n.providerDeletingInDays(daysRemaining);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+      decoration: BoxDecoration(
+        color: AppColors.danger.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppColors.danger.withValues(alpha: 0.35),
+          width: 0.8,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.schedule_rounded, size: 12, color: AppColors.danger),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 11,
+              color: AppColors.danger,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CancelRemovalAction extends StatelessWidget {
+  const _CancelRemovalAction({
+    required this.l10n,
+    required this.onCancelRemoval,
+  });
+
+  final AppLocalizations l10n;
+  final VoidCallback onCancelRemoval;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: OutlinedButton.icon(
+        onPressed: onCancelRemoval,
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(0, 36),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          foregroundColor: AppColors.danger,
+          side: BorderSide(color: AppColors.danger.withValues(alpha: 0.45)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          textStyle:
+              const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+        ),
+        icon: const Icon(Icons.undo_rounded, size: 15),
+        label: Text(l10n.providerActionCancelRemoval),
       ),
     );
   }

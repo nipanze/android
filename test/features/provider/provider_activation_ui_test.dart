@@ -758,4 +758,53 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets(
+      'ProviderServicesPage shows removal countdown on card and supports Cancel Removal',
+      (tester) async {
+    final deleteAt = DateTime.now().add(const Duration(days: 7));
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => []);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          ProviderCapability(
+            id: 'cap-del-1',
+            userId: 'user-1',
+            capabilitySlug: 'plumbing',
+            capabilityName: 'Plumbing',
+            categorySlug: 'construction_building',
+            categoryName: 'Construction & Building',
+            verificationLevel: ProviderVerificationLevel.providerVerified,
+            createdAt: DateTime.utc(2026, 12, 12),
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+            metadata: {
+              'is_paused': true,
+              'scheduled_deletion_at': deleteAt.toIso8601String(),
+            },
+            scheduledDeletionAt: deleteAt,
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'construction_building': ProviderCategoryType.company,
+        });
+    when(() => mockRepo.cancelCapabilityRemoval('cap-del-1'))
+        .thenAnswer((_) async {});
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Deleting in 7 days'), findsOneWidget);
+    expect(find.text('Cancel Removal'), findsOneWidget);
+
+    await tester.tap(find.text('Cancel Removal'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockRepo.cancelCapabilityRemoval('cap-del-1')).called(1);
+  });
 }

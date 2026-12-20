@@ -2046,5 +2046,9 @@
   "providerConfirmActivationTitle": "Fungura {category}",
   "providerConfirmActivationBody": "Urwego rw’icyiciro: Tier {tier}\nIkiguzi cy’amanota: amanota {cost}\nAmanota asigaye: amanota {remaining}\nAmanota asigara nyuma yo gufungura: amanota {after}",
   "providerConfirmActivationAlreadyUnlocked": "Iki cyiciro cyarafunguwe mbere. Kongera gufungura serivisi muri iki cyiciro ni ubuntu (amanota 0).\nAmanota asigaye: amanota {remaining}",
-  "providerActionConfirmActivate": "Emeza Gufungura"
+  "providerActionConfirmActivate": "Emeza Gufungura",
+  "providerDeletingToday": "Irasibwa uyu munsi",
+  "providerDeletingInDays": "{days, plural, =1{Irasibwa mu munsi 1} other{Irasibwa mu minsi {days}}}",
+  "providerActionCancelRemoval": "Hagarika Gusiba",
+  "removeServiceCountdownConfirm": "Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira."
 }

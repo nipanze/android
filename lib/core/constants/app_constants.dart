@@ -137,6 +137,10 @@ class RpcNames {
       'get_provider_category_activations';
   static const String activateProviderCapability =
       'activate_provider_capability';
+  static const String scheduleProviderCapabilityRemoval =
+      'schedule_provider_capability_removal';
+  static const String cancelProviderCapabilityRemoval =
+      'cancel_provider_capability_removal';
   // Pro Advanced Filters (schema v4.2)
   static const String getMarketplaceProFiltered =
       'get_marketplace_pro_filtered';

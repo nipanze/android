@@ -277,6 +277,19 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
+  Future<void> cancelCapabilityRemoval(String providerCapabilityId) async {
+    try {
+      await _repo.cancelCapabilityRemoval(providerCapabilityId);
+      await loadWithOpportunities();
+    } catch (e) {
+      OfflineService().reportRequestFailure(e);
+      if (state is! CapabilitiesLoaded) {
+        emit(CapabilitiesError(userFacingErrorMessage(e)));
+      }
+      rethrow;
+    }
+  }
+
   @override
   Future<void> close() {
     _connectionSubscription.cancel();

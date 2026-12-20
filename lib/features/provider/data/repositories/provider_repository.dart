@@ -1181,11 +1181,37 @@ class ProviderRepository implements IProviderRepository {
     try {
       final uid = _uid;
       if (uid == null) throw const AuthException('Not authenticated');
-      await _client
-          .from(TableNames.providerCapabilities)
-          .delete()
-          .eq('user_id', uid)
-          .eq('id', providerCapabilityId);
+      try {
+        await _client.rpc(
+          RpcNames.scheduleProviderCapabilityRemoval,
+          params: {
+            'p_capability_id': providerCapabilityId,
+            'p_grace_days': 7,
+          },
+        );
+      } catch (_) {
+        final existing = await _client
+            .from(TableNames.providerCapabilities)
+            .select('metadata')
+            .eq('user_id', uid)
+            .eq('id', providerCapabilityId)
+            .maybeSingle();
+        final meta =
+            Map<String, dynamic>.from(existing?['metadata'] as Map? ?? {});
+        final now = DateTime.now().toUtc();
+        meta['is_paused'] = true;
+        meta['deletion_requested_at'] = now.toIso8601String();
+        meta['scheduled_deletion_at'] =
+            now.add(const Duration(days: 7)).toIso8601String();
+        await _client
+            .from(TableNames.providerCapabilities)
+            .update({
+              'metadata': meta,
+              'updated_at': now.toIso8601String(),
+            })
+            .eq('user_id', uid)
+            .eq('id', providerCapabilityId);
+      }
       _clearCache();
     } catch (e) {
       dev.log(
@@ -1193,6 +1219,43 @@ class ProviderRepository implements IProviderRepository {
         name: 'ProviderRepository',
         error: e,
       );
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> cancelCapabilityRemoval(String providerCapabilityId) async {
+    try {
+      final uid = _uid;
+      if (uid == null) throw const AuthException('Not authenticated');
+      try {
+        await _client.rpc(
+          RpcNames.cancelProviderCapabilityRemoval,
+          params: {'p_capability_id': providerCapabilityId},
+        );
+      } catch (_) {
+        final existing = await _client
+            .from(TableNames.providerCapabilities)
+            .select('metadata')
+            .eq('user_id', uid)
+            .eq('id', providerCapabilityId)
+            .maybeSingle();
+        final meta =
+            Map<String, dynamic>.from(existing?['metadata'] as Map? ?? {});
+        meta.remove('deletion_requested_at');
+        meta.remove('scheduled_deletion_at');
+        meta['is_paused'] = false;
+        await _client
+            .from(TableNames.providerCapabilities)
+            .update({
+              'metadata': meta,
+              'updated_at': DateTime.now().toUtc().toIso8601String(),
+            })
+            .eq('user_id', uid)
+            .eq('id', providerCapabilityId);
+      }
+      _clearCache();
+    } catch (e) {
       throw parseSupabaseError(e);
     }
   }

@@ -102,7 +102,9 @@ class ProviderCapability {
     this.deactivatedAt,
     this.deactivationReason,
     this.suspendedAt,
-  }) : status = status ??
+    DateTime? scheduledDeletionAt,
+  })  : _scheduledDeletionAt = scheduledDeletionAt,
+        status = status ??
             (verificationLevel == ProviderVerificationLevel.providerVerified
                 ? ProviderCapabilityStatus.providerVerified
                 : ProviderCapabilityStatus.active);
@@ -169,6 +171,9 @@ class ProviderCapability {
       suspendedAt: map['suspended_at'] != null
           ? DateTime.tryParse(map['suspended_at'] as String)
           : null,
+      scheduledDeletionAt: map['scheduled_deletion_at'] != null
+          ? DateTime.tryParse(map['scheduled_deletion_at'] as String)
+          : null,
     );
   }
 
@@ -226,6 +231,7 @@ class ProviderCapability {
   final DateTime? deactivatedAt;
   final String? deactivationReason;
   final DateTime? suspendedAt;
+  final DateTime? _scheduledDeletionAt;
 
   ProviderCapability markActivated({DateTime? at}) => ProviderCapability(
         id: id,
@@ -271,6 +277,20 @@ class ProviderCapability {
   bool get isService => !isWork;
 
   bool get isPaused => metadata['is_paused'] as bool? ?? false;
+
+  DateTime? get scheduledDeletionAt =>
+      _scheduledDeletionAt ??
+      DateTime.tryParse(metadata['scheduled_deletion_at']?.toString() ?? '');
+
+  bool get isScheduledForRemoval => scheduledDeletionAt != null;
+
+  int? get daysUntilDeletion {
+    final target = scheduledDeletionAt;
+    if (target == null) return null;
+    final remaining = target.difference(DateTime.now());
+    if (remaining.isNegative || remaining.inSeconds == 0) return 0;
+    return (remaining.inHours / 24).ceil().clamp(1, 365);
+  }
 
   List<String> get kindIds => (metadata['kind_ids'] as List? ?? const [])
       .map((e) => e.toString())

@@ -2293,5 +2293,16 @@
         "type": "int"
       }
     }
+  },
+  "providerDeletingToday": "Deleting today",
+  "providerDeletingInDays": "{days, plural, =1{Deleting in 1 day} other{Deleting in {days} days}}",
+  "providerActionCancelRemoval": "Cancel Removal",
+  "removeServiceCountdownConfirm": "This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.",
+  "@providerDeletingInDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }
