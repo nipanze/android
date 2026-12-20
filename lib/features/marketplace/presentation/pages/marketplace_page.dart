@@ -805,10 +805,12 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync>
     final capabilities = results[2] is List<ProviderCapability>
         ? results[2] as List<ProviderCapability>
         : const <ProviderCapability>[];
-    final activeCapabilities = capabilities.where((capability) =>
+    final eligibleCapabilities = capabilities.where((capability) =>
         capability.isActive &&
-        !capability.isPaused &&
         (!capability.isWork || capability.metadata['is_role_active'] != false));
+    final activeCapabilities = eligibleCapabilities.where(
+      (capability) => !capability.isPaused,
+    );
     final providerIdentityTypes = <String, String>{};
     for (final capability in activeCapabilities) {
       final categorySlug = capability.categorySlug ?? capability.capabilitySlug;
@@ -820,6 +822,12 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync>
       }
     }
     final providerSlugs = providerIdentityTypes.keys.toSet();
+    final pausedCategorySlugs = eligibleCapabilities
+        .where((capability) => capability.isPaused)
+        .map((capability) =>
+            capability.categorySlug ?? capability.capabilitySlug)
+        .toSet()
+      ..removeAll(providerSlugs);
     final prefs = results[3] is SharedPreferences
         ? results[3] as SharedPreferences
         : null;
@@ -827,6 +835,7 @@ class _ForYouPreferencesSyncState extends State<_ForYouPreferencesSync>
     context.read<MarketplaceCubit>().setForYouPreferences(
           interestSlugs: interests,
           mutedSlugs: mutedInterests,
+          pausedCategorySlugs: pausedCategorySlugs,
           providerSlugs: providerSlugs,
           providerIdentityTypes: providerIdentityTypes,
           iLend: prefs?.getBool('marketplace_i_lend') ?? false,

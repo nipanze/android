@@ -1748,7 +1748,7 @@ void main() {
 
       await tester.pumpWidget(createLocalizedWidget(
         GroupedWorkCapabilityCard(
-          capabilities: [inactiveSecurity, noCredentials],
+          capabilities: [inactiveSecurity],
           providerType: ProviderCategoryType.individual,
           opportunityCount: 0,
           onTap: (_) {},
@@ -1760,7 +1760,44 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Active'), findsNothing);
-      expect(find.text('Inactive'), findsNothing);
+      expect(find.text('Inactive'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Inactive')).style?.color,
+        AppColors.danger,
+      );
+
+      final operationalSecurity = ProviderCapability(
+        id: 'cap-sec-active',
+        userId: 'user-1',
+        capabilitySlug: 'work_security_specialist',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        status: ProviderCapabilityStatus.active,
+        isActive: true,
+        activationStatus: 'active',
+        createdAt: DateTime.now(),
+        capabilityName: 'Security Specialist',
+        categorySlug: 'technology_digital',
+        categoryName: 'Technology & Digital',
+      );
+
+      await tester.pumpWidget(createLocalizedWidget(
+        GroupedWorkCapabilityCard(
+          capabilities: [operationalSecurity],
+          providerType: ProviderCategoryType.individual,
+          opportunityCount: 0,
+          onTap: (_) {},
+          onEdit: (_) {},
+          onTogglePause: (_, __) {},
+          onRemove: (_) {},
+        ),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Active'), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.text('Active')).style?.color,
+        AppColors.success,
+      );
 
       final onlyRequiredProofRole = ProviderCapability(
         id: 'cap-sec-only',

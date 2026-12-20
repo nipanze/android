@@ -191,6 +191,40 @@ void main() {
       await cubit.close();
     });
 
+    test('paused categories require an explicit interest in For You', () async {
+      when(() => mockRepo.getListings(
+            district: any(named: 'district'),
+            module: any(named: 'module'),
+            country: any(named: 'country'),
+          )).thenAnswer((_) async => testListings);
+      final cubit = MarketplaceCubit(mockRepo);
+      addTearDown(cubit.close);
+
+      cubit.setForYouPreferences(
+        interestSlugs: const {},
+        pausedCategorySlugs: const {'financial_services'},
+        providerSlugs: const {},
+        iLend: true,
+      );
+      await cubit.load();
+
+      expect((cubit.state as MarketplaceLoaded).listings, isEmpty);
+
+      cubit.setForYouPreferences(
+        interestSlugs: const {'financial_services'},
+        pausedCategorySlugs: const {'financial_services'},
+        providerSlugs: const {},
+        iLend: true,
+      );
+
+      expect(
+        (cubit.state as MarketplaceLoaded)
+            .listings
+            .map((item) => item.requestId),
+        containsAll(['req-1', 'req-2']),
+      );
+    });
+
     blocTest<MarketplaceCubit, MarketplaceState>(
       'keeps the last successful feed visible when a refresh fails',
       build: () {

@@ -78,6 +78,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
   Set<String> _personalizationCategorySlugs = {};
   Set<String> _forYouInterestSlugs = {};
   Set<String> _mutedForYouSlugs = {};
+  Set<String> _pausedForYouCategorySlugs = {};
   Set<String> _providerCategorySlugs = {};
   Map<String, String> _providerCategoryIdentityTypes = {};
   bool _iLend = false;
@@ -395,6 +396,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
   void setForYouPreferences({
     required Set<String> interestSlugs,
     Set<String> mutedSlugs = const {},
+    Set<String> pausedCategorySlugs = const {},
     required Set<String> providerSlugs,
     Map<String, String> providerIdentityTypes = const {},
     required bool iLend,
@@ -404,6 +406,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     if (_moduleFilter == null) _needsCategoryFilter = null;
     _forYouInterestSlugs = {...interestSlugs};
     _mutedForYouSlugs = {...mutedSlugs};
+    _pausedForYouCategorySlugs = {...pausedCategorySlugs};
     _providerCategorySlugs = {...providerSlugs};
     _providerCategoryIdentityTypes = {...providerIdentityTypes};
     _iLend = iLend;
@@ -576,6 +579,10 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
             : item.needs!.categorySlug;
     if (_mutedForYouSlugs.contains(categorySlug) ||
         (item.forex != null && _mutedForYouSlugs.contains('forex'))) {
+      return false;
+    }
+    if (_pausedForYouCategorySlugs.contains(categorySlug) &&
+        !_forYouInterestSlugs.contains(categorySlug)) {
       return false;
     }
     if (item.loan != null) {

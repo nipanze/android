@@ -65,6 +65,17 @@ bool _canToggleCapabilityPause(ProviderCapability capability) =>
         (capability.activationStatus == null ||
             capability.activationStatus == 'active'));
 
+bool _isCapabilityOperational(
+  ProviderCapability capability,
+  ProviderCapabilityStatus displayStatus,
+) {
+  if (capability.isPaused) return false;
+  final activationStatus = capability.activationStatus;
+  if (activationStatus != null) return activationStatus == 'active';
+  return capability.isActive &&
+      displayStatus == ProviderCapabilityStatus.active;
+}
+
 class CapabilityBadge extends StatelessWidget {
   const CapabilityBadge({
     super.key,
@@ -126,6 +137,7 @@ class CapabilityBadge extends StatelessWidget {
     final displayStatus = pendingReviewOverride
         ? ProviderCapabilityStatus.pendingReview
         : capability.status;
+    final isOperational = _isCapabilityOperational(capability, displayStatus);
 
     final isJob = capability.isWork;
     final hasApprovedRoleProof = capability.roleQualificationClaims.any(
@@ -299,10 +311,12 @@ class CapabilityBadge extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          ProviderVerificationChip(
-                            level: capability.verificationLevel,
-                            status: displayStatus,
-                          ),
+                          _OperationalStateChip(isOperational: isOperational),
+                          if (!isOperational)
+                            ProviderVerificationChip(
+                              level: capability.verificationLevel,
+                              status: displayStatus,
+                            ),
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
@@ -362,6 +376,7 @@ class CapabilityBadge extends StatelessWidget {
                             pendingReviewOverride: pendingReviewOverride,
                             subscriptionValid: subscriptionValid,
                           ),
+                          isOperational: isOperational,
                           l10n: l10n,
                           hasExpiredSubscription: hasExpiredSubscription ||
                               capability.activationStatus == 'expired',
@@ -614,6 +629,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final first = capabilities.first;
     final cardStatusCapability = capabilities
+            .where((capability) => _isCapabilityOperational(
+                  capability,
+                  _displayStatusFor(capability),
+                ))
+            .firstOrNull ??
+        capabilities
             .where((c) =>
                 _displayStatusFor(c) ==
                 ProviderCapabilityStatus.providerVerified)
@@ -624,6 +645,8 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             .firstOrNull ??
         first;
     final cardDisplayStatus = _displayStatusFor(cardStatusCapability);
+    final isOperational =
+        _isCapabilityOperational(cardStatusCapability, cardDisplayStatus);
     final isCardPendingReview = pendingReviewOverride ||
         capabilities.every((capability) =>
             capability.status == ProviderCapabilityStatus.pendingReview);
@@ -703,8 +726,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         fontWeight: FontWeight.w700))),
             const SizedBox(width: 8),
             Expanded(
-                child: Text(
-                    '$providerLabel · $category ($categoryCapabilityCount)',
+                child: Text('$providerLabel · $category',
                     style: TextStyle(color: text2))),
           ]),
           if (showFinancialParents)
@@ -739,26 +761,11 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 final itemDisplayStatus = _displayStatusFor(item);
                 final isItemPending =
                     itemDisplayStatus == ProviderCapabilityStatus.pendingReview;
-                final hasApprovedRoleProof =
-                    item.isWork && _hasApprovedProof(item);
                 final awaitingRoleApproval = _awaitingRequiredApproval(item);
                 final unapprovedWorkColor = Theme.of(context)
                     .colorScheme
                     .onSurface
                     .withValues(alpha: isDark ? 0.52 : 0.48);
-                final identityPillTone =
-                    providerType == ProviderCategoryType.company
-                        ? _MiniPillTone.purple
-                        : _MiniPillTone.blue;
-                final miniPillTone = !item.isWork
-                    ? (awaitingRoleApproval
-                        ? _MiniPillTone.pale
-                        : identityPillTone)
-                    : hasApprovedRoleProof
-                        ? _MiniPillTone.golden
-                        : awaitingRoleApproval
-                            ? _MiniPillTone.pale
-                            : identityPillTone;
                 return InkWell(
                     onTap: isItemPending ? null : () => onTap(item),
                     child: Column(
@@ -786,24 +793,13 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             ],
           SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            _CapabilityStatePill(
-              capability: cardStatusCapability,
-              displayStatus: cardDisplayStatus,
-              pendingReviewOverride: pendingReviewOverride,
-            ),
-            if (isWork &&
-                !showFinancialParents &&
-                cardDisplayStatus != ProviderCapabilityStatus.active)
-              ProviderVerificationChip(
-                  level: cardStatusCapability.verificationLevel,
-                  status: cardDisplayStatus),
-            if (!isWork &&
-                (!compactCompanyService || isCardPendingReview) &&
-                (showFinancialParents ||
-                    providerType == ProviderCategoryType.company))
-              ProviderVerificationChip(
-                  level: cardStatusCapability.verificationLevel,
-                  status: cardDisplayStatus),
+            _OperationalStateChip(isOperational: isOperational),
+            if (!isOperational)
+              _CapabilityStatePill(
+                capability: cardStatusCapability,
+                displayStatus: cardDisplayStatus,
+                pendingReviewOverride: pendingReviewOverride,
+              ),
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
@@ -830,6 +826,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 pendingReviewOverride: pendingReviewOverride,
                 subscriptionValid: subscriptionValid,
               ),
+              isOperational: isOperational,
               l10n: AppLocalizations.of(context)!,
               hasExpiredSubscription: hasExpiredSubscription ||
                   cardStatusCapability.activationStatus == 'expired',
@@ -966,43 +963,79 @@ class _CapabilityProfileSummary extends StatelessWidget {
   }
 }
 
-enum _MiniPillTone { blue, purple, pale, golden }
-
-class _MiniPill extends StatelessWidget {
-  const _MiniPill({
-    required this.label,
-    this.tone = _MiniPillTone.purple,
+class _CapabilityStatePill extends StatelessWidget {
+  const _CapabilityStatePill({
+    required this.capability,
+    required this.displayStatus,
+    this.pendingReviewOverride = false,
   });
 
+  final ProviderCapability capability;
+  final ProviderCapabilityStatus displayStatus;
+  final bool pendingReviewOverride;
+
+  @override
+  Widget build(BuildContext context) => ProviderVerificationChip(
+        level: capability.verificationLevel,
+        status: pendingReviewOverride
+            ? ProviderCapabilityStatus.pendingReview
+            : displayStatus,
+      );
+}
+
+class _OperationalStateChip extends StatelessWidget {
+  const _OperationalStateChip({required this.isOperational});
+
+  final bool isOperational;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final color = isOperational ? AppColors.success : AppColors.danger;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            isOperational
+                ? Icons.check_circle_outline_rounded
+                : Icons.block_rounded,
+            size: 12,
+            color: color,
+          ),
+          const SizedBox(width: 4),
+          Text(
+            isOperational ? l10n.providerCapabilityActive : l10n.inactive,
+            style: TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniPill extends StatelessWidget {
+  const _MiniPill({required this.label});
+
   final String label;
-  final _MiniPillTone tone;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final onSurface = Theme.of(context).colorScheme.onSurface;
-    final (bgColor, borderColor, textColor) = switch (tone) {
-      _MiniPillTone.golden => (
-          Colors.amber.withValues(alpha: isDark ? 0.18 : 0.16),
-          Colors.amber.withValues(alpha: isDark ? 0.65 : 0.55),
-          isDark ? Colors.amber.shade300 : Colors.amber.shade900,
-        ),
-      _MiniPillTone.pale => (
-          onSurface.withValues(alpha: isDark ? 0.05 : 0.04),
-          onSurface.withValues(alpha: isDark ? 0.14 : 0.12),
-          onSurface.withValues(alpha: isDark ? 0.52 : 0.48),
-        ),
-      _MiniPillTone.blue => (
-          AppColors.accent.withValues(alpha: isDark ? 0.14 : 0.08),
-          AppColors.accent.withValues(alpha: isDark ? 0.42 : 0.28),
-          AppColors.accent,
-        ),
-      _MiniPillTone.purple => (
-          AppColors.proPurple.withValues(alpha: isDark ? 0.14 : 0.08),
-          AppColors.proPurple.withValues(alpha: isDark ? 0.42 : 0.28),
-          isDark ? const Color(0xFFB99AFF) : AppColors.proPurple,
-        ),
-    };
+    final bgColor = AppColors.proPurple.withValues(alpha: isDark ? 0.14 : 0.08);
+    final borderColor =
+        AppColors.proPurple.withValues(alpha: isDark ? 0.42 : 0.28);
+    final textColor = isDark ? const Color(0xFFB99AFF) : AppColors.proPurple;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
@@ -1113,12 +1146,6 @@ String _platformLabel(String slug, AppLocalizations l10n) => switch (slug) {
       'whatsapp' => l10n.audiencePlatformWhatsApp,
       _ => l10n.audiencePlatformOther,
     };
-
-String _formatSlug(String slug) => slug
-    .split('_')
-    .where((part) => part.isNotEmpty)
-    .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
-    .join(' ');
 
 String? _financeParent(String slug) => switch (slug) {
       'personal_loan_services' ||
@@ -1246,6 +1273,7 @@ class _CapabilityContextualAction extends StatelessWidget {
   const _CapabilityContextualAction({
     required this.actionState,
     required this.l10n,
+    this.isOperational = false,
     this.isJob = false,
     this.hasExpiredSubscription = false,
     this.cannotActivateDueToLimit = false,
@@ -1259,6 +1287,7 @@ class _CapabilityContextualAction extends StatelessWidget {
 
   final ProviderCapabilityActionState actionState;
   final AppLocalizations l10n;
+  final bool isOperational;
   final bool isJob;
   final bool hasExpiredSubscription;
   final bool cannotActivateDueToLimit;
@@ -1315,13 +1344,14 @@ class _CapabilityContextualAction extends StatelessWidget {
             actionState == ProviderCapabilityActionState.evidenceRejected ||
             cannotActivateDueToLimit;
 
+    final actionColor = isOperational ? AppColors.success : scheme.primary;
     final buttonStyle = OutlinedButton.styleFrom(
       minimumSize: const Size(0, 36),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      foregroundColor: isWarningAction ? AppColors.warning : scheme.primary,
+      foregroundColor: isWarningAction ? AppColors.warning : actionColor,
       side: BorderSide(
-        color: (isWarningAction ? AppColors.warning : scheme.primary)
+        color: (isWarningAction ? AppColors.warning : actionColor)
             .withValues(alpha: 0.45),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
