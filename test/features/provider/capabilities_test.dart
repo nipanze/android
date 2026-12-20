@@ -2217,6 +2217,7 @@ void main() {
         categorySlug: 'machinery_equipment',
         categoryName: 'Machinery & Equipment',
         verificationLevel: ProviderVerificationLevel.selfDeclared,
+        status: ProviderCapabilityStatus.inactive,
         createdAt: DateTime.now(),
       );
 

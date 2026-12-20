@@ -441,7 +441,14 @@ class CapabilityBadge extends StatelessWidget {
                       if (val == 'remove' && onRemove != null) onRemove!();
                     },
                     itemBuilder: (ctx) => [
-                      if (onEdit != null)
+                      if (onEdit != null &&
+                          resolveCapabilityActionState(
+                                capability: capability,
+                                displayStatus: displayStatus,
+                                pendingReviewOverride: pendingReviewOverride,
+                                subscriptionValid: subscriptionValid,
+                              ) !=
+                              ProviderCapabilityActionState.active)
                         const PopupMenuItem(
                           value: 'edit',
                           height: 40,
@@ -870,7 +877,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 if (action == 'pause') onTogglePause(first, !first.isPaused);
               },
               itemBuilder: (_) => [
-                    PopupMenuItem(
+                    if (resolveCapabilityActionState(
+                          capability: cardStatusCapability,
+                          displayStatus: cardDisplayStatus,
+                          pendingReviewOverride: pendingReviewOverride,
+                          subscriptionValid: subscriptionValid,
+                        ) !=
+                        ProviderCapabilityActionState.active)
+                      PopupMenuItem(
                         value: 'edit',
                         height: 40,
                         padding: EdgeInsets.symmetric(horizontal: 12),
