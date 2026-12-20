@@ -61,6 +61,7 @@ ProviderCapabilityActionState resolveCapabilityActionState({
 
 bool _canToggleCapabilityPause(ProviderCapability capability) =>
     capability.isPaused ||
+    capability.activatedAt != null ||
     (capability.isActive &&
         (capability.activationStatus == null ||
             capability.activationStatus == 'active'));
@@ -71,7 +72,10 @@ bool _isCapabilityOperational(
 ) {
   if (capability.isPaused) return false;
   final activationStatus = capability.activationStatus;
-  if (activationStatus != null) return activationStatus == 'active';
+  if (activationStatus != null) {
+    return activationStatus == 'active' ||
+        (activationStatus == 'expired' && capability.activatedAt != null);
+  }
   return capability.isActive &&
       displayStatus == ProviderCapabilityStatus.active;
 }
@@ -940,7 +944,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                   );
                 }
                 if (action == 'remove') onRemove(first);
-                if (action == 'pause') onTogglePause(first, !first.isPaused);
+                if (action == 'pause') {
+                  onTogglePause(
+                    cardStatusCapability,
+                    !cardStatusCapability.isPaused,
+                  );
+                }
               },
               itemBuilder: (_) => [
                     if (capabilities.any((c) => c.isScheduledForRemoval) &&
@@ -980,20 +989,22 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                           Text('Edit'),
                         ])),
                     if (!capabilities.any((c) => c.isScheduledForRemoval) &&
-                        _canToggleCapabilityPause(first))
+                        capabilities.any(_canToggleCapabilityPause))
                       PopupMenuItem(
                           value: 'pause',
                           height: 40,
                           padding: EdgeInsets.symmetric(horizontal: 12),
                           child: Row(children: [
                             Icon(
-                              first.isPaused
+                              cardStatusCapability.isPaused
                                   ? Icons.play_arrow_outlined
                                   : Icons.pause_circle_outline,
                               size: 18,
                             ),
                             SizedBox(width: 8),
-                            Text(first.isPaused ? 'Resume' : 'Pause'),
+                            Text(cardStatusCapability.isPaused
+                                ? 'Resume'
+                                : 'Pause'),
                           ])),
                     if (!capabilities.any((c) => c.isScheduledForRemoval))
                       PopupMenuItem(

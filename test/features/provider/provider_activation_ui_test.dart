@@ -807,4 +807,49 @@ void main() {
 
     verify(() => mockRepo.cancelCapabilityRemoval('cap-del-1')).called(1);
   });
+
+  testWidgets(
+      'Activated service on expired subscription stays Active and exposes Pause/Resume and Manage Services',
+      (tester) async {
+    var paused = false;
+    await tester.pumpWidget(_wrap(GroupedWorkCapabilityCard(
+      capabilities: [
+        _cap(
+          id: 'cap-const-1',
+          slug: 'plumbing',
+          capabilityName: 'Plumbing',
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          verificationLevel: ProviderVerificationLevel.providerVerified,
+          isActive: false,
+          activationStatus: 'expired',
+          activatedAt: DateTime.utc(2026, 12, 12),
+          status: ProviderCapabilityStatus.expired,
+        ),
+      ],
+      providerType: ProviderCategoryType.company,
+      subscriptionValid: false,
+      hasExpiredSubscription: true,
+      opportunityCount: 0,
+      onTap: (_) {},
+      onEdit: (_) {},
+      onTogglePause: (_, value) => paused = value,
+      onRemove: (_) {},
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Inactive'), findsNothing);
+    expect(find.text('Manage Services'), findsOneWidget);
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+
+    await tester.tap(find.text('Pause'));
+    await tester.pumpAndSettle();
+    expect(paused, isTrue);
+  });
 }
