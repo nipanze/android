@@ -293,6 +293,23 @@ class DiscoveryRepository {
     }
   }
 
+  /// Remove interest rows without creating a mute. Used when a category
+  /// becomes an active provider category and should no longer be selectable.
+  Future<void> clearInterestCategories(Set<String> categorySlugs) async {
+    final uid = _uid;
+    if (uid == null) throw const AuthException('Not signed in');
+    if (categorySlugs.isEmpty) return;
+    try {
+      await _client
+          .from(TableNames.userInterests)
+          .delete()
+          .eq('user_id', uid)
+          .inFilter('category_slug', categorySlugs.toList());
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
   Future<void> _recordView(String templateId) async {
     try {
       await recordInteraction(

@@ -988,6 +988,12 @@ class ProviderRepository implements IProviderRepository {
         },
       );
       _clearCache();
+      if (items.isNotEmpty) {
+        await _clearInterestsForRegisteredCategories(
+          categorySlug: categorySlug,
+          items: items,
+        );
+      }
       final uid = _uid;
       if (uid != null && response is List) {
         final bySlug = <String, ProviderCapability>{};
@@ -1005,6 +1011,46 @@ class ProviderRepository implements IProviderRepository {
       }
     } catch (e) {
       throw parseSupabaseError(e);
+    }
+  }
+
+  Future<void> _clearInterestsForRegisteredCategories({
+    String? categorySlug,
+    required List<Map<String, dynamic>> items,
+  }) async {
+    final uid = _uid;
+    if (uid == null || items.isEmpty) return;
+    try {
+      final categorySlugs = <String>{
+        if (categorySlug != null && categorySlug.isNotEmpty) categorySlug,
+      };
+      if (categorySlugs.isEmpty) {
+        final capabilitySlugs = items
+            .map((item) => item['capability_slug']?.toString())
+            .whereType<String>()
+            .where((slug) => slug.isNotEmpty)
+            .toSet();
+        if (capabilitySlugs.isNotEmpty) {
+          final rows = await _client
+              .from(TableNames.needCapabilities)
+              .select('category_slug')
+              .inFilter('slug', capabilitySlugs.toList());
+          for (final row in (rows as List).whereType<Map>()) {
+            final slug = row['category_slug']?.toString();
+            if (slug != null && slug.isNotEmpty) {
+              categorySlugs.add(slug);
+            }
+          }
+        }
+      }
+      if (categorySlugs.isEmpty) return;
+      await _client
+          .from(TableNames.userInterests)
+          .delete()
+          .eq('user_id', uid)
+          .inFilter('category_slug', categorySlugs.toList());
+    } catch (_) {
+      // Best-effort cleanup; SavedPlansPage also reconciles overlaps on load.
     }
   }
 

@@ -9,9 +9,24 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../needs/data/needs_repository.dart';
 import '../../../needs/domain/models/need_category.dart';
+import '../../../provider/domain/entities/provider_capability.dart';
+import '../../../provider/domain/repositories/provider_repository_interface.dart';
 import '../../data/discovery_repository.dart';
 import '../../domain/models/user_discovery_plan.dart';
 import '../cubit/discovery_cubit.dart';
+
+Set<String> registeredProviderCategorySlugs(
+  List<ProviderCapability> capabilities,
+) {
+  return capabilities
+      .where((capability) =>
+          !capability.isPaused &&
+          capability.activationStatus != 'paused' &&
+          !capability.isScheduledForRemoval)
+      .map((capability) => capability.categorySlug)
+      .whereType<String>()
+      .toSet();
+}
 
 class SavedPlansPage extends StatelessWidget {
   const SavedPlansPage({super.key});
@@ -35,6 +50,7 @@ class _SavedPlansView extends StatefulWidget {
 class _SavedPlansViewState extends State<_SavedPlansView> {
   Set<String> _interests = const {};
   List<NeedCategory> _categories = const [];
+  Set<String> _providerCategories = const {};
   String _interestQuery = '';
   bool _interestsLoading = true;
 
@@ -46,14 +62,26 @@ class _SavedPlansViewState extends State<_SavedPlansView> {
 
   Future<void> _loadInterests() async {
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         getIt<DiscoveryRepository>().getSavedInterestCategories(),
         getIt<NeedsRepository>().getCategories(),
+        getIt<IProviderRepository>().getProviderCapabilities(),
       ]);
       if (mounted) {
+        final registeredProviderCategories = registeredProviderCategorySlugs(
+          results[2] as List<ProviderCapability>,
+        );
+        final savedInterests = results[0] as Set<String>;
+        final overlaps =
+            savedInterests.intersection(registeredProviderCategories);
+        if (overlaps.isNotEmpty) {
+          await getIt<DiscoveryRepository>().clearInterestCategories(overlaps);
+        }
         setState(() {
-          _interests = results[0] as Set<String>;
+          _interests =
+              savedInterests.difference(registeredProviderCategories);
           _categories = results[1] as List<NeedCategory>;
+          _providerCategories = registeredProviderCategories;
         });
       }
     } catch (error) {
@@ -68,6 +96,7 @@ class _SavedPlansViewState extends State<_SavedPlansView> {
   }
 
   Future<void> _toggleInterest(String slug) async {
+    if (_providerCategories.contains(slug)) return;
     final wasSelected = _interests.contains(slug);
     setState(() {
       _interests = {..._interests}..remove(slug);
@@ -122,6 +151,15 @@ class _SavedPlansViewState extends State<_SavedPlansView> {
             }
             final plans =
                 state is DiscoveryPlansLoaded ? state.plans : const [];
+            final availableCategories = _categories
+                .where((category) => !_providerCategories.contains(category.slug))
+                .toList();
+            final visibleInterestSlugs = availableCategories
+                .map((category) => category.slug)
+                .toSet();
+            final visibleSelectedCount =
+                _interests.intersection(visibleInterestSlugs).length;
+            final showInterestSearch = availableCategories.length > 8;
             return RefreshIndicator(
               onRefresh: () async {
                 await Future.wait([
@@ -139,40 +177,63 @@ class _SavedPlansViewState extends State<_SavedPlansView> {
                                 .textTheme
                                 .titleMedium
                                 ?.copyWith(fontWeight: FontWeight.w700))),
-                    Text(l10n.selectedCount(_interests.length),
+                    Text(l10n.selectedCount(visibleSelectedCount),
                         style: Theme.of(context).textTheme.bodySmall),
                   ]),
-                  const SizedBox(height: 8),
-                  TextField(
+                  if (showInterestSearch) ...[
+                    const SizedBox(height: 14),
+                    TextField(
                     onChanged: (value) =>
                         setState(() => _interestQuery = value.trim()),
                     decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search_rounded),
+                      prefixIcon: const Icon(Icons.search_rounded),
+                      suffixIcon: _interestQuery.isEmpty
+                          ? null
+                          : IconButton(
+                              tooltip: 'Clear search',
+                              onPressed: () => setState(() => _interestQuery = ''),
+                              icon: const Icon(Icons.close_rounded),
+                            ),
                       hintText: l10n.findInterests,
                       border: OutlineInputBorder(),
                       isDense: true,
                     ),
-                  ),
-                  const SizedBox(height: 10),
+                    ),
+                  ],
+                  SizedBox(height: showInterestSearch ? 14 : 10),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: _categories
+                    spacing: 9,
+                    runSpacing: 10,
+                    children: availableCategories
                         .where((category) {
+                          if (!showInterestSearch) return true;
+                          if (_interests.contains(category.slug)) return true;
                           final name = category.localizedName(l10n.localeName);
                           return name
                               .toLowerCase()
                               .contains(_interestQuery.toLowerCase());
                         })
-                        .map((category) => FilterChip(
-                              avatar: Text(category.icon),
-                              label:
-                                  Text(category.localizedName(l10n.localeName)),
-                              selected: _interests.contains(category.slug),
-                              onSelected: (_) => _toggleInterest(category.slug),
-                            ))
+                        .map((category) {
+                          final selected = _interests.contains(category.slug);
+                          return FilterChip(
+                            showCheckmark: false,
+                            avatar: Text(category.icon, style: const TextStyle(fontSize: 16)),
+                            label: Text(category.localizedName(l10n.localeName)),
+                            selected: selected,
+                            onSelected: (_) => _toggleInterest(category.slug),
+                            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: .55),
+                            selectedColor: AppColors.warning.withValues(alpha: .22),
+                            side: BorderSide(color: selected ? AppColors.warning : Theme.of(context).dividerColor.withValues(alpha: .55), width: selected ? 1.4 : 1),
+                            labelStyle: TextStyle(fontWeight: FontWeight.w700, color: selected ? AppColors.warning : null),
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+                          );
+                        })
                         .toList(),
                   ),
+                  if (showInterestSearch && availableCategories.where((category) => category.localizedName(l10n.localeName).toLowerCase().contains(_interestQuery.toLowerCase())).isEmpty) ...[
+                    const SizedBox(height: 18),
+                    Center(child: Text('No interests found. Try another search.', style: Theme.of(context).textTheme.bodyMedium)),
+                  ],
                   const SizedBox(height: 24),
                   if (plans.isNotEmpty) ...[
                     Text(l10n.savedPlansHeading,

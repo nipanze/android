@@ -195,7 +195,7 @@ class ListingCard extends StatelessWidget {
                         Localizations.localeOf(context).languageCode,
                       )
                     : isForex
-                        ? l10n.forexCurrencyExchangeCapability
+                        ? NeedCategory.findBySlug('forex_money_services').name
                         : NeedCategory.findBySlug('financial_services')
                             .localizedName(
                             Localizations.localeOf(context).languageCode,

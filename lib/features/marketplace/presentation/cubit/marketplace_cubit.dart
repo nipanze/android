@@ -424,15 +424,14 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
       return _iLend ? 'You lend' : null;
     }
     if (item.forex != null) {
-      if (_providerCategorySlugs.contains('financial_services') ||
-          _providerCategorySlugs.contains('forex_money_services') ||
+      if (_providerCategorySlugs.contains('forex_money_services') ||
           _providerCategorySlugs.contains('forex') ||
           _providerCategorySlugs.contains('currency_exchange')) {
         return 'You exchange currency';
       }
       if (_forYouInterestSlugs.contains('forex_money_services') ||
           _forYouInterestSlugs.contains('forex') ||
-          _forYouInterestSlugs.contains('financial_services')) {
+          _forYouInterestSlugs.contains('currency_exchange')) {
         return 'Based on interests';
       }
       return null;
@@ -511,10 +510,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     if (_providerCategoryFilter == categorySlug) {
       return _providerCategoryFilterIdentityType;
     }
-    return _providerCategoryIdentityTypes[categorySlug] ??
-        (item.forex != null
-            ? _providerCategoryIdentityTypes['financial_services']
-            : null);
+    return _providerCategoryIdentityTypes[categorySlug];
   }
 
   // ── Private helpers ───────────────────────────────────────────────────────
@@ -581,8 +577,7 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
         (item.forex != null && _mutedForYouSlugs.contains('forex'))) {
       return false;
     }
-    if (_pausedForYouCategorySlugs.contains(categorySlug) &&
-        !_forYouInterestSlugs.contains(categorySlug)) {
+    if (_pausedForYouCategorySlugs.contains(categorySlug)) {
       return false;
     }
     if (item.loan != null) {
@@ -593,9 +588,10 @@ class MarketplaceCubit extends Cubit<MarketplaceState> {
     if (item.forex != null) {
       return _forYouInterestSlugs.contains('forex_money_services') ||
           _forYouInterestSlugs.contains('forex') ||
-          _forYouInterestSlugs.contains('financial_services') ||
+          _forYouInterestSlugs.contains('currency_exchange') ||
           _providerCategorySlugs.contains('forex_money_services') ||
-          _providerCategorySlugs.contains('financial_services');
+          _providerCategorySlugs.contains('forex') ||
+          _providerCategorySlugs.contains('currency_exchange');
     }
     final slug = item.needs!.categorySlug;
     return _forYouInterestSlugs.contains(slug) ||
