@@ -104,7 +104,7 @@ class _ContactDetailsPageState extends State<ContactDetailsPage> {
         ? authState.user.subscriptionPlan
         : SubscriptionPlan.free;
     final isPaid =
-        plan == SubscriptionPlan.lender || plan == SubscriptionPlan.pro;
+        plan == SubscriptionPlan.provider || plan == SubscriptionPlan.pro;
     final freeLeft = _profile?.freeUnlocksRemaining ?? 0;
     final hasWelcomeCredit = freeLeft > 0;
 

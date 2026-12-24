@@ -6,7 +6,7 @@ class ProviderActivationPolicy {
     this.individualAllowance = 5,
     this.companyAllowance = 12,
     this.tierCosts = const {'A': 1, 'B': 2, 'C': 3},
-    this.individualPlan = 'lender',
+    this.individualPlan = 'provider',
     this.companyPlan = 'pro',
   });
 
@@ -25,7 +25,8 @@ class ProviderActivationPolicy {
           ? costs.map((key, value) => MapEntry(key.toString(),
               value is num ? value.toInt() : int.tryParse('$value') ?? 0))
           : const {'A': 1, 'B': 2, 'C': 3},
-      individualPlan: map['individual_plan']?.toString() ?? 'lender',
+      individualPlan:
+          _normalizePlan(map['individual_plan']?.toString() ?? 'provider'),
       companyPlan: map['company_plan']?.toString() ?? 'pro',
     );
   }
@@ -37,7 +38,11 @@ class ProviderActivationPolicy {
       identityType == 'company' ? companyPlan : individualPlan;
 
   bool subscriptionMatches(String identityType, String activePlan) =>
-      activePlan == requiredPlanFor(identityType);
+      _normalizePlan(activePlan) ==
+      _normalizePlan(requiredPlanFor(identityType));
+
+  static String _normalizePlan(String plan) =>
+      plan == 'lender' ? 'provider' : plan;
 
   int costForTier(String? tier) => tierCosts[tier?.toUpperCase()] ?? 0;
 

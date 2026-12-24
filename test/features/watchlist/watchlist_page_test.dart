@@ -48,7 +48,7 @@ void main() {
           id: 'user-1',
           email: 'test@nipanze.test',
           phone: '+256700000000',
-          subscriptionPlan: SubscriptionPlan.lender,
+          subscriptionPlan: SubscriptionPlan.provider,
           kycStatus: KycStatus.approved,
         ),
       ),

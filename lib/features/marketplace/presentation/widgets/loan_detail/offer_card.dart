@@ -33,7 +33,8 @@ const List<Color> kBidColors = [
 ];
 
 class OfferList extends StatelessWidget {
-  const OfferList({super.key, 
+  const OfferList({
+    super.key,
     required this.offers,
     required this.requestedAmount,
     required this.isOwner,
@@ -92,7 +93,8 @@ class OfferList extends StatelessWidget {
 }
 
 class OfferCard extends StatefulWidget {
-  const OfferCard({super.key, 
+  const OfferCard({
+    super.key,
     required this.offer,
     required this.index,
     required this.requestedAmount,
@@ -183,9 +185,9 @@ class OfferCardState extends State<OfferCard>
         ? (l10n?.yourOfferLabel ?? 'Your offer')
         : offer.hasMaskedLender
             ? (l10n?.lenderNumberLabel(widget.index + 1) ??
-                'Lender #${widget.index + 1}')
+                'Provider #${widget.index + 1}')
             : (l10n?.lenderTextLabel(offer.lenderId.substring(0, 5)) ??
-                'Lender #${offer.lenderId.substring(0, 5)}');
+                'Provider #${offer.lenderId.substring(0, 5)}');
     final coverage = widget.requestedAmount <= 0
         ? 0
         : ((offer.offerAmount / widget.requestedAmount) * 100).round();
@@ -482,7 +484,7 @@ class OfferCardState extends State<OfferCard>
                       Padding(
                         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                         child: Text(
-                          l10n?.lenderNotesLabel ?? 'Lender notes',
+                          l10n?.lenderNotesLabel ?? 'Provider notes',
                           style: Theme.of(context)
                               .textTheme
                               .labelSmall
@@ -712,7 +714,8 @@ class ProfessionalTag extends StatelessWidget {
 }
 
 class TotalPayableRow extends StatelessWidget {
-  const TotalPayableRow({super.key, 
+  const TotalPayableRow({
+    super.key,
     required this.offer,
     required this.durationMonths,
     required this.isFull,
@@ -844,9 +847,8 @@ class _BorrowerImpactPanel extends StatelessWidget {
 
     final totalRepayable = offer.installmentAmount * periods;
     final borrowingCost = totalRepayable - offer.offerAmount;
-    final effectivePct = offer.offerAmount > 0
-        ? (borrowingCost / offer.offerAmount * 100)
-        : 0.0;
+    final effectivePct =
+        offer.offerAmount > 0 ? (borrowingCost / offer.offerAmount * 100) : 0.0;
 
     final isExpensive = effectivePct > 20;
     final accentColor = isExpensive ? AppColors.warning : AppColors.accent;
@@ -957,8 +959,7 @@ class _Row extends StatelessWidget {
         children: [
           Text(label,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    fontWeight:
-                        bold ? FontWeight.bold : FontWeight.normal,
+                    fontWeight: bold ? FontWeight.bold : FontWeight.normal,
                   )),
           Text(value,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

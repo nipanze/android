@@ -838,7 +838,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'L\'emprunteur et le prêteur ont tous deux confirmé la transaction. Vous pouvez maintenant débloquer les coordonnées pour vous connecter directement.';
+      'Le demandeur et le prestataire ont tous deux confirmé la transaction. Vous pouvez maintenant débloquer les coordonnées pour vous connecter directement.';
 
   @override
   String includedInPlan(String plan) {
@@ -917,7 +917,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get borrower => 'Emprunteur';
 
   @override
-  String get lender => 'Prêteur';
+  String get lender => 'Prestataire';
 
   @override
   String get directContactNotice =>
@@ -1149,7 +1149,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get descriptionOptionalHint =>
-      'Ajoutez tout contexte utile pour les prêteurs';
+      'Ajoutez tout contexte utile pour les prestataires';
 
   @override
   String get incomeSourceLabel => 'Source de revenu';
@@ -1337,7 +1337,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get requestSubmittedContent =>
-      'Votre demande de prêt est maintenant en ligne sur le marché. Les prêteurs peuvent l\'examiner et faire des offres.';
+      'Votre demande de prêt est maintenant en ligne sur le marché. Les prestataires peuvent l\'examiner et faire des offres.';
 
   @override
   String get couldNotPublishRequest =>
@@ -1692,12 +1692,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String lenderNumberLabel(int number) {
-    return 'Prêteur n° $number';
+    return 'Prestataire n° $number';
   }
 
   @override
   String lenderTextLabel(String id) {
-    return 'Prêteur n° $id';
+    return 'Prestataire n° $id';
   }
 
   @override
@@ -1714,7 +1714,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get lenderNotesLabel => 'Notes du prêteur';
+  String get lenderNotesLabel => 'Notes du prestataire';
 
   @override
   String get acceptOfferLabel => 'Accepter l\'offre';
@@ -1856,11 +1856,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get freeTermsBanner =>
-      'Laissez vide — les prêteurs proposeront leurs propres conditions. Passez à Pro pour suggérer des taux.';
+      'Laissez vide — les prestataires proposeront leurs propres conditions. Passez à Pro pour suggérer des taux.';
 
   @override
   String get offerReadOnlyNotice =>
-      'Consultez les conditions proposées par le prêteur ci-dessous. Acceptez ou attendez une meilleure offre.';
+      'Consultez les conditions proposées par le prestataire ci-dessous. Acceptez ou attendez une meilleure offre.';
 
   @override
   String get sponsoredLabel => 'Sponsorisé';
@@ -1890,7 +1890,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get kycGateBody =>
-      'Pour publier des demandes de prêt ou de devises et vous connecter avec des prêteurs, vous devez effectuer une vérification d\'identité. Cela ne prend que quelques minutes.';
+      'Pour publier des demandes de prêt ou de devises et vous connecter avec des prestataires, vous devez effectuer une vérification d\'identité. Cela ne prend que quelques minutes.';
 
   @override
   String get kycGatePendingTitle => 'Vérification en cours d\'examen';
@@ -2356,7 +2356,7 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String affordabilityWarningBody(
       String currency, String total, String shortfall) {
-    return 'Votre remboursement total de $currency $total est inférieur de $currency $shortfall au montant demandé. Les prêteurs ont besoin d\'un rendement — pensez à augmenter le montant de vos versements.';
+    return 'Votre remboursement total de $currency $total est inférieur de $currency $shortfall au montant demandé. Les prestataires de financement ont besoin d\'un rendement — pensez à augmenter le montant de vos versements.';
   }
 
   @override
@@ -2364,7 +2364,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get affordabilityDialogBody =>
-      'Vos conditions de remboursement semblent inférieures à ce que la plupart des prêteurs accepteront. Vous pouvez publier, mais vous risquez de ne pas recevoir d\'offres. Pensez à augmenter votre versement.';
+      'Vos conditions de remboursement semblent inférieures à ce que la plupart des prestataires de financement accepteront. Vous pouvez publier, mais vous risquez de ne pas recevoir d\'offres. Pensez à augmenter votre versement.';
 
   @override
   String paymentScheduleTitle(int count) {
@@ -2526,7 +2526,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get previewDeal => 'Aperçu de la transaction';
 
   @override
-  String get reachOutToLenderDirectly => 'Contactez le prêteur directement';
+  String get reachOutToLenderDirectly => 'Contactez le prestataire directement';
 
   @override
   String get reachOutToBorrowerDirectly =>
@@ -2557,7 +2557,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tapToViewContactDetails =>
-      'Appuyez pour voir les coordonnées de l\'autre partie.\nLes conditions finales relèvent uniquement de l\'emprunteur et du prêteur.';
+      'Appuyez pour voir les coordonnées de l\'autre partie.\nLes conditions finales relèvent uniquement du demandeur et du prestataire.';
 
   @override
   String get needsRequestTitle => 'Demande de besoin';
@@ -2722,7 +2722,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get moneyLenderPrivateLenderCapability =>
-      'Prêteur d\'Argent / Prêteur Privé';
+      'Prestataire de financement privé';
 
   @override
   String get financialAdvisoryCapability => 'Conseil Financier';

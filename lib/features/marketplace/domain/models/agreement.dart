@@ -16,7 +16,7 @@ enum AgreementStatus {
       case AgreementStatus.borrowerAgreed:
         return 'Borrower Agreed';
       case AgreementStatus.lenderAgreed:
-        return 'Lender Agreed';
+        return 'Provider Agreed';
       case AgreementStatus.locked:
         return 'Locked';
     }
@@ -138,7 +138,8 @@ class Agreement extends Equatable {
       ),
       repaymentAmount: (map['repayment_amount'] as num?)?.toInt() ?? 0,
       repaymentPeriod: (map['repayment_period'] as num?)?.toInt() ?? 0,
-      totalRepaymentAmount: (map['total_repayment_amount'] as num?)?.toInt() ?? 0,
+      totalRepaymentAmount:
+          (map['total_repayment_amount'] as num?)?.toInt() ?? 0,
       loanAmount: (snapshot?['loan_amount'] as num?)?.toInt() ?? 0,
       interestRate: (snapshot?['interest_rate_pct'] as num?)?.toDouble() ?? 0.0,
       latePenaltyPercentage:
@@ -304,7 +305,9 @@ class ContactRevealData extends Equatable {
       borrowerName: b?['full_name'] as String? ?? 'Borrower',
       borrowerPhone: b?['phone'] as String? ?? '',
       borrowerEmail: b?['email'] as String? ?? '',
-      borrowerDistrict: b?['district'] as String? ?? b?['location'] as String? ?? 'Kampala, Uganda',
+      borrowerDistrict: b?['district'] as String? ??
+          b?['location'] as String? ??
+          'Kampala, Uganda',
       borrowerRating: (b?['rating'] as num?)?.toDouble() ?? 4.8,
       borrowerReviewCount: b?['review_count'] as int? ?? 18,
       borrowerCompletedDeals: b?['completed_deals'] as int? ?? 9,
@@ -312,7 +315,9 @@ class ContactRevealData extends Equatable {
       lenderName: l?['full_name'] as String? ?? 'Provider',
       lenderPhone: l?['phone'] as String? ?? '',
       lenderEmail: l?['email'] as String? ?? '',
-      lenderDistrict: l?['district'] as String? ?? l?['location'] as String? ?? 'Kampala, Uganda',
+      lenderDistrict: l?['district'] as String? ??
+          l?['location'] as String? ??
+          'Kampala, Uganda',
       lenderRating: (l?['rating'] as num?)?.toDouble() ?? 4.9,
       lenderReviewCount: l?['review_count'] as int? ?? 27,
       lenderCompletedDeals: l?['completed_deals'] as int? ?? 12,

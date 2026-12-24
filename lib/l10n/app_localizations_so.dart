@@ -2698,7 +2698,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get moneyLenderPrivateLenderCapability =>
-      'Money Lender / Private Lender';
+      'Bixiyaha maalgelinta gaarka ah';
 
   @override
   String get financialAdvisoryCapability => 'Financial Advisory';

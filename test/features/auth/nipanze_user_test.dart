@@ -134,8 +134,8 @@ void main() {
       test('parses subscription plan from string', () {
         const plans = {
           'free': SubscriptionPlan.free,
-          'lender': SubscriptionPlan.lender,
-          'provider': SubscriptionPlan.lender,
+          'lender': SubscriptionPlan.provider,
+          'provider': SubscriptionPlan.provider,
           'pro': SubscriptionPlan.pro,
         };
 
@@ -266,7 +266,7 @@ void main() {
           isFalse,
         );
         expect(
-          const NipanzeUser(id: 'x', email: '', subscriptionPlan: SubscriptionPlan.lender)
+          const NipanzeUser(id: 'x', email: '', subscriptionPlan: SubscriptionPlan.provider)
               .canLend,
           isTrue,
         );
@@ -284,7 +284,7 @@ void main() {
           isFalse,
         );
         expect(
-          const NipanzeUser(id: 'x', email: '', subscriptionPlan: SubscriptionPlan.lender)
+          const NipanzeUser(id: 'x', email: '', subscriptionPlan: SubscriptionPlan.provider)
               .canSuggestBorrowerTerms,
           isFalse,
         );

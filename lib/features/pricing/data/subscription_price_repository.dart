@@ -11,9 +11,9 @@ class SubscriptionPriceData {
   const SubscriptionPriceData({
     required this.countryCode,
     required this.currencyCode,
-    required this.lenderAmount,
+    required this.providerAmount,
     required this.proAmount,
-    required this.lenderMinorUnits,
+    required this.providerMinorUnits,
     required this.proMinorUnits,
     this.dailyProviderAmount = 0,
     this.weeklyProviderAmount = 0,
@@ -25,9 +25,9 @@ class SubscriptionPriceData {
 
   final String countryCode;
   final String currencyCode;
-  final double lenderAmount;
+  final double providerAmount;
   final double proAmount;
-  final int lenderMinorUnits;
+  final int providerMinorUnits;
   final int proMinorUnits;
   final double dailyProviderAmount;
   final double weeklyProviderAmount;
@@ -39,7 +39,7 @@ class SubscriptionPriceData {
   String formatProviderAmount(double amount) => '${_fmt(amount)} $currencyCode';
 
   /// Formatted display strings, e.g. "UGX 19,900"
-  String get lenderAmountFormatted => '${_fmt(lenderAmount)} $currencyCode';
+  String get providerAmountFormatted => '${_fmt(providerAmount)} $currencyCode';
 
   String get proAmountFormatted => '${_fmt(proAmount)} $currencyCode';
 
@@ -65,14 +65,14 @@ class SubscriptionPriceData {
       return double.tryParse(stripped) ?? 0;
     }
 
-    final lender = parsePriceStr(info.lenderPriceFormatted);
+    final provider = parsePriceStr(info.providerPriceFormatted);
     final pro = parsePriceStr(info.proPriceFormatted);
     return SubscriptionPriceData(
       countryCode: info.code,
       currencyCode: info.currency,
-      lenderAmount: lender,
+      providerAmount: provider,
       proAmount: pro,
-      lenderMinorUnits: lender.round(),
+      providerMinorUnits: provider.round(),
       proMinorUnits: pro.round(),
     );
   }
@@ -107,9 +107,9 @@ class SubscriptionPriceRepository {
     final info = EastAfricaCountries.findByCode(upper);
     var currency = info.currency;
     final fallback = SubscriptionPriceData.fromCountryInfo(info);
-    var lender = fallback.lenderAmount;
+    var provider = fallback.providerAmount;
     var pro = fallback.proAmount;
-    var lenderMinor = fallback.lenderMinorUnits;
+    var providerMinor = fallback.providerMinorUnits;
     var proMinor = fallback.proMinorUnits;
 
     // Keep the legacy subscription prices independent from the provider plan
@@ -127,9 +127,9 @@ class SubscriptionPriceRepository {
           currency = row['currency_code'] as String;
         }
         if (amount == null || minor == null) continue;
-        if (plan == 'lender') {
-          lender = amount;
-          lenderMinor = minor;
+        if (plan == 'provider' || plan == 'lender') {
+          provider = amount;
+          providerMinor = minor;
         } else if (plan == 'pro') {
           pro = amount;
           proMinor = minor;
@@ -175,9 +175,9 @@ class SubscriptionPriceRepository {
     final data = SubscriptionPriceData(
       countryCode: upper,
       currencyCode: currency,
-      lenderAmount: lender,
+      providerAmount: provider,
       proAmount: pro,
-      lenderMinorUnits: lenderMinor,
+      providerMinorUnits: providerMinor,
       proMinorUnits: proMinor,
       dailyProviderAmount: daily,
       weeklyProviderAmount: weekly,

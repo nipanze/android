@@ -148,7 +148,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
 
   String get _planName => switch (widget.plan) {
         SubscriptionPlan.free => 'Free',
-        SubscriptionPlan.lender => 'Provider',
+        SubscriptionPlan.provider => 'Provider',
         SubscriptionPlan.pro => 'Pro',
       };
 

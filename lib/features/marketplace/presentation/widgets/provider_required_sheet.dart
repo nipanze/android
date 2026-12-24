@@ -168,7 +168,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          country.lenderPriceFormatted,
+                          country.providerPriceFormatted,
                           style: TextStyle(
                             fontFamily: AppFonts.heading,
                             fontSize: 22,
@@ -217,8 +217,8 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                       checkColor,
                       textPrimary,
                       l10n?.pricingRequestLimit(
-                              planDetails.limits.maxActiveRequestsLender) ??
-                          'Post up to ${planDetails.limits.maxActiveRequestsLender} active requests',
+                              planDetails.limits.maxActiveRequestsProvider) ??
+                          'Post up to ${planDetails.limits.maxActiveRequestsProvider} active requests',
                     ),
                     const SizedBox(height: 10),
                     _buildFeatureItem(
@@ -240,8 +240,8 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                       checkColor,
                       textPrimary,
                       l10n?.pricingResponseLimit(
-                              planDetails.limits.maxActiveResponsesLender) ??
-                          'Up to ${planDetails.limits.maxActiveResponsesLender} active responses at once',
+                              planDetails.limits.maxActiveResponsesProvider) ??
+                          'Up to ${planDetails.limits.maxActiveResponsesProvider} active responses at once',
                     ),
                     const SizedBox(height: 10),
                     _buildFeatureItem(

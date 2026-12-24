@@ -4919,7 +4919,7 @@ abstract class AppLocalizations {
   /// No description provided for @moneyLenderPrivateLenderCapability.
   ///
   /// In en, this message translates to:
-  /// **'Money Lender / Private Lender'**
+  /// **'Private Financing Provider'**
   String get moneyLenderPrivateLenderCapability;
 
   /// No description provided for @financialAdvisoryCapability.

@@ -55,6 +55,9 @@ void main() {
 
     test('canLend requires Provider or Pro plan active', () {
       expect(_base
+          .copyWith(subscriptionPlan: 'provider', subscriptionStatus: 'active')
+          .canLend, isTrue);
+      expect(_base
           .copyWith(subscriptionPlan: 'lender', subscriptionStatus: 'active')
           .canLend, isTrue);
       expect(_base
@@ -64,13 +67,13 @@ void main() {
           .copyWith(subscriptionPlan: 'free', subscriptionStatus: 'active')
           .canLend, isFalse);
       expect(_base
-          .copyWith(subscriptionPlan: 'lender', subscriptionStatus: 'expired')
+          .copyWith(subscriptionPlan: 'provider', subscriptionStatus: 'expired')
           .canLend, isFalse);
     });
 
     test('canUnlockFree for paid plan or free unlocks remaining', () {
       expect(_base
-          .copyWith(subscriptionPlan: 'lender', subscriptionStatus: 'active')
+          .copyWith(subscriptionPlan: 'provider', subscriptionStatus: 'active')
           .canUnlockFree, isTrue);
       expect(_base.copyWith(freeUnlocksRemaining: 1).canUnlockFree, isTrue);
       expect(_base.copyWith(freeUnlocksRemaining: 0).canUnlockFree, isFalse);

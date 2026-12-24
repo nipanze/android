@@ -831,7 +831,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'أكد كل من المقترض والمقرض الصفقة. يمكنك الآن فتح بيانات الاتصال للتواصل مباشرة.';
+      'أكد كل من مقدم الطلب ومقدم الخدمة الصفقة. يمكنك الآن فتح بيانات الاتصال للتواصل مباشرة.';
 
   @override
   String includedInPlan(String plan) {
@@ -906,7 +906,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get borrower => 'المقترض';
 
   @override
-  String get lender => 'المقرض';
+  String get lender => 'مقدم الخدمة';
 
   @override
   String get directContactNotice =>
@@ -1134,7 +1134,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get descriptionOptionalLabel => 'الوصف (اختياري)';
 
   @override
-  String get descriptionOptionalHint => 'أضف أي تفاصيل يفضل أن يعلمها المقرضون';
+  String get descriptionOptionalHint =>
+      'أضف أي تفاصيل يفضل أن يعلمها مقدمو خدمات التمويل';
 
   @override
   String get incomeSourceLabel => 'مصدر الدخل';
@@ -1313,7 +1314,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get requestSubmittedContent =>
-      'طلب القرض الخاص بك متاح الآن في السوق. يمكن للمقرضين مراجعته وتقديم العروض.';
+      'طلب القرض الخاص بك متاح الآن في السوق. يمكن لمقدمي الخدمات مراجعته وتقديم العروض.';
 
   @override
   String get couldNotPublishRequest => 'تعذر نشر هذا الطلب. حاول مرة أخرى.';
@@ -1659,12 +1660,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String lenderNumberLabel(int number) {
-    return 'المقرض #$number';
+    return 'مقدم الخدمة #$number';
   }
 
   @override
   String lenderTextLabel(String id) {
-    return 'المقرض #$id';
+    return 'مقدم الخدمة #$id';
   }
 
   @override
@@ -1681,7 +1682,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get lenderNotesLabel => 'ملاحظات المقرض';
+  String get lenderNotesLabel => 'ملاحظات مقدم الخدمة';
 
   @override
   String get acceptOfferLabel => 'قبول العرض';
@@ -2311,7 +2312,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String affordabilityWarningBody(
       String currency, String total, String shortfall) {
-    return 'إجمالي السداد الخاص بك البالغ $currency $total أقل بمقدار $currency $shortfall عن المبلغ المطلوب. يحتاج المقرضون إلى عائد — فكر في زيادة مبلغ القسط.';
+    return 'إجمالي السداد الخاص بك البالغ $currency $total أقل بمقدار $currency $shortfall عن المبلغ المطلوب. يحتاج مقدمو خدمات التمويل إلى عائد — فكر في زيادة مبلغ القسط.';
   }
 
   @override
@@ -2319,7 +2320,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get affordabilityDialogBody =>
-      'تبدو شروط السداد الخاصة بك أقل مما يقبله معظم المقرضين. يمكنك النشر، ولكن قد لا تتلقى عروضًا. فكر في زيادة قسطك.';
+      'تبدو شروط السداد الخاصة بك أقل مما يقبله معظم مقدمي خدمات التمويل. يمكنك النشر، ولكن قد لا تتلقى عروضًا. فكر في زيادة قسطك.';
 
   @override
   String paymentScheduleTitle(int count) {
@@ -2479,7 +2480,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get previewDeal => 'معاينة الصفقة';
 
   @override
-  String get reachOutToLenderDirectly => 'تواصل مع المقرض مباشرة';
+  String get reachOutToLenderDirectly => 'تواصل مع مقدم الخدمة مباشرة';
 
   @override
   String get reachOutToBorrowerDirectly => 'تواصل مع المقترض مباشرة';
@@ -2505,7 +2506,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get tapToViewContactDetails =>
-      'انقر لعرض تفاصيل الاتصال بالطرف المقابل.\nالشروط النهائية هي حصريًا بين المقترض والمقرض.';
+      'انقر لعرض تفاصيل الاتصال بالطرف المقابل.\nالشروط النهائية هي حصريًا بين مقدم الطلب ومقدم الخدمة.';
 
   @override
   String get needsRequestTitle => 'طلب احتياجات';
@@ -2667,7 +2668,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get bankLoanAgentCapability => 'وكيل قروض بنكية';
 
   @override
-  String get moneyLenderPrivateLenderCapability => 'مقرض أموال / مقرض خاص';
+  String get moneyLenderPrivateLenderCapability => 'مزود تمويل خاص';
 
   @override
   String get financialAdvisoryCapability => 'الاستشارات المالية';

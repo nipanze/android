@@ -2682,8 +2682,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bankLoanAgentCapability => 'Bank Loan Agent';
 
   @override
-  String get moneyLenderPrivateLenderCapability =>
-      'Money Lender / Private Lender';
+  String get moneyLenderPrivateLenderCapability => 'Private Financing Provider';
 
   @override
   String get financialAdvisoryCapability => 'Financial Advisory';

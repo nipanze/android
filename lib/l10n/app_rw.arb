@@ -422,7 +422,7 @@
   "unlockDealTitle": "Fungura ubwumvikane",
   "unlockDealAndContact": "Fungura ubwumvikane n'amakuru y'ibanze",
   "dealAgreementLocked": "Amasezerano yafunzwe",
-  "dealAgreementLockedSubtitle": "Umusabi n'umuguriza bombi bemeje amasezerano. Ubu ushobora gufungura amakuru bagezaho ngo mvugane imbona nkubone.",
+  "dealAgreementLockedSubtitle": "Umusabi n'utanga serivisi bombi bemeje amasezerano. Ubu ushobora gufungura amakuru bagezaho ngo muvugane imbona nkubone.",
   "includedInPlan": "Biri mu ipulani yawe ya {plan}",
   "unlimitedUnlocksSubtitle": "Gufungura amakuru yo kuvugana bitagira umupaka bila kudasaba icyiru.",
   "welcomeGiftUnlocks": "🎁 Impano y'ikaze — haracyari fursa {count} zo gufungura kubuntu",
@@ -444,7 +444,7 @@
   "contactDetailsRevealed": "Amakuru yo kuvugana yaragaragajwe",
   "connectionSuccessful": "Guhuza kwayendeye neza. Aya ni amakuru yo kuvugana:",
   "borrower": "Umusabi",
-  "lender": "Umuguriza",
+  "lender": "Utanga serivisi",
   "directContactNotice": "Ubu ushobora kuvugana n'uwo mukorana imbona nkubone ngo usoze igikorwa hanze ya Nipanze.",
   "done": "Byarangiye",
   "planTitle": "Ipulani ya {plan}",
@@ -577,7 +577,7 @@
       }
     }
   },
-  "lenderNumberLabel": "Utanga inguzanyo #{number}",
+  "lenderNumberLabel": "Utanga serivisi #{number}",
   "@lenderNumberLabel": {
     "placeholders": {
       "number": {
@@ -585,7 +585,7 @@
       }
     }
   },
-  "lenderTextLabel": "Utanga inguzanyo #{id}",
+  "lenderTextLabel": "Utanga serivisi #{id}",
   "@lenderTextLabel": {
     "placeholders": {
       "id": {
@@ -729,7 +729,7 @@
   "durationLabel": "Igihe",
   "durationHintMonths": "Amezi 6",
   "descriptionOptionalLabel": "Ibusobanuro (amahitamo)",
-  "descriptionOptionalHint": "Ongeraho ibindi abakuguriza bakwiriye kumenya",
+  "descriptionOptionalHint": "Ongeraho ibindi abatanga serivisi bakwiriye kumenya",
   "incomeSourceLabel": "Inkomoko y'inzu",
   "incomeSourceHint": "urugero: Umushahara, iduka, ubuhinzi",
   "preferredRepaymentPlanLabel": "Uburyo bwo kwishyura wifuza",
@@ -912,7 +912,7 @@
   "proposedRepaymentPlanLabel": "Gahunda yo kwishyura yatanzwe",
   "yourOfferLabel": "Igiciro cyawe",
   "fullOfferLabel": "Igiciro cyuzuye",
-  "lenderNotesLabel": "Ibisobanuro by'utanga inguzanyo",
+  "lenderNotesLabel": "Ibisobanuro by'utanga serivisi",
   "acceptOfferLabel": "Emera igiciro",
   "fullCoverageOfferLabel": "Igiciro gifata byose",
   "partialCoverageLabel": "Igice gifashwa · {coverage}%",
@@ -1164,9 +1164,9 @@
   "sendAnyway": "Ohereza icyifuzo uko biri",
   "profilePictureKycNote": "Irasabwa ku rwego rwo kwemeza umwirondoro. Shyiraho ifoto igaragara yawe.",
   "affordabilityWarningTitle": "Kwishyura bishobora kuba biri hasi cyane",
-  "affordabilityWarningBody": "Kwishyura kwawe kwose kwa {currency} {total} kuri hasi ho {currency} {shortfall} ku bwinshi usaba. Abaguriza bakeneye inyungu — tekereza ku kuzamura umubare w'icyiciro cyawe.",
+  "affordabilityWarningBody": "Kwishyura kwawe kwose kwa {currency} {total} kuri hasi ho {currency} {shortfall} ku bwinshi usaba. Abatanga serivisi z'imari bakeneye inyungu — tekereza ku kuzamura umubare w'icyiciro cyawe.",
   "affordabilityDialogTitle": "Tangaza n'ubundi?",
-  "affordabilityDialogBody": "Ibyifuzo byawe byo kwishyura biraboneka ko biri hasi kuruta ibyo abaguriza benshi bakwemera. Ushobora gutangaza, ariko nushobora kubona ibyifuzo. Tekereza kuzamura umubare w'icyiciro.",
+  "affordabilityDialogBody": "Ibyifuzo byawe byo kwishyura biraboneka ko biri hasi kuruta ibyo abatanga serivisi z'imari benshi bakwemera. Ushobora gutangaza, ariko ushobora kutabona ibyifuzo. Tekereza kuzamura umubare w'icyiciro.",
   "paymentScheduleTitle": "GUKURIKIZA KWISHYURA ({count} {count, plural, one {icyiciro} other {ibyiciro}})",
   "plusMoreCount": "+{count} bindi",
   "quickTermGuideLabel": "ISANGANO RYA VUBA RYA IBYIFUZO",
@@ -1216,9 +1216,9 @@
   "whatsappCopiedToClipboard": "Numero ya WhatsApp yakopiwe",
   "notProvided": "Ntabwo byatanzwe",
   "viewOppositePartyContact": "Reba Amakuru y'Undi Munyabyarwa",
-  "tapToViewContactDetails": "Kanda urebere amakuru yo guhamagara y'undi munyabyarwa.\nAmasezerano ya nyuma ari hagati y'umuguzi n'umuguzanya pe.",
+  "tapToViewContactDetails": "Kanda urebere amakuru yo guhamagara y'undi muntu.\nAmasezerano ya nyuma ari hagati y'umusabi n'utanga serivisi.",
   "previewDeal": "Reba Ubwikorezi",
-  "reachOutToLenderDirectly": "Vugana n'umuguriza imbona nkubone",
+  "reachOutToLenderDirectly": "Vugana n'utanga serivisi imbona nkubone",
   "reachOutToBorrowerDirectly": "Vugana n'umusabi imbona nkubone",
   "nipanzeDisclaimerCardText": "Nipanze ntiyabika amafaranga cyangwa ngo ikemure amasezerano.\nBanza wemeze amakuru mbere yo kohereza icyo ari cyo cyose.",
   "needsRequestTitle": "Ubusabe bw'ibikenewe",
@@ -1271,7 +1271,7 @@
   "financialServicesCategory": "Serivisi z'Imari",
   "financialServicesDesc": "Serivisi z'inguzanyo, forex, abaganga ba banki, SACCO, microfinance n'inama z'imari.",
   "bankLoanAgentCapability": "Umuganga w'Inguzanyo ya Banki",
-  "moneyLenderPrivateLenderCapability": "Umuterankunga ku Giti cye / Umuha w'Inguzanyo",
+  "moneyLenderPrivateLenderCapability": "Utanga serivisi z'imari bwite",
   "financialAdvisoryCapability": "Inama z'Imari",
   "forexCurrencyExchangeCapability": "Forex / Guhindura Inkunga",
   "loanServicesCapability": "Serivisi z'Inguzanyo",

@@ -15,12 +15,16 @@ void main() {
   test('applies distinct individual and company point allowances', () {
     expect(policy.allowanceFor('individual'), 5);
     expect(policy.allowanceFor('company'), 12);
-    expect(policy.requiredPlanFor('individual'), 'lender');
+    expect(policy.requiredPlanFor('individual'), 'provider');
     expect(policy.requiredPlanFor('company'), 'pro');
     expect(policy.subscriptionMatches('individual', 'lender'), isTrue);
     expect(policy.subscriptionMatches('individual', 'pro'), isFalse);
     expect(policy.subscriptionMatches('company', 'pro'), isTrue);
     expect(policy.subscriptionMatches('company', 'lender'), isFalse);
+  });
+
+  test('accepts a legacy lender plan response during migration', () {
+    expect(policy.subscriptionMatches('individual', 'lender'), isTrue);
   });
 
   test('reports remaining points and points needed to upgrade', () {

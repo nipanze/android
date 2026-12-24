@@ -14,8 +14,7 @@ String loanProductText(BuildContext context, String key) {
       'save_selection': 'Save',
       'non_custodial_note':
           'Nipanze connects you with borrowers. It never holds loan money.',
-      'individual_no_proof':
-          'No proof needed for Individual loan providers.',
+      'individual_no_proof': 'No proof needed for Individual loan providers.',
       'no_services_selected':
           'No services selected. Saving removes your current Financial Services selections.',
       'save_continue': 'Save and continue',
@@ -152,7 +151,7 @@ String loanProductText(BuildContext context, String key) {
       'conditions': 'Autres conditions',
       'promo': 'Lien image ou promotion',
       'terms': 'Conditions supplémentaires',
-      'enquiry': 'Comment contacter le prêteur ?',
+      'enquiry': 'Comment contacter le prestataire de financement ?',
       'featured': 'Demander une mise en avant',
       'draft_saved': 'Brouillon enregistré',
       'status': 'Statut',

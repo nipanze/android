@@ -18,9 +18,9 @@ class PlatformLimits {
     this.maxInterestRate = 30,
     this.minLenderInvestment = 100000,
     this.maxActiveRequestsFree = 3,
-    this.maxActiveRequestsLender = 8,
+    this.maxActiveRequestsProvider = 8,
     this.maxActiveRequestsPro = 20,
-    this.maxActiveResponsesLender = 10,
+    this.maxActiveResponsesProvider = 10,
     this.listingDurationDays = 30,
     this.forexListingDurationDays = 7,
     this.needsDurationByCategory = const {
@@ -39,9 +39,9 @@ class PlatformLimits {
   final double maxInterestRate;
   final int minLenderInvestment;
   final int maxActiveRequestsFree;
-  final int maxActiveRequestsLender;
+  final int maxActiveRequestsProvider;
   final int maxActiveRequestsPro;
-  final int maxActiveResponsesLender;
+  final int maxActiveResponsesProvider;
   final int listingDurationDays;
   final int forexListingDurationDays;
   final Map<String, int> needsDurationByCategory;
@@ -49,7 +49,7 @@ class PlatformLimits {
 
   int maxActiveRequestsFor(SubscriptionPlan plan) => switch (plan) {
         SubscriptionPlan.free => maxActiveRequestsFree,
-        SubscriptionPlan.lender => maxActiveRequestsLender,
+        SubscriptionPlan.provider => maxActiveRequestsProvider,
         SubscriptionPlan.pro => maxActiveRequestsPro,
       };
 
@@ -104,11 +104,11 @@ class SystemSettingsRepository {
             int.tryParse(map['max_active_requests_free'] ?? '') ??
                 int.tryParse(map['max_concurrent_requests'] ?? '') ??
                 3,
-        maxActiveRequestsLender:
+        maxActiveRequestsProvider:
             int.tryParse(map['max_active_requests_lender'] ?? '') ?? 8,
         maxActiveRequestsPro:
             int.tryParse(map['max_active_requests_pro'] ?? '') ?? 20,
-        maxActiveResponsesLender:
+        maxActiveResponsesProvider:
             int.tryParse(map['max_active_responses_lender'] ?? '') ?? 10,
         listingDurationDays:
             int.tryParse(map['listing_duration_days'] ?? '') ?? 30,

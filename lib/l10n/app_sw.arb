@@ -422,7 +422,7 @@
   "unlockDealTitle": "Fungua mkataba",
   "unlockDealAndContact": "Fungua mkataba & mawasiliano",
   "dealAgreementLocked": "Mkataba umefungwa",
-  "dealAgreementLockedSubtitle": "Mwombaji na mkopeshi wote wamethibitisha mkataba. Sasa unaweza kufungua mawasiliano ili kuungana moja kwa moja.",
+  "dealAgreementLockedSubtitle": "Mwombaji na mtoa huduma wote wamethibitisha mkataba. Sasa unaweza kufungua mawasiliano ili kuungana moja kwa moja.",
   "includedInPlan": "Imejumuishwa kwenye mpango wako wa {plan}",
   "unlimitedUnlocksSubtitle": "Ufunguzi wa mawasiliano bila kikomo bila ada ya ziada.",
   "welcomeGiftUnlocks": "🎁 Zawadi ya kuwakaribisha — zimebaki fursa {count} za kufungua bure",
@@ -444,7 +444,7 @@
   "contactDetailsRevealed": "Maelezo ya mawasiliano yamewekwa wazi",
   "connectionSuccessful": "Muunganisho umefanikiwa. Hapa kuna maelezo ya mawasiliano:",
   "borrower": "Mkopaji",
-  "lender": "Mkopeshi",
+  "lender": "Mtoa huduma",
   "directContactNotice": "Sasa unaweza kuwasiliana na mshirika wako moja kwa moja ili kukamilisha muamala nje ya jukwaa la Nipanze.",
   "done": "Imekamilika",
   "planTitle": "Mpango wa {plan}",
@@ -577,7 +577,7 @@
       }
     }
   },
-  "lenderNumberLabel": "Mkopeshi #{number}",
+  "lenderNumberLabel": "Mtoa huduma #{number}",
   "@lenderNumberLabel": {
     "placeholders": {
       "number": {
@@ -585,7 +585,7 @@
       }
     }
   },
-  "lenderTextLabel": "Mkopeshi #{id}",
+  "lenderTextLabel": "Mtoa huduma #{id}",
   "@lenderTextLabel": {
     "placeholders": {
       "id": {
@@ -729,7 +729,7 @@
   "durationLabel": "Muda",
   "durationHintMonths": "Miezi 6",
   "descriptionOptionalLabel": "Maelezo (hiari)",
-  "descriptionOptionalHint": "Ongeza maelezo zaidi kwa wakopeshi",
+  "descriptionOptionalHint": "Ongeza maelezo zaidi kwa watoa huduma za ufadhili",
   "incomeSourceLabel": "Chanzo cha mapato",
   "incomeSourceHint": "mfano: Mshahara, duka, kilimo, kazi za kando",
   "preferredRepaymentPlanLabel": "Mpango wa marejesho unaopendelea",
@@ -912,7 +912,7 @@
   "proposedRepaymentPlanLabel": "Mpango wa malipo uliopendekezwa",
   "yourOfferLabel": "Bei yako",
   "fullOfferLabel": "Bei kamili",
-  "lenderNotesLabel": "Maelezo ya mkopeshaji",
+  "lenderNotesLabel": "Maelezo ya mtoa huduma",
   "acceptOfferLabel": "Kubali bei",
   "fullCoverageOfferLabel": "Bei ya kufadhili yote",
   "partialCoverageLabel": "Ufadhili wa sehemu · {coverage}%",
@@ -964,8 +964,8 @@
   "totalAmountPayableLabel": "Total amount payable",
   "totalInterestLabel": "Total interest",
   "liveCalcNoData": "Jaza sehemu zilizo juu ili uone muhtasari wa malipo yako.",
-  "freeTermsBanner": "Acha wazi — wakopeshaji watapendekezwa masharti yao. Boresha hadi Pro ili upendekeze viwango.",
-  "offerReadOnlyNotice": "Angalia masharti yanayopendekezwa na mkopeshaji hapa chini. Kubali au subiri ofa bora.",
+  "freeTermsBanner": "Acha wazi — watoa huduma watapendekeza masharti yao. Boresha hadi Pro ili upendekeze viwango.",
+  "offerReadOnlyNotice": "Angalia masharti yanayopendekezwa na mtoa huduma hapa chini. Kubali au subiri ofa bora.",
   "sponsoredLabel": "Imesponsorwa",
   "borrowerTermsMissing": "—",
   "repaymentCalcFormula": "malipo × idadi ya malipo = jumla ya kulipa",
@@ -1164,9 +1164,9 @@
   "sendAnyway": "Tuma Ofa Hata Hivyo",
   "profilePictureKycNote": "Inahitajika kwa uhakiki wa kitambulisho. Pakia picha iliyo wazi yako mwenyewe.",
   "affordabilityWarningTitle": "Marejesho yanaweza kuwa ya chini sana",
-  "affordabilityWarningBody": "Jumla ya marejesho yako ya {currency} {total} iko chini kwa {currency} {shortfall} ya kiasi unachoomba. Wakopeshi wanahitaji kupata faida — fikiria kuongeza kiasi cha awamu yako.",
+  "affordabilityWarningBody": "Jumla ya marejesho yako ya {currency} {total} iko chini kwa {currency} {shortfall} ya kiasi unachoomba. Watoa huduma za ufadhili wanahitaji kupata faida — fikiria kuongeza kiasi cha awamu yako.",
   "affordabilityDialogTitle": "Chapisha hata hivyo?",
-  "affordabilityDialogBody": "Vigezo vyako vya marejesho vinaonekana kuwa chini kuliko vile wakopeshi wengi watakubali. Unaweza kuchapisha, lakini huenda usipokee matoleo. Fikiria kuongeza kiasi cha awamu.",
+  "affordabilityDialogBody": "Vigezo vyako vya marejesho vinaonekana kuwa chini kuliko vile watoa huduma za ufadhili wengi watakubali. Unaweza kuchapisha, lakini huenda usipokee matoleo. Fikiria kuongeza kiasi cha awamu.",
   "paymentScheduleTitle": "RATIBA YA MALIPO ({count} {count, plural, one {awamu} other {awamu}})",
   "plusMoreCount": "+{count} zaidi",
   "quickTermGuideLabel": "MWONGOZO WA HARAKA WA VIGEZO",
@@ -1216,9 +1216,9 @@
   "whatsappCopiedToClipboard": "Nambari ya WhatsApp imenakiliwa",
   "notProvided": "Haijatolewa",
   "viewOppositePartyContact": "Tazama Mawasiliano ya Upande Mwingine",
-  "tapToViewContactDetails": "Gusa ili kutazama maelezo ya mawasiliano ya upande mwingine.\nMasharti ya mwisho ni kati ya mkopaji na mkopeshi pekee.",
+  "tapToViewContactDetails": "Gusa ili kutazama maelezo ya mawasiliano ya upande mwingine.\nMasharti ya mwisho ni kati ya mwombaji na mtoa huduma pekee.",
   "previewDeal": "Hakiki Dili",
-  "reachOutToLenderDirectly": "Wasiliana na mkopeshi moja kwa moja",
+  "reachOutToLenderDirectly": "Wasiliana na mtoa huduma moja kwa moja",
   "reachOutToBorrowerDirectly": "Wasiliana na mkopaji moja kwa moja",
   "nipanzeDisclaimerCardText": "Nipanze haishikilii fedha wala kupatanisha dili.\nThibitisha maelezo kabla ya kutuma chochote.",
   "needsRequestTitle": "Ombi la mahitaji",
@@ -1271,7 +1271,7 @@
   "financialServicesCategory": "Huduma za Kifedha",
   "financialServicesDesc": "Huduma za mkopo, forex, mawakala wa benki, SACCO, microfinance, na ushauri wa kifedha.",
   "bankLoanAgentCapability": "Wakala wa Mkopo wa Benki",
-  "moneyLenderPrivateLenderCapability": "Mkopeshaji wa Pesa / Mkopeshaji Binafsi",
+  "moneyLenderPrivateLenderCapability": "Mtoa huduma wa ufadhili binafsi",
   "financialAdvisoryCapability": "Ushauri wa Kifedha",
   "forexCurrencyExchangeCapability": "Forex / Kubadilishana Sarafu",
   "loanServicesCapability": "Huduma za Mkopo",

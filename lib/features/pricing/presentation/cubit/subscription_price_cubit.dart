@@ -26,7 +26,8 @@ class SubscriptionPriceLoaded extends SubscriptionPriceState {
   const SubscriptionPriceLoaded(this.data);
   final SubscriptionPriceData data;
   @override
-  List<Object?> get props => [data.countryCode, data.lenderAmount, data.proAmount];
+  List<Object?> get props =>
+      [data.countryCode, data.providerAmount, data.proAmount];
 }
 
 class SubscriptionPriceError extends SubscriptionPriceState {

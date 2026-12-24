@@ -422,7 +422,7 @@
   "unlockDealTitle": "فتح الصفقة",
   "unlockDealAndContact": "فتح الصفقة وبيانات الاتصال",
   "dealAgreementLocked": "اتفاقية الصفقة مقفلة",
-  "dealAgreementLockedSubtitle": "أكد كل من المقترض والمقرض الصفقة. يمكنك الآن فتح بيانات الاتصال للتواصل مباشرة.",
+  "dealAgreementLockedSubtitle": "أكد كل من مقدم الطلب ومقدم الخدمة الصفقة. يمكنك الآن فتح بيانات الاتصال للتواصل مباشرة.",
   "includedInPlan": "مضمن في خطة {plan} الخاصة بك",
   "unlimitedUnlocksSubtitle": "فتح غير محدود لبيانات الاتصال بدون رسوم إضافية.",
   "welcomeGiftUnlocks": "🎁 هدية الترحيب — {count} فتح مجاني متبقي",
@@ -444,7 +444,7 @@
   "contactDetailsRevealed": "تم الكشف عن بيانات الاتصال",
   "connectionSuccessful": "تم الاتصال بنجاح. إليك بيانات الاتصال:",
   "borrower": "المقترض",
-  "lender": "المقرض",
+  "lender": "مقدم الخدمة",
   "directContactNotice": "يمكنك الآن الاتصال بشريكك مباشرة لإكمال المعاملة خارج منصة Nipanze.",
   "done": "تم",
   "planTitle": "خطة {plan}",
@@ -577,7 +577,7 @@
       }
     }
   },
-  "lenderNumberLabel": "المقرض #{number}",
+  "lenderNumberLabel": "مقدم الخدمة #{number}",
   "@lenderNumberLabel": {
     "placeholders": {
       "number": {
@@ -585,7 +585,7 @@
       }
     }
   },
-  "lenderTextLabel": "المقرض #{id}",
+  "lenderTextLabel": "مقدم الخدمة #{id}",
   "@lenderTextLabel": {
     "placeholders": {
       "id": {
@@ -729,7 +729,7 @@
   "durationLabel": "المدة",
   "durationHintMonths": "6 أشهر",
   "descriptionOptionalLabel": "الوصف (اختياري)",
-  "descriptionOptionalHint": "أضف أي تفاصيل يفضل أن يعلمها المقرضون",
+  "descriptionOptionalHint": "أضف أي تفاصيل يفضل أن يعلمها مقدمو خدمات التمويل",
   "incomeSourceLabel": "مصدر الدخل",
   "incomeSourceHint": "مثال: راتب، دخل متجر، زراعة، عمل إضافي",
   "preferredRepaymentPlanLabel": "خطة السداد المفضلة",
@@ -780,7 +780,7 @@
   "reviewPerPeriod": "لكل فترة",
   "reviewContactPrivacyNotice": "تبقى تفاصيل الاتصال بك مخفية حتى قبول العرض وإكمال عملية الفتح.",
   "requestSubmittedTitle": "تم تقديم الطلب",
-  "requestSubmittedContent": "طلب القرض الخاص بك متاح الآن في السوق. يمكن للمقرضين مراجعته وتقديم العروض.",
+  "requestSubmittedContent": "طلب القرض الخاص بك متاح الآن في السوق. يمكن لمقدمي الخدمات مراجعته وتقديم العروض.",
   "couldNotPublishRequest": "تعذر نشر هذا الطلب. حاول مرة أخرى.",
   "kycGateListing": "أكمل التحقق من الهوية KYC قبل نشر العرض.",
   "notAllowedListing": "حسابك غير مصرح له بنشر عرض.",
@@ -912,7 +912,7 @@
   "proposedRepaymentPlanLabel": "خطة السداد المقترحة",
   "yourOfferLabel": "عرضك",
   "fullOfferLabel": "عرض كامل",
-  "lenderNotesLabel": "ملاحظات المقرض",
+  "lenderNotesLabel": "ملاحظات مقدم الخدمة",
   "acceptOfferLabel": "قبول العرض",
   "fullCoverageOfferLabel": "عرض تغطية كاملة",
   "partialCoverageLabel": "تغطية جزئية · {coverage}%",
@@ -1164,9 +1164,9 @@
   "sendAnyway": "إرسال العرض على أي حال",
   "profilePictureKycNote": "مطلوبة للتحقق من الهوية. ارفع صورة واضحة لنفسك.",
   "affordabilityWarningTitle": "قد يكون السداد منخفضًا جدًا",
-  "affordabilityWarningBody": "إجمالي السداد الخاص بك البالغ {currency} {total} أقل بمقدار {currency} {shortfall} عن المبلغ المطلوب. يحتاج المقرضون إلى عائد — فكر في زيادة مبلغ القسط.",
+  "affordabilityWarningBody": "إجمالي السداد الخاص بك البالغ {currency} {total} أقل بمقدار {currency} {shortfall} عن المبلغ المطلوب. يحتاج مقدمو خدمات التمويل إلى عائد — فكر في زيادة مبلغ القسط.",
   "affordabilityDialogTitle": "النشر على أي حال؟",
-  "affordabilityDialogBody": "تبدو شروط السداد الخاصة بك أقل مما يقبله معظم المقرضين. يمكنك النشر، ولكن قد لا تتلقى عروضًا. فكر في زيادة قسطك.",
+  "affordabilityDialogBody": "تبدو شروط السداد الخاصة بك أقل مما يقبله معظم مقدمي خدمات التمويل. يمكنك النشر، ولكن قد لا تتلقى عروضًا. فكر في زيادة قسطك.",
   "paymentScheduleTitle": "جدول المدفوعات ({count} {count, plural, one {قسط} other {أقساط}})",
   "plusMoreCount": "+{count} أخرى",
   "quickTermGuideLabel": "دليل الشروط السريع",
@@ -1216,9 +1216,9 @@
   "whatsappCopiedToClipboard": "تم نسخ رقم الواتساب إلى الحافظة",
   "notProvided": "غير متوفر",
   "viewOppositePartyContact": "عرض جهات اتصال الطرف المقابل",
-  "tapToViewContactDetails": "انقر لعرض تفاصيل الاتصال بالطرف المقابل.\nالشروط النهائية هي حصريًا بين المقترض والمقرض.",
+  "tapToViewContactDetails": "انقر لعرض تفاصيل الاتصال بالطرف المقابل.\nالشروط النهائية هي حصريًا بين مقدم الطلب ومقدم الخدمة.",
   "previewDeal": "معاينة الصفقة",
-  "reachOutToLenderDirectly": "تواصل مع المقرض مباشرة",
+  "reachOutToLenderDirectly": "تواصل مع مقدم الخدمة مباشرة",
   "reachOutToBorrowerDirectly": "تواصل مع المقترض مباشرة",
   "nipanzeDisclaimerCardText": "لا تحتجز Nipanze الأموال ولا تتوسط في الصفقات.\nيرجى التأكد من التفاصيل قبل إرسال أي مبلغ.",
   "needsRequestTitle": "طلب احتياجات",
@@ -1271,7 +1271,7 @@
   "financialServicesCategory": "الخدمات المالية",
   "financialServicesDesc": "خدمات القروض، الفوركس، وكلاء البنوك، SACCO، التمويل الأصغر، والاستشارات المالية.",
   "bankLoanAgentCapability": "وكيل قروض بنكية",
-  "moneyLenderPrivateLenderCapability": "مقرض أموال / مقرض خاص",
+  "moneyLenderPrivateLenderCapability": "مزود تمويل خاص",
   "financialAdvisoryCapability": "الاستشارات المالية",
   "forexCurrencyExchangeCapability": "فوركس / تبادل العملات",
   "loanServicesCapability": "خدمات القروض",

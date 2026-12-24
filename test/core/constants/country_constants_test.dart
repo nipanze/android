@@ -20,7 +20,7 @@ void main() {
         expect(country.dialCode, startsWith('+'));
         expect(country.currency, hasLength(3));
         expect(country.regions, isNotEmpty);
-        expect(country.lenderPriceFormatted, isNotEmpty);
+        expect(country.providerPriceFormatted, isNotEmpty);
         expect(country.proPriceFormatted, isNotEmpty);
       }
     });

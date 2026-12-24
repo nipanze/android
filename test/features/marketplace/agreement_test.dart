@@ -15,6 +15,7 @@ void main() {
 
     test('displayName and helpers', () {
       expect(AgreementStatus.locked.displayName, 'Locked');
+      expect(AgreementStatus.lenderAgreed.displayName, 'Provider Agreed');
       expect(AgreementStatus.locked.isLocked, isTrue);
       expect(AgreementStatus.pending.isLocked, isFalse);
       expect(AgreementStatus.pending.bothAgreed, isFalse);

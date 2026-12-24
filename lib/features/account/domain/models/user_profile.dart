@@ -129,12 +129,16 @@ class UserProfile extends Equatable {
 
   // Lending requires subscription
   bool get canLend =>
-      (subscriptionPlan == 'lender' || subscriptionPlan == 'pro') &&
+      (subscriptionPlan == 'provider' ||
+          subscriptionPlan == 'lender' ||
+          subscriptionPlan == 'pro') &&
       subscriptionStatus == 'active';
 
   // Whether this user can unlock contacts for free (paid plan or has welcome credits)
   bool get canUnlockFree =>
-      (subscriptionPlan == 'lender' || subscriptionPlan == 'pro') &&
+      (subscriptionPlan == 'provider' ||
+              subscriptionPlan == 'lender' ||
+              subscriptionPlan == 'pro') &&
           subscriptionStatus == 'active' ||
       freeUnlocksRemaining > 0;
 

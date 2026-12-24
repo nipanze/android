@@ -293,7 +293,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       'Verified providers only',
       category: 'travel_international',
     ),
-    _PostingPrompt('Loan', 'Ask lenders', '💰', 'Loan', 'Lenders only',
+    _PostingPrompt('Loan', 'Find Providers', '💰', 'Loan', 'Providers only',
         category: 'financial_services',
         searchTerms: 'loans personal business financing borrower'),
     _PostingPrompt('Currency', 'Buy or sell', '💱', 'Forex', 'Matching people',

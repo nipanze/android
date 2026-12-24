@@ -10,7 +10,7 @@ class CountryInfo {
     required this.currency,
     required this.regionsLabel,
     required this.regions,
-    required this.lenderPriceFormatted,
+    required this.providerPriceFormatted,
     required this.proPriceFormatted,
     this.mobileMoneyProviderName = 'Mobile Money',
   });
@@ -22,7 +22,7 @@ class CountryInfo {
   final String currency; // e.g. 'UGX'
   final String regionsLabel; // e.g. 'District', 'County', 'State'
   final List<String> regions;
-  final String lenderPriceFormatted; // Charm pricing, e.g. 'UGX 19,900'
+  final String providerPriceFormatted; // Charm pricing, e.g. 'UGX 19,900'
   final String proPriceFormatted; // Charm pricing, e.g. 'UGX 49,900'
   final String mobileMoneyProviderName; // e.g. 'M-Pesa', 'MTN / Airtel Money'
 }
@@ -39,7 +39,7 @@ class EastAfricaCountries {
     dialCode: '+256',
     currency: 'UGX',
     regionsLabel: 'District',
-    lenderPriceFormatted: 'UGX 19,900',
+    providerPriceFormatted: 'UGX 19,900',
     proPriceFormatted: 'UGX 49,900',
     mobileMoneyProviderName: 'MTN / Airtel Money',
     regions: [
@@ -71,7 +71,7 @@ class EastAfricaCountries {
     dialCode: '+254',
     currency: 'KES',
     regionsLabel: 'County',
-    lenderPriceFormatted: 'KES 690',
+    providerPriceFormatted: 'KES 690',
     proPriceFormatted: 'KES 1,790',
     mobileMoneyProviderName: 'M-Pesa',
     regions: [
@@ -93,7 +93,7 @@ class EastAfricaCountries {
     dialCode: '+255',
     currency: 'TZS',
     regionsLabel: 'Region',
-    lenderPriceFormatted: 'TZS 12,900',
+    providerPriceFormatted: 'TZS 12,900',
     proPriceFormatted: 'TZS 32,900',
     mobileMoneyProviderName: 'M-Pesa / Tigo Pesa',
     regions: [
@@ -114,7 +114,7 @@ class EastAfricaCountries {
     dialCode: '+250',
     currency: 'RWF',
     regionsLabel: 'Province / District',
-    lenderPriceFormatted: 'RWF 6,900',
+    providerPriceFormatted: 'RWF 6,900',
     proPriceFormatted: 'RWF 17,900',
     mobileMoneyProviderName: 'MTN MoMo / Airtel',
     regions: [
@@ -134,7 +134,7 @@ class EastAfricaCountries {
     dialCode: '+234',
     currency: 'NGN',
     regionsLabel: 'State',
-    lenderPriceFormatted: 'NGN 2,900',
+    providerPriceFormatted: 'NGN 2,900',
     proPriceFormatted: 'NGN 7,900',
     mobileMoneyProviderName: 'Mobile Money',
     regions: [
@@ -156,7 +156,7 @@ class EastAfricaCountries {
     dialCode: '+27',
     currency: 'ZAR',
     regionsLabel: 'Province',
-    lenderPriceFormatted: 'ZAR 99',
+    providerPriceFormatted: 'ZAR 99',
     proPriceFormatted: 'ZAR 249',
     mobileMoneyProviderName: 'Capitec Pay / Mobile Money',
     regions: [
@@ -178,7 +178,7 @@ class EastAfricaCountries {
     dialCode: '+20',
     currency: 'EGP',
     regionsLabel: 'Governorate',
-    lenderPriceFormatted: 'EGP 199',
+    providerPriceFormatted: 'EGP 199',
     proPriceFormatted: 'EGP 499',
     mobileMoneyProviderName: 'Vodafone Cash',
     regions: [
@@ -214,7 +214,7 @@ class EastAfricaCountries {
       dialCode: '+257',
       currency: 'BIF',
       regionsLabel: 'Province',
-      lenderPriceFormatted: 'BIF 0',
+      providerPriceFormatted: 'BIF 0',
       proPriceFormatted: 'BIF 0',
       regions: ['Other'],
     ),
@@ -225,7 +225,7 @@ class EastAfricaCountries {
       dialCode: '+211',
       currency: 'SSP',
       regionsLabel: 'State',
-      lenderPriceFormatted: 'SSP 0',
+      providerPriceFormatted: 'SSP 0',
       proPriceFormatted: 'SSP 0',
       regions: ['Other'],
     ),
@@ -236,7 +236,7 @@ class EastAfricaCountries {
       dialCode: '+243',
       currency: 'CDF',
       regionsLabel: 'Province',
-      lenderPriceFormatted: 'CDF 0',
+      providerPriceFormatted: 'CDF 0',
       proPriceFormatted: 'CDF 0',
       regions: ['Other'],
     ),
@@ -247,7 +247,7 @@ class EastAfricaCountries {
       dialCode: '+252',
       currency: 'SOS',
       regionsLabel: 'Region',
-      lenderPriceFormatted: 'SOS 0',
+      providerPriceFormatted: 'SOS 0',
       proPriceFormatted: 'SOS 0',
       regions: ['Other'],
     ),

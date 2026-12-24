@@ -87,7 +87,7 @@ void main() {
           'individual_allowance': 5,
           'company_allowance': 12,
           'tier_costs': {'A': 1, 'B': 2, 'C': 3},
-          'individual_plan': 'lender',
+          'individual_plan': 'provider',
           'company_plan': 'pro',
         });
 

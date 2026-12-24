@@ -837,7 +837,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'Mwombaji na mkopeshi wote wamethibitisha mkataba. Sasa unaweza kufungua mawasiliano ili kuungana moja kwa moja.';
+      'Mwombaji na mtoa huduma wote wamethibitisha mkataba. Sasa unaweza kufungua mawasiliano ili kuungana moja kwa moja.';
 
   @override
   String includedInPlan(String plan) {
@@ -915,7 +915,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get borrower => 'Mkopaji';
 
   @override
-  String get lender => 'Mkopeshi';
+  String get lender => 'Mtoa huduma';
 
   @override
   String get directContactNotice =>
@@ -1145,7 +1145,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get descriptionOptionalLabel => 'Maelezo (hiari)';
 
   @override
-  String get descriptionOptionalHint => 'Ongeza maelezo zaidi kwa wakopeshi';
+  String get descriptionOptionalHint =>
+      'Ongeza maelezo zaidi kwa watoa huduma za ufadhili';
 
   @override
   String get incomeSourceLabel => 'Chanzo cha mapato';
@@ -1679,12 +1680,12 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String lenderNumberLabel(int number) {
-    return 'Mkopeshi #$number';
+    return 'Mtoa huduma #$number';
   }
 
   @override
   String lenderTextLabel(String id) {
-    return 'Mkopeshi #$id';
+    return 'Mtoa huduma #$id';
   }
 
   @override
@@ -1701,7 +1702,7 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get lenderNotesLabel => 'Maelezo ya mkopeshaji';
+  String get lenderNotesLabel => 'Maelezo ya mtoa huduma';
 
   @override
   String get acceptOfferLabel => 'Kubali bei';
@@ -1843,11 +1844,11 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get freeTermsBanner =>
-      'Acha wazi — wakopeshaji watapendekezwa masharti yao. Boresha hadi Pro ili upendekeze viwango.';
+      'Acha wazi — watoa huduma watapendekeza masharti yao. Boresha hadi Pro ili upendekeze viwango.';
 
   @override
   String get offerReadOnlyNotice =>
-      'Angalia masharti yanayopendekezwa na mkopeshaji hapa chini. Kubali au subiri ofa bora.';
+      'Angalia masharti yanayopendekezwa na mtoa huduma hapa chini. Kubali au subiri ofa bora.';
 
   @override
   String get sponsoredLabel => 'Imesponsorwa';
@@ -2339,7 +2340,7 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String affordabilityWarningBody(
       String currency, String total, String shortfall) {
-    return 'Jumla ya marejesho yako ya $currency $total iko chini kwa $currency $shortfall ya kiasi unachoomba. Wakopeshi wanahitaji kupata faida — fikiria kuongeza kiasi cha awamu yako.';
+    return 'Jumla ya marejesho yako ya $currency $total iko chini kwa $currency $shortfall ya kiasi unachoomba. Watoa huduma za ufadhili wanahitaji kupata faida — fikiria kuongeza kiasi cha awamu yako.';
   }
 
   @override
@@ -2347,7 +2348,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get affordabilityDialogBody =>
-      'Vigezo vyako vya marejesho vinaonekana kuwa chini kuliko vile wakopeshi wengi watakubali. Unaweza kuchapisha, lakini huenda usipokee matoleo. Fikiria kuongeza kiasi cha awamu.';
+      'Vigezo vyako vya marejesho vinaonekana kuwa chini kuliko vile watoa huduma za ufadhili wengi watakubali. Unaweza kuchapisha, lakini huenda usipokee matoleo. Fikiria kuongeza kiasi cha awamu.';
 
   @override
   String paymentScheduleTitle(int count) {
@@ -2507,7 +2508,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get previewDeal => 'Hakiki Dili';
 
   @override
-  String get reachOutToLenderDirectly => 'Wasiliana na mkopeshi moja kwa moja';
+  String get reachOutToLenderDirectly =>
+      'Wasiliana na mtoa huduma moja kwa moja';
 
   @override
   String get reachOutToBorrowerDirectly => 'Wasiliana na mkopaji moja kwa moja';
@@ -2534,7 +2536,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get tapToViewContactDetails =>
-      'Gusa ili kutazama maelezo ya mawasiliano ya upande mwingine.\nMasharti ya mwisho ni kati ya mkopaji na mkopeshi pekee.';
+      'Gusa ili kutazama maelezo ya mawasiliano ya upande mwingine.\nMasharti ya mwisho ni kati ya mwombaji na mtoa huduma pekee.';
 
   @override
   String get needsRequestTitle => 'Ombi la mahitaji';
@@ -2698,7 +2700,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get moneyLenderPrivateLenderCapability =>
-      'Mkopeshaji wa Pesa / Mkopeshaji Binafsi';
+      'Mtoa huduma wa ufadhili binafsi';
 
   @override
   String get financialAdvisoryCapability => 'Ushauri wa Kifedha';

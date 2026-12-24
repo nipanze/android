@@ -1,10 +1,8 @@
 // lib/features/auth/domain/models/nipanze_user.dart
 import 'package:equatable/equatable.dart';
 
-/// The database stores Provider as `lender`; the subscription RPC returns
-/// the public name `provider`.
 /// 'watchlist' and 'borrower' no longer exist in the v4.1 DB schema.
-enum SubscriptionPlan { free, lender, pro }
+enum SubscriptionPlan { free, provider, pro }
 
 enum KycStatus { notSubmitted, pending, approved, rejected, expired }
 
@@ -78,7 +76,7 @@ class NipanzeUser extends Equatable {
   bool get canBorrow => true;
   bool get canSuggestBorrowerTerms => subscriptionPlan == SubscriptionPlan.pro;
   bool get canLend =>
-      subscriptionPlan == SubscriptionPlan.lender ||
+      subscriptionPlan == SubscriptionPlan.provider ||
       subscriptionPlan == SubscriptionPlan.pro;
   bool get kycApproved => kycStatus == KycStatus.approved;
 
@@ -121,7 +119,7 @@ class NipanzeUser extends Equatable {
     switch (s) {
       case 'lender':
       case 'provider':
-        return SubscriptionPlan.lender;
+        return SubscriptionPlan.provider;
       case 'pro':
         return SubscriptionPlan.pro;
       default:

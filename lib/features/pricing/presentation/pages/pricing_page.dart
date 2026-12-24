@@ -200,7 +200,7 @@ class _PricingPageBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               _PlanCard(
-                plan: SubscriptionPlan.lender,
+                plan: SubscriptionPlan.provider,
                 price: 'Daily · Weekly · Monthly',
                 subtitle: 'Choose the duration for your Provider Plan access.',
                 features: const [
@@ -357,12 +357,12 @@ class _PricingPageBody extends StatelessWidget {
       return;
     }
 
-    final priceFormatted = plan == SubscriptionPlan.lender
-        ? '${prices.lenderAmountFormatted} / month'
+    final priceFormatted = plan == SubscriptionPlan.provider
+        ? '${prices.providerAmountFormatted} / month'
         : '${prices.proAmountFormatted} / month';
 
-    final priceMinorUnits = plan == SubscriptionPlan.lender
-        ? prices.lenderMinorUnits
+    final priceMinorUnits = plan == SubscriptionPlan.provider
+        ? prices.providerMinorUnits
         : prices.proMinorUnits;
 
     FlutterwaveCheckoutSheet.show(
@@ -383,7 +383,7 @@ class _PricingPageBody extends StatelessWidget {
   ) {
     FlutterwaveCheckoutSheet.show(
       context,
-      plan: SubscriptionPlan.lender,
+      plan: SubscriptionPlan.provider,
       priceFormatted: '${prices.formatProviderAmount(amount)} / $duration',
       country: country,
       priceMinorUnits: amount.round(),
@@ -396,7 +396,7 @@ class _PricingPageBody extends StatelessWidget {
 
   static String _label(SubscriptionPlan plan) => switch (plan) {
         SubscriptionPlan.free => 'Free',
-        SubscriptionPlan.lender => 'Provider',
+        SubscriptionPlan.provider => 'Provider',
         SubscriptionPlan.pro => 'Pro',
       };
 }
@@ -428,7 +428,7 @@ class _PlanCard extends StatelessWidget {
     final isCurrent = plan == current;
     final color = plan == SubscriptionPlan.pro
         ? AppColors.proPurple
-        : plan == SubscriptionPlan.lender
+        : plan == SubscriptionPlan.provider
             ? AppColors.accent
             : AppColors.success;
 

@@ -82,8 +82,8 @@ void main() {
 
       test('Provider plan limit', () {
         expect(
-          limits.maxActiveRequestsFor(SubscriptionPlan.lender),
-          limits.maxActiveRequestsLender,
+          limits.maxActiveRequestsFor(SubscriptionPlan.provider),
+          limits.maxActiveRequestsProvider,
         );
       });
 

@@ -13,7 +13,7 @@ class NeedCategory {
     this.isActive = true,
     this.providerVerificationRequired = false,
     this.verificationTier = 'B',
-    this.allowedPlans = const ['free', 'lender', 'pro'],
+    this.allowedPlans = const ['free', 'provider', 'pro'],
   });
 
   factory NeedCategory.fromMap(
@@ -31,7 +31,7 @@ class NeedCategory {
     final rawPlans = map['allowed_plans'];
     final allowedPlans = rawPlans is List
         ? rawPlans.map((e) => e.toString()).toList()
-        : const ['free', 'lender', 'pro'];
+        : const ['free', 'provider', 'pro'];
     return NeedCategory(
       slug: slug,
       name: countryName ?? map['name'] as String? ?? slug,

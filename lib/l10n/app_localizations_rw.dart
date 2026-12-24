@@ -836,7 +836,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get dealAgreementLockedSubtitle =>
-      'Umusabi n\'umuguriza bombi bemeje amasezerano. Ubu ushobora gufungura amakuru bagezaho ngo mvugane imbona nkubone.';
+      'Umusabi n\'utanga serivisi bombi bemeje amasezerano. Ubu ushobora gufungura amakuru bagezaho ngo muvugane imbona nkubone.';
 
   @override
   String includedInPlan(String plan) {
@@ -915,7 +915,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get borrower => 'Umusabi';
 
   @override
-  String get lender => 'Umuguriza';
+  String get lender => 'Utanga serivisi';
 
   @override
   String get directContactNotice =>
@@ -1145,7 +1145,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get descriptionOptionalHint =>
-      'Ongeraho ibindi abakuguriza bakwiriye kumenya';
+      'Ongeraho ibindi abatanga serivisi bakwiriye kumenya';
 
   @override
   String get incomeSourceLabel => 'Inkomoko y\'inzu';
@@ -1676,12 +1676,12 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String lenderNumberLabel(int number) {
-    return 'Utanga inguzanyo #$number';
+    return 'Utanga serivisi #$number';
   }
 
   @override
   String lenderTextLabel(String id) {
-    return 'Utanga inguzanyo #$id';
+    return 'Utanga serivisi #$id';
   }
 
   @override
@@ -1698,7 +1698,7 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get lenderNotesLabel => 'Ibisobanuro by\'utanga inguzanyo';
+  String get lenderNotesLabel => 'Ibisobanuro by\'utanga serivisi';
 
   @override
   String get acceptOfferLabel => 'Emera igiciro';
@@ -2338,7 +2338,7 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String affordabilityWarningBody(
       String currency, String total, String shortfall) {
-    return 'Kwishyura kwawe kwose kwa $currency $total kuri hasi ho $currency $shortfall ku bwinshi usaba. Abaguriza bakeneye inyungu — tekereza ku kuzamura umubare w\'icyiciro cyawe.';
+    return 'Kwishyura kwawe kwose kwa $currency $total kuri hasi ho $currency $shortfall ku bwinshi usaba. Abatanga serivisi z\'imari bakeneye inyungu — tekereza ku kuzamura umubare w\'icyiciro cyawe.';
   }
 
   @override
@@ -2346,7 +2346,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get affordabilityDialogBody =>
-      'Ibyifuzo byawe byo kwishyura biraboneka ko biri hasi kuruta ibyo abaguriza benshi bakwemera. Ushobora gutangaza, ariko nushobora kubona ibyifuzo. Tekereza kuzamura umubare w\'icyiciro.';
+      'Ibyifuzo byawe byo kwishyura biraboneka ko biri hasi kuruta ibyo abatanga serivisi z\'imari benshi bakwemera. Ushobora gutangaza, ariko ushobora kutabona ibyifuzo. Tekereza kuzamura umubare w\'icyiciro.';
 
   @override
   String paymentScheduleTitle(int count) {
@@ -2506,7 +2506,8 @@ class AppLocalizationsRw extends AppLocalizations {
   String get previewDeal => 'Reba Ubwikorezi';
 
   @override
-  String get reachOutToLenderDirectly => 'Vugana n\'umuguriza imbona nkubone';
+  String get reachOutToLenderDirectly =>
+      'Vugana n\'utanga serivisi imbona nkubone';
 
   @override
   String get reachOutToBorrowerDirectly => 'Vugana n\'umusabi imbona nkubone';
@@ -2532,7 +2533,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get tapToViewContactDetails =>
-      'Kanda urebere amakuru yo guhamagara y\'undi munyabyarwa.\nAmasezerano ya nyuma ari hagati y\'umuguzi n\'umuguzanya pe.';
+      'Kanda urebere amakuru yo guhamagara y\'undi muntu.\nAmasezerano ya nyuma ari hagati y\'umusabi n\'utanga serivisi.';
 
   @override
   String get needsRequestTitle => 'Ubusabe bw\'ibikenewe';
@@ -2698,7 +2699,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get moneyLenderPrivateLenderCapability =>
-      'Umuterankunga ku Giti cye / Umuha w\'Inguzanyo';
+      'Utanga serivisi z\'imari bwite';
 
   @override
   String get financialAdvisoryCapability => 'Inama z\'Imari';
