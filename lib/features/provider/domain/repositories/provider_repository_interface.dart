@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import '../entities/provider_capability.dart';
 import '../entities/provider_category_activation.dart';
+import '../entities/provider_category_registration.dart';
 import '../entities/provider_category_type.dart';
 import '../entities/provider_company_profile.dart';
 import '../entities/provider_opportunity.dart';
@@ -131,6 +132,22 @@ abstract class IProviderRepository {
   });
   Future<Map<String, dynamic>> getActivationPolicy();
   Future<List<ProviderCategoryActivation>> getCategoryActivations();
+  Future<void> beginCategoryRegistration({
+    required String categorySlug,
+    required String identityType,
+    required List<String> serviceSlugs,
+  });
+  Future<Map<String, dynamic>> submitCategoryRegistration({
+    required String categorySlug,
+    required String identityType,
+  });
+  Future<List<ProviderCategoryRegistration>> getMyCategoryRegistrations();
+  Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
+    required String paymentReference,
+  });
+  Future<Map<String, dynamic>> verifyCategoryActivationPayment({
+    required String paymentReference,
+  });
   Future<Map<String, dynamic>> createCategoryActivationPayment({
     required String categorySlug,
     required String identityType,

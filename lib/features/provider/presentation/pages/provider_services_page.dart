@@ -22,6 +22,7 @@ import '../../../job_profile/domain/models/job_profile.dart';
 import '../../../needs/data/needs_repository.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_activation.dart';
+import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -31,6 +32,7 @@ import '../cubit/capabilities_state.dart';
 import '../widgets/capability_badge.dart';
 import 'add_service_sheet.dart';
 import 'capability_detail_sheet.dart';
+import 'provider_registration_confirmation_page.dart';
 
 ProviderCategoryType? _providerIdentityForDisplay(
   ProviderCapability capability,
@@ -167,6 +169,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               'provider_company_document_rejected',
               'provider_role_qualification_approved',
               'provider_role_qualification_rejected',
+              'provider_category_registration_start_review',
+              'provider_category_registration_approve',
+              'provider_category_registration_request_changes',
+              'provider_category_registration_reject',
             };
             if (!_notifBaselineLoaded) {
               _notifBaselineLoaded = true;
@@ -470,19 +476,38 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       initialProofRoleSlug: initialProofRoleSlug,
       initialCompanyCertification: initialCompanyCertification,
       onFinancialServicesContinue: (selection) async {
-        final saved = await cubit.addCapabilitiesAndReport(
-          selection.slugs,
-          categorySlug: selection.categorySlug,
-          metadataBySlug: selection.metadataBySlug,
-        );
-        if (saved) {
+        try {
+          final categorySlug = selection.categorySlug;
+          final identityType = selection.identityType ?? 'individual';
+          if (categorySlug != null && selection.slugs.isNotEmpty) {
+            await providerRepo.beginCategoryRegistration(
+              categorySlug: categorySlug,
+              identityType: identityType,
+              serviceSlugs: selection.slugs,
+            );
+          }
+          final saved = await cubit.addCapabilitiesAndReport(
+            selection.slugs,
+            categorySlug: categorySlug,
+            metadataBySlug: selection.metadataBySlug,
+          );
+          if (!saved) {
+            final saveState = cubit.state;
+            return saveState is CapabilitiesError
+                ? saveState.message
+                : 'Could not save Financial Services. Check your connection and try again.';
+          }
+          if (categorySlug != null && selection.slugs.isNotEmpty) {
+            await providerRepo.submitCategoryRegistration(
+              categorySlug: categorySlug,
+              identityType: identityType,
+            );
+          }
           unawaited(cubit.loadWithOpportunities());
           return null;
+        } catch (error) {
+          return userFacingErrorMessage(error);
         }
-        final saveState = cubit.state;
-        return saveState is CapabilitiesError
-            ? saveState.message
-            : 'Could not save Financial Services. Check your connection and try again.';
       },
     );
     if (selection?.identitySwitchCompleted == true) {
@@ -495,13 +520,62 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       return;
     }
     if (selection?.companyPath == true) {
+      if (selection?.registrationSubmitted == true &&
+          selection?.categorySlug != null &&
+          !serviceOnlyForOffer &&
+          context.mounted) {
+        await _showRegistrationConfirmation(
+          context,
+          providerRepo,
+          selection!.categorySlug!,
+          selection.identityType ?? 'company',
+          selection.categoryName,
+        );
+      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.companyProfileSaved)),
         );
       }
       if (context.mounted) await cubit.loadWithOpportunities();
+      if (selection?.registrationSubmitted == true &&
+          selection?.categorySlug != null &&
+          context.mounted) {
+        await _showRegistrationConfirmation(
+          context,
+          providerRepo,
+          selection!.categorySlug!,
+          selection.identityType ?? 'individual',
+          selection.categoryName,
+        );
+      }
       return;
+    }
+    var registrationStarted = false;
+    if (selection != null &&
+        selection.categorySlug != null &&
+        selection.slugs.isNotEmpty &&
+        !selection.registrationSubmitted &&
+        !serviceOnlyForOffer &&
+        initialProofRoleSlug == null) {
+      try {
+        await providerRepo.beginCategoryRegistration(
+          categorySlug: selection.categorySlug!,
+          identityType: selection.identityType ?? 'individual',
+          serviceSlugs: selection.slugs,
+        );
+        registrationStarted = true;
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(userFacingErrorMessage(error)),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+        return;
+      }
     }
     var capabilitiesSaved = selection?.capabilitiesSaved ?? false;
     String? capabilitySaveError;
@@ -686,6 +760,67 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           SnackBar(content: Text(AppLocalizations.of(context)!.profileSaved)),
         );
       }
+    }
+
+    if (registrationStarted &&
+        selection?.categorySlug != null &&
+        context.mounted) {
+      try {
+        await providerRepo.submitCategoryRegistration(
+          categorySlug: selection!.categorySlug!,
+          identityType: selection.identityType ?? 'individual',
+        );
+        if (!context.mounted) return;
+        await _showRegistrationConfirmation(
+          context,
+          providerRepo,
+          selection.categorySlug!,
+          selection.identityType ?? 'individual',
+          selection.categoryName,
+        );
+        await cubit.loadWithOpportunities();
+      } catch (error) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(userFacingErrorMessage(error)),
+              backgroundColor: AppColors.danger,
+            ),
+          );
+        }
+      }
+    } else if (selection?.registrationSubmitted == true &&
+        selection?.categorySlug != null &&
+        context.mounted) {
+      await _showRegistrationConfirmation(
+        context,
+        providerRepo,
+        selection!.categorySlug!,
+        selection.identityType ?? 'individual',
+        selection.categoryName,
+      );
+    }
+  }
+
+  Future<void> _showRegistrationConfirmation(
+    BuildContext context,
+    IProviderRepository repository,
+    String categorySlug,
+    String identityType,
+    String? categoryName,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProviderRegistrationConfirmationPage(
+          repository: repository,
+          categorySlug: categorySlug,
+          identityType: identityType,
+          categoryName: categoryName,
+        ),
+      ),
+    );
+    if (context.mounted) {
+      await context.read<CapabilitiesCubit>().loadWithOpportunities();
     }
   }
 
@@ -1337,6 +1472,9 @@ class _ScreenASummaryView extends StatefulWidget {
 class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
   Set<String> _pendingCompanyCategories = const {};
+  List<ProviderCategoryRegistration> _registrations = const [];
+  Object? _registrationLoadError;
+  bool _loadingRegistrations = true;
   Map<String, String> _categoryTiers = const {};
   Map<String, ProviderEntitySubtype> _entitySubtypes = const {};
 
@@ -1344,6 +1482,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   void initState() {
     super.initState();
     _loadPendingCompanyCategories();
+    _loadRegistrations();
     _loadCategoryTiers();
     _loadEntitySubtypes();
   }
@@ -1374,6 +1513,64 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         oldWidget.capabilities != widget.capabilities) {
       _loadEntitySubtypes();
     }
+    if (oldWidget.capabilities != widget.capabilities) {
+      _loadRegistrations();
+    }
+  }
+
+  Future<void> _loadRegistrations() async {
+    try {
+      final registrations =
+          await getIt<IProviderRepository>().getMyCategoryRegistrations();
+      if (!mounted) return;
+      setState(() {
+        _registrations = registrations;
+        _registrationLoadError = null;
+        _loadingRegistrations = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _registrationLoadError = error;
+        _loadingRegistrations = false;
+      });
+    }
+  }
+
+  String _registrationCategoryLabel(String slug) => slug
+      .split('_')
+      .where((word) => word.isNotEmpty)
+      .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+      .join(' ');
+
+  String _registrationStatusLabel(String status) => switch (status) {
+        'registration_submitted' ||
+        'verification_pending' =>
+          'Pending verification',
+        'verification_changes_required' => 'Changes required',
+        'verification_approved' => 'Approved · payment available',
+        'payment_pending' => 'Payment pending',
+        'payment_confirmed' => 'Payment confirmed',
+        'activation_active' => 'Category active',
+        'verification_rejected' => 'Registration rejected',
+        _ => 'Pending review',
+      };
+
+  Future<void> _openRegistration(
+    BuildContext context,
+    ProviderCategoryRegistration registration,
+  ) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProviderRegistrationConfirmationPage(
+          repository: getIt<IProviderRepository>(),
+          categorySlug: registration.categorySlug,
+          identityType: registration.identityType,
+          categoryName: _registrationCategoryLabel(registration.categorySlug),
+        ),
+      ),
+    );
+    await _loadRegistrations();
   }
 
   Future<void> _loadEntitySubtypes() async {
@@ -1667,6 +1864,81 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
             ),
           ),
 
+        if (_loadingRegistrations ||
+            _registrationLoadError != null ||
+            _registrations.isNotEmpty)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: widget.isDark ? AppColors.bg2Dark : Colors.white,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: widget.isDark
+                        ? AppColors.borderDark
+                        : AppColors.borderLight,
+                  ),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Category registrations',
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w800),
+                    ),
+                    if (_loadingRegistrations)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 14),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        ),
+                      )
+                    else if (_registrationLoadError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
+                          children: [
+                            const Expanded(
+                              child: Text(
+                                'Could not load registration statuses.',
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _loadRegistrations,
+                              child: const Text('Retry'),
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      ..._registrations.map((registration) => ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(_registrationCategoryLabel(
+                              registration.categorySlug,
+                            )),
+                            subtitle: Text(
+                              '${registration.identityType == 'company' ? 'Company / Organisation' : 'Individual'} · ${_registrationStatusLabel(registration.status)}',
+                            ),
+                            trailing: const Icon(Icons.chevron_right_rounded),
+                            onTap: () => _openRegistration(
+                              context,
+                              registration,
+                            ),
+                          )),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
         // ── Capability cards ──
         if (displayItems.isEmpty)
           SliverToBoxAdapter(
@@ -1713,13 +1985,14 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final remainingForIdentity = policy
                     .remainingPoints(idKey, activeTiers)
                     .clamp(0, policy.allowanceFor(idKey));
-                final pointsNeeded = cap.isWork || capTier == null || categoryActivated
-                    ? 0
-                    : policy.additionalPointsNeeded(
-                        identityType: idKey,
-                        activeTiers: activeTiers,
-                        requestedTier: capTier,
-                      );
+                final pointsNeeded =
+                    cap.isWork || capTier == null || categoryActivated
+                        ? 0
+                        : policy.additionalPointsNeeded(
+                            identityType: idKey,
+                            activeTiers: activeTiers,
+                            requestedTier: capTier,
+                          );
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
@@ -1882,7 +2155,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          title: Text(widget.l10n.providerConfirmActivationTitle(categoryLabel)),
+          title:
+              Text(widget.l10n.providerConfirmActivationTitle(categoryLabel)),
           content: Text(
             alreadyUnlocked
                 ? widget.l10n.providerConfirmActivationAlreadyUnlocked(

@@ -73,6 +73,11 @@ reviewable without changing the account's KYC state.
 5. General categories remain self-declared; they do not receive a mandatory
    proof gate through a category-wide fallback.
 
+Provider category registration review and category activation are separate from
+the Provider Verified badge. Admin approval unlocks payment eligibility only;
+payment confirmation does not approve evidence or grant a badge. A category is
+permanently activated only after the server confirms its one-time payment.
+
 ## Rollout
 
 Apply SQL in this order after the base schema/catalog is present:

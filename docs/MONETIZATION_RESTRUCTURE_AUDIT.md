@@ -10,7 +10,7 @@
 - Offer inserts are protected by a private `BEFORE INSERT` eligibility function and trigger.
 - Free user Needs offers are limited by the `needs_free_offers_per_month` setting.
 - Existing `subscriptions` and `subscription_prices` use a monthly lender/Pro model.
-- Flutter payments currently update `subscriptions` directly in Flutter and the Flutterwave Edge Function is a mock checkout/verifier.
+- Provider Plan checkout remains a separate existing entitlement flow. Category activation checkout is handled independently by a server-verified Flutterwave Edge Function.
 
 ## Conflicts identified
 
@@ -36,7 +36,7 @@
 - Existing offer eligibility trigger
 - Existing verification evidence and catalog tables
 
-## Database migration added
+## Base monetisation migration
 
 `20261224094600_provider_monetisation_restructure.sql` adds or extends:
 
@@ -52,3 +52,26 @@
 - Removal of subscription/evidence gating from category activation eligibility.
 
 The migration preserves existing subscription, activation, capability, verification, offer, and transaction records.
+
+## Post-registration category activation
+
+`20261224190000_provider_category_registration_activation.sql` adds a
+category-level registration lifecycle and reuses the existing activation,
+company-document, capability-evidence, pricing, and payment tables. The current
+Provider Services save paths create a private draft before persisting a
+registration, then submit it and show its reference, selected services,
+verification state, and configured price on the confirmation page. Pricing is
+not part of category selection.
+
+The admin RPC `admin_review_provider_category_registration` handles review,
+approval, changes-required, and rejection transitions. Payment creation is
+accepted only after `verification_approved`; the Flutterwave Edge Function
+loads the amount from the private payment row, checks the signed webhook or
+authenticated status request with Flutterwave, and invokes the
+service-role-only confirmation RPC. Existing category activation rows are
+backfilled as active registrations to preserve permanent access.
+
+Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL` in the
+Supabase Edge Function environment before enabling category checkout, and set
+the Flutterwave webhook to `flutterwave-checkout`. Provider Plan subscriptions
+remain independent from this category payment state.

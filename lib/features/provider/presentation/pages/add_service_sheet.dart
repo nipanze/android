@@ -403,9 +403,12 @@ class ProviderCapabilitySelection {
     required this.slugs,
     this.metadataBySlug = const {},
     this.categorySlug,
+    this.categoryName,
     this.workRoles = const [],
     this.workMetadataByRole = const {},
     this.companyPath = false,
+    this.identityType,
+    this.registrationSubmitted = false,
     this.roleEvidenceDrafts = const [],
     this.identitySwitchCompleted = false,
     this.capabilitiesSaved = false,
@@ -414,9 +417,12 @@ class ProviderCapabilitySelection {
   final List<String> slugs;
   final Map<String, Map<String, dynamic>> metadataBySlug;
   final String? categorySlug;
+  final String? categoryName;
   final List<String> workRoles;
   final Map<String, Map<String, dynamic>> workMetadataByRole;
   final bool companyPath;
+  final String? identityType;
+  final bool registrationSubmitted;
   final List<PendingRoleEvidenceDraft> roleEvidenceDrafts;
   final bool identitySwitchCompleted;
   final bool capabilitiesSaved;
@@ -691,6 +697,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   bool _loadingCompanyDetails = false;
   bool _savingCompanyDetails = false;
   bool _companyRegistrationSaved = false;
+  bool _companyRegistrationSubmitted = false;
   bool _draftSaveErrorShown = false;
   Timer? _companyDraftSaveTimer;
   Future<void> _companyDraftSaveQueue = Future<void>.value();
@@ -879,7 +886,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     }
   }
 
-  ProviderCapabilitySelection _selection({bool? capabilitiesSaved}) {
+  ProviderCapabilitySelection _selection({
+    bool? capabilitiesSaved,
+    bool registrationSubmitted = false,
+  }) {
     final slugs = <String>[];
     slugs.addAll(_selected);
     final metadataBySlug = <String, Map<String, dynamic>>{};
@@ -956,12 +966,20 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       slugs: slugs,
       metadataBySlug: metadataBySlug,
       categorySlug: _selectedCategory?.slug,
+      categoryName: _selectedCategory == null
+          ? null
+          : _providerCategoryName(
+              _selectedCategory!,
+              Localizations.localeOf(context).languageCode,
+            ),
       workRoles: canEditWorkRoles ? _selectedRoles.toList() : const [],
       workMetadataByRole: workMetadataByRole,
       roleEvidenceDrafts: List.unmodifiable(_roleEvidenceDrafts.where(
         (draft) => _selectedRoles.contains(draft.roleSlug),
       )),
       companyPath: companyPath,
+      identityType: (_providerType ?? _savedProviderType)?.name ?? 'individual',
+      registrationSubmitted: registrationSubmitted,
       capabilitiesSaved: capabilitiesSaved ?? false,
     );
   }
@@ -979,7 +997,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       final errorMessage = await save(_selection());
       if (!mounted) return;
       if (errorMessage == null) {
-        final result = _selection(capabilitiesSaved: true);
+        final result = _selection(
+          capabilitiesSaved: true,
+          registrationSubmitted: true,
+        );
         setState(() => _savingFinancialServices = false);
         if (!mounted) return;
         Navigator.of(context).pop(result);
@@ -1716,6 +1737,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     setState(() => _savingCompanyDetails = true);
     try {
       await _companyDraftSaveQueue;
+      await widget.providerRepository.beginCategoryRegistration(
+        categorySlug: categorySlug,
+        identityType: ProviderCategoryType.company.name,
+        serviceSlugs: _selected.toList(),
+      );
       await widget.providerRepository.saveCompanyCategory(
         categorySlug: categorySlug,
         serviceSlugs: _selected.toList(),
@@ -1742,7 +1768,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
               _representativeProfileName.trim().isNotEmpty,
         },
       );
+      await widget.providerRepository.submitCategoryRegistration(
+        categorySlug: categorySlug,
+        identityType: ProviderCategoryType.company.name,
+      );
       _companyRegistrationSaved = true;
+      _companyRegistrationSubmitted = true;
       try {
         await widget.providerRepository
             .deleteCompanyRegistrationDraft(categorySlug);
@@ -1761,7 +1792,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       }
       if (mounted) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) Navigator.of(context).pop(_selection());
+          if (mounted) {
+            Navigator.of(context).pop(
+              _selection(registrationSubmitted: _companyRegistrationSubmitted),
+            );
+          }
         });
       }
     } finally {

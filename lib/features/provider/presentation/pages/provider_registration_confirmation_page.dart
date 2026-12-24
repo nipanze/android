@@ -1,0 +1,592 @@
+import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../../../core/errors/app_exception.dart';
+import '../../../../core/theme/app_theme.dart';
+import '../../domain/entities/provider_category_registration.dart';
+import '../../domain/repositories/provider_repository_interface.dart';
+
+class ProviderRegistrationConfirmationPage extends StatefulWidget {
+  const ProviderRegistrationConfirmationPage({
+    super.key,
+    required this.repository,
+    required this.categorySlug,
+    required this.identityType,
+    this.categoryName,
+  });
+
+  final IProviderRepository repository;
+  final String categorySlug;
+  final String identityType;
+  final String? categoryName;
+
+  @override
+  State<ProviderRegistrationConfirmationPage> createState() =>
+      _ProviderRegistrationConfirmationPageState();
+}
+
+class _ProviderRegistrationConfirmationPageState
+    extends State<ProviderRegistrationConfirmationPage> {
+  ProviderCategoryRegistration? _registration;
+  Object? _loadError;
+  String? _actionError;
+  bool _loading = true;
+  bool _working = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRegistration();
+  }
+
+  Future<void> _loadRegistration() async {
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
+    try {
+      final registrations =
+          await widget.repository.getMyCategoryRegistrations();
+      final registration = registrations
+          .where((item) =>
+              item.categorySlug == widget.categorySlug &&
+              item.identityType == widget.identityType)
+          .firstOrNull;
+      if (registration == null) {
+        throw StateError('The submitted provider registration was not found.');
+      }
+      if (!mounted) return;
+      setState(() {
+        _registration = registration;
+        _loading = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _loadError = error;
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _startPayment() async {
+    final registration = _registration;
+    if (registration == null || _working) return;
+    setState(() {
+      _working = true;
+      _actionError = null;
+    });
+    try {
+      final payment = await widget.repository.createCategoryActivationPayment(
+        categorySlug: registration.categorySlug,
+        identityType: registration.identityType,
+      );
+      final paymentReference = payment['provider_tx_ref']?.toString();
+      if (paymentReference == null || paymentReference.isEmpty) {
+        if (payment['status'] == 'already_activated') {
+          await _loadRegistration();
+          return;
+        }
+        throw StateError('The payment reference was not returned.');
+      }
+      final checkout =
+          await widget.repository.initializeCategoryActivationCheckout(
+        paymentReference: paymentReference,
+      );
+      final checkoutUri = Uri.tryParse(checkout['payment_link'].toString());
+      if (checkoutUri == null ||
+          !await launchUrl(checkoutUri, mode: LaunchMode.externalApplication)) {
+        throw StateError('Could not open the secure payment page.');
+      }
+      await _loadRegistration();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _actionError = userFacingErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  Future<void> _checkPayment() async {
+    final reference = _registration?.paymentReference;
+    if (reference == null || reference.isEmpty || _working) return;
+    setState(() {
+      _working = true;
+      _actionError = null;
+    });
+    try {
+      await widget.repository.verifyCategoryActivationPayment(
+        paymentReference: reference,
+      );
+      await _loadRegistration();
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _actionError = userFacingErrorMessage(error));
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+  }
+
+  String _categoryLabel(ProviderCategoryRegistration registration) {
+    final label = widget.categoryName?.trim();
+    if (label != null && label.isNotEmpty) return label;
+    return registration.categorySlug
+        .split('_')
+        .where((word) => word.isNotEmpty)
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+        .join(' ');
+  }
+
+  String _serviceLabel(String slug) => slug
+      .split('_')
+      .where((word) => word.isNotEmpty)
+      .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
+      .join(' ');
+
+  String _statusLabel(String status) => switch (status) {
+        'registration_submitted' => 'Registration submitted',
+        'verification_pending' => 'Pending verification',
+        'verification_changes_required' => 'Changes required',
+        'verification_approved' => 'Verification approved',
+        'payment_pending' => 'Payment pending',
+        'payment_confirmed' => 'Payment confirmed',
+        'activation_active' => 'Category active',
+        'verification_rejected' => 'Registration rejected',
+        _ => 'Pending review',
+      };
+
+  String _formatAmount(int amount, String currency) {
+    final exponent = const {
+      'BIF',
+      'CLP',
+      'DJF',
+      'GNF',
+      'ISK',
+      'JPY',
+      'KMF',
+      'KRW',
+      'PYG',
+      'RWF',
+      'UGX',
+      'VND',
+      'VUV',
+      'XAF',
+      'XOF',
+      'XPF',
+    }.contains(currency.toUpperCase())
+        ? 0
+        : 2;
+    final divisor = exponent == 0 ? 1 : 100;
+    final whole = amount ~/ divisor;
+    final fraction = exponent == 0
+        ? ''
+        : '.${(amount % divisor).toString().padLeft(exponent, '0')}';
+    final value = whole.toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (_) => ',',
+        );
+    return '$currency $value$fraction';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final registration = _registration;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Registration status')),
+      body: _loading
+          ? const Center(child: CircularProgressIndicator())
+          : _loadError != null
+              ? Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          userFacingErrorMessage(_loadError!),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        OutlinedButton(
+                          onPressed: _loadRegistration,
+                          child: const Text('Try again'),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : registration == null
+                  ? const SizedBox.shrink()
+                  : RefreshIndicator(
+                      onRefresh: _loadRegistration,
+                      child: ListView(
+                        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.accent.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.accent.withValues(alpha: 0.3),
+                              ),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.task_alt_rounded,
+                                  color: AppColors.accent,
+                                  size: 32,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  'Your Provider Registration Has Been Submitted!',
+                                  style: theme.textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  'Thank you for registering your services on Nipanze. Your provider information has been received successfully.',
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _RegistrationInformationCard(
+                            title: 'Registration details',
+                            children: [
+                              _RegistrationDetail(
+                                label: 'Reference',
+                                value: registration.reference,
+                              ),
+                              _RegistrationDetail(
+                                label: 'Category',
+                                value: _categoryLabel(registration),
+                              ),
+                              _RegistrationDetail(
+                                label: 'Account type',
+                                value: registration.identityType == 'company'
+                                    ? 'Company / Organisation'
+                                    : 'Individual',
+                              ),
+                              _RegistrationDetail(
+                                label: 'Submitted',
+                                value: registration.submittedAt == null
+                                    ? '—'
+                                    : registration.submittedAt!
+                                        .toLocal()
+                                        .toString()
+                                        .split('.')
+                                        .first,
+                              ),
+                              _RegistrationDetail(
+                                label: 'Verification status',
+                                value: _statusLabel(registration.status),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 12),
+                          _RegistrationInformationCard(
+                            title: 'Selected services',
+                            children: registration.serviceSlugs.isEmpty
+                                ? const [Text('No services were listed.')]
+                                : registration.serviceSlugs
+                                    .map((slug) => Padding(
+                                          padding:
+                                              const EdgeInsets.only(bottom: 6),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.check_circle_outline,
+                                                size: 18,
+                                                color: AppColors.accent,
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child:
+                                                    Text(_serviceLabel(slug)),
+                                              ),
+                                            ],
+                                          ),
+                                        ))
+                                    .toList(),
+                          ),
+                          if (registration.verificationReason != null &&
+                              registration.verificationReason!.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            _RegistrationInformationCard(
+                              title:
+                                  registration.status == 'verification_rejected'
+                                      ? 'Review decision'
+                                      : 'What needs attention',
+                              children: [
+                                Text(registration.verificationReason!),
+                              ],
+                            ),
+                          ],
+                          if (registration.status != 'activation_active' &&
+                              registration.activationPriceMinorUnits != null &&
+                              registration.currencyCode != null) ...[
+                            const SizedBox(height: 16),
+                            _ActivationPriceCard(
+                              categoryName: _categoryLabel(registration),
+                              price: _formatAmount(
+                                registration.activationPriceMinorUnits!,
+                                registration.currencyCode!,
+                              ),
+                              status: registration.status,
+                              paymentStatus: registration.paymentStatus,
+                              paymentReference: registration.paymentReference,
+                              working: _working,
+                              error: _actionError,
+                              onPay: _startPayment,
+                              onCheckPayment: _checkPayment,
+                            ),
+                          ],
+                          if (registration.status == 'activation_active')
+                            Container(
+                              margin: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.all(16),
+                              decoration: BoxDecoration(
+                                color: AppColors.success.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color:
+                                      AppColors.success.withValues(alpha: 0.35),
+                                ),
+                              ),
+                              child: const Row(
+                                children: [
+                                  Icon(Icons.verified_rounded,
+                                      color: AppColors.success),
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      'This category is permanently activated. An active Provider Plan is still required to make offers.',
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+    );
+  }
+}
+
+class _ActivationPriceCard extends StatelessWidget {
+  const _ActivationPriceCard({
+    required this.categoryName,
+    required this.price,
+    required this.status,
+    required this.paymentStatus,
+    required this.paymentReference,
+    required this.working,
+    required this.error,
+    required this.onPay,
+    required this.onCheckPayment,
+  });
+
+  final String categoryName;
+  final String price;
+  final String status;
+  final String? paymentStatus;
+  final String? paymentReference;
+  final bool working;
+  final String? error;
+  final VoidCallback onPay;
+  final VoidCallback onCheckPayment;
+
+  @override
+  Widget build(BuildContext context) {
+    final approved =
+        status == 'verification_approved' || status == 'payment_pending';
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.warning.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            categoryName,
+            style: theme.textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'One-time Category Activation',
+            style:
+                theme.textTheme.bodyMedium?.copyWith(color: AppColors.warning),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            price,
+            style: theme.textTheme.headlineSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 12),
+          const _ActivationBenefit(
+            text: 'Permanent activation of this category.',
+          ),
+          const _ActivationBenefit(
+            text: 'Access to the services selected within this category.',
+          ),
+          const _ActivationBenefit(
+            text:
+                'Eligibility to make offers when the Provider Plan is active.',
+          ),
+          const _ActivationBenefit(
+            text: 'Category access remains after Provider Plan expiry.',
+          ),
+          if (!approved) ...[
+            const SizedBox(height: 14),
+            const Text(
+              'Payment will be available after verification approval. Your category is not active yet.',
+            ),
+          ] else if (status == 'payment_pending' ||
+              paymentStatus == 'pending') ...[
+            const SizedBox(height: 14),
+            const Text('Payment is pending confirmation.'),
+            if (paymentReference != null && paymentReference!.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              SelectableText('Payment reference: $paymentReference'),
+            ],
+            const SizedBox(height: 12),
+            OutlinedButton(
+              onPressed: working ? null : onCheckPayment,
+              child: working
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Check payment status'),
+            ),
+            const SizedBox(height: 8),
+            FilledButton(
+              onPressed: working ? null : onPay,
+              child: const Text('Continue to payment'),
+            ),
+          ] else ...[
+            const SizedBox(height: 14),
+            FilledButton(
+              onPressed: working ? null : onPay,
+              child: working
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Pay category activation'),
+            ),
+          ],
+          if (error != null) ...[
+            const SizedBox(height: 10),
+            Text(
+              error!,
+              style: const TextStyle(color: AppColors.danger),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _ActivationBenefit extends StatelessWidget {
+  const _ActivationBenefit({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 7),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.check_rounded, size: 18, color: AppColors.warning),
+            const SizedBox(width: 7),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      );
+}
+
+class _RegistrationInformationCard extends StatelessWidget {
+  const _RegistrationInformationCard({
+    required this.title,
+    required this.children,
+  });
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Theme.of(context)
+              .colorScheme
+              .surfaceContainerHighest
+              .withValues(alpha: 0.35),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.6),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: Theme.of(context)
+                  .textTheme
+                  .titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
+            const SizedBox(height: 10),
+            ...children,
+          ],
+        ),
+      );
+}
+
+class _RegistrationDetail extends StatelessWidget {
+  const _RegistrationDetail({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 124,
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+              ),
+            ),
+            Expanded(
+              child: SelectableText(
+                value,
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      );
+}

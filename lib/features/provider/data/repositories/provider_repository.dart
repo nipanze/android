@@ -13,6 +13,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/services/offline_service.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_activation.dart';
+import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/entities/provider_opportunity.dart';
@@ -1177,8 +1178,7 @@ class ProviderRepository implements IProviderRepository {
   @override
   Future<List<ProviderCategoryActivation>> getCategoryActivations() async {
     try {
-      final result =
-          await _client.rpc(RpcNames.getProviderCategoryActivations);
+      final result = await _client.rpc(RpcNames.getProviderCategoryActivations);
       if (result is! List) return const [];
       return result
           .whereType<Map>()
@@ -1188,6 +1188,131 @@ class ProviderRepository implements IProviderRepository {
           .toList();
     } catch (_) {
       return const [];
+    }
+  }
+
+  @override
+  Future<void> beginCategoryRegistration({
+    required String categorySlug,
+    required String identityType,
+    required List<String> serviceSlugs,
+  }) async {
+    try {
+      await _client.rpc(
+        'begin_provider_category_registration',
+        params: {
+          'p_category_slug': categorySlug,
+          'p_identity_type': identityType,
+          'p_service_slugs': serviceSlugs,
+        },
+      );
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> submitCategoryRegistration({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    try {
+      final result = await _client.rpc(
+        'submit_provider_category_registration',
+        params: {
+          'p_category_slug': categorySlug,
+          'p_identity_type': identityType,
+        },
+      );
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : const <String, dynamic>{};
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<List<ProviderCategoryRegistration>>
+      getMyCategoryRegistrations() async {
+    try {
+      final result =
+          await _client.rpc('get_my_provider_category_registrations');
+      if (result is! List) return const [];
+      return result
+          .whereType<Map>()
+          .map((row) => ProviderCategoryRegistration.fromMap(
+                row.cast<String, dynamic>(),
+              ))
+          .where((registration) =>
+              registration.id.isNotEmpty &&
+              registration.categorySlug.isNotEmpty)
+          .toList();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
+    required String paymentReference,
+  }) async {
+    try {
+      final response = await _client.functions.invoke(
+        'flutterwave-checkout',
+        body: {
+          'action': 'initialize',
+          'product': 'category_activation',
+          'tx_ref': paymentReference,
+        },
+      );
+      final data = response.data;
+      if (response.status < 200 ||
+          response.status >= 300 ||
+          data is! Map ||
+          data['status'] != 'success' ||
+          data['payment_link'] == null) {
+        throw StateError(
+          data is Map
+              ? data['error']?.toString() ??
+                  'Could not initialize the category activation payment.'
+              : 'Could not initialize the category activation payment.',
+        );
+      }
+      return data.cast<String, dynamic>();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> verifyCategoryActivationPayment({
+    required String paymentReference,
+  }) async {
+    try {
+      final response = await _client.functions.invoke(
+        'flutterwave-checkout',
+        body: {
+          'action': 'verify',
+          'product': 'category_activation',
+          'tx_ref': paymentReference,
+        },
+      );
+      final data = response.data;
+      if (response.status < 200 ||
+          response.status >= 300 ||
+          data is! Map ||
+          data['verified'] != true) {
+        throw StateError(
+          data is Map
+              ? data['error']?.toString() ??
+                  'The payment has not been confirmed yet.'
+              : 'The payment has not been confirmed yet.',
+        );
+      }
+      return data.cast<String, dynamic>();
+    } catch (e) {
+      throw parseSupabaseError(e);
     }
   }
 
