@@ -2050,5 +2050,17 @@
   "providerDeletingToday": "Inafutwa leo",
   "providerDeletingInDays": "{days, plural, =1{Inafutwa baada ya siku 1} other{Inafutwa baada ya siku {days}}}",
   "providerActionCancelRemoval": "Ghairi Ufutaji",
-  "removeServiceCountdownConfirm": "Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha."
+  "removeServiceCountdownConfirm": "Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha.",
+  "pricingProviderSubtitle": "Toa ofa kwa watu wanaohitaji huduma zako",
+  "pricingProviderFeatureOffers": "Toa ofa katika kategoria ulizowasha",
+  "pricingProviderFeaturePoints": "Pointi {points} za kuwasha huduma",
+  "pricingProviderFeatureRequests": "Hadi maombi {count} yanayoendelea",
+  "pricingProviderFeatureResponses": "Hadi majibu {count} yanayoendelea",
+  "pricingExactPerDay": "{amount} kwa siku",
+  "pricingAboutPerDay": "takriban {amount} kwa siku",
+  "pricingSavePercent": "Okoa {percent}%",
+  "pricingPopularBadge": "Maarufu",
+  "pricingBestValueBadge": "Thamani bora",
+  "pricingUnavailable": "Haipatikani",
+  "pricingLoading": "Inapakia…"
 }

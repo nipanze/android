@@ -4813,4 +4813,54 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira.';
+
+  @override
+  String get pricingProviderSubtitle =>
+      'Tanga ibiciro ku bantu bakeneye serivisi zawe';
+
+  @override
+  String get pricingProviderFeatureOffers =>
+      'Tanga ibiciro mu byiciro wafunguye';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return 'Amanota $points yo gufungura serivisi';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'Kugera ku byifuzo $count bikora';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'Kugera ku bisubizo $count bikora';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return '$amount ku munsi';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'hafi $amount ku munsi';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return 'Bika $percent%';
+  }
+
+  @override
+  String get pricingPopularBadge => 'Bikunzwe';
+
+  @override
+  String get pricingBestValueBadge => 'Agaciro keza';
+
+  @override
+  String get pricingUnavailable => 'Ntibiboneka';
+
+  @override
+  String get pricingLoading => 'Birimo gufungura…';
 }

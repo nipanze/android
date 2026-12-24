@@ -2057,5 +2057,17 @@
   "providerDeletingToday": "Suppression aujourd’hui",
   "providerDeletingInDays": "{days, plural, =1{Suppression dans 1 jour} other{Suppression dans {days} jours}}",
   "providerActionCancelRemoval": "Annuler la suppression",
-  "removeServiceCountdownConfirm": "Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai."
+  "removeServiceCountdownConfirm": "Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai.",
+  "pricingProviderSubtitle": "Faites des offres aux personnes qui ont besoin de vos services",
+  "pricingProviderFeatureOffers": "Faites des offres dans vos catégories activées",
+  "pricingProviderFeaturePoints": "{points} points d’activation de service",
+  "pricingProviderFeatureRequests": "Jusqu’à {count} demandes actives",
+  "pricingProviderFeatureResponses": "Jusqu’à {count} réponses actives",
+  "pricingExactPerDay": "{amount} par jour",
+  "pricingAboutPerDay": "environ {amount} par jour",
+  "pricingSavePercent": "Économisez {percent} %",
+  "pricingPopularBadge": "Populaire",
+  "pricingBestValueBadge": "Meilleur rapport",
+  "pricingUnavailable": "Indisponible",
+  "pricingLoading": "Chargement…"
 }

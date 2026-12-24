@@ -2143,5 +2143,17 @@
   "providerDeletingToday": "Maanta waa la tirtirayaa",
   "providerDeletingInDays": "{days, plural, =1{Waxaa la tirtirayaa 1 maalin gudaheed} other{Waxaa la tirtirayaa {days} maalmood gudahood}}",
   "providerActionCancelRemoval": "Jooji Tirtiridda",
-  "removeServiceCountdownConfirm": "Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan."
+  "removeServiceCountdownConfirm": "Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan.",
+  "pricingProviderSubtitle": "U soo bandhig dalabyo dadka u baahan adeegyadaada",
+  "pricingProviderFeatureOffers": "Dalabyo ka samee qaybaha aad hawlgelisay",
+  "pricingProviderFeaturePoints": "{points} dhibcood oo hawlgelinta adeegga ah",
+  "pricingProviderFeatureRequests": "Ilaa {count} codsi oo firfircoon",
+  "pricingProviderFeatureResponses": "Ilaa {count} jawaabood oo firfircoon",
+  "pricingExactPerDay": "{amount} maalintii",
+  "pricingAboutPerDay": "qiyaastii {amount} maalintii",
+  "pricingSavePercent": "Keydi {percent}%",
+  "pricingPopularBadge": "Caan ah",
+  "pricingBestValueBadge": "Qiimaha ugu fiican",
+  "pricingUnavailable": "Lama heli karo",
+  "pricingLoading": "Waa la rarayaa…"
 }

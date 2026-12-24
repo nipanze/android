@@ -2050,5 +2050,17 @@
   "providerDeletingToday": "سيتم الحذف اليوم",
   "providerDeletingInDays": "{days, plural, =1{سيتم الحذف خلال يوم واحد} other{سيتم الحذف خلال {days} أيام}}",
   "providerActionCancelRemoval": "إلغاء الحذف",
-  "removeServiceCountdownConfirm": "سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي."
+  "removeServiceCountdownConfirm": "سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي.",
+  "pricingProviderSubtitle": "قدّم عروضًا للأشخاص الذين يحتاجون إلى خدماتك",
+  "pricingProviderFeatureOffers": "قدّم عروضًا في الفئات المفعّلة لديك",
+  "pricingProviderFeaturePoints": "{points} نقطة تفعيل للخدمات",
+  "pricingProviderFeatureRequests": "حتى {count} طلبات نشطة",
+  "pricingProviderFeatureResponses": "حتى {count} ردود نشطة",
+  "pricingExactPerDay": "{amount} في اليوم",
+  "pricingAboutPerDay": "حوالي {amount} في اليوم",
+  "pricingSavePercent": "وفّر {percent}%",
+  "pricingPopularBadge": "الأكثر شيوعًا",
+  "pricingBestValueBadge": "أفضل قيمة",
+  "pricingUnavailable": "غير متاح",
+  "pricingLoading": "جارٍ التحميل…"
 }

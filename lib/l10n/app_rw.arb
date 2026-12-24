@@ -2050,5 +2050,17 @@
   "providerDeletingToday": "Irasibwa uyu munsi",
   "providerDeletingInDays": "{days, plural, =1{Irasibwa mu munsi 1} other{Irasibwa mu minsi {days}}}",
   "providerActionCancelRemoval": "Hagarika Gusiba",
-  "removeServiceCountdownConfirm": "Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira."
+  "removeServiceCountdownConfirm": "Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira.",
+  "pricingProviderSubtitle": "Tanga ibiciro ku bantu bakeneye serivisi zawe",
+  "pricingProviderFeatureOffers": "Tanga ibiciro mu byiciro wafunguye",
+  "pricingProviderFeaturePoints": "Amanota {points} yo gufungura serivisi",
+  "pricingProviderFeatureRequests": "Kugera ku byifuzo {count} bikora",
+  "pricingProviderFeatureResponses": "Kugera ku bisubizo {count} bikora",
+  "pricingExactPerDay": "{amount} ku munsi",
+  "pricingAboutPerDay": "hafi {amount} ku munsi",
+  "pricingSavePercent": "Bika {percent}%",
+  "pricingPopularBadge": "Bikunzwe",
+  "pricingBestValueBadge": "Agaciro keza",
+  "pricingUnavailable": "Ntibiboneka",
+  "pricingLoading": "Birimo gufungura…"
 }

@@ -8498,6 +8498,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.'**
   String get removeServiceCountdownConfirm;
+
+  /// No description provided for @pricingProviderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make offers to people who need your services'**
+  String get pricingProviderSubtitle;
+
+  /// No description provided for @pricingProviderFeatureOffers.
+  ///
+  /// In en, this message translates to:
+  /// **'Make offers in your activated categories'**
+  String get pricingProviderFeatureOffers;
+
+  /// No description provided for @pricingProviderFeaturePoints.
+  ///
+  /// In en, this message translates to:
+  /// **'{points} service activation points'**
+  String pricingProviderFeaturePoints(int points);
+
+  /// No description provided for @pricingProviderFeatureRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active requests'**
+  String pricingProviderFeatureRequests(int count);
+
+  /// No description provided for @pricingProviderFeatureResponses.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {count} active responses'**
+  String pricingProviderFeatureResponses(int count);
+
+  /// No description provided for @pricingExactPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a day'**
+  String pricingExactPerDay(String amount);
+
+  /// No description provided for @pricingAboutPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'about {amount} a day'**
+  String pricingAboutPerDay(String amount);
+
+  /// No description provided for @pricingSavePercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Save {percent}%'**
+  String pricingSavePercent(int percent);
+
+  /// No description provided for @pricingPopularBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get pricingPopularBadge;
+
+  /// No description provided for @pricingBestValueBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Best value'**
+  String get pricingBestValueBadge;
+
+  /// No description provided for @pricingUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get pricingUnavailable;
+
+  /// No description provided for @pricingLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get pricingLoading;
 }
 
 class _AppLocalizationsDelegate

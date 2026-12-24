@@ -4717,4 +4717,52 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።';
+
+  @override
+  String get pricingProviderSubtitle => 'አገልግሎትዎን ለሚፈልጉ ሰዎች ቅናሾችን ያቅርቡ';
+
+  @override
+  String get pricingProviderFeatureOffers => 'በነቁ ምድቦችዎ ውስጥ ቅናሾችን ያቅርቡ';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return '$points የአገልግሎት ማንቂያ ነጥቦች';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'እስከ $count ንቁ ጥያቄዎች';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'እስከ $count ንቁ ምላሾች';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return 'በቀን $amount';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'በቀን ወደ $amount ገደማ';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return '$percent% ይቆጥቡ';
+  }
+
+  @override
+  String get pricingPopularBadge => 'ታዋቂ';
+
+  @override
+  String get pricingBestValueBadge => 'ምርጥ ዋጋ';
+
+  @override
+  String get pricingUnavailable => 'አይገኝም';
+
+  @override
+  String get pricingLoading => 'በመጫን ላይ…';
 }

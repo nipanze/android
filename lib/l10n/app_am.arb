@@ -2143,5 +2143,17 @@
   "providerDeletingToday": "ዛሬ ይሰረዛል",
   "providerDeletingInDays": "{days, plural, =1{በ1 ቀን ውስጥ ይሰረዛል} other{በ{days} ቀናት ውስጥ ይሰረዛል}}",
   "providerActionCancelRemoval": "መሰረዝን ሰርዝ",
-  "removeServiceCountdownConfirm": "ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።"
+  "removeServiceCountdownConfirm": "ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።",
+  "pricingProviderSubtitle": "አገልግሎትዎን ለሚፈልጉ ሰዎች ቅናሾችን ያቅርቡ",
+  "pricingProviderFeatureOffers": "በነቁ ምድቦችዎ ውስጥ ቅናሾችን ያቅርቡ",
+  "pricingProviderFeaturePoints": "{points} የአገልግሎት ማንቂያ ነጥቦች",
+  "pricingProviderFeatureRequests": "እስከ {count} ንቁ ጥያቄዎች",
+  "pricingProviderFeatureResponses": "እስከ {count} ንቁ ምላሾች",
+  "pricingExactPerDay": "በቀን {amount}",
+  "pricingAboutPerDay": "በቀን ወደ {amount} ገደማ",
+  "pricingSavePercent": "{percent}% ይቆጥቡ",
+  "pricingPopularBadge": "ታዋቂ",
+  "pricingBestValueBadge": "ምርጥ ዋጋ",
+  "pricingUnavailable": "አይገኝም",
+  "pricingLoading": "በመጫን ላይ…"
 }

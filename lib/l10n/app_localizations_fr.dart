@@ -4851,4 +4851,54 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai.';
+
+  @override
+  String get pricingProviderSubtitle =>
+      'Faites des offres aux personnes qui ont besoin de vos services';
+
+  @override
+  String get pricingProviderFeatureOffers =>
+      'Faites des offres dans vos catégories activées';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return '$points points d’activation de service';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'Jusqu’à $count demandes actives';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'Jusqu’à $count réponses actives';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return '$amount par jour';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'environ $amount par jour';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return 'Économisez $percent %';
+  }
+
+  @override
+  String get pricingPopularBadge => 'Populaire';
+
+  @override
+  String get pricingBestValueBadge => 'Meilleur rapport';
+
+  @override
+  String get pricingUnavailable => 'Indisponible';
+
+  @override
+  String get pricingLoading => 'Chargement…';
 }

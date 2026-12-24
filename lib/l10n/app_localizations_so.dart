@@ -4808,4 +4808,54 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan.';
+
+  @override
+  String get pricingProviderSubtitle =>
+      'U soo bandhig dalabyo dadka u baahan adeegyadaada';
+
+  @override
+  String get pricingProviderFeatureOffers =>
+      'Dalabyo ka samee qaybaha aad hawlgelisay';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return '$points dhibcood oo hawlgelinta adeegga ah';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'Ilaa $count codsi oo firfircoon';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'Ilaa $count jawaabood oo firfircoon';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return '$amount maalintii';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'qiyaastii $amount maalintii';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return 'Keydi $percent%';
+  }
+
+  @override
+  String get pricingPopularBadge => 'Caan ah';
+
+  @override
+  String get pricingBestValueBadge => 'Qiimaha ugu fiican';
+
+  @override
+  String get pricingUnavailable => 'Lama heli karo';
+
+  @override
+  String get pricingLoading => 'Waa la rarayaa…';
 }

@@ -4809,4 +4809,54 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha.';
+
+  @override
+  String get pricingProviderSubtitle =>
+      'Toa ofa kwa watu wanaohitaji huduma zako';
+
+  @override
+  String get pricingProviderFeatureOffers =>
+      'Toa ofa katika kategoria ulizowasha';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return 'Pointi $points za kuwasha huduma';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'Hadi maombi $count yanayoendelea';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'Hadi majibu $count yanayoendelea';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return '$amount kwa siku';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'takriban $amount kwa siku';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return 'Okoa $percent%';
+  }
+
+  @override
+  String get pricingPopularBadge => 'Maarufu';
+
+  @override
+  String get pricingBestValueBadge => 'Thamani bora';
+
+  @override
+  String get pricingUnavailable => 'Haipatikani';
+
+  @override
+  String get pricingLoading => 'Inapakia…';
 }

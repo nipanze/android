@@ -4777,4 +4777,54 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get removeServiceCountdownConfirm =>
       'سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي.';
+
+  @override
+  String get pricingProviderSubtitle =>
+      'قدّم عروضًا للأشخاص الذين يحتاجون إلى خدماتك';
+
+  @override
+  String get pricingProviderFeatureOffers =>
+      'قدّم عروضًا في الفئات المفعّلة لديك';
+
+  @override
+  String pricingProviderFeaturePoints(int points) {
+    return '$points نقطة تفعيل للخدمات';
+  }
+
+  @override
+  String pricingProviderFeatureRequests(int count) {
+    return 'حتى $count طلبات نشطة';
+  }
+
+  @override
+  String pricingProviderFeatureResponses(int count) {
+    return 'حتى $count ردود نشطة';
+  }
+
+  @override
+  String pricingExactPerDay(String amount) {
+    return '$amount في اليوم';
+  }
+
+  @override
+  String pricingAboutPerDay(String amount) {
+    return 'حوالي $amount في اليوم';
+  }
+
+  @override
+  String pricingSavePercent(int percent) {
+    return 'وفّر $percent%';
+  }
+
+  @override
+  String get pricingPopularBadge => 'الأكثر شيوعًا';
+
+  @override
+  String get pricingBestValueBadge => 'أفضل قيمة';
+
+  @override
+  String get pricingUnavailable => 'غير متاح';
+
+  @override
+  String get pricingLoading => 'جارٍ التحميل…';
 }

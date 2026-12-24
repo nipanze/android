@@ -187,92 +187,18 @@ class _PricingPageBody extends StatelessWidget {
               const SizedBox(height: 12),
 
               // ── Provider Plan: one permission, three durations ─────────────
-              Text(
-                'Provider Plan',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Daily, weekly and monthly options provide the same permission to make offers. Category ownership remains permanent and separate.',
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-              const SizedBox(height: 12),
-              _PlanCard(
-                plan: SubscriptionPlan.provider,
-                price: 'Daily · Weekly · Monthly',
-                subtitle: 'Choose the duration for your Provider Plan access.',
-                features: const [
-                  'Make offers only in activated categories',
-                  'Requires approved identity verification',
-                  'Requires capability-specific evidence where regulated',
-                  'Renew before expiry to continue making new offers',
-                ],
+              _ProviderPlanCard(
+                prices: prices,
+                limits: limits,
+                policy: policy,
                 current: current,
-                highlighted: true,
-                actionContent: Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    for (final option in [
-                      (
-                        duration: 'daily',
-                        label: 'Daily',
-                        amount: prices.dailyProviderAmount,
-                        enabled: prices.dailyProviderEnabled,
-                      ),
-                      (
-                        duration: 'weekly',
-                        label: 'Weekly',
-                        amount: prices.weeklyProviderAmount,
-                        enabled: prices.weeklyProviderEnabled,
-                      ),
-                      (
-                        duration: 'monthly',
-                        label: 'Monthly',
-                        amount: prices.monthlyProviderAmount,
-                        enabled: prices.monthlyProviderEnabled,
-                      ),
-                    ])
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 3),
-                          child: OutlinedButton(
-                            onPressed: !isLoading && option.enabled
-                                ? () => _chooseProviderDuration(
-                                      context,
-                                      option.duration,
-                                      option.amount,
-                                      prices,
-                                      country,
-                                    )
-                                : null,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(option.label,
-                                      style: const TextStyle(
-                                          fontWeight: FontWeight.w700)),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    isLoading
-                                        ? 'Loading…'
-                                        : option.enabled
-                                            ? prices.formatProviderAmount(
-                                                option.amount)
-                                            : 'Unavailable',
-                                    textAlign: TextAlign.center,
-                                    style: const TextStyle(fontSize: 11),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
+                isLoading: isLoading,
+                onChooseDuration: (duration, amount) => _chooseProviderDuration(
+                  context,
+                  duration,
+                  amount,
+                  prices,
+                  country,
                 ),
               ),
               const SizedBox(height: 12),
@@ -401,6 +327,445 @@ class _PricingPageBody extends StatelessWidget {
       };
 }
 
+class _ProviderPlanOption {
+  const _ProviderPlanOption({
+    required this.duration,
+    required this.label,
+    required this.amount,
+    required this.days,
+    required this.enabled,
+    this.badge,
+    this.isBestValue = false,
+  });
+
+  final String duration;
+  final String label;
+  final double amount;
+  final int days;
+  final bool enabled;
+  final String? badge;
+  final bool isBestValue;
+}
+
+class _ProviderPlanCard extends StatefulWidget {
+  const _ProviderPlanCard({
+    required this.prices,
+    required this.limits,
+    required this.policy,
+    required this.current,
+    required this.isLoading,
+    required this.onChooseDuration,
+  });
+
+  final SubscriptionPriceData prices;
+  final PlatformLimits limits;
+  final ProviderActivationPolicy policy;
+  final SubscriptionPlan current;
+  final bool isLoading;
+  final void Function(String duration, double amount) onChooseDuration;
+
+  @override
+  State<_ProviderPlanCard> createState() => _ProviderPlanCardState();
+}
+
+class _ProviderPlanCardState extends State<_ProviderPlanCard> {
+  String _selectedDuration = 'monthly';
+
+  static String _formatAmount(double value) {
+    return value.round().toString().replaceAllMapped(
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (m) => ',',
+        );
+  }
+
+  List<_ProviderPlanOption> _buildOptions(AppLocalizations? l10n) => [
+        _ProviderPlanOption(
+          duration: 'daily',
+          label: l10n?.daily ?? 'Daily',
+          amount: widget.prices.dailyProviderAmount,
+          days: 1,
+          enabled: widget.prices.dailyProviderEnabled,
+        ),
+        _ProviderPlanOption(
+          duration: 'weekly',
+          label: l10n?.weekly ?? 'Weekly',
+          amount: widget.prices.weeklyProviderAmount,
+          days: 7,
+          enabled: widget.prices.weeklyProviderEnabled,
+          badge: l10n?.pricingPopularBadge ?? 'Popular',
+        ),
+        _ProviderPlanOption(
+          duration: 'monthly',
+          label: l10n?.monthly ?? 'Monthly',
+          amount: widget.prices.monthlyProviderAmount,
+          days: 30,
+          enabled: widget.prices.monthlyProviderEnabled,
+          badge: l10n?.pricingBestValueBadge ?? 'Best value',
+          isBestValue: true,
+        ),
+      ];
+
+  _ProviderPlanOption _effectiveSelection(List<_ProviderPlanOption> options) {
+    final current = options.firstWhere(
+      (o) => o.duration == _selectedDuration,
+      orElse: () => options.last,
+    );
+    if (current.enabled || widget.isLoading) return current;
+    return options.firstWhere(
+      (o) => o.enabled,
+      orElse: () => current,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final isDark = theme.brightness == Brightness.dark;
+    final l10n = AppLocalizations.of(context);
+    final isCurrent = widget.current == SubscriptionPlan.provider;
+    final titleColor = isDark ? AppColors.accentLight : AppColors.accent;
+    final mutedText = isDark ? AppColors.text3Dark : AppColors.text2Light;
+    final checkColor = colorScheme.onSurface.withValues(alpha: 0.88);
+    final saveColor = isDark ? const Color(0xFF4ADE80) : AppColors.success;
+
+    final options = _buildOptions(l10n);
+    final selected = _effectiveSelection(options);
+    final dailyAmount = widget.prices.dailyProviderAmount;
+    final hasDailyBaseline =
+        widget.prices.dailyProviderEnabled && dailyAmount > 0;
+
+    final features = [
+      l10n?.pricingProviderFeatureOffers ??
+          'Make offers in your activated categories',
+      l10n?.pricingProviderFeaturePoints(widget.policy.individualAllowance) ??
+          '${widget.policy.individualAllowance} service activation points',
+      l10n?.pricingProviderFeatureRequests(
+              widget.limits.maxActiveRequestsProvider) ??
+          'Up to ${widget.limits.maxActiveRequestsProvider} active requests',
+      l10n?.pricingProviderFeatureResponses(
+              widget.limits.maxActiveResponsesProvider) ??
+          'Up to ${widget.limits.maxActiveResponsesProvider} active responses',
+    ];
+
+    final canSubmit = !widget.isLoading && selected.enabled;
+
+    return Card(
+      margin: EdgeInsets.zero,
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.accent, width: 1.5),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  _PricingPageBody._label(SubscriptionPlan.provider),
+                  style: theme.textTheme.headlineSmall?.copyWith(
+                    color: titleColor,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 22,
+                  ),
+                ),
+                const Spacer(),
+                if (isCurrent)
+                  Chip(label: Text(l10n?.currentPlan ?? 'Current plan')),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              l10n?.pricingProviderSubtitle ??
+                  'Make offers to people who need your services',
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: mutedText,
+                fontSize: 13.5,
+              ),
+            ),
+            const SizedBox(height: 18),
+            for (final feature in features)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Row(
+                  children: [
+                    Icon(Icons.check_rounded, size: 17, color: checkColor),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        feature,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colorScheme.onSurface.withValues(alpha: 0.92),
+                          fontSize: 13.5,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 14),
+            for (final option in options) ...[
+              _buildDurationOptionTile(
+                context: context,
+                option: option,
+                isSelected: selected.duration == option.duration,
+                dailyAmount: dailyAmount,
+                hasDailyBaseline: hasDailyBaseline,
+                isDark: isDark,
+                mutedText: mutedText,
+                saveColor: saveColor,
+                l10n: l10n,
+              ),
+              if (option != options.last) const SizedBox(height: 14),
+            ],
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              height: 50,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor:
+                      AppColors.accent.withValues(alpha: 0.4),
+                  disabledForegroundColor:
+                      Colors.white.withValues(alpha: 0.7),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: canSubmit
+                    ? () => widget.onChooseDuration(
+                          selected.duration,
+                          selected.amount,
+                        )
+                    : null,
+                child: widget.isLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : Text(
+                        l10n?.choosePlan(selected.label) ??
+                            'Choose ${selected.label}',
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDurationOptionTile({
+    required BuildContext context,
+    required _ProviderPlanOption option,
+    required bool isSelected,
+    required double dailyAmount,
+    required bool hasDailyBaseline,
+    required bool isDark,
+    required Color mutedText,
+    required Color saveColor,
+    required AppLocalizations? l10n,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final perDayFormatted = _formatAmount(option.amount / option.days);
+    final perDayText = option.days == 1
+        ? (l10n?.pricingExactPerDay(perDayFormatted) ??
+            '$perDayFormatted a day')
+        : (l10n?.pricingAboutPerDay(perDayFormatted) ??
+            'about $perDayFormatted a day');
+
+    final int? savingsPercent = hasDailyBaseline &&
+            option.enabled &&
+            option.days > 1 &&
+            option.amount > 0
+        ? (((1 - (option.amount / (dailyAmount * option.days))) * 100).round())
+        : null;
+
+    final borderColor = isSelected
+        ? AppColors.accent
+        : (isDark
+            ? AppColors.borderDark.withValues(alpha: 0.95)
+            : colorScheme.outlineVariant);
+
+    final backgroundColor = isSelected
+        ? AppColors.accent.withValues(alpha: isDark ? 0.14 : 0.08)
+        : (isDark
+            ? AppColors.bg3Dark.withValues(alpha: 0.42)
+            : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45));
+
+    final radioColor = option.enabled || widget.isLoading
+        ? (isDark ? AppColors.accentLight : AppColors.accent)
+        : mutedText.withValues(alpha: 0.5);
+
+    final tileOpacity = !widget.isLoading && !option.enabled ? 0.55 : 1.0;
+
+    return Opacity(
+      opacity: tileOpacity,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Material(
+            color: backgroundColor,
+            borderRadius: BorderRadius.circular(14),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(14),
+              onTap: !widget.isLoading && option.enabled
+                  ? () => setState(() => _selectedDuration = option.duration)
+                  : null,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: borderColor,
+                    width: isSelected ? 1.8 : 1.2,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    // Radio indicator
+                    Container(
+                      width: 18,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: radioColor, width: 1.8),
+                      ),
+                      child: isSelected
+                          ? Center(
+                              child: Container(
+                                width: 9,
+                                height: 9,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: radioColor,
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 14),
+                    // Duration title + per-day subtitle
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            option.label,
+                            style: TextStyle(
+                              fontSize: 15.5,
+                              fontWeight: FontWeight.w700,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                          if (!widget.isLoading && option.enabled) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              perDayText,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: mutedText,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Price + savings
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          widget.isLoading
+                              ? (l10n?.pricingLoading ?? 'Loading…')
+                              : option.enabled
+                                  ? widget.prices
+                                      .formatProviderAmount(option.amount)
+                                  : (l10n?.pricingUnavailable ?? 'Unavailable'),
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        if (!widget.isLoading &&
+                            savingsPercent != null &&
+                            savingsPercent > 0) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            l10n?.pricingSavePercent(savingsPercent) ??
+                                'Save $savingsPercent%',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w600,
+                              color: saveColor,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          if (option.badge != null && (widget.isLoading || option.enabled))
+            PositionedDirectional(
+              top: -10,
+              end: 14,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                decoration: BoxDecoration(
+                  color: option.isBestValue
+                      ? const Color(0xFF5EE08D)
+                      : const Color(0xFFFCD34D),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (option.isBestValue) ...[
+                      const Icon(
+                        Icons.star_rounded,
+                        size: 13,
+                        color: Color(0xFF0F172A),
+                      ),
+                      const SizedBox(width: 3),
+                    ],
+                    Text(
+                      option.badge!,
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF0F172A),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _PlanCard extends StatelessWidget {
   const _PlanCard({
     required this.plan,
@@ -410,7 +775,6 @@ class _PlanCard extends StatelessWidget {
     required this.current,
     this.onChoose,
     this.highlighted = false,
-    this.actionContent,
   });
 
   final SubscriptionPlan plan;
@@ -420,7 +784,6 @@ class _PlanCard extends StatelessWidget {
   final List<String> features;
   final VoidCallback? onChoose;
   final bool highlighted;
-  final Widget? actionContent;
 
   @override
   Widget build(BuildContext context) {
@@ -482,10 +845,7 @@ class _PlanCard extends StatelessWidget {
                     ],
                   ),
                 )),
-            if (actionContent != null) ...[
-              const SizedBox(height: 8),
-              actionContent!,
-            ] else if (_PricingPageBody._isUpgrade(current, plan)) ...[
+            if (_PricingPageBody._isUpgrade(current, plan)) ...[
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,

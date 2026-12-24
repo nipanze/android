@@ -2304,5 +2304,59 @@
         "type": "int"
       }
     }
-  }
+  },
+  "pricingProviderSubtitle": "Make offers to people who need your services",
+  "pricingProviderFeatureOffers": "Make offers in your activated categories",
+  "pricingProviderFeaturePoints": "{points} service activation points",
+  "@pricingProviderFeaturePoints": {
+    "placeholders": {
+      "points": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingProviderFeatureRequests": "Up to {count} active requests",
+  "@pricingProviderFeatureRequests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingProviderFeatureResponses": "Up to {count} active responses",
+  "@pricingProviderFeatureResponses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingExactPerDay": "{amount} a day",
+  "@pricingExactPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingAboutPerDay": "about {amount} a day",
+  "@pricingAboutPerDay": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "pricingSavePercent": "Save {percent}%",
+  "@pricingSavePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pricingPopularBadge": "Popular",
+  "pricingBestValueBadge": "Best value",
+  "pricingUnavailable": "Unavailable",
+  "pricingLoading": "Loading…"
 }
