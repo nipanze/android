@@ -221,6 +221,16 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
+  Future<Map<String, dynamic>> createCategoryActivationPayment({
+    required String categorySlug,
+    required String identityType,
+  }) {
+    return _repo.createCategoryActivationPayment(
+      categorySlug: categorySlug,
+      identityType: identityType,
+    );
+  }
+
   Future<void> activateCapability({
     required String providerCapabilityId,
   }) async {

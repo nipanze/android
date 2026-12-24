@@ -15,6 +15,12 @@ class SubscriptionPriceData {
     required this.proAmount,
     required this.lenderMinorUnits,
     required this.proMinorUnits,
+    this.dailyProviderAmount = 0,
+    this.weeklyProviderAmount = 0,
+    this.monthlyProviderAmount = 0,
+    this.dailyProviderEnabled = false,
+    this.weeklyProviderEnabled = false,
+    this.monthlyProviderEnabled = false,
   });
 
   final String countryCode;
@@ -23,6 +29,15 @@ class SubscriptionPriceData {
   final double proAmount;
   final int lenderMinorUnits;
   final int proMinorUnits;
+  final double dailyProviderAmount;
+  final double weeklyProviderAmount;
+  final double monthlyProviderAmount;
+  final bool dailyProviderEnabled;
+  final bool weeklyProviderEnabled;
+  final bool monthlyProviderEnabled;
+
+  String formatProviderAmount(double amount) =>
+      '${_fmt(amount)} $currencyCode';
 
   /// Formatted display strings, e.g. "UGX 19,900"
   String get lenderAmountFormatted =>
@@ -121,6 +136,38 @@ class SubscriptionPriceRepository {
       // If nothing came back, fall through to fallback
       if (currency.isEmpty) throw Exception('no rows');
 
+      double daily = 0;
+      double weekly = 0;
+      double monthly = 0;
+      bool dailyEnabled = false;
+      bool weeklyEnabled = false;
+      bool monthlyEnabled = false;
+      try {
+        final options = await _client
+            .from('provider_plan_options')
+            .select(
+                'duration_type, price_minor_units, currency_code, enabled')
+            .eq('country_code', upper)
+            .eq('enabled', true);
+        for (final row in (options as List<dynamic>)) {
+          final duration = row['duration_type']?.toString();
+          final amount = (row['price_minor_units'] as num?)?.toDouble() ?? 0;
+          final enabled = row['enabled'] == true;
+          if (duration == 'daily') {
+            daily = amount;
+            dailyEnabled = enabled;
+          } else if (duration == 'weekly') {
+            weekly = amount;
+            weeklyEnabled = enabled;
+          } else if (duration == 'monthly') {
+            monthly = amount;
+            monthlyEnabled = enabled;
+          }
+        }
+      } catch (_) {
+        // Older deployments do not expose provider_plan_options yet.
+      }
+
       final data = SubscriptionPriceData(
         countryCode: upper,
         currencyCode: currency,
@@ -128,6 +175,12 @@ class SubscriptionPriceRepository {
         proAmount: pro,
         lenderMinorUnits: lenderMinor,
         proMinorUnits: proMinor,
+        dailyProviderAmount: daily,
+        weeklyProviderAmount: weekly,
+        monthlyProviderAmount: monthly,
+        dailyProviderEnabled: dailyEnabled,
+        weeklyProviderEnabled: weeklyEnabled,
+        monthlyProviderEnabled: monthlyEnabled,
       );
 
       _cache[upper] = _CacheEntry(

@@ -29,6 +29,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
     required this.priceFormatted,
     required this.country,
     this.priceMinorUnits = 0,
+    this.providerDurationType,
   });
 
   final SubscriptionPlan plan;
@@ -38,6 +39,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
   /// The exact integer minor-unit amount from `subscription_prices.price_minor_units`.
   /// Written to `subscriptions.amount_minor_units` on checkout completion.
   final int priceMinorUnits;
+  final String? providerDurationType;
 
   static void show(
     BuildContext context, {
@@ -45,6 +47,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
     required String priceFormatted,
     required EastAfricaCountry country,
     int priceMinorUnits = 0,
+    String? providerDurationType,
   }) {
     showModalBottomSheet(
       context: context,
@@ -57,6 +60,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
           priceFormatted: priceFormatted,
           country: country,
           priceMinorUnits: priceMinorUnits,
+          providerDurationType: providerDurationType,
         ),
       ),
     );
@@ -197,43 +201,18 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     try {
       final authState = context.read<AuthBloc>().state;
       if (authState is AuthAuthenticated) {
-        final userId = authState.user.id;
         final client = Supabase.instance.client;
+        final durationType =
+            widget.providerDurationType ?? 'monthly';
 
-        // Upgrade the current active row in place. The subscriptions table only
-        // has a partial unique index on active user IDs, so upsert(user_id)
-        // cannot reliably target it as a conflict constraint.
-        final subscriptionUpdate = {
-          'plan': _planName.toLowerCase(),
-          'status': 'active',
-          'amount_minor_units': widget.priceMinorUnits,
-          'updated_at': DateTime.now().toUtc().toIso8601String(),
-        };
-        final activeSubscription = await client
-            .from('subscriptions')
-            .update(subscriptionUpdate)
-            .eq('user_id', userId)
-            .eq('status', 'active')
-            .select('id')
-            .maybeSingle();
-        if (activeSubscription == null) {
-          await client.from('subscriptions').insert({
-            'user_id': userId,
-            ...subscriptionUpdate,
-          });
-        }
-
-        // Touch profile updated_at
-        try {
-          await client.from('profiles').update({
-            'updated_at': DateTime.now().toIso8601String(),
-          }).eq('id', userId);
-        } catch (profileErr) {
-          debugPrint('DEBUG: profiles update error: $profileErr');
-        }
+        await client.rpc('create_provider_plan_payment', params: {
+          'p_duration_type': durationType,
+          'p_tx_ref': _txRef,
+        });
 
         if (!mounted) return;
-        // Refresh AuthBloc so UI immediately reflects new plan
+        // Do not refresh entitlement state here. Entitlement is activated only
+        // by the signature-verified server payment callback.
         context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
         try {
           unawaited(context.read<ProfileCubit>().refresh());

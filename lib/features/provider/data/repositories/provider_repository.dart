@@ -1,6 +1,7 @@
 // lib/features/provider/data/repositories/provider_repository.dart
 
 import 'dart:developer' as dev;
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -1187,6 +1188,31 @@ class ProviderRepository implements IProviderRepository {
           .toList();
     } catch (_) {
       return const [];
+    }
+  }
+
+  @override
+  Future<Map<String, dynamic>> createCategoryActivationPayment({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final random = Random().nextInt(9999).toString().padLeft(4, '0');
+    final txRef = 'NIPA-CAT-$timestamp-$random';
+    try {
+      final result = await _client.rpc(
+        'create_category_activation_payment',
+        params: {
+          'p_category_slug': categorySlug,
+          'p_identity_type': identityType,
+          'p_tx_ref': txRef,
+        },
+      );
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : <String, dynamic>{'provider_tx_ref': txRef};
+    } catch (e) {
+      throw parseSupabaseError(e);
     }
   }
 

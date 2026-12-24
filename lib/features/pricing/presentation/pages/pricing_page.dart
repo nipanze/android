@@ -186,33 +186,67 @@ class _PricingPageBody extends StatelessWidget {
               ),
               const SizedBox(height: 12),
 
-              // ── Provider plan ──────────────────────────────────────────────
-              _PlanCard(
-                plan: SubscriptionPlan.lender,
-                price: isLoading
-                    ? '…'
-                    : '${prices.lenderAmountFormatted} / ${l10n?.perMonth ?? 'month'}',
-                subtitle: l10n?.lenderTierDesc ??
-                    'For anyone ready to make structured offers across Loans, Forex and Needs.',
-                features: [
-                  l10n?.everythingInFree ?? 'Everything in Free',
-                  l10n?.pricingRequestLimit(limits.maxActiveRequestsLender) ??
-                      'Post up to ${limits.maxActiveRequestsLender} active requests',
-                  l10n?.pricingProviderActivationPoints(
-                          policy.individualAllowance) ??
-                      '${policy.individualAllowance} service activation points (Individual)',
-                  l10n?.pricingRespondNeeds ?? 'Respond to Needs with full terms',
-                  l10n?.pricingResponseLimit(limits.maxActiveResponsesLender) ??
-                      'Up to ${limits.maxActiveResponsesLender} active responses at once',
-                  'Access to offer counter features',
-                  l10n?.lenderFeature1 ??
-                      'Make offers with full terms (rate, fee, schedule)',
-                ],
-                current: current,
-                onChoose: () => _choosePlan(
-                    context, SubscriptionPlan.lender, country, prices),
+              // ── Provider Plan: one permission, three durations ─────────────
+              Text(
+                'Provider Plan',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Daily, weekly and monthly options provide the same permission to make offers. Category ownership remains permanent and separate.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
+              for (final option in [
+                (
+                  duration: 'daily',
+                  label: 'Daily',
+                  amount: prices.dailyProviderAmount,
+                  enabled: prices.dailyProviderEnabled,
+                ),
+                (
+                  duration: 'weekly',
+                  label: 'Weekly',
+                  amount: prices.weeklyProviderAmount,
+                  enabled: prices.weeklyProviderEnabled,
+                ),
+                (
+                  duration: 'monthly',
+                  label: 'Monthly',
+                  amount: prices.monthlyProviderAmount,
+                  enabled: prices.monthlyProviderEnabled,
+                ),
+              ]) ...[
+                _PlanCard(
+                  plan: SubscriptionPlan.lender,
+                  price: isLoading
+                      ? '…'
+                      : option.enabled
+                          ? '${prices.formatProviderAmount(option.amount)} / ${option.label}'
+                          : 'Unavailable',
+                  subtitle: 'Same Provider Plan offer permission · ${option.label} duration',
+                  features: const [
+                    'Make offers only in activated categories',
+                    'Requires approved identity verification',
+                    'Requires capability-specific evidence where regulated',
+                    'Renew before expiry to continue making new offers',
+                  ],
+                  current: current,
+                  onChoose: option.enabled
+                      ? () => _chooseProviderDuration(
+                            context,
+                            option.duration,
+                            option.amount,
+                            prices,
+                            country,
+                          )
+                      : () {},
+                  highlighted: option.duration == 'monthly',
+                ),
+                const SizedBox(height: 12),
+              ],
 
               // ── Pro plan ───────────────────────────────────────────────────
               _PlanCard(
@@ -279,6 +313,17 @@ class _PricingPageBody extends StatelessWidget {
       return;
     }
 
+    if (plan == SubscriptionPlan.pro) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pro Membership is separate from the Provider Plan and is managed by the administrator.',
+          ),
+        ),
+      );
+      return;
+    }
+
     final priceFormatted = plan == SubscriptionPlan.lender
         ? '${prices.lenderAmountFormatted} / month'
         : '${prices.proAmountFormatted} / month';
@@ -293,6 +338,24 @@ class _PricingPageBody extends StatelessWidget {
       priceFormatted: priceFormatted,
       country: country,
       priceMinorUnits: priceMinorUnits,
+    );
+  }
+
+  void _chooseProviderDuration(
+    BuildContext context,
+    String duration,
+    double amount,
+    SubscriptionPriceData prices,
+    EastAfricaCountry country,
+  ) {
+    FlutterwaveCheckoutSheet.show(
+      context,
+      plan: SubscriptionPlan.lender,
+      priceFormatted:
+          '${prices.formatProviderAmount(amount)} / $duration',
+      country: country,
+      priceMinorUnits: amount.round(),
+      providerDurationType: duration,
     );
   }
 

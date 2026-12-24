@@ -131,6 +131,10 @@ abstract class IProviderRepository {
   });
   Future<Map<String, dynamic>> getActivationPolicy();
   Future<List<ProviderCategoryActivation>> getCategoryActivations();
+  Future<Map<String, dynamic>> createCategoryActivationPayment({
+    required String categorySlug,
+    required String identityType,
+  });
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   });

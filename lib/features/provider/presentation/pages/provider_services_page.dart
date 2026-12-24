@@ -1625,20 +1625,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 children: [
                   if (showIndividualAllowance)
                     _SlimAllowanceRow(
-                      planLabel: isSubscriptionActive &&
-                              policy.subscriptionMatches(
-                                  'individual', activePlan)
-                          ? widget.l10n.providerPlanProvider
-                          : activePlan == 'pro'
-                              ? widget.l10n.providerPlanPro
-                              : widget.l10n.providerPlanFree,
+                      planLabel: 'Individual activation allowance',
                       identityType: 'individual',
                       accentColor: AppColors.accent,
                       policy: policy,
                       activeTiers:
                           activeTiersByIdentity['individual'] ?? const [],
-                      hasMatchingSubscription: isSubscriptionActive &&
-                          policy.subscriptionMatches('individual', activePlan),
+                      hasMatchingSubscription: true,
                       hasExpiredSubscription: hasExpiredSubscription,
                       l10n: widget.l10n,
                       onExplorePlans: widget.onExplorePlans,
@@ -1647,18 +1640,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     const SizedBox(height: 6),
                   if (showCompanyAllowance)
                     _SlimAllowanceRow(
-                      planLabel: isSubscriptionActive &&
-                              policy.subscriptionMatches('company', activePlan)
-                          ? widget.l10n.providerPlanPro
-                          : activePlan == 'lender' || activePlan == 'provider'
-                              ? widget.l10n.providerPlanProvider
-                              : widget.l10n.providerPlanFree,
+                      planLabel: 'Company activation allowance',
                       identityType: 'company',
                       accentColor: AppColors.proPurple,
                       policy: policy,
                       activeTiers: activeTiersByIdentity['company'] ?? const [],
-                      hasMatchingSubscription: isSubscriptionActive &&
-                          policy.subscriptionMatches('company', activePlan),
+                      hasMatchingSubscription: true,
                       hasExpiredSubscription: hasExpiredSubscription,
                       l10n: widget.l10n,
                       onExplorePlans: widget.onExplorePlans,
@@ -1719,15 +1706,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     capTier == null ? null : policy.costForTier(capTier);
                 final categoryActivated =
                     !cap.isWork && isCategoryUnlocked(cap.categorySlug, idKey);
-                final subValid = cap.isWork ||
-                    (isSubscriptionActive &&
-                        policy.subscriptionMatches(idKey, activePlan));
+                // Category activation is permanent and independent of the
+                // Provider Plan or Pro membership.
+                const subValid = true;
                 final activeTiers = activeTiersByIdentity[idKey] ?? const [];
-                final remainingForIdentity = subValid
-                    ? policy
-                        .remainingPoints(idKey, activeTiers)
-                        .clamp(0, policy.allowanceFor(idKey))
-                    : 0;
+                final remainingForIdentity = policy
+                    .remainingPoints(idKey, activeTiers)
+                    .clamp(0, policy.allowanceFor(idKey));
                 final pointsNeeded = cap.isWork || capTier == null || categoryActivated
                     ? 0
                     : policy.additionalPointsNeeded(
@@ -1872,9 +1857,15 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
             FilledButton(
               onPressed: () {
                 Navigator.pop(dialogContext);
-                widget.onExplorePlans?.call();
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text(
+                      'One-time category purchase is available after the activation payment is configured.',
+                    ),
+                  ),
+                );
               },
-              child: Text(widget.l10n.providerUpgradeExplorePlans),
+              child: const Text('Purchase category'),
             ),
           ],
         ),
@@ -1960,9 +1951,15 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
               FilledButton(
                 onPressed: () {
                   Navigator.pop(dialogContext);
-                  widget.onExplorePlans?.call();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text(
+                        'One-time category purchase is available after the activation payment is configured.',
+                      ),
+                    ),
+                  );
                 },
-                child: Text(widget.l10n.providerUpgradeExplorePlans),
+                child: const Text('Purchase category'),
               ),
             ],
           ),
