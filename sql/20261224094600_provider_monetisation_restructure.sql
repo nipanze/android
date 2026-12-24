@@ -32,21 +32,121 @@ alter table public.subscriptions
   check (duration_type is null or duration_type in ('daily', 'weekly', 'monthly'));
 
 create table if not exists public.category_activation_prices (
-  tier text primary key check (tier in ('A', 'B', 'C')),
+  country_code text not null references public.countries(code) on delete cascade,
+  currency_code text not null,
+  tier text not null check (tier in ('A', 'B', 'C')),
   activation_price_minor_units bigint not null default 0 check (activation_price_minor_units >= 0),
-  currency_code text not null default 'UGX',
-  enabled boolean not null default true,
+  enabled boolean not null default false,
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users(id)
 );
 
+-- Upgrade the earlier tier-only pricing table in place if it already exists.
+alter table public.category_activation_prices
+  add column if not exists country_code text,
+  add column if not exists currency_code text,
+  add column if not exists activation_price_minor_units bigint not null default 0,
+  add column if not exists enabled boolean not null default false,
+  add column if not exists updated_at timestamptz not null default now(),
+  add column if not exists updated_by uuid references auth.users(id);
+
+do $$
+declare
+  v_constraint record;
+begin
+  -- The old table may have used tier as its primary key. Country-specific rows
+  -- need a composite unique key instead.
+  for v_constraint in
+    select conname
+    from pg_constraint
+    where conrelid = 'public.category_activation_prices'::regclass
+      and contype in ('p', 'u')
+      and pg_get_constraintdef(oid) in ('PRIMARY KEY (tier)', 'UNIQUE (tier)')
+  loop
+    execute format(
+      'alter table public.category_activation_prices drop constraint %I',
+      v_constraint.conname
+    );
+  end loop;
+
+  if exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'category_activation_prices'
+      and column_name = 'price_minor_units'
+  ) then
+    execute $copy$
+      update public.category_activation_prices
+      set activation_price_minor_units = price_minor_units
+      where activation_price_minor_units = 0
+        and price_minor_units is not null
+    $copy$;
+  elsif exists (
+    select 1
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'category_activation_prices'
+      and column_name = 'price_amount'
+  ) then
+    execute $copy$
+      update public.category_activation_prices
+      set activation_price_minor_units = price_amount::bigint
+      where activation_price_minor_units = 0
+        and price_amount is not null
+    $copy$;
+  end if;
+
+  update public.category_activation_prices p
+  set country_code = coalesce(p.country_code, 'UG'),
+      currency_code = coalesce(
+        p.currency_code,
+        (select c.currency_code from public.countries c where c.code = coalesce(p.country_code, 'UG')),
+        'UGX'
+      );
+end;
+$$;
+
+alter table public.category_activation_prices
+  alter column country_code set not null,
+  alter column currency_code set not null;
+
+do $$
+begin
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.category_activation_prices'::regclass
+      and conname = 'category_activation_prices_country_code_fkey'
+  ) then
+    alter table public.category_activation_prices
+      add constraint category_activation_prices_country_code_fkey
+      foreign key (country_code) references public.countries(code) on delete cascade;
+  end if;
+
+  if not exists (
+    select 1
+    from pg_constraint
+    where conrelid = 'public.category_activation_prices'::regclass
+      and conname = 'category_activation_prices_activation_price_nonnegative'
+  ) then
+    alter table public.category_activation_prices
+      add constraint category_activation_prices_activation_price_nonnegative
+      check (activation_price_minor_units >= 0);
+  end if;
+end;
+$$;
+
+create unique index if not exists uidx_category_activation_prices_country_tier
+  on public.category_activation_prices(country_code, tier);
+
 insert into public.category_activation_prices (
-  tier, activation_price_minor_units, currency_code, enabled
-) values
-  ('A', 0, 'UGX', true),
-  ('B', 0, 'UGX', true),
-  ('C', 0, 'UGX', true)
-on conflict (tier) do nothing;
+  country_code, currency_code, tier, activation_price_minor_units, enabled
+)
+select code, currency_code, tier, 0, false
+from public.countries
+cross join (values ('A'), ('B'), ('C')) as tiers(tier)
+on conflict (country_code, tier) do nothing;
 
 create table if not exists public.category_activation_payments (
   id uuid primary key default gen_random_uuid(),
@@ -117,6 +217,18 @@ create table if not exists public.provider_plan_payments (
 create index if not exists idx_provider_plan_payments_user
   on public.provider_plan_payments(user_id, created_at desc);
 
+create table if not exists public.pro_membership_options (
+  country_code text not null references public.countries(code) on delete cascade,
+  currency_code text not null,
+  duration_months integer not null default 1 check (duration_months = 1),
+  price_minor_units bigint not null default 0 check (price_minor_units >= 0),
+  enabled boolean not null default false,
+  benefits jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id),
+  unique(country_code)
+);
+
 create table if not exists public.pro_memberships (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
@@ -131,11 +243,31 @@ create table if not exists public.pro_memberships (
   unique(user_id)
 );
 
+-- Preserve existing Pro subscribers as a separate membership entitlement.
+insert into public.pro_memberships (
+  user_id, status, started_at, expires_at, payment_tx_ref
+)
+select distinct on (s.user_id)
+  s.user_id,
+  case
+    when s.status = 'active' and (s.expires_at is null or s.expires_at > now())
+      then 'active'
+    else 'expired'
+  end,
+  s.started_at,
+  s.expires_at,
+  s.payment_tx_ref
+from public.subscriptions s
+where s.plan = 'pro'
+order by s.user_id, s.created_at desc
+on conflict (user_id) do nothing;
+
 alter table public.category_activation_prices enable row level security;
 alter table public.category_activation_payments enable row level security;
 alter table public.activation_point_transactions enable row level security;
 alter table public.provider_plan_options enable row level security;
 alter table public.provider_plan_payments enable row level security;
+alter table public.pro_membership_options enable row level security;
 alter table public.pro_memberships enable row level security;
 
 drop policy if exists category_activation_prices_read on public.category_activation_prices;
@@ -163,6 +295,11 @@ create policy provider_plan_payments_owner
   on public.provider_plan_payments for select to authenticated
   using (user_id = auth.uid() or private.is_admin());
 
+drop policy if exists pro_membership_options_read on public.pro_membership_options;
+create policy pro_membership_options_read
+  on public.pro_membership_options for select to authenticated, anon
+  using (enabled);
+
 drop policy if exists pro_memberships_owner on public.pro_memberships;
 create policy pro_memberships_owner
   on public.pro_memberships for select to authenticated
@@ -174,11 +311,13 @@ revoke all on
   public.activation_point_transactions,
   public.provider_plan_options,
   public.provider_plan_payments,
+  public.pro_membership_options,
   public.pro_memberships
 from anon, authenticated;
 
 grant select on public.category_activation_prices to anon, authenticated;
 grant select on public.provider_plan_options to anon, authenticated;
+grant select on public.pro_membership_options to anon, authenticated;
 grant select on public.category_activation_payments to authenticated;
 grant select on public.activation_point_transactions to authenticated;
 grant select on public.provider_plan_payments to authenticated;
@@ -189,7 +328,6 @@ insert into public.provider_plan_options (
 )
 select code, currency_code, 'daily', 1, 0, false
 from public.countries
-where code in ('UG', 'KE', 'TZ', 'RW')
 on conflict (country_code, duration_type) do nothing;
 
 insert into public.provider_plan_options (
@@ -197,7 +335,6 @@ insert into public.provider_plan_options (
 )
 select code, currency_code, 'weekly', 7, 0, false
 from public.countries
-where code in ('UG', 'KE', 'TZ', 'RW')
 on conflict (country_code, duration_type) do nothing;
 
 insert into public.provider_plan_options (
@@ -205,8 +342,15 @@ insert into public.provider_plan_options (
 )
 select code, currency_code, 'monthly', 30, 0, false
 from public.countries
-where code in ('UG', 'KE', 'TZ', 'RW')
 on conflict (country_code, duration_type) do nothing;
+
+insert into public.pro_membership_options (
+  country_code, currency_code, duration_months, price_minor_units, enabled, benefits
+)
+select code, currency_code, 1, 0, false,
+  '{"priority_visibility":true,"enhanced_tools":true,"additional_activation_points":true}'::jsonb
+from public.countries
+on conflict (country_code) do nothing;
 
 create or replace function public.get_provider_monetisation_summary()
 returns jsonb
@@ -268,9 +412,19 @@ as $$
       from public.subscriptions s
       where s.user_id = p_user_id
         and s.status = 'active'
-        and s.plan = 'lender'
+        and s.plan in ('lender', 'pro')
         and (s.expires_at is null or s.expires_at > now())
-    ) then 'lender'
+    ) then (
+      select s.plan::text
+      from public.subscriptions s
+      where s.user_id = p_user_id
+        and s.status = 'active'
+        and s.plan in ('lender', 'pro')
+        and (s.expires_at is null or s.expires_at > now())
+      order by case when s.plan = 'lender' then 0 else 1 end,
+        s.created_at desc
+      limit 1
+    )
     else 'free'
   end;
 $$;
@@ -287,7 +441,7 @@ as $$
     from public.subscriptions s
     where s.user_id = p_user_id
       and s.status = 'active'
-      and s.plan = 'lender'
+      and s.plan in ('lender', 'pro')
       and s.expires_at is not null
       and s.expires_at > now()
   );
@@ -366,6 +520,11 @@ begin
         select activation_price_minor_units
         from public.category_activation_prices
         where tier = v_tier
+          and country_code = coalesce((
+            select p.country
+            from public.profiles p
+            where p.id = v_user
+          ), 'UG')
       )
     );
   end if;
@@ -512,17 +671,19 @@ begin
       using errcode = 'P0215';
   end if;
 
+  select * into v_profile
+  from public.profiles
+  where id = v_user;
+
   select * into v_price
   from public.category_activation_prices
-  where tier = v_tier and enabled;
+  where tier = v_tier
+    and country_code = coalesce(v_profile.country, 'UG')
+    and enabled;
   if not found then
     raise exception 'Category activation purchase is disabled.'
       using errcode = 'P0215';
   end if;
-
-  select * into v_profile
-  from public.profiles
-  where id = v_user;
 
   insert into public.category_activation_payments (
     user_id, category_slug, identity_type, tier,
@@ -567,7 +728,7 @@ as $$
 declare
   v_payment public.category_activation_payments%rowtype;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
     raise exception 'Only a verified payment callback may confirm activation.'
       using errcode = '42501';
   end if;
@@ -622,6 +783,8 @@ end;
 $$;
 revoke all on function public.confirm_category_activation_payment(text, text)
   from public, anon, authenticated;
+grant execute on function public.confirm_category_activation_payment(text, text)
+  to service_role;
 
 create or replace function public.confirm_provider_plan_payment(
   p_tx_ref text,
@@ -637,7 +800,7 @@ declare
   v_start timestamptz := now();
   v_expires timestamptz;
 begin
-  if current_setting('request.jwt.claim.role', true) <> 'service_role' then
+  if coalesce(current_setting('request.jwt.claim.role', true), '') <> 'service_role' then
     raise exception 'Only a verified payment callback may confirm Provider Plan payment.'
       using errcode = '42501';
   end if;
@@ -721,6 +884,7 @@ begin
 end;
 $$;
 revoke all on function public.confirm_provider_plan_payment(text, text) from public, anon, authenticated;
+grant execute on function public.confirm_provider_plan_payment(text, text) to service_role;
 
 -- Category activation, verification, and offer permission are separate:
 -- activation does not require a subscription or evidence approval.
@@ -918,7 +1082,7 @@ begin
        and coalesce((v_check->>'allowed')::boolean, false)
        and coalesce((v_country_check->>'allowed')::boolean, false)
        and coalesce((v_request_country_check->>'allowed')::boolean, false) then
-      if v_plan <> 'lender' then
+      if v_plan not in ('lender', 'pro') then
         select coalesce(nullif(setting_value, '')::integer, 3)
           into v_free_offer_cap
         from public.system_settings
