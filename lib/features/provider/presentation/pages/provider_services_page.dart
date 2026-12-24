@@ -282,7 +282,6 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
         }
         final caps = loaded.capabilities;
         final opps = loaded.opportunities;
-        final needsRepo = getIt<NeedsRepository>();
 
         // ── Always show Screen A (unified summary view) ──
         return Scaffold(

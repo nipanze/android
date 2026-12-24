@@ -1,58 +1,32 @@
 # Provider service activation
 
-## Current activation policy
+## Category activation purchase
 
-New provider category registrations are submitted before activation pricing is
-shown. Verification is admin-controlled; only an approved registration can
-start a one-time, category-specific payment. The Provider Plan remains separate
-and controls offer eligibility. Category activation and verification remain
-permanent and independent of subscription expiry.
+Providers select a category, complete its registration, attach the required
+documents, and confirm submission before seeing its configured activation
+price. A submitted registration may be paid while admin verification is
+pending; payment confirmation does not approve verification. Category
+activation is recorded only after both payment confirmation and independent
+verification approval.
 
-The point allowances below describe the legacy activation system only. Existing
-category unlocks are grandfathered and remain permanent; new submitted
-registrations use the purchase flow described below.
+Each category is purchased separately. There is no point allowance, point
+deduction, or limit on the number of categories a provider may register.
+Activation prices are configurable per category and country through the admin
+price-setting RPC; prices are not hardcoded in Flutter. An existing activation
+is permanent and cannot be charged again. Administrators may suspend or restore
+access without deleting the activation or payment history.
 
-### Category costs and account allowances
-
-| Category tier | Risk description | Activation cost |
-|---|---|---:|
-| Tier A | Low risk | 1 point |
-| Tier B | Medium risk | 2 points |
-| Tier C | High risk or regulated | 3 points |
-
-| Provider identity | Available points |
-|---|---:|
-| Individual Provider | 5 points |
-| Company / Organisation Pro | 12 points |
-
-Users may register multiple categories and select multiple services within
-each. Registration itself does not request payment. New category activation
-is charged once per category registration, not per selected service; activation
-pricing is configurable by category, country, and Tier A/B/C. Previously
-activated categories are never charged again. The database ledger remains the
-source of truth for permanent activation.
-Examples:
-
-- An Individual can activate Tier C Travel & International (3) and Tier B
-  Business & Professional Services (2), using all 5 points.
-- A Company / Organisation Pro can activate Tier C Travel & International (3),
-  Tier C Property & Real Estate (3), Tier B Machinery & Equipment (2), Tier B
-  Construction & Building (2), Tier A Events & Celebrations (1), and Tier A
-  Education & Training (1), using all 12 points.
-
-Verification must be approved before payment. Tier C categories require
-relevant regulatory or professional evidence where configured. An expired
-Provider Plan disables new offers without removing paid category activations.
+Rejected or correction-required applications show the review reason and can be
+corrected and resubmitted. Existing identity, company licensing, and
+category-specific evidence reviews remain independent of payment.
 
 ### Subscription expiry behavior
 
-When a subscription expires, registered and already activated categories
-remain active and visible on the provider's profile. The provider can continue
-viewing relevant posts on Home and can see the categories they registered.
-While there is no active subscription, the provider cannot make offers on
-requests. Expiry does not remove registrations or deactivate existing
-categories. All category verification and licensing rules continue to apply
-independently of the subscription.
+When a Provider Plan expires, the category activation and its verification
+history remain recorded. The provider cannot make offers without an active
+Provider Plan, even if an activated category remains approved. Provider Plan
+payments have separate records, duration, start date, expiry date, and status;
+daily, weekly, and monthly terms are supported.
 
 The database preserves permanent activation separately from current operating
 status. Subscription expiry may suspend offers, but must not erase activation,
@@ -64,10 +38,12 @@ again.
 The project already has the required provider foundation: `provider_capabilities` stores declarations and evidence links, category identity is held by `provider_category_profiles`, company evidence uses its existing submissions table, and `subscriptions` is the source for plan and expiry. The first activation patch already separated `activation_status` from registration and rechecked provider verification on offer insertion. Category tier is stored in `need_categories.verification_tier`.
 
 The existing provider, verification, subscription, and activation records are
-reused. The post-registration migration adds a private
+reused. The registration migration adds a private
 `provider_category_registrations` lifecycle record, links existing document
-evidence, adds owner-facing status and price reads, and gates payment creation
-and server confirmation on verification approval.
+evidence, and adds owner-facing purchase, payment, and verification statuses.
+The direct-purchase migration preserves existing activation ledger rows and
+their status, separates payment confirmation from verification approval, and
+requires both before adding a new permanent activation.
 
 Provider capabilities use four independent concepts:
 
@@ -75,68 +51,50 @@ Provider capabilities use four independent concepts:
 |---|---|
 | Registered | The provider declared a capability in `provider_capabilities`. |
 | Verified | Central identity, company documents, and any required capability evidence passed the existing review policies. |
-| Activated | The category activation is permanently recorded; subscription eligibility is checked separately for offers. |
-| Eligible | Current identity, verification, subscription, activation, category policy, and suspension checks permit a matching Need offer. |
+| Activated | Payment and admin verification are complete; the permanent category activation is recorded. |
+| Eligible | Current identity, verification, active Provider Plan, category activation, market policy, and suspension checks permit a matching Need offer. |
 
-Registration does not activate a capability, and verification does not activate it. `is_active` and `activation_status` are changed by the server activation RPC, subscription lifecycle, or administrator suspension flow.
+Registration does not activate a capability, and verification does not activate it. `is_active` and `activation_status` are changed by the server activation RPC or administrator suspension flow. Provider Plan status is checked independently when an offer is submitted.
 
-## Lifetime unlock policy
+## Legacy activation data
 
-The legacy `provider_activation_policy` singleton stores individual and
-company allowances, tier costs, and required plan IDs. Its ledger continues to
-support grandfathered activation records and historical accounting. New
-category purchases use `category_activation_prices_by_category`; the app never
-defines a category price. Existing activation rows are backfilled into the
-registration lifecycle as active so they cannot be charged again.
-
-`get_provider_activation_policy()` remains available for legacy allowance
-display. New registration pricing and verification status are read from the
-registration RPC only after submission.
-
-Company and individual unlock allowances are tracked by identity type and
-plan. Downgrading does not erase previously unlocked categories. Existing
-unlocks remain available, but additional unlocks wait until the current plan
-has enough capacity. The legacy backfill only grants unlocks to categories
-with evidence of prior activation (`activated_at`, active activation status,
-or activation history); registration by itself is not treated as an unlock.
-Every registered capability in a previously unlocked category is associated
-with that same category unlock. Switching between identities does not clear
-the unlock ledger. Subscription status gates operation and offers, but does
-not erase unlock history. Changing the policy never deletes registrations,
-evidence, ratings, reviews, offers, or connections.
+The migration retains historical activation ledger and point-accounting columns
+for audit purposes, but revokes application access to the legacy point policy
+and removes point calculations from active activation, payment, and offer
+eligibility paths. Existing activation ledger entries are mapped to active
+registration records with no repurchase. Registration, documents, payment
+history, and verification outcomes are not deleted.
 
 ## Applying the database SQL
 
 For an existing database, apply `sql/patch.sql` after the base schema, then
 apply the provider activation and monetisation migrations in timestamp order,
-including `sql/20261224190000_provider_category_registration_activation.sql`.
-The category registration migration creates the owner-readable
-`provider_category_registrations` lifecycle and reuses the dedicated
+including `sql/20261224190000_provider_category_registration_activation.sql`
+and `sql/20261224200000_direct_category_activation_purchase.sql`.
+The category registration migrations create the owner-readable
+`provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from
 `provider_capabilities` and verification records) with a unique constraint on
 `(user_id, category_slug, identity_type)` and exposes
-`public.get_provider_category_activations()` so permanent category unlocks and
-point balances persist even if capability rows are removed or subscriptions are
-downgraded.
+`public.get_provider_category_activations()` so permanent category activations
+persist even if capability rows are removed or subscriptions expire.
 For a fresh database, follow the setup order documented in the repository
 README, then apply the same follow-up SQL.
 
 ## Client policy
 
-`ProviderActivationPolicy` continues to read the legacy allowance display. The
-registration confirmation screen reads category pricing and registration state
-from the server after submission. It enables checkout only after the
-verification RPC sets `verification_approved`; the category remains inactive
-until Flutterwave is verified server-side and the payment-confirmation RPC
-records the permanent activation.
-
-Unit coverage is in `test/features/provider/provider_activation_policy_test.dart` for tier arithmetic, identity allowances, upgrade-point calculations, and administrator-provided values.
+The registration confirmation screen reads category pricing and lifecycle
+status from the server after submission. Checkout is permitted independently
+of review completion, but the category remains inactive until Flutterwave is
+verified server-side and admin verification is approved. Unit coverage for
+the registration/payment separation is in
+`test/features/provider/provider_registration_confirmation_test.dart`.
 
 ## Security review
 
-The final migration adds a first-running `need_offers` trigger that validates the authenticated offer maker, canonical request type and active status, expiry and moderation state, both market-country gates, block relationships, current central KYC, exact identity-to-plan pairing, activation status, category point budget, and the configured activity/category/capability verification requirements. Country overlays in `verification_requirement_country_overrides` extend the central verification policy for market-specific identity, phone, provider verification, or approved evidence requirements. The existing validation, offer-count, acceptance, and contact-reveal flows remain in place.
+The final migration adds a first-running `need_offers` trigger that validates the authenticated offer maker, active Provider Plan, canonical request type and active status, expiry and moderation state, both market-country gates, block relationships, current central KYC, activation status, and configured activity/category/capability verification requirements. Country overlays in `verification_requirement_country_overrides` extend the central verification policy for market-specific identity, phone, provider verification, or approved evidence requirements. The existing validation, offer-count, acceptance, and contact-reveal flows remain in place.
 
-Subscription rows can be read by their owner, while insert/update/delete requires an administrator or trusted service path. A pre-update per-user lock serializes subscription changes with offers and activations. Owners can still submit KYC documents, but review status, approval flags, reviewer, expiry, and review notes are trigger-protected. Profile admin status, account status, and phone verification are protected as well. Provider activation, identity, and suspension fields are trigger-protected; new declarations are forced inactive and bound to the saved category identity. The identity-switch RPC requires `p_confirm=true`, a matching live plan, and restores previously activated services through the point-limited activation RPC.
+Subscription rows can be read by their owner, while insert/update/delete requires an administrator or trusted service path. A pre-update per-user lock serializes subscription changes with offers and activations. Owners can still submit KYC documents, but review status, approval flags, reviewer, expiry, and review notes are trigger-protected. Profile admin status, account status, and phone verification are protected as well. Provider activation, identity, and suspension fields are trigger-protected; new declarations are forced inactive and bound to the saved category identity. The identity-switch RPC requires `p_confirm=true` and restores previously activated services through the category-activation RPC; switching identity does not require a separate subscription tier.
 
 Category activation checkout uses the `flutterwave-checkout` Edge Function.
 Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL` as Edge

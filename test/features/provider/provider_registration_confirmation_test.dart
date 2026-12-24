@@ -114,6 +114,7 @@ void main() {
     expect(find.text('Missing business licence.'), findsOneWidget);
     expect(find.text('Edit registration and resubmit'), findsOneWidget);
     expect(find.text('Pay category activation'), findsNothing);
+    expect(find.text('UGX 1,250,000'), findsNothing);
   });
 
   testWidgets('prices with minor units show the amount users will be charged',

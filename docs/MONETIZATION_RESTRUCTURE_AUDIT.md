@@ -1,77 +1,61 @@
-# Provider Monetisation Restructure — Audit
+# Provider Monetisation Restructure
 
-## Current implementation found
+## Current architecture
 
-- Provider categories use `provider_category_activations` for permanent unlocks.
-- Category activation is backfilled from existing provider capability activation evidence.
-- Activation allowances are configurable with 5 points for individuals and 12 points for companies.
-- Tier A/B/C point costs are configurable in `provider_activation_policy`.
-- Identity verification and capability-specific evidence are enforced by existing KYC and provider verification tables.
-- Offer inserts are protected by a private `BEFORE INSERT` eligibility function and trigger.
-- Free user Needs offers are limited by the `needs_free_offers_per_month` setting.
-- Existing `subscriptions` and `subscription_prices` use a monthly lender/Pro model.
-- Provider Plan checkout remains a separate existing entitlement flow. Category activation checkout is handled independently by a server-verified Flutterwave Edge Function.
-
-## Conflicts identified
-
-- Category activation eligibility still requires an active subscription in several existing SQL paths.
-- Company identities are currently tied to Pro, while the requested model requires category activation for both identities and a single Provider Plan for both.
-- The Provider Plan is represented as a single monthly lender plan, not daily/weekly/monthly durations.
-- Provider and Pro are stored as separate plan tiers instead of separate entitlements.
-- Payment success is not server-verified before Flutter grants an entitlement.
-- Category activation purchases have no dedicated durable payment record or webhook-confirmed activation RPC.
+- Category activation is a one-time purchase, separate for each category.
+- Registration documents and information are submitted before category pricing
+  is displayed.
+- Payment can be recorded while verification is pending, but payment does not
+  approve verification or activate the category.
+- Activation occurs only after server-verified payment and independent admin
+  verification approval.
+- Existing `provider_category_activations` rows are preserved and backfilled
+  as active registration records so existing providers are not charged again.
+- The legacy point-accounting columns and rows remain available for audit, but
+  app access to the point policy is revoked and active purchase, activation,
+  and offer paths do not use point calculations.
+- Provider Plan subscriptions remain a separate entitlement, with daily,
+  weekly, and monthly durations, separate payment records, and explicit start
+  and expiry dates.
+- An active Provider Plan is required to make offers. Category activation and
+  provider verification remain independently recorded.
 
 ## Reused structures
 
 - `provider_category_activations`
-- `provider_activation_policy`
-- `provider_activation_history`
 - `provider_capabilities`
 - `provider_category_profiles`
 - `provider_company_verification_submissions`
+- `provider_capability_evidence`
 - `kyc_verifications`
+- `provider_category_registrations`
+- `category_activation_prices_by_category`
+- `category_activation_payments`
+- `provider_plan_options`
+- `provider_plan_payments`
 - `subscriptions`
-- `subscription_prices`
 - `transactions`
-- Existing offer eligibility trigger
-- Existing verification evidence and catalog tables
+- Existing offer eligibility and verification policies
 
-## Base monetisation migration
+## Migrations
 
-`20261224094600_provider_monetisation_restructure.sql` adds or extends:
+Apply the existing monetisation and registration SQL patches in timestamp
+order, followed by
+`sql/20261224200000_direct_category_activation_purchase.sql`. The final
+migration separates verification and activation statuses, preserves existing
+activation records, and updates payment, offer, and admin RPC behavior. Category
+prices remain configurable through `admin_set_category_activation_price`.
+Admin review and category suspension/restoration use separate RPCs.
 
-- Configurable category activation prices.
-- Category activation payment records.
-- Activation point ledger records.
-- Provider Plan daily/weekly/monthly options.
-- Provider Plan payment records.
-- Separate Pro membership records.
-- Server-confirmed category activation and Provider Plan payment RPCs.
-- Idempotent payment confirmation callbacks.
-- Free allowance enforcement in the existing offer eligibility trigger.
-- Removal of subscription/evidence gating from category activation eligibility.
+The Flutter repository does not contain a separate administrator dashboard
+feature. These administrator actions and price configuration are exposed by the
+database RPCs for the existing external/admin tooling.
 
-The migration preserves existing subscription, activation, capability, verification, offer, and transaction records.
-
-## Post-registration category activation
-
-`20261224190000_provider_category_registration_activation.sql` adds a
-category-level registration lifecycle and reuses the existing activation,
-company-document, capability-evidence, pricing, and payment tables. The current
-Provider Services save paths create a private draft before persisting a
-registration, then submit it and show its reference, selected services,
-verification state, and configured price on the confirmation page. Pricing is
-not part of category selection.
-
-The admin RPC `admin_review_provider_category_registration` handles review,
-approval, changes-required, and rejection transitions. Payment creation is
-accepted only after `verification_approved`; the Flutterwave Edge Function
-loads the amount from the private payment row, checks the signed webhook or
-authenticated status request with Flutterwave, and invokes the
-service-role-only confirmation RPC. Existing category activation rows are
-backfilled as active registrations to preserve permanent access.
+## Payment setup
 
 Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL` in the
 Supabase Edge Function environment before enabling category checkout, and set
-the Flutterwave webhook to `flutterwave-checkout`. Provider Plan subscriptions
-remain independent from this category payment state.
+the Flutterwave webhook to `flutterwave-checkout`. The function reads the
+amount from the database, verifies payment with Flutterwave, and invokes the
+service-role-only confirmation RPC. Provider Plan subscription checkout
+remains independent from category purchases.

@@ -139,7 +139,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
           : verifying
               ? l10n.offerGatePendingMessage
               : l10n.offerGateActivateMessage;
-      final destination = AppRoutes.accountServices;
+      const destination = AppRoutes.accountServices;
       await _showProviderOfferGate(
         title: title,
         message: message,

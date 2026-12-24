@@ -57,13 +57,8 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
-  Future<List<ProviderCategoryActivation>> _loadCategoryActivations() async {
-    try {
-      return await _repo.getCategoryActivations();
-    } catch (_) {
-      return const [];
-    }
-  }
+  Future<List<ProviderCategoryActivation>> _loadCategoryActivations() =>
+      _repo.getCategoryActivations();
 
   Future<void> load() async {
     if (state is! CapabilitiesLoaded) emit(const CapabilitiesLoading());

@@ -139,6 +139,7 @@ as $$
       'registration_reference', registration.registration_reference,
       'status', case
         when registration.activation_status = 'active' then 'activation_active'
+        when registration.activation_status = 'suspended' then 'activation_suspended'
         when registration.verification_status = 'rejected' then 'verification_rejected'
         when registration.verification_status = 'changes_required'
           then 'verification_changes_required'
@@ -156,14 +157,32 @@ as $$
       'tier', price.tier,
       'activation_price_minor_units', case
         when registration.status <> 'draft'
-          and registration.activation_status <> 'active'
+          and registration.activation_status not in ('active', 'suspended')
+          and registration.verification_status not in (
+            'not_submitted', 'changes_required', 'rejected'
+          )
+          and not exists (
+            select 1 from public.provider_category_activations activation
+            where activation.user_id = registration.user_id
+              and activation.category_slug = registration.category_slug
+              and activation.identity_type = registration.identity_type
+          )
           and price.enabled and price.activation_price_minor_units > 0
           then price.activation_price_minor_units
         else null
       end,
       'currency_code', case
         when registration.status <> 'draft'
-          and registration.activation_status <> 'active'
+          and registration.activation_status not in ('active', 'suspended')
+          and registration.verification_status not in (
+            'not_submitted', 'changes_required', 'rejected'
+          )
+          and not exists (
+            select 1 from public.provider_category_activations activation
+            where activation.user_id = registration.user_id
+              and activation.category_slug = registration.category_slug
+              and activation.identity_type = registration.identity_type
+          )
           and price.enabled and price.activation_price_minor_units > 0
           then price.currency_code
         else null
@@ -876,6 +895,102 @@ $$;
 revoke all on function public.activate_provider_capability(uuid) from public, anon;
 grant execute on function public.activate_provider_capability(uuid) to authenticated;
 
+create or replace function public.switch_provider_identity(
+  p_category_slug text,
+  p_to_identity text,
+  p_presentation jsonb,
+  p_confirm boolean
+) returns jsonb
+language plpgsql security definer
+set search_path = public, private, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_from text;
+  v_result jsonb;
+  v_capability public.provider_capabilities%rowtype;
+  v_restored integer := 0;
+  v_error_state text;
+  v_error_message text;
+begin
+  if v_user is null then
+    raise exception 'Not authenticated.' using errcode = '42501';
+  end if;
+  if p_confirm is distinct from true then
+    raise exception 'Explicit confirmation is required to switch provider identity.'
+      using errcode = 'P0216';
+  end if;
+  if p_to_identity not in ('individual', 'company') then
+    raise exception 'Invalid provider identity.' using errcode = 'P0216';
+  end if;
+
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 846201));
+  select provider_type into v_from
+  from public.provider_category_profiles
+  where user_id = v_user and category_slug = p_category_slug
+  for update;
+  if v_from is null or v_from = p_to_identity then
+    raise exception 'Identity switch is unavailable.' using errcode = 'P0216';
+  end if;
+
+  v_result := private.switch_provider_identity_internal(
+    p_category_slug, p_to_identity, coalesce(p_presentation, '{}'::jsonb)
+  );
+  update public.provider_capabilities capability
+  set is_active = false,
+      activation_updated_at = now()
+  from public.need_capabilities selected
+  where selected.slug = capability.capability_slug
+    and capability.user_id = v_user
+    and selected.category_slug = p_category_slug
+    and selected.capability_type = 'service';
+
+  for v_capability in
+    select capability.*
+    from public.provider_capabilities capability
+    join public.need_capabilities selected
+      on selected.slug = capability.capability_slug
+    where capability.user_id = v_user
+      and selected.category_slug = p_category_slug
+      and selected.capability_type = 'service'
+      and capability.identity_type = p_to_identity
+      and capability.activation_status = 'active'
+    order by capability.activated_at nulls last, capability.created_at, capability.id
+    for update
+  loop
+    begin
+      perform public.activate_provider_capability(v_capability.id);
+      v_restored := v_restored + 1;
+    exception
+      when sqlstate 'P0215' or sqlstate 'P0202' then
+        get stacked diagnostics
+          v_error_state = returned_sqlstate,
+          v_error_message = message_text;
+        if v_error_state = 'P0215'
+           or v_error_message ilike '%not enabled in your market%' then
+          update public.provider_capabilities
+          set is_active = false,
+              activation_status = 'expired',
+              deactivated_at = now(),
+              deactivation_reason = 'identity_switch_eligibility_failed',
+              activation_updated_at = now()
+          where id = v_capability.id;
+        else
+          raise;
+        end if;
+    end;
+  end loop;
+
+  return v_result || jsonb_build_object(
+    'restored_eligible_capabilities', v_restored
+  );
+end;
+$$;
+revoke all on function public.switch_provider_identity(text, text, jsonb, boolean)
+  from public, anon;
+grant execute on function public.switch_provider_identity(text, text, jsonb, boolean)
+  to authenticated;
+
 create or replace function private.provider_activation_missing(p_capability_id uuid)
 returns jsonb
 language plpgsql stable security definer
@@ -954,6 +1069,150 @@ $$;
 revoke all on function private.provider_activation_missing(uuid)
   from public, anon, authenticated;
 
+create or replace function private.require_eligible_provider_need_offer()
+returns trigger
+language plpgsql security definer
+set search_path = public, private, pg_temp
+as $$
+declare
+  v_user uuid := auth.uid();
+  v_need public.needs_requests%rowtype;
+  v_provider_country text;
+  v_capability public.provider_capabilities%rowtype;
+  v_identity text;
+  v_status jsonb;
+  v_check jsonb;
+  v_found boolean := false;
+  v_last_missing jsonb := '[]'::jsonb;
+  v_country_check jsonb;
+  v_request_country_check jsonb;
+begin
+  if v_user is null then
+    raise exception 'Authentication is required to make an offer.'
+      using errcode = '42501';
+  end if;
+  if new.offer_maker_id is distinct from v_user then
+    raise exception 'An offer can only be submitted for the authenticated user.'
+      using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 846201));
+  select * into v_need
+  from public.needs_requests
+  where request_id = new.need_id
+  for update;
+  if not found or v_need.requester_id is null
+     or coalesce(v_need.request_type, '') not in ('general', 'loan', 'forex') then
+    raise exception 'Offers can only be made on genuine marketplace requests.'
+      using errcode = 'P0201';
+  end if;
+  if v_need.status <> 'active'
+     or (v_need.expires_at is not null and v_need.expires_at <= now())
+     or coalesce(v_need.admin_review_status, 'clear') <> 'clear' then
+    raise exception 'This request is expired, matched, unavailable, or under review.'
+      using errcode = 'P0202';
+  end if;
+  if v_need.requester_id = v_user then
+    raise exception 'You cannot make an offer on your own request.' using errcode = 'P0205';
+  end if;
+  if exists (
+    select 1 from public.user_blocks user_block
+    where (user_block.blocker_id = v_user and user_block.blocked_id = v_need.requester_id)
+       or (user_block.blocker_id = v_need.requester_id and user_block.blocked_id = v_user)
+  ) then
+    raise exception 'You cannot participate in this request because one participant has blocked the other.'
+      using errcode = 'P0207';
+  end if;
+  select profile.country into v_provider_country
+  from public.profiles profile
+  where profile.id = v_user;
+  if v_need.category_slug is null
+     or not exists (
+       select 1 from public.need_categories category
+       where category.slug = v_need.category_slug and category.is_active
+     )
+     or not private.category_is_enabled_for_country(v_need.category_slug, v_need.country)
+     or not private.category_is_enabled_for_country(v_need.category_slug, v_provider_country) then
+    raise exception 'This category is not enabled in the request or provider market.'
+      using errcode = 'P0215';
+  end if;
+
+  for v_capability in
+    select capability.*
+    from public.provider_capabilities capability
+    join public.need_capabilities selected
+      on selected.slug = capability.capability_slug
+    join public.provider_category_profiles category_profile
+      on category_profile.user_id = capability.user_id
+     and category_profile.category_slug = selected.category_slug
+    where capability.user_id = v_user
+      and capability.is_active
+      and capability.activation_status = 'active'
+      and coalesce(capability.identity_type, category_profile.provider_type)
+        = category_profile.provider_type
+      and (
+        (v_need.capability_slug is not null
+          and capability.capability_slug = v_need.capability_slug)
+        or (v_need.capability_slug is null
+          and selected.category_slug = v_need.category_slug)
+      )
+    order by capability.activated_at nulls last, capability.created_at
+  loop
+    v_found := true;
+    select category_profile.provider_type into v_identity
+    from public.provider_category_profiles category_profile
+    join public.need_capabilities selected
+      on selected.category_slug = category_profile.category_slug
+    where category_profile.user_id = v_user
+      and selected.slug = v_capability.capability_slug
+    limit 1;
+    if not private.provider_plan_is_active(v_user) then
+      v_last_missing := jsonb_build_array('provider_plan_required');
+      continue;
+    end if;
+
+    v_status := private.provider_offer_activation_status(v_capability.id);
+    v_check := private.check_verification_requirement(
+      v_user, 'need_offer', v_need.category_slug, v_capability.capability_slug
+    );
+    v_country_check := private.check_country_verification_requirements(
+      v_user, v_provider_country, v_need.category_slug,
+      v_capability.capability_slug, v_identity
+    );
+    if upper(coalesce(v_need.country, ''))
+       <> upper(coalesce(v_provider_country, '')) then
+      v_request_country_check := private.check_country_verification_requirements(
+        v_user, v_need.country, v_need.category_slug,
+        v_capability.capability_slug, v_identity
+      );
+    else
+      v_request_country_check := '{"allowed":true,"missing":[]}'::jsonb;
+    end if;
+    if jsonb_array_length(v_status->'missing') = 0
+       and coalesce((v_check->>'allowed')::boolean, false)
+       and coalesce((v_country_check->>'allowed')::boolean, false)
+       and coalesce((v_request_country_check->>'allowed')::boolean, false) then
+      new.status := 'pending';
+      new.accepted_at := null;
+      new.terms_locked_at := now();
+      return new;
+    end if;
+    v_last_missing := coalesce(v_status->'missing', '[]'::jsonb)
+      || coalesce(v_check->'missing_requirements', '[]'::jsonb)
+      || coalesce(v_country_check->'missing', '[]'::jsonb)
+      || coalesce(v_request_country_check->'missing', '[]'::jsonb);
+  end loop;
+
+  if not v_found then
+    raise exception 'An activated matching provider capability is required to make this offer.'
+      using errcode = 'P0215';
+  end if;
+  raise exception 'Provider offer eligibility requirements are not satisfied: %',
+    v_last_missing::text using errcode = 'P0215';
+end;
+$$;
+revoke all on function private.require_eligible_provider_need_offer()
+  from public, anon, authenticated;
+
 create or replace function private.require_active_provider_plan_for_offer()
 returns trigger
 language plpgsql security definer
@@ -973,6 +1232,100 @@ end;
 $$;
 revoke all on function private.require_active_provider_plan_for_offer()
   from public, anon, authenticated;
+
+create or replace function private.restore_provider_capabilities_for_active_plan(
+  p_user_id uuid
+) returns void
+language plpgsql security definer
+set search_path = public, private, pg_temp
+as $$
+declare
+  v_capability public.provider_capabilities%rowtype;
+  v_status jsonb;
+begin
+  if p_user_id is null or not private.provider_plan_is_active(p_user_id) then
+    return;
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_user_id::text, 846201));
+  for v_capability in
+    select capability.*
+    from public.provider_capabilities capability
+    join public.need_capabilities selected
+      on selected.slug = capability.capability_slug
+    join public.provider_category_profiles category_profile
+      on category_profile.user_id = capability.user_id
+     and category_profile.category_slug = selected.category_slug
+    where capability.user_id = p_user_id
+      and capability.activation_status = 'expired'
+      and capability.activated_at is not null
+      and capability.identity_type = category_profile.provider_type
+      and coalesce(capability.metadata->>'is_suspended', 'false') <> 'true'
+      and coalesce(capability.metadata->>'is_paused', 'false') <> 'true'
+    order by capability.activated_at, capability.created_at, capability.id
+    for update of capability
+  loop
+    update public.provider_capabilities
+    set is_active = true,
+        activation_status = 'active',
+        deactivated_at = null,
+        deactivation_reason = null,
+        activation_updated_at = now()
+    where id = v_capability.id;
+    v_status := private.provider_activation_missing(v_capability.id);
+    if jsonb_array_length(coalesce(v_status->'missing', '[]'::jsonb)) > 0 then
+      update public.provider_capabilities
+      set is_active = false,
+          activation_status = 'expired',
+          deactivated_at = now(),
+          deactivation_reason = 'plan_renewal_eligibility_failed',
+          activation_updated_at = now()
+      where id = v_capability.id;
+    else
+      insert into public.provider_activation_history(
+        user_id, provider_capability_id, action, reason, performed_by
+      ) values (
+        p_user_id, v_capability.id, 'renewed',
+        'renewed_provider_plan_with_category_activation', null
+      );
+    end if;
+  end loop;
+end;
+$$;
+revoke all on function private.restore_provider_capabilities_for_active_plan(uuid)
+  from public, anon, authenticated;
+
+create or replace function private.enforce_subscription_activation_lifecycle()
+returns trigger
+language plpgsql security definer
+set search_path = public, private, pg_temp
+as $$
+begin
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  if new.plan::text = 'provider' then
+    perform private.restore_provider_capabilities_for_active_plan(new.user_id);
+  end if;
+  return new;
+end;
+$$;
+
+do $$
+declare
+  v_user_id uuid;
+begin
+  for v_user_id in
+    select distinct subscription.user_id
+    from public.subscriptions subscription
+    where subscription.plan::text = 'provider'
+      and subscription.status::text = 'active'
+      and subscription.expires_at is not null
+      and subscription.expires_at > now()
+  loop
+    perform private.restore_provider_capabilities_for_active_plan(v_user_id);
+  end loop;
+end;
+$$;
 
 drop trigger if exists trg_0_provider_plan_required on public.need_offers;
 create trigger trg_0_provider_plan_required
@@ -1155,7 +1508,6 @@ declare
   v_provider_country text;
   v_capability public.provider_capabilities%rowtype;
   v_identity text;
-  v_plan text;
   v_status jsonb;
   v_check jsonb;
   v_country_check jsonb;
@@ -1184,7 +1536,6 @@ begin
   select profile.country into v_provider_country
   from public.profiles profile
   where profile.id = v_user;
-  v_plan := private.active_provider_plan(v_user);
   for v_capability in
     select capability.*
     from public.provider_capabilities capability
@@ -1213,7 +1564,7 @@ begin
       end;
       continue;
     end if;
-    if v_plan not in ('provider', 'pro') then
+    if not private.provider_plan_is_active(v_user) then
       v_reason := 'subscription_expired';
       continue;
     end if;
@@ -1246,9 +1597,7 @@ begin
       || coalesce(v_check->'missing_requirements', '[]'::jsonb)
       || coalesce(v_country_check->'missing', '[]'::jsonb)
       || coalesce(v_request_country_check->'missing', '[]'::jsonb);
-    if v_missing ?| array['provider_subscription', 'pro_subscription'] then
-      v_reason := 'subscription_expired';
-    elsif v_missing ?| array[
+    if v_missing ?| array[
       'capability_verification', 'identity_verification', 'company_verification'
     ] then
       v_reason := 'verification_pending';

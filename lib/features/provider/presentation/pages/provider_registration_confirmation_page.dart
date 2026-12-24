@@ -367,6 +367,13 @@ class _ProviderRegistrationConfirmationPageState
                               ),
                             ),
                           if (registration.status != 'activation_active' &&
+                              registration.activationStatus != 'active' &&
+                              registration.activationStatus != 'suspended' &&
+                              !const {
+                                'not_submitted',
+                                'changes_required',
+                                'rejected',
+                              }.contains(registration.verificationStatus) &&
                               registration.activationPriceMinorUnits != null &&
                               registration.currencyCode != null) ...[
                             const SizedBox(height: 16),
@@ -394,7 +401,7 @@ class _ProviderRegistrationConfirmationPageState
                                         },
                             ),
                           ],
-                          if (registration.status == 'activation_active')
+                          if (registration.activationStatus == 'active')
                             Container(
                               margin: const EdgeInsets.only(top: 16),
                               padding: const EdgeInsets.all(16),
