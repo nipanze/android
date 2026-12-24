@@ -1475,7 +1475,7 @@ void main() {
       expect(find.text('Excavator Hire'), findsOneWidget);
       expect(find.text('Machinery & Equipment'), findsOneWidget);
       expect(find.text('🚜'), findsOneWidget);
-      expect(find.text('Provider Verified'), findsOneWidget);
+      expect(find.text('Provider Verified'), findsNothing);
       expect(find.text('4 opportunities'), findsOneWidget);
     });
 
@@ -1760,11 +1760,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Active'), findsNothing);
-      expect(find.text('Inactive'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.text('Inactive')).style?.color,
-        AppColors.danger,
-      );
+      expect(find.text('Inactive'), findsNothing);
 
       final operationalSecurity = ProviderCapability(
         id: 'cap-sec-active',
@@ -1793,11 +1789,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Active'), findsOneWidget);
-      expect(
-        tester.widget<Text>(find.text('Active')).style?.color,
-        AppColors.success,
-      );
+      expect(find.text('Active'), findsNothing);
 
       final onlyRequiredProofRole = ProviderCapability(
         id: 'cap-sec-only',
@@ -1828,7 +1820,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Not activated'), findsOneWidget);
+      expect(find.text('Not activated'), findsNothing);
       expect(find.text('Active'), findsNothing);
     });
 

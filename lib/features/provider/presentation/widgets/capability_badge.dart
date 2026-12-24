@@ -319,9 +319,13 @@ class CapabilityBadge extends StatelessWidget {
                         spacing: 8,
                         runSpacing: 4,
                         children: [
-                          _OperationalStateChip(isOperational: isOperational),
                           if (!isOperational &&
-                              displayStatus != ProviderCapabilityStatus.active)
+                              displayStatus !=
+                                  ProviderCapabilityStatus.active &&
+                              displayStatus !=
+                                  ProviderCapabilityStatus.inactive &&
+                              displayStatus !=
+                                  ProviderCapabilityStatus.providerVerified)
                             ProviderVerificationChip(
                               level: capability.verificationLevel,
                               status: displayStatus,
@@ -329,7 +333,8 @@ class CapabilityBadge extends StatelessWidget {
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
-                          if (categoryTier != null && activationCost != null) ...[
+                          if (categoryTier != null &&
+                              activationCost != null) ...[
                             _TierCostPill(
                               tier: categoryTier!,
                               cost: activationCost!,
@@ -843,7 +848,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                                     fontWeight: FontWeight.w700,
                                   )),
                           if (!isWork &&
-                              providerType != ProviderCategoryType.company) ...[
+                              providerType != ProviderCategoryType.company &&
+                              itemDisplayStatus !=
+                                  ProviderCapabilityStatus.active &&
+                              itemDisplayStatus !=
+                                  ProviderCapabilityStatus.inactive &&
+                              itemDisplayStatus !=
+                                  ProviderCapabilityStatus
+                                      .providerVerified) ...[
                             const SizedBox(height: 3),
                             ProviderVerificationChip(
                                 level: item.verificationLevel,
@@ -854,9 +866,10 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             ],
           SizedBox(height: compactCompanyService ? 6 : 10),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            _OperationalStateChip(isOperational: isOperational),
             if (!isOperational &&
-                cardDisplayStatus != ProviderCapabilityStatus.active)
+                cardDisplayStatus != ProviderCapabilityStatus.active &&
+                cardDisplayStatus != ProviderCapabilityStatus.inactive &&
+                cardDisplayStatus != ProviderCapabilityStatus.providerVerified)
               _CapabilityStatePill(
                 capability: cardStatusCapability,
                 displayStatus: cardDisplayStatus,
@@ -973,21 +986,21 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                       ),
                     if (!capabilities.any((c) => c.isScheduledForRemoval) &&
                         resolveCapabilityActionState(
-                          capability: cardStatusCapability,
-                          displayStatus: cardDisplayStatus,
-                          pendingReviewOverride: pendingReviewOverride,
-                          subscriptionValid: subscriptionValid,
-                        ) !=
-                        ProviderCapabilityActionState.active)
+                              capability: cardStatusCapability,
+                              displayStatus: cardDisplayStatus,
+                              pendingReviewOverride: pendingReviewOverride,
+                              subscriptionValid: subscriptionValid,
+                            ) !=
+                            ProviderCapabilityActionState.active)
                       PopupMenuItem(
-                        value: 'edit',
-                        height: 40,
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 8),
-                          Text('Edit'),
-                        ])),
+                          value: 'edit',
+                          height: 40,
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(children: [
+                            Icon(Icons.edit_outlined, size: 18),
+                            SizedBox(width: 8),
+                            Text('Edit'),
+                          ])),
                     if (!capabilities.any((c) => c.isScheduledForRemoval) &&
                         capabilities.any(_canToggleCapabilityPause))
                       PopupMenuItem(
@@ -1009,15 +1022,15 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     if (!capabilities.any((c) => c.isScheduledForRemoval))
                       PopupMenuItem(
                           value: 'remove',
-                        height: 40,
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: Colors.redAccent),
-                          SizedBox(width: 8),
-                          Text('Remove',
-                              style: TextStyle(color: Colors.redAccent)),
-                        ])),
+                          height: 40,
+                          padding: EdgeInsets.symmetric(horizontal: 12),
+                          child: Row(children: [
+                            Icon(Icons.delete_outline,
+                                size: 18, color: Colors.redAccent),
+                            SizedBox(width: 8),
+                            Text('Remove',
+                                style: TextStyle(color: Colors.redAccent)),
+                          ])),
                   ]),
       ]),
     );
@@ -1110,47 +1123,6 @@ class _CapabilityStatePill extends StatelessWidget {
             ? ProviderCapabilityStatus.pendingReview
             : displayStatus,
       );
-}
-
-class _OperationalStateChip extends StatelessWidget {
-  const _OperationalStateChip({required this.isOperational});
-
-  final bool isOperational;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final color = isOperational ? AppColors.success : AppColors.danger;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3), width: 0.8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isOperational
-                ? Icons.check_circle_outline_rounded
-                : Icons.block_rounded,
-            size: 12,
-            color: color,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            isOperational ? l10n.providerCapabilityActive : l10n.inactive,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _MiniPill extends StatelessWidget {

@@ -340,7 +340,7 @@ void main() {
         });
 
     await tester.pumpWidget(
-          const MaterialApp(
+      const MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: const ProviderServicesPage(),
@@ -460,7 +460,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Your Category Points · Allocated: 5 · Used: 2 · Remaining: 3'),
+      find.textContaining(
+          'Your Category Points · Allocated: 5 · Used: 2 · Remaining: 3'),
       findsOneWidget,
     );
     expect(find.text('Activated'), findsOneWidget);
@@ -530,7 +531,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('Your Category Points · Allocated: 5 · Used: 5 · Remaining: 0'),
+      find.textContaining(
+          'Your Category Points · Allocated: 5 · Used: 5 · Remaining: 0'),
       findsOneWidget,
     );
 
@@ -538,7 +540,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Activation Limit Reached'), findsOneWidget);
-    expect(find.textContaining('3 additional activation point(s)'), findsOneWidget);
+    expect(find.textContaining('3 additional activation point(s)'),
+        findsOneWidget);
     verifyNever(() => mockRepo.activateCapability(
           providerCapabilityId: any(named: 'providerCapabilityId'),
         ));
@@ -838,7 +841,7 @@ void main() {
     )));
     await tester.pumpAndSettle();
 
-    expect(find.text('Active'), findsOneWidget);
+    expect(find.text('Active'), findsNothing);
     expect(find.text('Inactive'), findsNothing);
     expect(find.text('Manage Services'), findsOneWidget);
 
