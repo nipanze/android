@@ -199,54 +199,83 @@ class _PricingPageBody extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 12),
-              for (final option in [
-                (
-                  duration: 'daily',
-                  label: 'Daily',
-                  amount: prices.dailyProviderAmount,
-                  enabled: prices.dailyProviderEnabled,
-                ),
-                (
-                  duration: 'weekly',
-                  label: 'Weekly',
-                  amount: prices.weeklyProviderAmount,
-                  enabled: prices.weeklyProviderEnabled,
-                ),
-                (
-                  duration: 'monthly',
-                  label: 'Monthly',
-                  amount: prices.monthlyProviderAmount,
-                  enabled: prices.monthlyProviderEnabled,
-                ),
-              ]) ...[
-                _PlanCard(
-                  plan: SubscriptionPlan.lender,
-                  price: isLoading
-                      ? '…'
-                      : option.enabled
-                          ? '${prices.formatProviderAmount(option.amount)} / ${option.label}'
-                          : 'Unavailable',
-                  subtitle: 'Same Provider Plan offer permission · ${option.label} duration',
-                  features: const [
-                    'Make offers only in activated categories',
-                    'Requires approved identity verification',
-                    'Requires capability-specific evidence where regulated',
-                    'Renew before expiry to continue making new offers',
+              _PlanCard(
+                plan: SubscriptionPlan.lender,
+                price: 'Daily · Weekly · Monthly',
+                subtitle: 'Choose the duration for your Provider Plan access.',
+                features: const [
+                  'Make offers only in activated categories',
+                  'Requires approved identity verification',
+                  'Requires capability-specific evidence where regulated',
+                  'Renew before expiry to continue making new offers',
+                ],
+                current: current,
+                highlighted: true,
+                actionContent: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    for (final option in [
+                      (
+                        duration: 'daily',
+                        label: 'Daily',
+                        amount: prices.dailyProviderAmount,
+                        enabled: prices.dailyProviderEnabled,
+                      ),
+                      (
+                        duration: 'weekly',
+                        label: 'Weekly',
+                        amount: prices.weeklyProviderAmount,
+                        enabled: prices.weeklyProviderEnabled,
+                      ),
+                      (
+                        duration: 'monthly',
+                        label: 'Monthly',
+                        amount: prices.monthlyProviderAmount,
+                        enabled: prices.monthlyProviderEnabled,
+                      ),
+                    ])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 3),
+                          child: OutlinedButton(
+                            onPressed: !isLoading && option.enabled
+                                ? () => _chooseProviderDuration(
+                                      context,
+                                      option.duration,
+                                      option.amount,
+                                      prices,
+                                      country,
+                                    )
+                                : null,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 8),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(option.label,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w700)),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    isLoading
+                                        ? 'Loading…'
+                                        : option.enabled
+                                            ? prices.formatProviderAmount(
+                                                option.amount)
+                                            : 'Unavailable',
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(fontSize: 11),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
                   ],
-                  current: current,
-                  onChoose: option.enabled
-                      ? () => _chooseProviderDuration(
-                            context,
-                            option.duration,
-                            option.amount,
-                            prices,
-                            country,
-                          )
-                      : () {},
-                  highlighted: option.duration == 'monthly',
                 ),
-                const SizedBox(height: 12),
-              ],
+              ),
+              const SizedBox(height: 12),
 
               // ── Pro plan ───────────────────────────────────────────────────
               _PlanCard(
@@ -262,13 +291,17 @@ class _PricingPageBody extends StatelessWidget {
                       'Post up to ${limits.maxActiveRequestsPro} active requests',
                   l10n?.pricingProActivationPoints(policy.companyAllowance) ??
                       '${policy.companyAllowance} service activation points (Company & Individual)',
-                  l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
+                  l10n?.pricingUnlimitedResponses ??
+                      'Unlimited active responses',
                   l10n?.proFeature2 ??
                       'Priority visibility and improved matching',
-                  l10n?.pricingAdvancedFilters ?? 'Full access to Advanced filters',
-                  l10n?.pricingResponseInsights ?? 'Response insights: seen, shortlisted, won',
+                  l10n?.pricingAdvancedFilters ??
+                      'Full access to Advanced filters',
+                  l10n?.pricingResponseInsights ??
+                      'Response insights: seen, shortlisted, won',
                   l10n?.pricingTrustInsights ?? 'Advanced trust insights',
-                  l10n?.pricingNeedAlerts ?? 'Alerts for new Needs in your categories',
+                  l10n?.pricingNeedAlerts ??
+                      'Alerts for new Needs in your categories',
                   l10n?.lenderFeature2 ??
                       'See offer detail where you participate',
                 ],
@@ -351,8 +384,7 @@ class _PricingPageBody extends StatelessWidget {
     FlutterwaveCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.lender,
-      priceFormatted:
-          '${prices.formatProviderAmount(amount)} / $duration',
+      priceFormatted: '${prices.formatProviderAmount(amount)} / $duration',
       country: country,
       priceMinorUnits: amount.round(),
       providerDurationType: duration,
@@ -376,8 +408,9 @@ class _PlanCard extends StatelessWidget {
     required this.subtitle,
     required this.features,
     required this.current,
-    required this.onChoose,
+    this.onChoose,
     this.highlighted = false,
+    this.actionContent,
   });
 
   final SubscriptionPlan plan;
@@ -385,8 +418,9 @@ class _PlanCard extends StatelessWidget {
   final String price;
   final String subtitle;
   final List<String> features;
-  final VoidCallback onChoose;
+  final VoidCallback? onChoose;
   final bool highlighted;
+  final Widget? actionContent;
 
   @override
   Widget build(BuildContext context) {
@@ -448,7 +482,10 @@ class _PlanCard extends StatelessWidget {
                     ],
                   ),
                 )),
-            if (_PricingPageBody._isUpgrade(current, plan)) ...[
+            if (actionContent != null) ...[
+              const SizedBox(height: 8),
+              actionContent!,
+            ] else if (_PricingPageBody._isUpgrade(current, plan)) ...[
               const SizedBox(height: 8),
               SizedBox(
                 width: double.infinity,

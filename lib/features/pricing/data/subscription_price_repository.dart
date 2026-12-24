@@ -36,23 +36,20 @@ class SubscriptionPriceData {
   final bool weeklyProviderEnabled;
   final bool monthlyProviderEnabled;
 
-  String formatProviderAmount(double amount) =>
-      '${_fmt(amount)} $currencyCode';
+  String formatProviderAmount(double amount) => '${_fmt(amount)} $currencyCode';
 
   /// Formatted display strings, e.g. "UGX 19,900"
-  String get lenderAmountFormatted =>
-      '${_fmt(lenderAmount)} $currencyCode';
+  String get lenderAmountFormatted => '${_fmt(lenderAmount)} $currencyCode';
 
-  String get proAmountFormatted =>
-      '${_fmt(proAmount)} $currencyCode';
+  String get proAmountFormatted => '${_fmt(proAmount)} $currencyCode';
 
   static String _fmt(double v) {
     // Integer-safe: show comma-separated whole number
     final asInt = v.round();
     return asInt.toString().replaceAllMapped(
-      RegExp(r'\B(?=(\d{3})+(?!\d))'),
-      (m) => ',',
-    );
+          RegExp(r'\B(?=(\d{3})+(?!\d))'),
+          (m) => ',',
+        );
   }
 
   /// Build fallback from hardcoded [CountryInfo] constants so the app
@@ -107,23 +104,29 @@ class SubscriptionPriceRepository {
       return entry.data;
     }
 
+    final info = EastAfricaCountries.findByCode(upper);
+    var currency = info.currency;
+    final fallback = SubscriptionPriceData.fromCountryInfo(info);
+    var lender = fallback.lenderAmount;
+    var pro = fallback.proAmount;
+    var lenderMinor = fallback.lenderMinorUnits;
+    var proMinor = fallback.proMinorUnits;
+
+    // Keep the legacy subscription prices independent from the provider plan
+    // options. A missing/failed legacy query must not hide the new durations.
     try {
       final rows = await _client
           .from(TableNames.subscriptionPrices)
           .select('plan, price_amount, price_minor_units, currency_code')
           .eq('country_code', upper);
-
-      String currency = '';
-      double lender = 0;
-      double pro = 0;
-      int lenderMinor = 0;
-      int proMinor = 0;
-
       for (final row in (rows as List<dynamic>)) {
-        final plan = row['plan'] as String;
-        final amount = (row['price_amount'] as num).toDouble();
-        final minor = (row['price_minor_units'] as num).toInt();
-        currency = row['currency_code'] as String;
+        final plan = row['plan'] as String?;
+        final amount = (row['price_amount'] as num?)?.toDouble();
+        final minor = (row['price_minor_units'] as num?)?.toInt();
+        if (row['currency_code'] is String) {
+          currency = row['currency_code'] as String;
+        }
+        if (amount == null || minor == null) continue;
         if (plan == 'lender') {
           lender = amount;
           lenderMinor = minor;
@@ -132,67 +135,63 @@ class SubscriptionPriceRepository {
           proMinor = minor;
         }
       }
-
-      // If nothing came back, fall through to fallback
-      if (currency.isEmpty) throw Exception('no rows');
-
-      double daily = 0;
-      double weekly = 0;
-      double monthly = 0;
-      bool dailyEnabled = false;
-      bool weeklyEnabled = false;
-      bool monthlyEnabled = false;
-      try {
-        final options = await _client
-            .from('provider_plan_options')
-            .select(
-                'duration_type, price_minor_units, currency_code, enabled')
-            .eq('country_code', upper)
-            .eq('enabled', true);
-        for (final row in (options as List<dynamic>)) {
-          final duration = row['duration_type']?.toString();
-          final amount = (row['price_minor_units'] as num?)?.toDouble() ?? 0;
-          final enabled = row['enabled'] == true;
-          if (duration == 'daily') {
-            daily = amount;
-            dailyEnabled = enabled;
-          } else if (duration == 'weekly') {
-            weekly = amount;
-            weeklyEnabled = enabled;
-          } else if (duration == 'monthly') {
-            monthly = amount;
-            monthlyEnabled = enabled;
-          }
-        }
-      } catch (_) {
-        // Older deployments do not expose provider_plan_options yet.
-      }
-
-      final data = SubscriptionPriceData(
-        countryCode: upper,
-        currencyCode: currency,
-        lenderAmount: lender,
-        proAmount: pro,
-        lenderMinorUnits: lenderMinor,
-        proMinorUnits: proMinor,
-        dailyProviderAmount: daily,
-        weeklyProviderAmount: weekly,
-        monthlyProviderAmount: monthly,
-        dailyProviderEnabled: dailyEnabled,
-        weeklyProviderEnabled: weeklyEnabled,
-        monthlyProviderEnabled: monthlyEnabled,
-      );
-
-      _cache[upper] = _CacheEntry(
-        data: data,
-        expiresAt: DateTime.now().add(_ttl),
-      );
-      return data;
     } catch (_) {
-      // Graceful fallback — never throw to the UI
-      final info = EastAfricaCountries.findByCode(upper);
-      return SubscriptionPriceData.fromCountryInfo(info);
+      // The country constants remain the fallback for legacy plans.
     }
+
+    double daily = 0;
+    double weekly = 0;
+    double monthly = 0;
+    bool dailyEnabled = false;
+    bool weeklyEnabled = false;
+    bool monthlyEnabled = false;
+    try {
+      final options = await _client
+          .from('provider_plan_options')
+          .select('duration_type, price_minor_units, currency_code, enabled')
+          .eq('country_code', upper)
+          .eq('enabled', true);
+      for (final row in (options as List<dynamic>)) {
+        final duration = row['duration_type']?.toString();
+        final amount = (row['price_minor_units'] as num?)?.toDouble() ?? 0;
+        if (row['currency_code'] is String) {
+          currency = row['currency_code'] as String;
+        }
+        if (duration == 'daily') {
+          daily = amount;
+          dailyEnabled = true;
+        } else if (duration == 'weekly') {
+          weekly = amount;
+          weeklyEnabled = true;
+        } else if (duration == 'monthly') {
+          monthly = amount;
+          monthlyEnabled = true;
+        }
+      }
+    } catch (_) {
+      // Older deployments do not expose provider_plan_options yet.
+    }
+
+    final data = SubscriptionPriceData(
+      countryCode: upper,
+      currencyCode: currency,
+      lenderAmount: lender,
+      proAmount: pro,
+      lenderMinorUnits: lenderMinor,
+      proMinorUnits: proMinor,
+      dailyProviderAmount: daily,
+      weeklyProviderAmount: weekly,
+      monthlyProviderAmount: monthly,
+      dailyProviderEnabled: dailyEnabled,
+      weeklyProviderEnabled: weeklyEnabled,
+      monthlyProviderEnabled: monthlyEnabled,
+    );
+
+    _cache[upper] = _CacheEntry(
+      data: data,
+      expiresAt: DateTime.now().add(_ttl),
+    );
+    return data;
   }
 
   /// Clears cached entry for a country (e.g. after admin save propagates).
