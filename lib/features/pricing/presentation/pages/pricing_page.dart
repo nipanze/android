@@ -371,13 +371,6 @@ class _ProviderPlanCard extends StatefulWidget {
 class _ProviderPlanCardState extends State<_ProviderPlanCard> {
   String _selectedDuration = 'monthly';
 
-  static String _formatAmount(double value) {
-    return value.round().toString().replaceAllMapped(
-          RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (m) => ',',
-        );
-  }
-
   List<_ProviderPlanOption> _buildOptions(AppLocalizations? l10n) => [
         _ProviderPlanOption(
           duration: 'daily',
@@ -424,9 +417,8 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context);
     final isCurrent = widget.current == SubscriptionPlan.provider;
-    final titleColor = isDark ? AppColors.accentLight : AppColors.accent;
+    const color = AppColors.accent;
     final mutedText = isDark ? AppColors.text3Dark : AppColors.text2Light;
-    final checkColor = colorScheme.onSurface.withValues(alpha: 0.88);
     final saveColor = isDark ? const Color(0xFF4ADE80) : AppColors.success;
 
     final options = _buildOptions(l10n);
@@ -451,14 +443,13 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
     final canSubmit = !widget.isLoading && selected.enabled;
 
     return Card(
-      margin: EdgeInsets.zero,
       color: colorScheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.accent, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: color.withValues(alpha: .8), width: 1.5),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -466,10 +457,9 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
               children: [
                 Text(
                   _PricingPageBody._label(SubscriptionPlan.provider),
-                  style: theme.textTheme.headlineSmall?.copyWith(
-                    color: titleColor,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 22,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
                 const Spacer(),
@@ -477,36 +467,30 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                   Chip(label: Text(l10n?.currentPlan ?? 'Current plan')),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 5),
             Text(
               l10n?.pricingProviderSubtitle ??
                   'Make offers to people who need your services',
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: mutedText,
-                fontSize: 13.5,
-              ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             for (final feature in features)
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.only(bottom: 6),
                 child: Row(
                   children: [
-                    Icon(Icons.check_rounded, size: 17, color: checkColor),
-                    const SizedBox(width: 10),
+                    const Icon(Icons.check_circle_outline,
+                        size: 16, color: color),
+                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         feature,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: colorScheme.onSurface.withValues(alpha: 0.92),
-                          fontSize: 13.5,
-                        ),
+                        style: const TextStyle(fontSize: 12),
                       ),
                     ),
                   ],
                 ),
               ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 12),
             for (final option in options) ...[
               _buildDurationOptionTile(
                 context: context,
@@ -519,23 +503,17 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                 saveColor: saveColor,
                 l10n: l10n,
               ),
-              if (option != options.last) const SizedBox(height: 14),
+              if (option != options.last) const SizedBox(height: 12),
             ],
-            const SizedBox(height: 18),
+            const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              height: 50,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.accent,
+                  backgroundColor: color,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      AppColors.accent.withValues(alpha: 0.4),
-                  disabledForegroundColor:
-                      Colors.white.withValues(alpha: 0.7),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  disabledBackgroundColor: color.withValues(alpha: 0.4),
+                  disabledForegroundColor: Colors.white.withValues(alpha: 0.7),
                 ),
                 onPressed: canSubmit
                     ? () => widget.onChooseDuration(
@@ -545,8 +523,8 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                     : null,
                 child: widget.isLoading
                     ? const SizedBox(
-                        width: 20,
-                        height: 20,
+                        width: 18,
+                        height: 18,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,
@@ -555,10 +533,6 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                     : Text(
                         l10n?.choosePlan(selected.label) ??
                             'Choose ${selected.label}',
-                        style: const TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                        ),
                       ),
               ),
             ),
@@ -580,12 +554,7 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
     required AppLocalizations? l10n,
   }) {
     final colorScheme = Theme.of(context).colorScheme;
-    final perDayFormatted = _formatAmount(option.amount / option.days);
-    final perDayText = option.days == 1
-        ? (l10n?.pricingExactPerDay(perDayFormatted) ??
-            '$perDayFormatted a day')
-        : (l10n?.pricingAboutPerDay(perDayFormatted) ??
-            'about $perDayFormatted a day');
+    const color = AppColors.accent;
 
     final int? savingsPercent = hasDailyBaseline &&
             option.enabled &&
@@ -595,20 +564,19 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
         : null;
 
     final borderColor = isSelected
-        ? AppColors.accent
+        ? color
         : (isDark
             ? AppColors.borderDark.withValues(alpha: 0.95)
             : colorScheme.outlineVariant);
 
     final backgroundColor = isSelected
-        ? AppColors.accent.withValues(alpha: isDark ? 0.14 : 0.08)
+        ? color.withValues(alpha: isDark ? 0.14 : 0.08)
         : (isDark
             ? AppColors.bg3Dark.withValues(alpha: 0.42)
             : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45));
 
-    final radioColor = option.enabled || widget.isLoading
-        ? (isDark ? AppColors.accentLight : AppColors.accent)
-        : mutedText.withValues(alpha: 0.5);
+    final radioColor =
+        option.enabled || widget.isLoading ? color : mutedText.withValues(alpha: 0.5);
 
     final tileOpacity = !widget.isLoading && !option.enabled ? 0.55 : 1.0;
 
@@ -619,37 +587,37 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
         children: [
           Material(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
             child: InkWell(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(12),
               onTap: !widget.isLoading && option.enabled
                   ? () => setState(() => _selectedDuration = option.duration)
                   : null,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
                     color: borderColor,
-                    width: isSelected ? 1.8 : 1.2,
+                    width: isSelected ? 1.5 : 1,
                   ),
                 ),
                 child: Row(
                   children: [
                     // Radio indicator
                     Container(
-                      width: 18,
-                      height: 18,
+                      width: 16,
+                      height: 16,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: radioColor, width: 1.8),
+                        border: Border.all(color: radioColor, width: 1.6),
                       ),
                       child: isSelected
                           ? Center(
                               child: Container(
-                                width: 9,
-                                height: 9,
+                                width: 8,
+                                height: 8,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   color: radioColor,
@@ -658,8 +626,8 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                             )
                           : null,
                     ),
-                    const SizedBox(width: 14),
-                    // Duration title + per-day subtitle
+                    const SizedBox(width: 12),
+                    // Duration title + savings underneath
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -667,18 +635,22 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                           Text(
                             option.label,
                             style: TextStyle(
-                              fontSize: 15.5,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: colorScheme.onSurface,
                             ),
                           ),
-                          if (!widget.isLoading && option.enabled) ...[
-                            const SizedBox(height: 2),
+                          if (!widget.isLoading &&
+                              savingsPercent != null &&
+                              savingsPercent > 0) ...[
+                            const SizedBox(height: 1),
                             Text(
-                              perDayText,
+                              l10n?.pricingSavePercent(savingsPercent) ??
+                                  'Save $savingsPercent%',
                               style: TextStyle(
-                                fontSize: 12.5,
-                                color: mutedText,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w600,
+                                color: saveColor,
                               ),
                             ),
                           ],
@@ -686,38 +658,19 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                       ),
                     ),
                     const SizedBox(width: 12),
-                    // Price + savings
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          widget.isLoading
-                              ? (l10n?.pricingLoading ?? 'Loading…')
-                              : option.enabled
-                                  ? widget.prices
-                                      .formatProviderAmount(option.amount)
-                                  : (l10n?.pricingUnavailable ?? 'Unavailable'),
-                          style: TextStyle(
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        if (!widget.isLoading &&
-                            savingsPercent != null &&
-                            savingsPercent > 0) ...[
-                          const SizedBox(height: 2),
-                          Text(
-                            l10n?.pricingSavePercent(savingsPercent) ??
-                                'Save $savingsPercent%',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              fontWeight: FontWeight.w600,
-                              color: saveColor,
-                            ),
-                          ),
-                        ],
-                      ],
+                    // Price
+                    Text(
+                      widget.isLoading
+                          ? (l10n?.pricingLoading ?? 'Loading…')
+                          : option.enabled
+                              ? widget.prices
+                                  .formatProviderAmount(option.amount)
+                              : (l10n?.pricingUnavailable ?? 'Unavailable'),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
                   ],
                 ),
@@ -726,11 +679,11 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
           ),
           if (option.badge != null && (widget.isLoading || option.enabled))
             PositionedDirectional(
-              top: -10,
-              end: 14,
+              top: -8,
+              end: 12,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: option.isBestValue
                       ? const Color(0xFF5EE08D)
@@ -743,16 +696,17 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
                     if (option.isBestValue) ...[
                       const Icon(
                         Icons.star_rounded,
-                        size: 13,
+                        size: 10,
                         color: Color(0xFF0F172A),
                       ),
-                      const SizedBox(width: 3),
+                      const SizedBox(width: 2),
                     ],
                     Text(
                       option.badge!,
                       style: const TextStyle(
-                        fontSize: 11.5,
+                        fontSize: 9.5,
                         fontWeight: FontWeight.w700,
+                        height: 1.1,
                         color: Color(0xFF0F172A),
                       ),
                     ),
