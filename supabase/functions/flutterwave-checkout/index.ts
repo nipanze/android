@@ -126,14 +126,23 @@ async function getPayment(
   return payment as ActivationPayment;
 }
 
-async function getApprovedRegistration(payment: ActivationPayment) {
+async function getEligibleRegistration(payment: ActivationPayment) {
   const { data, error } = await serviceClient()
     .from('provider_category_registrations')
-    .select('id, status, category_slug, identity_type, user_id')
+    .select(
+      'id, status, verification_status, activation_status, category_slug, identity_type, user_id',
+    )
     .eq('id', payment.registration_id)
     .single();
-  if (error || !data || data.status !== 'payment_pending') {
-    throw new Error('The registration is not eligible for payment confirmation.');
+  if (
+    error ||
+    !data ||
+    data.status === 'draft' ||
+    ['not_submitted', 'changes_required', 'rejected'].includes(
+      data.verification_status,
+    )
+  ) {
+    throw new Error('Submit or correct the registration before payment.');
   }
   if (
     data.user_id !== payment.user_id ||
@@ -194,7 +203,7 @@ async function confirmPayment(txRef: string, userId?: string) {
   if (payment.status !== 'pending') {
     throw new Error('This payment is no longer pending.');
   }
-  await getApprovedRegistration(payment);
+  await getEligibleRegistration(payment);
   const verification = await verifyFlutterwavePayment(txRef, payment);
   if (!verification.successful || !verification.providerTxId) {
     return { verified: false, status: 'pending' };
@@ -216,7 +225,7 @@ async function initializeCheckout(
   userEmail: string | undefined,
 ) {
   const payment = await getPayment(txRef, userId);
-  await getApprovedRegistration(payment);
+  await getEligibleRegistration(payment);
   if (payment.status !== 'pending') {
     throw new Error('This payment is no longer pending.');
   }

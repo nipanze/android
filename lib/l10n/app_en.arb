@@ -2095,46 +2095,6 @@
   "providerActionManageJobProfile": "Manage Job Profile",
   "providerActionRenewSubscription": "Renew Subscription",
   "providerActivationActivated": "Provider service activated.",
-  "providerAllowanceTitle": "Activation Allowance",
-  "providerAllowancePointsUsed": "{used} / {allowance} points used",
-  "@providerAllowancePointsUsed": {
-    "placeholders": {
-      "used": {
-        "type": "int"
-      },
-      "allowance": {
-        "type": "int"
-      }
-    }
-  },
-  "providerAllowanceRemaining": "{remaining} points remaining",
-  "@providerAllowanceRemaining": {
-    "placeholders": {
-      "remaining": {
-        "type": "int"
-      }
-    }
-  },
-  "providerTierCostLabel": "Tier {tier} · {cost} pts",
-  "@providerTierCostLabel": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      },
-      "cost": {
-        "type": "int"
-      }
-    }
-  },
-  "providerActivationLimitTitle": "Activation Limit Reached",
-  "providerActivationLimitMessage": "You need {points} additional activation point(s) to activate this service. Upgrade your plan to unlock more allowance.",
-  "@providerActivationLimitMessage": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
   "providerUpgradeExplorePlans": "Explore Plans",
   "providerNotNow": "Not now",
   "providerReturnToRequest": "Return to Request",
@@ -2148,18 +2108,9 @@
   "offerGatePendingMessage": "Your submitted documents are being reviewed. You can make offers once the required verification is approved and your service is activated.",
   "offerGateExpiredTitle": "Reactivate Your Provider Services",
   "offerGateExpiredMessage": "Your subscription has expired. Renew your plan to continue making new offers.",
-  "offerGateLimitMessage": "You have used all your available activation points. Upgrade your plan to activate additional service categories.",
   "providerPlanFree": "Free plan",
   "providerPlanProvider": "Provider plan",
   "providerPlanPro": "Pro plan",
-  "providerPointsLeft": "{points} points left",
-  "@providerPointsLeft": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
   "providerSafetyTipsDesc": "How to deal safely with clients",
   "providerSafetyReportUser": "Report a user",
   "providerSafetyReportUserDesc": "Fraud, abuse or suspicious requests",
@@ -2167,38 +2118,6 @@
   "providerSafetyReportProblemDesc": "Something in the app is not working",
   "providerSafetyContactSupport": "Contact support",
   "providerSafetyContactSupportDesc": "Get help from the Nipanze team",
-  "pricingFreeActivationPoints": "0 service activation points (upgrade to activate services)",
-  "pricingProviderActivationPoints": "{points} service activation points (Individual)",
-  "@pricingProviderActivationPoints": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pricingProActivationPoints": "{points} service activation points (Company & Individual)",
-  "@pricingProActivationPoints": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "pricingActivationTierCostsTitle": "Service activation point costs",
-  "pricingActivationTierCostsBody": "Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts",
-  "@pricingActivationTierCostsBody": {
-    "placeholders": {
-      "tierA": {
-        "type": "int"
-      },
-      "tierB": {
-        "type": "int"
-      },
-      "tierC": {
-        "type": "int"
-      }
-    }
-  },
   "providerSkippedRolesWithoutProof": "Skipped {roles} because required proof was not uploaded.",
   "@providerSkippedRolesWithoutProof": {
     "placeholders": {
@@ -2234,36 +2153,9 @@
   "travelStepThreeOfThree": "STEP 3 OF 3",
   "travelNextProofSave": "Next: proof and save",
   "travelUnderOne": "Under 1",
-  "providerCategoryPointsHeader": "Your Category Points",
-  "providerPointsAllocated": "Allocated: {points}",
-  "providerPointsUsed": "Used: {points}",
-  "providerPointsRemainingLabel": "Remaining: {points}",
   "providerStatusActivated": "Activated",
   "providerConfirmActivationTitle": "Activate {category}",
-  "providerConfirmActivationBody": "Category tier: Tier {tier}\nPoint cost: {cost} point(s)\nRemaining balance: {remaining} point(s)\nBalance after activation: {after} point(s)",
-  "providerConfirmActivationAlreadyUnlocked": "This category is already activated. Re-enabling services in this category is free (0 points).\nRemaining balance: {remaining} point(s)",
   "providerActionConfirmActivate": "Confirm Activation",
-  "@providerPointsAllocated": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "@providerPointsUsed": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
-  "@providerPointsRemainingLabel": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
   "@providerConfirmActivationTitle": {
     "placeholders": {
       "category": {
@@ -2271,33 +2163,10 @@
       }
     }
   },
-  "@providerConfirmActivationBody": {
-    "placeholders": {
-      "tier": {
-        "type": "String"
-      },
-      "cost": {
-        "type": "int"
-      },
-      "remaining": {
-        "type": "int"
-      },
-      "after": {
-        "type": "int"
-      }
-    }
-  },
-  "@providerConfirmActivationAlreadyUnlocked": {
-    "placeholders": {
-      "remaining": {
-        "type": "int"
-      }
-    }
-  },
   "providerDeletingToday": "Deleting today",
   "providerDeletingInDays": "{days, plural, =1{Deleting in 1 day} other{Deleting in {days} days}}",
   "providerActionCancelRemoval": "Cancel Removal",
-  "removeServiceCountdownConfirm": "This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.",
+  "removeServiceCountdownConfirm": "This will pause the service and start a 7-day countdown before permanently deleting its details. You can cancel removal anytime before the countdown ends.",
   "@providerDeletingInDays": {
     "placeholders": {
       "days": {
@@ -2307,14 +2176,6 @@
   },
   "pricingProviderSubtitle": "Make offers to people who need your services",
   "pricingProviderFeatureOffers": "Make offers in your activated categories",
-  "pricingProviderFeaturePoints": "{points} service activation points",
-  "@pricingProviderFeaturePoints": {
-    "placeholders": {
-      "points": {
-        "type": "int"
-      }
-    }
-  },
   "pricingProviderFeatureRequests": "Up to {count} active requests",
   "@pricingProviderFeatureRequests": {
     "placeholders": {

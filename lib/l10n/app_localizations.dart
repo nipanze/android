@@ -8078,42 +8078,6 @@ abstract class AppLocalizations {
   /// **'Provider service activated.'**
   String get providerActivationActivated;
 
-  /// No description provided for @providerAllowanceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Activation Allowance'**
-  String get providerAllowanceTitle;
-
-  /// No description provided for @providerAllowancePointsUsed.
-  ///
-  /// In en, this message translates to:
-  /// **'{used} / {allowance} points used'**
-  String providerAllowancePointsUsed(int used, int allowance);
-
-  /// No description provided for @providerAllowanceRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'{remaining} points remaining'**
-  String providerAllowanceRemaining(int remaining);
-
-  /// No description provided for @providerTierCostLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier {tier} · {cost} pts'**
-  String providerTierCostLabel(String tier, int cost);
-
-  /// No description provided for @providerActivationLimitTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Activation Limit Reached'**
-  String get providerActivationLimitTitle;
-
-  /// No description provided for @providerActivationLimitMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You need {points} additional activation point(s) to activate this service. Upgrade your plan to unlock more allowance.'**
-  String providerActivationLimitMessage(int points);
-
   /// No description provided for @providerUpgradeExplorePlans.
   ///
   /// In en, this message translates to:
@@ -8192,12 +8156,6 @@ abstract class AppLocalizations {
   /// **'Your subscription has expired. Renew your plan to continue making new offers.'**
   String get offerGateExpiredMessage;
 
-  /// No description provided for @offerGateLimitMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'You have used all your available activation points. Upgrade your plan to activate additional service categories.'**
-  String get offerGateLimitMessage;
-
   /// No description provided for @providerPlanFree.
   ///
   /// In en, this message translates to:
@@ -8215,12 +8173,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pro plan'**
   String get providerPlanPro;
-
-  /// No description provided for @providerPointsLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{points} points left'**
-  String providerPointsLeft(int points);
 
   /// No description provided for @providerSafetyTipsDesc.
   ///
@@ -8263,36 +8215,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get help from the Nipanze team'**
   String get providerSafetyContactSupportDesc;
-
-  /// No description provided for @pricingFreeActivationPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'0 service activation points (upgrade to activate services)'**
-  String get pricingFreeActivationPoints;
-
-  /// No description provided for @pricingProviderActivationPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'{points} service activation points (Individual)'**
-  String pricingProviderActivationPoints(int points);
-
-  /// No description provided for @pricingProActivationPoints.
-  ///
-  /// In en, this message translates to:
-  /// **'{points} service activation points (Company & Individual)'**
-  String pricingProActivationPoints(int points);
-
-  /// No description provided for @pricingActivationTierCostsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Service activation point costs'**
-  String get pricingActivationTierCostsTitle;
-
-  /// No description provided for @pricingActivationTierCostsBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Tier A: {tierA} pt · Tier B: {tierB} pts · Tier C: {tierC} pts'**
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC);
 
   /// No description provided for @providerSkippedRolesWithoutProof.
   ///
@@ -8420,30 +8342,6 @@ abstract class AppLocalizations {
   /// **'Under 1'**
   String get travelUnderOne;
 
-  /// No description provided for @providerCategoryPointsHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Your Category Points'**
-  String get providerCategoryPointsHeader;
-
-  /// No description provided for @providerPointsAllocated.
-  ///
-  /// In en, this message translates to:
-  /// **'Allocated: {points}'**
-  String providerPointsAllocated(int points);
-
-  /// No description provided for @providerPointsUsed.
-  ///
-  /// In en, this message translates to:
-  /// **'Used: {points}'**
-  String providerPointsUsed(int points);
-
-  /// No description provided for @providerPointsRemainingLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Remaining: {points}'**
-  String providerPointsRemainingLabel(int points);
-
   /// No description provided for @providerStatusActivated.
   ///
   /// In en, this message translates to:
@@ -8455,19 +8353,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Activate {category}'**
   String providerConfirmActivationTitle(String category);
-
-  /// No description provided for @providerConfirmActivationBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Category tier: Tier {tier}\nPoint cost: {cost} point(s)\nRemaining balance: {remaining} point(s)\nBalance after activation: {after} point(s)'**
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after);
-
-  /// No description provided for @providerConfirmActivationAlreadyUnlocked.
-  ///
-  /// In en, this message translates to:
-  /// **'This category is already activated. Re-enabling services in this category is free (0 points).\nRemaining balance: {remaining} point(s)'**
-  String providerConfirmActivationAlreadyUnlocked(int remaining);
 
   /// No description provided for @providerActionConfirmActivate.
   ///
@@ -8496,7 +8381,7 @@ abstract class AppLocalizations {
   /// No description provided for @removeServiceCountdownConfirm.
   ///
   /// In en, this message translates to:
-  /// **'This will pause the service and start a 7-day countdown before permanently deleting its details. Category activation points are not refunded. You can cancel removal anytime before the countdown ends.'**
+  /// **'This will pause the service and start a 7-day countdown before permanently deleting its details. You can cancel removal anytime before the countdown ends.'**
   String get removeServiceCountdownConfirm;
 
   /// No description provided for @pricingProviderSubtitle.
@@ -8510,12 +8395,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Make offers in your activated categories'**
   String get pricingProviderFeatureOffers;
-
-  /// No description provided for @pricingProviderFeaturePoints.
-  ///
-  /// In en, this message translates to:
-  /// **'{points} service activation points'**
-  String pricingProviderFeaturePoints(int points);
 
   /// No description provided for @pricingProviderFeatureRequests.
   ///

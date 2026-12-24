@@ -4584,32 +4584,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get providerActivationActivated => 'Service prestataire activé.';
 
   @override
-  String get providerAllowanceTitle => 'Quota d\'activation';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return '$used / $allowance points utilisés';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return '$remaining points restants';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'Niveau $tier · $cost pts';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'Limite d\'activation atteinte';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'Vous avez besoin de $points point(s) d\'activation supplémentaire(s) pour activer ce service. Mettez à niveau votre forfait.';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'Voir les forfaits';
 
   @override
@@ -4655,10 +4629,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre abonnement a expiré. Renouvelez votre forfait pour continuer à faire de nouvelles offres.';
 
   @override
-  String get offerGateLimitMessage =>
-      'Vous avez utilisé tous vos points d\'activation disponibles. Mettez à niveau votre forfait pour activer d\'autres catégories.';
-
-  @override
   String get providerPlanFree => 'Forfait gratuit';
 
   @override
@@ -4666,11 +4636,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'Forfait Pro';
-
-  @override
-  String providerPointsLeft(int points) {
-    return '$points points restants';
-  }
 
   @override
   String get providerSafetyTipsDesc =>
@@ -4696,29 +4661,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Obtenez de l\'aide de l\'équipe Nipanze';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      '0 point d\'activation de service (mettez à niveau pour activer)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return '$points points d\'activation de service (Individuel)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return '$points points d\'activation de service (Entreprise & Individuel)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle =>
-      'Coûts des points d\'activation par catégorie';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'Niveau A : $tierA pt · Niveau B : $tierB pts · Niveau C : $tierC pts';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4792,40 +4734,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get travelUnderOne => 'Moins de 1';
 
   @override
-  String get providerCategoryPointsHeader => 'Vos points de catégorie';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'Alloués : $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'Utilisés : $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'Restants : $points';
-  }
-
-  @override
   String get providerStatusActivated => 'Activée';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return 'Activer $category';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'Niveau de catégorie : Tier $tier\nCoût en points : $cost point(s)\nSolde restant : $remaining point(s)\nSolde après activation : $after point(s)';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'Cette catégorie est déjà activée. La réactivation des services de cette catégorie est gratuite (0 point).\nSolde restant : $remaining point(s)';
   }
 
   @override
@@ -4850,7 +4763,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Les points d’activation de catégorie ne sont pas remboursés. Vous pouvez annuler la suppression à tout moment avant la fin du délai.';
+      'Cela mettra le service en pause et lancera un compte à rebours de 7 jours avant la suppression définitive de ses informations. Vous pouvez annuler la suppression à tout moment avant la fin du délai.';
 
   @override
   String get pricingProviderSubtitle =>
@@ -4859,11 +4772,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get pricingProviderFeatureOffers =>
       'Faites des offres dans vos catégories activées';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return '$points points d’activation de service';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

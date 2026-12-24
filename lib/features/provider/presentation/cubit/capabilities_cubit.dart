@@ -12,7 +12,6 @@ import '../../domain/entities/provider_category_activation.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
-import '../../domain/services/provider_activation_policy.dart';
 import 'capabilities_state.dart';
 
 @injectable
@@ -58,16 +57,6 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
-  Future<ProviderActivationPolicy> _loadActivationPolicy() async {
-    try {
-      final raw = await _repo.getActivationPolicy();
-      if (raw.isEmpty) return const ProviderActivationPolicy();
-      return ProviderActivationPolicy.fromMap(raw);
-    } catch (_) {
-      return const ProviderActivationPolicy();
-    }
-  }
-
   Future<List<ProviderCategoryActivation>> _loadCategoryActivations() async {
     try {
       return await _repo.getCategoryActivations();
@@ -84,7 +73,6 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _repo.capabilityProfilesEnabled(),
         _repo.workProfilesEnabled(),
         _loadCategoryTypes(),
-        _loadActivationPolicy(),
         _loadCategoryActivations(),
       ]);
       final caps =
@@ -92,15 +80,13 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final enabled = results[1] as bool;
       final workEnabled = results[2] as bool;
       final categoryTypes = results[3] as Map<String, ProviderCategoryType>;
-      final activationPolicy = results[4] as ProviderActivationPolicy;
       final categoryActivations =
-          results[5] as List<ProviderCategoryActivation>;
+          results[4] as List<ProviderCategoryActivation>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         capabilityProfilesEnabled: enabled,
         workProfilesEnabled: workEnabled,
         categoryTypes: categoryTypes,
-        activationPolicy: activationPolicy,
         categoryActivations: categoryActivations,
       ));
     } catch (e) {
@@ -120,7 +106,6 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
         _repo.capabilityProfilesEnabled(),
         _repo.workProfilesEnabled(),
         _loadCategoryTypes(),
-        _loadActivationPolicy(),
         _loadCategoryActivations(),
       ]);
       final caps =
@@ -129,16 +114,14 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final enabled = results[2] as bool;
       final workEnabled = results[3] as bool;
       final categoryTypes = results[4] as Map<String, ProviderCategoryType>;
-      final activationPolicy = results[5] as ProviderActivationPolicy;
       final categoryActivations =
-          results[6] as List<ProviderCategoryActivation>;
+          results[5] as List<ProviderCategoryActivation>;
       emit(CapabilitiesLoaded(
         capabilities: caps,
         opportunities: opps,
         capabilityProfilesEnabled: enabled,
         workProfilesEnabled: workEnabled,
         categoryTypes: categoryTypes,
-        activationPolicy: activationPolicy,
         categoryActivations: categoryActivations,
       ));
     } catch (e) {
@@ -255,7 +238,6 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
           capabilityProfilesEnabled: current.capabilityProfilesEnabled,
           workProfilesEnabled: current.workProfilesEnabled,
           categoryTypes: current.categoryTypes,
-          activationPolicy: current.activationPolicy,
           categoryActivations: current.categoryActivations,
         ));
       }
@@ -268,11 +250,6 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       rethrow;
     }
   }
-
-  Future<Map<String, dynamic>> getActivationStatus({
-    required String providerCapabilityId,
-  }) =>
-      _repo.getActivationStatus(providerCapabilityId: providerCapabilityId);
 
   Future<void> removeCapability(String providerCapabilityId) async {
     try {

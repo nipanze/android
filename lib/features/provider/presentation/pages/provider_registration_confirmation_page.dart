@@ -13,12 +13,14 @@ class ProviderRegistrationConfirmationPage extends StatefulWidget {
     required this.categorySlug,
     required this.identityType,
     this.categoryName,
+    this.onCorrectRegistration,
   });
 
   final IProviderRepository repository;
   final String categorySlug;
   final String identityType;
   final String? categoryName;
+  final VoidCallback? onCorrectRegistration;
 
   @override
   State<ProviderRegistrationConfirmationPage> createState() =>
@@ -83,7 +85,8 @@ class _ProviderRegistrationConfirmationPageState
       );
       final paymentReference = payment['provider_tx_ref']?.toString();
       if (paymentReference == null || paymentReference.isEmpty) {
-        if (payment['status'] == 'already_activated') {
+        if (payment['status'] == 'already_activated' ||
+            payment['status'] == 'payment_confirmed') {
           await _loadRegistration();
           return;
         }
@@ -143,16 +146,21 @@ class _ProviderRegistrationConfirmationPageState
       .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
       .join(' ');
 
-  String _statusLabel(String status) => switch (status) {
-        'registration_submitted' => 'Registration submitted',
-        'verification_pending' => 'Pending verification',
-        'verification_changes_required' => 'Changes required',
-        'verification_approved' => 'Verification approved',
-        'payment_pending' => 'Payment pending',
+  String _verificationStatusLabel(String status) => switch (status) {
+        'approved' => 'Approved',
+        'pending' => 'Pending verification',
+        'changes_required' => 'Changes required',
+        'rejected' => 'Rejected',
+        _ => 'Not submitted',
+      };
+
+  String _activationStatusLabel(ProviderCategoryRegistration registration) =>
+      switch (registration.activationStatus) {
+        'active' => 'Active',
+        'suspended' => 'Suspended',
+        'payment_pending' => 'Pending payment',
         'payment_confirmed' => 'Payment confirmed',
-        'activation_active' => 'Category active',
-        'verification_rejected' => 'Registration rejected',
-        _ => 'Pending review',
+        _ => 'Not activated',
       };
 
   String _formatAmount(int amount, String currency) {
@@ -284,9 +292,20 @@ class _ProviderRegistrationConfirmationPageState
                                         .first,
                               ),
                               _RegistrationDetail(
-                                label: 'Verification status',
-                                value: _statusLabel(registration.status),
+                                label: 'Verification',
+                                value: _verificationStatusLabel(
+                                  registration.verificationStatus,
+                                ),
                               ),
+                              _RegistrationDetail(
+                                label: 'Category activation',
+                                value: _activationStatusLabel(registration),
+                              ),
+                              if (registration.paymentStatus != null)
+                                _RegistrationDetail(
+                                  label: 'Payment',
+                                  value: registration.paymentStatus!,
+                                ),
                             ],
                           ),
                           const SizedBox(height: 12),
@@ -328,6 +347,25 @@ class _ProviderRegistrationConfirmationPageState
                               ],
                             ),
                           ],
+                          if (registration.verificationStatus ==
+                                  'changes_required' ||
+                              registration.verificationStatus == 'rejected')
+                            Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: OutlinedButton.icon(
+                                onPressed: _working ||
+                                        widget.onCorrectRegistration == null
+                                    ? null
+                                    : () {
+                                        Navigator.of(context).pop();
+                                        widget.onCorrectRegistration!();
+                                      },
+                                icon: const Icon(Icons.edit_outlined),
+                                label: const Text(
+                                  'Edit registration and resubmit',
+                                ),
+                              ),
+                            ),
                           if (registration.status != 'activation_active' &&
                               registration.activationPriceMinorUnits != null &&
                               registration.currencyCode != null) ...[
@@ -338,13 +376,22 @@ class _ProviderRegistrationConfirmationPageState
                                 registration.activationPriceMinorUnits!,
                                 registration.currencyCode!,
                               ),
-                              status: registration.status,
+                              verificationStatus:
+                                  registration.verificationStatus,
+                              activationStatus: registration.activationStatus,
                               paymentStatus: registration.paymentStatus,
                               paymentReference: registration.paymentReference,
                               working: _working,
                               error: _actionError,
                               onPay: _startPayment,
                               onCheckPayment: _checkPayment,
+                              onCorrectRegistration:
+                                  widget.onCorrectRegistration == null
+                                      ? null
+                                      : () {
+                                          Navigator.of(context).pop();
+                                          widget.onCorrectRegistration!();
+                                        },
                             ),
                           ],
                           if (registration.status == 'activation_active')
@@ -383,29 +430,33 @@ class _ActivationPriceCard extends StatelessWidget {
   const _ActivationPriceCard({
     required this.categoryName,
     required this.price,
-    required this.status,
+    required this.verificationStatus,
+    required this.activationStatus,
     required this.paymentStatus,
     required this.paymentReference,
     required this.working,
     required this.error,
     required this.onPay,
     required this.onCheckPayment,
+    this.onCorrectRegistration,
   });
 
   final String categoryName;
   final String price;
-  final String status;
+  final String verificationStatus;
+  final String activationStatus;
   final String? paymentStatus;
   final String? paymentReference;
   final bool working;
   final String? error;
   final VoidCallback onPay;
   final VoidCallback onCheckPayment;
+  final VoidCallback? onCorrectRegistration;
 
   @override
   Widget build(BuildContext context) {
-    final approved =
-        status == 'verification_approved' || status == 'payment_pending';
+    final needsCorrection = verificationStatus == 'changes_required' ||
+        verificationStatus == 'rejected';
     final theme = Theme.of(context);
     return Container(
       padding: const EdgeInsets.all(18),
@@ -448,12 +499,25 @@ class _ActivationPriceCard extends StatelessWidget {
           const _ActivationBenefit(
             text: 'Category access remains after Provider Plan expiry.',
           ),
-          if (!approved) ...[
+          if (needsCorrection) ...[
             const SizedBox(height: 14),
             const Text(
-              'Payment will be available after verification approval. Your category is not active yet.',
+              'Update the requested information and resubmit. Payment does not approve verification.',
             ),
-          ] else if (status == 'payment_pending' ||
+            if (onCorrectRegistration != null) ...[
+              const SizedBox(height: 10),
+              OutlinedButton(
+                onPressed: working ? null : onCorrectRegistration,
+                child: const Text('Edit registration and resubmit'),
+              ),
+            ],
+          ] else if (paymentStatus == 'successful' ||
+              activationStatus == 'payment_confirmed') ...[
+            const SizedBox(height: 14),
+            const Text(
+              'Payment is confirmed. Verification is reviewed separately; payment does not approve your provider registration.',
+            ),
+          ] else if (activationStatus == 'payment_pending' ||
               paymentStatus == 'pending') ...[
             const SizedBox(height: 14),
             const Text('Payment is pending confirmation.'),
@@ -478,6 +542,11 @@ class _ActivationPriceCard extends StatelessWidget {
             ),
           ] else ...[
             const SizedBox(height: 14),
+            if (verificationStatus != 'approved')
+              const Text(
+                'Your registration is awaiting verification. You may complete payment while the review is in progress.',
+              ),
+            if (verificationStatus != 'approved') const SizedBox(height: 10),
             FilledButton(
               onPressed: working ? null : onPay,
               child: working

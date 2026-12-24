@@ -127,10 +127,6 @@ abstract class IProviderRepository {
     required String providerCapabilityId,
     required bool paused,
   });
-  Future<Map<String, dynamic>> getActivationStatus({
-    required String providerCapabilityId,
-  });
-  Future<Map<String, dynamic>> getActivationPolicy();
   Future<List<ProviderCategoryActivation>> getCategoryActivations();
   Future<void> beginCategoryRegistration({
     required String categorySlug,

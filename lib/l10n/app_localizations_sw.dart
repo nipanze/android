@@ -4544,32 +4544,6 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerActivationActivated => 'Huduma ya mtoa huduma imewashwa.';
 
   @override
-  String get providerAllowanceTitle => 'Kikomo cha Uwashaji';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return 'Pointi $used / $allowance zimetumika';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return 'Pointi $remaining zimebaki';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'Daraja $tier · pointi $cost';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'Kikomo cha Uwashaji Kimefikiwa';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'Unahitaji pointi $points za ziada kuwasha huduma hii. Pandisha mpango wako ili kupata kikomo zaidi.';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'Tazama Mipango';
 
   @override
@@ -4614,10 +4588,6 @@ class AppLocalizationsSw extends AppLocalizations {
       'Usajili wako umeisha. Huisha mpango wako ili kuendelea kutoa ofa mpya.';
 
   @override
-  String get offerGateLimitMessage =>
-      'Umetumia pointi zako zote za uwashaji. Pandisha mpango wako ili kuwasha aina za ziada za huduma.';
-
-  @override
   String get providerPlanFree => 'Mpango wa Bure';
 
   @override
@@ -4625,11 +4595,6 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'Mpango wa Pro';
-
-  @override
-  String providerPointsLeft(int points) {
-    return 'pointi $points zimebaki';
-  }
 
   @override
   String get providerSafetyTipsDesc =>
@@ -4655,29 +4620,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Pata msaada kutoka kwa timu ya Nipanze';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      'Pointi 0 za uwashaji wa huduma (pandisha ili kuwasha huduma)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return 'Pointi $points za uwashaji wa huduma (Binafsi)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return 'Pointi $points za uwashaji wa huduma (Kampuni na Binafsi)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle =>
-      'Gharama za pointi za uwashaji wa huduma';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'Daraja A: $tierA · Daraja B: $tierB · Daraja C: $tierC';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4750,40 +4692,11 @@ class AppLocalizationsSw extends AppLocalizations {
   String get travelUnderOne => 'Chini ya 1';
 
   @override
-  String get providerCategoryPointsHeader => 'Pointi Zako za Kategoria';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'Zilizotengwa: $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'Zilizotumika: $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'Zilizobaki: $points';
-  }
-
-  @override
   String get providerStatusActivated => 'Imewashwa';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return 'Washa $category';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'Ngazi ya kategoria: Tier $tier\nGharama ya pointi: pointi $cost\nSalio lililobaki: pointi $remaining\nSalio baada ya kuwasha: pointi $after';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'Kategoria hii tayari imewashwa. Kuwasha tena huduma katika kategoria hii ni bure (pointi 0).\nSalio lililobaki: pointi $remaining';
   }
 
   @override
@@ -4808,7 +4721,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Pointi za kuwasha kategoria hazirudishwi. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha.';
+      'Hii itasitisha huduma kwa muda na kuanza hesabu ya siku 7 kabla ya kufuta maelezo yake kabisa. Unaweza kughairi ufutaji wakati wowote kabla ya muda kuisha.';
 
   @override
   String get pricingProviderSubtitle =>
@@ -4817,11 +4730,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get pricingProviderFeatureOffers =>
       'Toa ofa katika kategoria ulizowasha';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return 'Pointi $points za kuwasha huduma';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

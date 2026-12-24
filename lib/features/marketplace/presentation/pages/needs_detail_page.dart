@@ -128,34 +128,26 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
       }
       final l10n = AppLocalizations.of(context)!;
       final unregistered = reason == 'not_registered';
-      final limited = reason == 'activation_limit_reached';
       final verifying = reason == 'verification_pending';
       final title = unregistered
           ? l10n.offerGateRegisterTitle
-          : limited
-              ? l10n.providerActivationLimitTitle
-              : verifying
-                  ? l10n.offerGatePendingTitle
-                  : l10n.offerGateActivateTitle;
+          : verifying
+              ? l10n.offerGatePendingTitle
+              : l10n.offerGateActivateTitle;
       final message = unregistered
           ? l10n.offerGateRegisterMessage
-          : limited
-              ? l10n.offerGateLimitMessage
-              : verifying
-                  ? l10n.offerGatePendingMessage
-                  : l10n.offerGateActivateMessage;
-      final destination =
-          limited ? AppRoutes.pricing : AppRoutes.accountServices;
+          : verifying
+              ? l10n.offerGatePendingMessage
+              : l10n.offerGateActivateMessage;
+      final destination = AppRoutes.accountServices;
       await _showProviderOfferGate(
         title: title,
         message: message,
         buttonLabel: unregistered
             ? l10n.offerGateRegisterCta
-            : limited
-                ? l10n.providerUpgradeExplorePlans
-                : verifying
-                    ? l10n.providerActionViewStatus
-                    : l10n.providerActionActivateServices,
+            : verifying
+                ? l10n.providerActionViewStatus
+                : l10n.providerActionActivateServices,
         destination: destination,
         resumeOffer: true,
         openAddService: unregistered,
@@ -193,7 +185,6 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
           hasMatchingService = result['eligible'] == true ||
               const {
                 'not_activated',
-                'activation_limit_reached',
                 'subscription_expired',
                 'verification_pending',
               }.contains(eligibilityReason);

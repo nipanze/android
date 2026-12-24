@@ -26,7 +26,6 @@ import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
-import '../../domain/services/provider_activation_policy.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../cubit/capabilities_state.dart';
 import '../widgets/capability_badge.dart';
@@ -331,8 +330,6 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               capabilities: caps,
               categoryTypes: loaded.categoryTypes,
               opportunities: opps,
-              needsRepository: needsRepo,
-              activationPolicy: loaded.activationPolicy,
               categoryActivations: loaded.categoryActivations,
               originRequestId: widget.originRequestId,
               intendedAction: widget.intendedAction,
@@ -367,6 +364,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 preselectedCategorySlug: cap.categorySlug,
               ),
               onRemoveCapability: (cap) => _confirmRemove(context, cap, l10n),
+              onStartCategoryRegistration: (slug) => _showAddSheet(
+                context,
+                preselectedCategorySlug: slug,
+              ),
             ),
           ),
           floatingActionButton: FloatingActionButton.extended(
@@ -816,6 +817,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           categorySlug: categorySlug,
           identityType: identityType,
           categoryName: categoryName,
+          onCorrectRegistration: () => _showAddSheet(
+            context,
+            preselectedCategorySlug: categorySlug,
+          ),
         ),
       ),
     );
@@ -1429,8 +1434,6 @@ class _ScreenASummaryView extends StatefulWidget {
     required this.capabilities,
     required this.categoryTypes,
     required this.opportunities,
-    required this.needsRepository,
-    required this.activationPolicy,
     this.categoryActivations = const [],
     required this.isDark,
     required this.l10n,
@@ -1438,6 +1441,7 @@ class _ScreenASummaryView extends StatefulWidget {
     required this.onTapCapability,
     required this.onEditCapability,
     required this.onAddProof,
+    required this.onStartCategoryRegistration,
     this.originRequestId,
     this.intendedAction,
     this.onReturnToRequest,
@@ -1449,8 +1453,6 @@ class _ScreenASummaryView extends StatefulWidget {
   final List<ProviderCapability> capabilities;
   final Map<String, ProviderCategoryType> categoryTypes;
   final List<ProviderOpportunity> opportunities;
-  final NeedsRepository needsRepository;
-  final ProviderActivationPolicy activationPolicy;
   final List<ProviderCategoryActivation> categoryActivations;
   final String? originRequestId;
   final String? intendedAction;
@@ -1462,6 +1464,7 @@ class _ScreenASummaryView extends StatefulWidget {
   final ValueChanged<ProviderCapability> onTapCapability;
   final ValueChanged<ProviderCapability> onEditCapability;
   final ValueChanged<ProviderCapability> onAddProof;
+  final ValueChanged<String?> onStartCategoryRegistration;
   final ValueChanged<ProviderCapability>? onRemoveCapability;
   final ValueChanged<ProviderCapability>? onEditCompanyDetails;
 
@@ -1475,7 +1478,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   List<ProviderCategoryRegistration> _registrations = const [];
   Object? _registrationLoadError;
   bool _loadingRegistrations = true;
-  Map<String, String> _categoryTiers = const {};
   Map<String, ProviderEntitySubtype> _entitySubtypes = const {};
 
   @override
@@ -1483,23 +1485,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     super.initState();
     _loadPendingCompanyCategories();
     _loadRegistrations();
-    _loadCategoryTiers();
     _loadEntitySubtypes();
-  }
-
-  Future<void> _loadCategoryTiers() async {
-    try {
-      final categories = await widget.needsRepository.getCategories();
-      if (!mounted) return;
-      setState(() {
-        _categoryTiers = {
-          for (final category in categories)
-            category.slug: category.verificationTier.toUpperCase(),
-        };
-      });
-    } catch (_) {
-      // Fallback to default tier B when offline or categories fail to load.
-    }
   }
 
   @override
@@ -1543,18 +1529,29 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
       .join(' ');
 
-  String _registrationStatusLabel(String status) => switch (status) {
-        'registration_submitted' ||
-        'verification_pending' =>
-          'Pending verification',
-        'verification_changes_required' => 'Changes required',
-        'verification_approved' => 'Approved · payment available',
-        'payment_pending' => 'Payment pending',
-        'payment_confirmed' => 'Payment confirmed',
-        'activation_active' => 'Category active',
-        'verification_rejected' => 'Registration rejected',
-        _ => 'Pending review',
-      };
+  String _registrationStatusLabel(ProviderCategoryRegistration registration) {
+    if (registration.activationStatus == 'active') return 'Active';
+    if (registration.activationStatus == 'suspended') return 'Suspended';
+    if (registration.activationStatus == 'payment_pending') {
+      return 'Pending payment';
+    }
+    if (registration.verificationStatus == 'rejected') return 'Rejected';
+    if (registration.verificationStatus == 'changes_required') {
+      return 'Changes required';
+    }
+    if (registration.activationStatus == 'payment_confirmed') {
+      return registration.verificationStatus == 'approved'
+          ? 'Payment confirmed · ready to activate'
+          : 'Payment confirmed · pending verification';
+    }
+    if (registration.verificationStatus == 'approved') {
+      return 'Approved · pending payment';
+    }
+    if (registration.verificationStatus == 'pending') {
+      return 'Pending verification';
+    }
+    return 'Not submitted';
+  }
 
   Future<void> _openRegistration(
     BuildContext context,
@@ -1567,6 +1564,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           categorySlug: registration.categorySlug,
           identityType: registration.identityType,
           categoryName: _registrationCategoryLabel(registration.categorySlug),
+          onCorrectRegistration: () =>
+              widget.onStartCategoryRegistration(registration.categorySlug),
         ),
       ),
     );
@@ -1720,25 +1719,22 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     final isSubscriptionActive = subStatus == 'active';
     final hasExpiredSubscription = subStatus == 'expired' ||
         (activePlan != 'free' && !isSubscriptionActive);
-    final policy = widget.activationPolicy;
-
-    String tierFor(ProviderCapability cap) =>
-        _categoryTiers[cap.categorySlug] ?? 'B';
-
     String identityFor(ProviderCapability cap) =>
         (_providerIdentityForDisplay(cap, widget.categoryTypes) ??
                 ProviderCategoryType.individual)
             .name;
 
-    final unlockedTiersByIdentity = <String, Map<String, String>>{
-      'individual': <String, String>{},
-      'company': <String, String>{},
+    final activatedCategoriesByIdentity = <String, Set<String>>{
+      'individual': <String>{},
+      'company': <String>{},
     };
     for (final activation in widget.categoryActivations) {
-      unlockedTiersByIdentity.putIfAbsent(
-        activation.identityType,
-        () => <String, String>{},
-      )[activation.categorySlug] = activation.tier;
+      activatedCategoriesByIdentity
+          .putIfAbsent(
+            activation.identityType,
+            () => <String>{},
+          )
+          .add(activation.categorySlug);
     }
     for (final cap in caps) {
       if (!cap.isWork &&
@@ -1746,25 +1742,24 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
               (cap.isActive && cap.activationStatus == 'active')) &&
           cap.categorySlug != null) {
         final id = identityFor(cap);
-        unlockedTiersByIdentity.putIfAbsent(
-            id, () => <String, String>{})[cap.categorySlug!] ??= tierFor(cap);
+        activatedCategoriesByIdentity
+            .putIfAbsent(id, () => <String>{})
+            .add(cap.categorySlug!);
       }
     }
-    final activeTiersByIdentity = unlockedTiersByIdentity.map(
-      (identity, categoryTiers) =>
-          MapEntry(identity, categoryTiers.values.toList()),
-    );
-    bool isCategoryUnlocked(String? categorySlug, String identityType) =>
-        categorySlug != null &&
-        (unlockedTiersByIdentity[identityType]?.containsKey(categorySlug) ??
-            false);
-
-    final showCompanyAllowance =
-        caps.any((c) => !c.isWork && identityFor(c) == 'company') ||
-            (unlockedTiersByIdentity['company']?.isNotEmpty ?? false);
-    final showIndividualAllowance =
-        caps.any((c) => !c.isWork && identityFor(c) == 'individual') ||
-            (unlockedTiersByIdentity['individual']?.isNotEmpty ?? false);
+    bool isCategoryUnlocked(String? categorySlug, String identityType) {
+      if (categorySlug == null) return false;
+      final registration = _registrations
+          .where((item) =>
+              item.categorySlug == categorySlug &&
+              item.identityType == identityType)
+          .firstOrNull;
+      if (registration?.activationStatus == 'suspended') return false;
+      return registration?.activationStatus == 'active' ||
+          (activatedCategoriesByIdentity[identityType]
+                  ?.contains(categorySlug) ??
+              false);
+    }
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1813,53 +1808,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           ),
         ),
 
-        // ── Slim allowance row ──
-        if (showIndividualAllowance || showCompanyAllowance)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Column(
-                children: [
-                  if (showIndividualAllowance)
-                    _SlimAllowanceRow(
-                      planLabel: 'Individual activation allowance',
-                      identityType: 'individual',
-                      accentColor: AppColors.accent,
-                      policy: policy,
-                      activeTiers:
-                          activeTiersByIdentity['individual'] ?? const [],
-                      hasMatchingSubscription: true,
-                      hasExpiredSubscription: hasExpiredSubscription,
-                      l10n: widget.l10n,
-                      onExplorePlans: widget.onExplorePlans,
-                    ),
-                  if (showIndividualAllowance && showCompanyAllowance)
-                    const SizedBox(height: 6),
-                  if (showCompanyAllowance)
-                    _SlimAllowanceRow(
-                      planLabel: 'Company activation allowance',
-                      identityType: 'company',
-                      accentColor: AppColors.proPurple,
-                      policy: policy,
-                      activeTiers: activeTiersByIdentity['company'] ?? const [],
-                      hasMatchingSubscription: true,
-                      hasExpiredSubscription: hasExpiredSubscription,
-                      l10n: widget.l10n,
-                      onExplorePlans: widget.onExplorePlans,
-                    ),
-                ],
-              ),
-            ),
-          ),
-
         if (widget.categoryTypes.values.contains(ProviderCategoryType.company))
           SliverToBoxAdapter(
             child: _CompanyVerificationSummary(
               categoryTypes: widget.categoryTypes,
               entitySubtypes: _entitySubtypes,
               capabilities: caps,
-              categoryTiers: _categoryTiers,
-              activationPolicy: policy,
               l10n: widget.l10n,
             ),
           ),
@@ -1925,7 +1879,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                               registration.categorySlug,
                             )),
                             subtitle: Text(
-                              '${registration.identityType == 'company' ? 'Company / Organisation' : 'Individual'} · ${_registrationStatusLabel(registration.status)}',
+                              '${registration.identityType == 'company' ? 'Company / Organisation' : 'Individual'} · ${_registrationStatusLabel(registration)}',
                             ),
                             trailing: const Icon(Icons.chevron_right_rounded),
                             onTap: () => _openRegistration(
@@ -1972,27 +1926,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 );
                 final idKey =
                     (providerType ?? ProviderCategoryType.individual).name;
-                final capTier = cap.isWork ? null : tierFor(cap);
                 final categoryCapabilityCount = group.length;
-                final capCost =
-                    capTier == null ? null : policy.costForTier(capTier);
                 final categoryActivated =
                     !cap.isWork && isCategoryUnlocked(cap.categorySlug, idKey);
                 // Category activation is permanent and independent of the
                 // Provider Plan or Pro membership.
                 const subValid = true;
-                final activeTiers = activeTiersByIdentity[idKey] ?? const [];
-                final remainingForIdentity = policy
-                    .remainingPoints(idKey, activeTiers)
-                    .clamp(0, policy.allowanceFor(idKey));
-                final pointsNeeded =
-                    cap.isWork || capTier == null || categoryActivated
-                        ? 0
-                        : policy.additionalPointsNeeded(
-                            identityType: idKey,
-                            activeTiers: activeTiers,
-                            requestedTier: capTier,
-                          );
                 if (providerType != null) {
                   return GroupedWorkCapabilityCard(
                     capabilities: group,
@@ -2003,27 +1942,24 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
-                    categoryTier: capTier,
                     categoryCapabilityCount: categoryCapabilityCount,
-                    activationCost: capCost,
                     categoryActivated: categoryActivated,
+                    requiresCategoryActivation:
+                        !cap.isWork && !categoryActivated,
                     activationPlanLabel: idKey == 'company'
                         ? widget.l10n.providerPlanPro
                         : widget.l10n.providerPlanProvider,
                     subscriptionValid: subValid,
                     hasExpiredSubscription: hasExpiredSubscription,
-                    cannotActivateDueToLimit: pointsNeeded > 0,
                     onTap: (item) => widget.onTapCapability(item),
                     onEdit: (item) => widget.onEditCapability(item),
                     onAddProof: (item) => widget.onAddProof(item),
                     onActivate: (item) => _handleActivateCapability(
                       context,
                       item,
-                      fallbackPointsNeeded: pointsNeeded,
-                      categoryTier: capTier,
-                      activationCost: categoryActivated ? 0 : (capCost ?? 0),
-                      remainingPoints: remainingForIdentity,
-                      alreadyUnlocked: categoryActivated,
+                      identityType: idKey,
+                      requiresCategoryActivation:
+                          !item.isWork && !categoryActivated,
                     ),
                     onRenewSubscription: widget.onExplorePlans,
                     onTogglePause: (item, value) => context
@@ -2050,16 +1986,14 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     widget.categoryTypes,
                   ),
                   providerEntitySubtype: _entitySubtypes[cap.categorySlug],
-                  categoryTier: capTier,
                   categoryCapabilityCount: categoryCapabilityCount,
-                  activationCost: capCost,
                   categoryActivated: categoryActivated,
+                  requiresCategoryActivation: !cap.isWork && !categoryActivated,
                   activationPlanLabel: idKey == 'company'
                       ? widget.l10n.providerPlanPro
                       : widget.l10n.providerPlanProvider,
                   subscriptionValid: subValid,
                   hasExpiredSubscription: hasExpiredSubscription,
-                  cannotActivateDueToLimit: pointsNeeded > 0,
                   onEditCompanyDetails: (_providerIdentityForDisplay(
                                 cap,
                                 widget.categoryTypes,
@@ -2088,11 +2022,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onActivate: () => _handleActivateCapability(
                     context,
                     cap,
-                    fallbackPointsNeeded: pointsNeeded,
-                    categoryTier: capTier,
-                    activationCost: categoryActivated ? 0 : (capCost ?? 0),
-                    remainingPoints: remainingForIdentity,
-                    alreadyUnlocked: categoryActivated,
+                    identityType: idKey,
+                    requiresCategoryActivation:
+                        !cap.isWork && !categoryActivated,
                   ),
                 );
               },
@@ -2108,80 +2040,21 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   Future<void> _handleActivateCapability(
     BuildContext context,
     ProviderCapability cap, {
-    int fallbackPointsNeeded = 0,
-    String? categoryTier,
-    int activationCost = 0,
-    int remainingPoints = 0,
-    bool alreadyUnlocked = false,
+    required bool requiresCategoryActivation,
+    required String identityType,
   }) async {
-    if (fallbackPointsNeeded > 0) {
-      await showDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title: Text(widget.l10n.providerActivationLimitTitle),
-          content: Text(
-            widget.l10n.providerActivationLimitMessage(fallbackPointsNeeded),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(widget.l10n.providerNotNow),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'One-time category purchase is available after the activation payment is configured.',
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Purchase category'),
-            ),
-          ],
-        ),
-      );
+    if (requiresCategoryActivation) {
+      final registration = _registrations
+          .where((item) =>
+              item.categorySlug == cap.categorySlug &&
+              item.identityType == identityType)
+          .firstOrNull;
+      if (registration != null) {
+        await _openRegistration(context, registration);
+      } else {
+        widget.onStartCategoryRegistration(cap.categorySlug);
+      }
       return;
-    }
-
-    if (categoryTier != null) {
-      final categoryLabel =
-          (cap.categoryName != null && cap.categoryName!.isNotEmpty)
-              ? cap.categoryName!
-              : (cap.capabilityName ?? cap.capabilitySlug);
-      final afterBalance = (remainingPoints - activationCost).clamp(0, 9999);
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          title:
-              Text(widget.l10n.providerConfirmActivationTitle(categoryLabel)),
-          content: Text(
-            alreadyUnlocked
-                ? widget.l10n.providerConfirmActivationAlreadyUnlocked(
-                    remainingPoints,
-                  )
-                : widget.l10n.providerConfirmActivationBody(
-                    categoryTier,
-                    activationCost,
-                    remainingPoints,
-                    afterBalance,
-                  ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: Text(widget.l10n.providerNotNow),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: Text(widget.l10n.providerActionConfirmActivate),
-            ),
-          ],
-        ),
-      );
-      if (confirmed != true || !context.mounted) return;
     }
 
     try {
@@ -2197,49 +2070,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         widget.onReturnToRequest?.call();
       }
     } catch (e) {
-      if (!context.mounted) return;
-      Map<String, dynamic> activationStatus = const {};
-      try {
-        activationStatus = await context
-            .read<CapabilitiesCubit>()
-            .getActivationStatus(providerCapabilityId: cap.id);
-      } catch (_) {
-        // Keep the original activation failure visible.
-      }
-      final pointsNeeded =
-          (activationStatus['additional_points_needed'] as num?)?.toInt() ??
-              fallbackPointsNeeded;
-      if (pointsNeeded > 0 && context.mounted) {
-        await showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text(widget.l10n.providerActivationLimitTitle),
-            content: Text(
-              widget.l10n.providerActivationLimitMessage(pointsNeeded),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialogContext),
-                child: Text(widget.l10n.providerNotNow),
-              ),
-              FilledButton(
-                onPressed: () {
-                  Navigator.pop(dialogContext);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'One-time category purchase is available after the activation payment is configured.',
-                      ),
-                    ),
-                  );
-                },
-                child: const Text('Purchase category'),
-              ),
-            ],
-          ),
-        );
-        return;
-      }
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2291,114 +2121,6 @@ class _ReturnToRequestBanner extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _SlimAllowanceRow extends StatelessWidget {
-  const _SlimAllowanceRow({
-    required this.planLabel,
-    required this.identityType,
-    required this.accentColor,
-    required this.policy,
-    required this.activeTiers,
-    required this.hasMatchingSubscription,
-    required this.hasExpiredSubscription,
-    required this.l10n,
-    this.onExplorePlans,
-  });
-
-  final String planLabel;
-  final String identityType;
-  final Color accentColor;
-  final ProviderActivationPolicy policy;
-  final List<String> activeTiers;
-  final bool hasMatchingSubscription;
-  final bool hasExpiredSubscription;
-  final AppLocalizations l10n;
-  final VoidCallback? onExplorePlans;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDark = theme.brightness == Brightness.dark;
-    final allowance =
-        hasMatchingSubscription ? policy.allowanceFor(identityType) : 0;
-    final used = policy.activatedPoints(activeTiers);
-    final remaining =
-        hasMatchingSubscription ? (allowance - used).clamp(0, allowance) : 0;
-    final isLimitReached =
-        hasMatchingSubscription && allowance > 0 && remaining == 0;
-    final pointsColor = (isLimitReached || !hasMatchingSubscription)
-        ? AppColors.warning
-        : accentColor;
-    final mutedText = isDark ? AppColors.text2Dark : AppColors.text2Light;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: '$planLabel · ',
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: mutedText,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                      TextSpan(
-                        text: l10n.providerPointsLeft(remaining),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: pointsColor,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              if (onExplorePlans != null &&
-                  (isLimitReached || !hasMatchingSubscription))
-                TextButton(
-                  onPressed: onExplorePlans,
-                  style: TextButton.styleFrom(
-                    minimumSize: const Size(0, 32),
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    foregroundColor: theme.colorScheme.primary,
-                    textStyle: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  child: Text(
-                    hasExpiredSubscription && !hasMatchingSubscription
-                        ? l10n.providerActionRenewSubscription
-                        : l10n.providerUpgradeExplorePlans,
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            '${l10n.providerCategoryPointsHeader} · '
-            '${l10n.providerPointsAllocated(allowance)} · '
-            '${l10n.providerPointsUsed(used)} · '
-            '${l10n.providerPointsRemainingLabel(remaining)}',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: mutedText,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -2587,16 +2309,12 @@ class _CompanyVerificationSummary extends StatelessWidget {
     required this.categoryTypes,
     required this.entitySubtypes,
     required this.capabilities,
-    required this.categoryTiers,
-    required this.activationPolicy,
     required this.l10n,
   });
 
   final Map<String, ProviderCategoryType> categoryTypes;
   final Map<String, ProviderEntitySubtype> entitySubtypes;
   final List<ProviderCapability> capabilities;
-  final Map<String, String> categoryTiers;
-  final ProviderActivationPolicy activationPolicy;
   final AppLocalizations l10n;
 
   @override
@@ -2661,11 +2379,6 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           .map((row) => row['reject_reason']?.toString())
                           .whereType<String>()
                           .firstOrNull;
-                      final capability = capabilities
-                          .where((cap) => cap.categorySlug == slug)
-                          .firstOrNull;
-                      final tier = categoryTiers[slug] ?? 'B';
-                      final cost = activationPolicy.costForTier(tier);
                       final entityLabel = entitySubtypes[slug] ==
                               ProviderEntitySubtype.organization
                           ? l10n.providerSubtypeOrganization
@@ -2698,16 +2411,6 @@ class _CompanyVerificationSummary extends StatelessWidget {
                                       ),
                                       if (reason != null)
                                         TextSpan(text: ' · $reason'),
-                                      if (isVerified && capability != null)
-                                        TextSpan(
-                                          text:
-                                              ' · ${l10n.providerTierCostLabel(tier, cost)}',
-                                          style: TextStyle(
-                                            color: theme.colorScheme.onSurface
-                                                .withValues(alpha: 0.65),
-                                            fontWeight: FontWeight.w400,
-                                          ),
-                                        ),
                                     ],
                                   ),
                                   style: theme.textTheme.labelSmall,

@@ -4543,32 +4543,6 @@ class AppLocalizationsSo extends AppLocalizations {
       'Adeegga bixiyaha waa la hawlgeliyay.';
 
   @override
-  String get providerAllowanceTitle => 'Xadka Hawlgelinta';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return '$used / $allowance dhibcood la isticmaalay';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return '$remaining dhibcood ayaa haray';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'Heerka $tier · $cost dhibcood';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'Xadka Hawlgelinta Waa La Gaaray';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'Waxaad u baahan tahay $points dhibcood oo dheeraad ah si aad u hawlgeliso adeeggan. Kor u qaad qorshahaaga.';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'Eeg Qorshooyinka';
 
   @override
@@ -4613,10 +4587,6 @@ class AppLocalizationsSo extends AppLocalizations {
       'Isdiiwaangelintaadu way dhacday. Cusbooneysii qorshahaaga si aad u sii waddo bixinta.';
 
   @override
-  String get offerGateLimitMessage =>
-      'Waxaad isticmaashay dhammaan dhibcahaaga hawlgelinta. Kor u qaad qorshahaaga si aad u hawlgeliso qaybo adeeg oo dheeraad ah.';
-
-  @override
   String get providerPlanFree => 'Qorshaha bilaashka ah';
 
   @override
@@ -4624,11 +4594,6 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'Qorshaha Pro';
-
-  @override
-  String providerPointsLeft(int points) {
-    return '$points dhibcood ayaa haray';
-  }
 
   @override
   String get providerSafetyTipsDesc =>
@@ -4654,29 +4619,6 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Ka hel caawimaad kooxda Nipanze';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      '0 dhibcood oo hawlgelinta adeegga ah (kor u qaad si aad u hawlgeliso)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return '$points dhibcood oo hawlgelinta adeegga ah (Shakhsi)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return '$points dhibcood oo hawlgelinta adeegga ah (Shirkad & Shakhsi)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle =>
-      'Qiimaha dhibcaha hawlgelinta adeegga';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'Heerka A: $tierA · Heerka B: $tierB · Heerka C: $tierC';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4749,40 +4691,11 @@ class AppLocalizationsSo extends AppLocalizations {
   String get travelUnderOne => 'Ka yar 1';
 
   @override
-  String get providerCategoryPointsHeader => 'Dhibcahaaga Qaybaha';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'La qoondeeyay: $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'La isticmaalay: $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'Haraaga: $points';
-  }
-
-  @override
   String get providerStatusActivated => 'La hawlgeliyay';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return 'Hawlgeli $category';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'Heerka qaybta: Tier $tier\nQiimaha dhibcaha: $cost dhibic\nHaraaga hadhay: $remaining dhibic\nHaraaga hawlgelinta kadib: $after dhibic';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'Qaybtan horay ayaa loo hawlgeliyay. Dib u hawlgelinta adeegyada qaybtan waa bilaash (0 dhibic).\nHaraaga hadhay: $remaining dhibic';
   }
 
   @override
@@ -4807,7 +4720,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Dhibcaha hawlgelinta qaybta lama celiyo. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan.';
+      'Tani waxay hakad gelin doontaa adeegga waxayna bilaabi doontaa tirinta 7 maalmood ka hor inta aan si joogto ah loo tirtirin faahfaahintiisa. Waad joojin kartaa tirtiridda wakhti kasta ka hor inta uusan dhammaan.';
 
   @override
   String get pricingProviderSubtitle =>
@@ -4816,11 +4729,6 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get pricingProviderFeatureOffers =>
       'Dalabyo ka samee qaybaha aad hawlgelisay';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return '$points dhibcood oo hawlgelinta adeegga ah';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

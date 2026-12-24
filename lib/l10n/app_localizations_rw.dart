@@ -4549,32 +4549,6 @@ class AppLocalizationsRw extends AppLocalizations {
       'Serivisi y\'utanga serivisi yakoreshejwe.';
 
   @override
-  String get providerAllowanceTitle => 'Uburenganzira bwo Gukoresha';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return 'Amanota $used / $allowance yakoreshejwe';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return 'Amanota $remaining asigaye';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'Icyiciro $tier · amanota $cost';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'Wageze ku Mpera y\'Amanota';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'Ukeneye amanota $points y\'inyongera kugira ngo ukoreshe iyi serivisi. Zamura ifatabuguzi ryawe.';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'Reba Ibiciro';
 
   @override
@@ -4619,10 +4593,6 @@ class AppLocalizationsRw extends AppLocalizations {
       'Ifatabuguzi ryawe ryarangiye. Ongera ifatabuguzi kugira ngo ukomeze gutanga ibiciro bishya.';
 
   @override
-  String get offerGateLimitMessage =>
-      'Wakoresheje amanota yawe yose yo gukoresha serivisi. Zamura ifatabuguzi ryawe kugira ngo ukoreshe ibindi byiciro.';
-
-  @override
   String get providerPlanFree => 'Ifatabuguzi ry\'ubuntu';
 
   @override
@@ -4630,11 +4600,6 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'Ifatabuguzi rya Pro';
-
-  @override
-  String providerPointsLeft(int points) {
-    return 'amanota $points asigaye';
-  }
 
   @override
   String get providerSafetyTipsDesc => 'Uko wakorana n\'abakiriya mu mutekano';
@@ -4659,29 +4624,6 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'Bona ubufasha bw\'ikipe ya Nipanze';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      'Amanota 0 yo gukoresha serivisi (zamura ifatabuguzi)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return 'Amanota $points yo gukoresha serivisi (Umuntu ku giti cye)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return 'Amanota $points yo gukoresha serivisi (Ikigo n\'Umuntu)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle =>
-      'Ibiciro by\'amanota yo gukoresha serivisi';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'Icyiciro A: $tierA · Icyiciro B: $tierB · Icyiciro C: $tierC';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4754,40 +4696,11 @@ class AppLocalizationsRw extends AppLocalizations {
   String get travelUnderOne => 'Munsi ya 1';
 
   @override
-  String get providerCategoryPointsHeader => 'Amanota yawe y’Ibyiciro';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'Yagenewe: $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'Yakoreshejwe: $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'Asigaye: $points';
-  }
-
-  @override
   String get providerStatusActivated => 'Yafunguwe';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return 'Fungura $category';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'Urwego rw’icyiciro: Tier $tier\nIkiguzi cy’amanota: amanota $cost\nAmanota asigaye: amanota $remaining\nAmanota asigara nyuma yo gufungura: amanota $after';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'Iki cyiciro cyarafunguwe mbere. Kongera gufungura serivisi muri iki cyiciro ni ubuntu (amanota 0).\nAmanota asigaye: amanota $remaining';
   }
 
   @override
@@ -4812,7 +4725,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Amanota yo gufungura icyiciro ntasubizwa. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira.';
+      'Ibi bizahagarika serivisi by’agateganyo kandi bitangize ibarura ry’iminsi 7 mbere yo gusiba amakuru yayo burundu. Ushobora guhagarika gusiba igihe icyo ari cyo cyose mbere y’uko iminsi irangira.';
 
   @override
   String get pricingProviderSubtitle =>
@@ -4821,11 +4734,6 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get pricingProviderFeatureOffers =>
       'Tanga ibiciro mu byiciro wafunguye';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return 'Amanota $points yo gufungura serivisi';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

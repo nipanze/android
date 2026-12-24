@@ -40,8 +40,6 @@ class _ProRequiredSheet extends StatelessWidget {
     final proFeatures = <String>[
       l10n?.everythingInLender ?? 'Everything in Provider',
       l10n?.pricingRequestLimit(20) ?? 'Post up to 20 active requests',
-      l10n?.pricingProActivationPoints(12) ??
-          '12 service activation points (Company & Individual)',
       l10n?.pricingUnlimitedResponses ?? 'Unlimited active responses',
       l10n?.proFeature2 ?? 'Priority visibility and improved matching',
       l10n?.pricingAdvancedFilters ?? 'Full access to Advanced filters',

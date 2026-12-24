@@ -8,8 +8,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../provider/domain/repositories/provider_repository_interface.dart';
-import '../../../provider/domain/services/provider_activation_policy.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
 import '../../data/subscription_price_repository.dart';
@@ -26,23 +24,11 @@ class PricingPage extends StatefulWidget {
 
 class _PricingPageState extends State<PricingPage> {
   late final Future<PlatformLimits> _limitsFuture;
-  late final Future<ProviderActivationPolicy> _policyFuture;
 
   @override
   void initState() {
     super.initState();
     _limitsFuture = getIt<SystemSettingsRepository>().getLimits();
-    _policyFuture = _loadPolicy();
-  }
-
-  Future<ProviderActivationPolicy> _loadPolicy() async {
-    try {
-      final raw = await getIt<IProviderRepository>().getActivationPolicy();
-      if (raw.isEmpty) return const ProviderActivationPolicy();
-      return ProviderActivationPolicy.fromMap(raw);
-    } catch (_) {
-      return const ProviderActivationPolicy();
-    }
   }
 
   @override
@@ -57,17 +43,12 @@ class _PricingPageState extends State<PricingPage> {
 
     return FutureBuilder<PlatformLimits>(
       future: _limitsFuture,
-      builder: (context, snapshot) => FutureBuilder<ProviderActivationPolicy>(
-        future: _policyFuture,
-        builder: (context, policySnapshot) =>
-            BlocProvider<SubscriptionPriceCubit>(
-          create: (_) => getIt<SubscriptionPriceCubit>()..load(country.code),
-          child: _PricingPageBody(
-            country: country,
-            current: current,
-            limits: snapshot.data ?? PlatformLimits.defaults,
-            policy: policySnapshot.data ?? const ProviderActivationPolicy(),
-          ),
+      builder: (context, snapshot) => BlocProvider<SubscriptionPriceCubit>(
+        create: (_) => getIt<SubscriptionPriceCubit>()..load(country.code),
+        child: _PricingPageBody(
+          country: country,
+          current: current,
+          limits: snapshot.data ?? PlatformLimits.defaults,
         ),
       ),
     );
@@ -79,13 +60,11 @@ class _PricingPageBody extends StatelessWidget {
     required this.country,
     required this.current,
     required this.limits,
-    required this.policy,
   });
 
   final EastAfricaCountry country;
   final SubscriptionPlan current;
   final PlatformLimits limits;
-  final ProviderActivationPolicy policy;
 
   @override
   Widget build(BuildContext context) {
@@ -177,8 +156,6 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.pricingRequestLimit(limits.maxActiveRequestsFree) ??
                       'Post up to ${limits.maxActiveRequestsFree} active requests',
                   l10n?.freeFeature3 ?? 'Accept offers received',
-                  l10n?.pricingFreeActivationPoints ??
-                      '0 service activation points (upgrade to activate services)',
                 ],
                 current: current,
                 onChoose: () => _choosePlan(
@@ -190,7 +167,6 @@ class _PricingPageBody extends StatelessWidget {
               _ProviderPlanCard(
                 prices: prices,
                 limits: limits,
-                policy: policy,
                 current: current,
                 isLoading: isLoading,
                 onChooseDuration: (duration, amount) => _chooseProviderDuration(
@@ -215,8 +191,6 @@ class _PricingPageBody extends StatelessWidget {
                   l10n?.everythingInLender ?? 'Everything in Provider',
                   l10n?.pricingRequestLimit(limits.maxActiveRequestsPro) ??
                       'Post up to ${limits.maxActiveRequestsPro} active requests',
-                  l10n?.pricingProActivationPoints(policy.companyAllowance) ??
-                      '${policy.companyAllowance} service activation points (Company & Individual)',
                   l10n?.pricingUnlimitedResponses ??
                       'Unlimited active responses',
                   l10n?.proFeature2 ??
@@ -351,7 +325,6 @@ class _ProviderPlanCard extends StatefulWidget {
   const _ProviderPlanCard({
     required this.prices,
     required this.limits,
-    required this.policy,
     required this.current,
     required this.isLoading,
     required this.onChooseDuration,
@@ -359,7 +332,6 @@ class _ProviderPlanCard extends StatefulWidget {
 
   final SubscriptionPriceData prices;
   final PlatformLimits limits;
-  final ProviderActivationPolicy policy;
   final SubscriptionPlan current;
   final bool isLoading;
   final void Function(String duration, double amount) onChooseDuration;
@@ -430,8 +402,6 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
     final features = [
       l10n?.pricingProviderFeatureOffers ??
           'Make offers in your activated categories',
-      l10n?.pricingProviderFeaturePoints(widget.policy.individualAllowance) ??
-          '${widget.policy.individualAllowance} service activation points',
       l10n?.pricingProviderFeatureRequests(
               widget.limits.maxActiveRequestsProvider) ??
           'Up to ${widget.limits.maxActiveRequestsProvider} active requests',
@@ -575,8 +545,9 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
             ? AppColors.bg3Dark.withValues(alpha: 0.42)
             : colorScheme.surfaceContainerHighest.withValues(alpha: 0.45));
 
-    final radioColor =
-        option.enabled || widget.isLoading ? color : mutedText.withValues(alpha: 0.5);
+    final radioColor = option.enabled || widget.isLoading
+        ? color
+        : mutedText.withValues(alpha: 0.5);
 
     final tileOpacity = !widget.isLoading && !option.enabled ? 0.55 : 1.0;
 
@@ -682,8 +653,7 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
               top: -8,
               end: 12,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: option.isBestValue
                       ? const Color(0xFF5EE08D)

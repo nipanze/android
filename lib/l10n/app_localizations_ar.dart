@@ -4516,32 +4516,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerActivationActivated => 'تم تفعيل خدمة المزود.';
 
   @override
-  String get providerAllowanceTitle => 'رصيد التفعيل';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return 'تم استخدام $used / $allowance نقطة';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return 'متبقي $remaining نقطة';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'الفئة $tier · $cost نقاط';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'تم الوصول إلى حد التفعيل';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'تحتاج إلى $points نقطة تفعيل إضافية لتفعيل هذه الخدمة. قم بترقية خطتك للحصول على رصيد أكبر.';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'استكشف الخطط';
 
   @override
@@ -4586,10 +4560,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'انتهت صلاحية اشتراكك. جدد خطتك لمتابعة تقديم عروض جديدة.';
 
   @override
-  String get offerGateLimitMessage =>
-      'لقد استخدمت جميع نقاط التفعيل المتاحة. قم بترقية خطتك لتفعيل فئات خدمات إضافية.';
-
-  @override
   String get providerPlanFree => 'الخطة المجانية';
 
   @override
@@ -4597,11 +4567,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'خطة برو';
-
-  @override
-  String providerPointsLeft(int points) {
-    return 'متبقي $points نقطة';
-  }
 
   @override
   String get providerSafetyTipsDesc => 'كيفية التعامل بأمان مع العملاء';
@@ -4624,28 +4589,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get providerSafetyContactSupportDesc =>
       'احصل على المساعدة من فريق نيبانزي';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      '0 نقطة تفعيل للخدمات (قم بالترقية لتفعيل الخدمات)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return '$points نقطة تفعيل للخدمات (فردي)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return '$points نقطة تفعيل للخدمات (شركة وفردي)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle => 'تكلفة نقاط تفعيل الخدمات';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'الفئة A: $tierA · الفئة B: $tierB · الفئة C: $tierC';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4718,40 +4661,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get travelUnderOne => 'أقل من سنة';
 
   @override
-  String get providerCategoryPointsHeader => 'نقاط الفئات الخاصة بك';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'المخصصة: $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'المستخدمة: $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'المتبقية: $points';
-  }
-
-  @override
   String get providerStatusActivated => 'مفعّلة';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return 'تفعيل $category';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'مستوى الفئة: Tier $tier\nالتكلفة: $cost نقطة\nالرصيد المتبقي: $remaining نقطة\nالرصيد بعد التفعيل: $after نقطة';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'هذه الفئة مفعّلة بالفعل. إعادة تفعيل الخدمات في هذه الفئة مجانية (0 نقطة).\nالرصيد المتبقي: $remaining نقطة';
   }
 
   @override
@@ -4776,7 +4690,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. لا يتم استرداد نقاط تفعيل الفئة. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي.';
+      'سيؤدي هذا إلى إيقاف الخدمة مؤقتًا وبدء عد تنازلي لمدة 7 أيام قبل حذف تفاصيلها نهائيًا. يمكنك إلغاء الحذف في أي وقت قبل انتهاء العد التنازلي.';
 
   @override
   String get pricingProviderSubtitle =>
@@ -4785,11 +4699,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get pricingProviderFeatureOffers =>
       'قدّم عروضًا في الفئات المفعّلة لديك';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return '$points نقطة تفعيل للخدمات';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

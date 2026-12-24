@@ -98,14 +98,12 @@ class CapabilityBadge extends StatelessWidget {
     this.providerEntitySubtype,
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
-    this.categoryTier,
     this.categoryCapabilityCount = 1,
-    this.activationCost,
     this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
-    this.cannotActivateDueToLimit = false,
     this.categoryActivated = false,
+    this.requiresCategoryActivation = false,
     this.onCancelRemoval,
   });
 
@@ -124,14 +122,12 @@ class CapabilityBadge extends StatelessWidget {
   final ProviderEntitySubtype? providerEntitySubtype;
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
-  final String? categoryTier;
   final int categoryCapabilityCount;
-  final int? activationCost;
   final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
-  final bool cannotActivateDueToLimit;
   final bool categoryActivated;
+  final bool requiresCategoryActivation;
   final VoidCallback? onCancelRemoval;
 
   @override
@@ -333,13 +329,7 @@ class CapabilityBadge extends StatelessWidget {
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
-                          if (categoryTier != null &&
-                              activationCost != null) ...[
-                            _TierCostPill(
-                              tier: categoryTier!,
-                              cost: activationCost!,
-                              l10n: l10n,
-                            ),
+                          if (!isJob && capability.categorySlug != null) ...[
                             _CategoryActivationStatusPill(
                               isActivated: categoryActivated,
                               l10n: l10n,
@@ -410,7 +400,8 @@ class CapabilityBadge extends StatelessWidget {
                           l10n: l10n,
                           hasExpiredSubscription: hasExpiredSubscription ||
                               capability.activationStatus == 'expired',
-                          cannotActivateDueToLimit: cannotActivateDueToLimit,
+                          requiresCategoryActivation:
+                              requiresCategoryActivation,
                           activationPlanLabel: activationPlanLabel,
                           onActivate: onActivate,
                           onViewStatus: onTap,
@@ -620,14 +611,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.onActivate,
     this.onRenewSubscription,
     this.onAddProof,
-    this.categoryTier,
     this.categoryCapabilityCount = 1,
-    this.activationCost,
     this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
-    this.cannotActivateDueToLimit = false,
     this.categoryActivated = false,
+    this.requiresCategoryActivation = false,
     this.onCancelRemoval,
   });
 
@@ -644,14 +633,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final ValueChanged<ProviderCapability>? onActivate;
   final VoidCallback? onRenewSubscription;
   final ValueChanged<ProviderCapability>? onAddProof;
-  final String? categoryTier;
   final int categoryCapabilityCount;
-  final int? activationCost;
   final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
-  final bool cannotActivateDueToLimit;
   final bool categoryActivated;
+  final bool requiresCategoryActivation;
   final ValueChanged<ProviderCapability>? onCancelRemoval;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
@@ -878,14 +865,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
-            if (!compactCompanyService &&
-                categoryTier != null &&
-                activationCost != null) ...[
-              _TierCostPill(
-                tier: categoryTier!,
-                cost: activationCost!,
-                l10n: AppLocalizations.of(context)!,
-              ),
+            if (!isWork) ...[
               _CategoryActivationStatusPill(
                 isActivated: categoryActivated,
                 l10n: AppLocalizations.of(context)!,
@@ -931,7 +911,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               l10n: AppLocalizations.of(context)!,
               hasExpiredSubscription: hasExpiredSubscription ||
                   cardStatusCapability.activationStatus == 'expired',
-              cannotActivateDueToLimit: cannotActivateDueToLimit,
+              requiresCategoryActivation: requiresCategoryActivation,
               activationPlanLabel: activationPlanLabel,
               onActivate: onActivate == null
                   ? null
@@ -1446,38 +1426,6 @@ class _CategoryActivationStatusPill extends StatelessWidget {
   }
 }
 
-class _TierCostPill extends StatelessWidget {
-  const _TierCostPill({
-    required this.tier,
-    required this.cost,
-    required this.l10n,
-  });
-
-  final String tier;
-  final int cost;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: scheme.primary.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        l10n.providerTierCostLabel(tier.toUpperCase(), cost),
-        style: TextStyle(
-          fontSize: 11,
-          color: scheme.primary,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _CapabilityContextualAction extends StatelessWidget {
   const _CapabilityContextualAction({
     required this.actionState,
@@ -1485,7 +1433,7 @@ class _CapabilityContextualAction extends StatelessWidget {
     this.isOperational = false,
     this.isJob = false,
     this.hasExpiredSubscription = false,
-    this.cannotActivateDueToLimit = false,
+    this.requiresCategoryActivation = false,
     this.activationPlanLabel,
     this.onActivate,
     this.onViewStatus,
@@ -1499,7 +1447,7 @@ class _CapabilityContextualAction extends StatelessWidget {
   final bool isOperational;
   final bool isJob;
   final bool hasExpiredSubscription;
-  final bool cannotActivateDueToLimit;
+  final bool requiresCategoryActivation;
   final String? activationPlanLabel;
   final VoidCallback? onActivate;
   final VoidCallback? onViewStatus;
@@ -1513,7 +1461,9 @@ class _CapabilityContextualAction extends StatelessWidget {
       ProviderCapabilityActionState.notActivated ||
       ProviderCapabilityActionState.readyToActivate =>
         (
-          l10n.providerActionActivateServices,
+          requiresCategoryActivation
+              ? 'Complete category registration'
+              : l10n.providerActionActivateServices,
           Icons.power_settings_new_rounded,
           onActivate,
         ),
@@ -1550,8 +1500,7 @@ class _CapabilityContextualAction extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final isWarningAction =
         actionState == ProviderCapabilityActionState.subscriptionExpired ||
-            actionState == ProviderCapabilityActionState.evidenceRejected ||
-            cannotActivateDueToLimit;
+            actionState == ProviderCapabilityActionState.evidenceRejected;
 
     final actionColor = isOperational ? AppColors.success : scheme.primary;
     final buttonStyle = OutlinedButton.styleFrom(

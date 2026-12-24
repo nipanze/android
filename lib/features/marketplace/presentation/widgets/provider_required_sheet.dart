@@ -11,8 +11,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../provider/domain/repositories/provider_repository_interface.dart';
-import '../../../provider/domain/services/provider_activation_policy.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
 /// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
@@ -37,14 +35,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
 
   Future<_ProviderPlanDetails> _loadPlanDetails() async {
     final limits = await getIt<SystemSettingsRepository>().getLimits();
-    var policy = const ProviderActivationPolicy();
-    try {
-      final raw = await getIt<IProviderRepository>().getActivationPolicy();
-      if (raw.isNotEmpty) policy = ProviderActivationPolicy.fromMap(raw);
-    } catch (_) {
-      // Use the same defaults as the pricing page when policy is unavailable.
-    }
-    return _ProviderPlanDetails(limits: limits, policy: policy);
+    return _ProviderPlanDetails(limits: limits);
   }
 
   @override
@@ -224,14 +215,6 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                     _buildFeatureItem(
                       checkColor,
                       textPrimary,
-                      l10n?.pricingProviderActivationPoints(
-                              planDetails.policy.individualAllowance) ??
-                          '${planDetails.policy.individualAllowance} service activation points (Individual)',
-                    ),
-                    const SizedBox(height: 10),
-                    _buildFeatureItem(
-                      checkColor,
-                      textPrimary,
                       l10n?.pricingRespondNeeds ??
                           'Respond to Needs with full terms',
                     ),
@@ -328,13 +311,11 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
 }
 
 class _ProviderPlanDetails {
-  const _ProviderPlanDetails({required this.limits, required this.policy});
+  const _ProviderPlanDetails({required this.limits});
 
   final PlatformLimits limits;
-  final ProviderActivationPolicy policy;
 
   static const defaults = _ProviderPlanDetails(
     limits: PlatformLimits.defaults,
-    policy: ProviderActivationPolicy(),
   );
 }

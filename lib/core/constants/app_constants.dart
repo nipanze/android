@@ -127,12 +127,8 @@ class RpcNames {
       'submit_provider_capability_evidence';
   static const String submitProviderRoleQualificationEvidence =
       'submit_provider_role_qualification_evidence';
-  static const String getProviderActivationStatus =
-      'get_provider_activation_status';
   static const String checkProviderNeedOfferEligibility =
       'check_provider_need_offer_eligibility';
-  static const String getProviderActivationPolicy =
-      'get_provider_activation_policy';
   static const String getProviderCategoryActivations =
       'get_provider_category_activations';
   static const String activateProviderCapability =

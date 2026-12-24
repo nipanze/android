@@ -13,7 +13,6 @@ import 'package:nipanze/features/provider/domain/entities/provider_capability.da
 import 'package:nipanze/features/provider/domain/entities/provider_category_activation.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
-import 'package:nipanze/features/provider/domain/services/provider_activation_policy.dart';
 import 'package:nipanze/features/provider/presentation/cubit/capabilities_cubit.dart';
 import 'package:nipanze/features/provider/presentation/cubit/capabilities_state.dart';
 import 'package:nipanze/features/provider/presentation/pages/provider_services_page.dart';
@@ -83,13 +82,9 @@ void main() {
     when(() => mockRepo.getMyCategoryTypes()).thenAnswer(
         (_) async => {'home_services': ProviderCategoryType.individual});
     when(() => mockRepo.getProviderOpportunities()).thenAnswer((_) async => []);
-    when(() => mockRepo.getActivationPolicy()).thenAnswer((_) async => {
-          'individual_allowance': 5,
-          'company_allowance': 12,
-          'tier_costs': {'A': 1, 'B': 2, 'C': 3},
-          'individual_plan': 'provider',
-          'company_plan': 'pro',
-        });
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => []);
+    when(() => mockRepo.getMyCategoryRegistrations())
+        .thenAnswer((_) async => []);
 
     when(() => mockNeedsRepo.getCategories()).thenAnswer((_) async => const [
           NeedCategory(
@@ -137,8 +132,6 @@ void main() {
     }) =>
         tester.pumpWidget(_wrap(CapabilityBadge(
           capability: cap,
-          categoryTier: 'B',
-          activationCost: 2,
           subscriptionValid: subscriptionValid,
           hasExpiredSubscription: hasExpiredSubscription,
           onActivate: () {},
@@ -155,7 +148,7 @@ void main() {
           status: ProviderCapabilityStatus.inactive),
     );
     expect(find.text('Activate Services'), findsOneWidget);
-    expect(find.text('Tier B · 2 pts'), findsOneWidget);
+    expect(find.textContaining('pts'), findsNothing);
 
     // 2. Verification pending
     await pumpBadge(
@@ -251,8 +244,7 @@ void main() {
     final cubit = CapabilitiesCubit(mockRepo);
     await cubit.loadWithOpportunities();
     expect(cubit.state, isA<CapabilitiesLoaded>());
-    expect((cubit.state as CapabilitiesLoaded).activationPolicy,
-        isA<ProviderActivationPolicy>());
+    expect((cubit.state as CapabilitiesLoaded).categoryActivations, isEmpty);
 
     await expectLater(
       cubit.activateCapability(providerCapabilityId: 'cap-1'),
@@ -354,7 +346,7 @@ void main() {
   });
 
   testWidgets(
-      'ProviderServicesPage shows slim allowance row, safety toolkit, and return-to-request banner',
+      'ProviderServicesPage shows the return banner and safety toolkit without points',
       (tester) async {
     when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
           _cap(
@@ -397,7 +389,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Return to Request'), findsOneWidget);
-    expect(find.textContaining('3 points left'), findsOneWidget);
+    expect(find.textContaining('points'), findsNothing);
 
     await tester.tap(find.byIcon(Icons.shield_outlined));
     await tester.pumpAndSettle();
@@ -410,14 +402,12 @@ void main() {
   });
 
   testWidgets(
-      'ProviderServicesPage displays Allocated/Used/Remaining, Activated status, and confirmation dialog before activating',
+      'ProviderServicesPage shows activated categories and a registration action without point balances',
       (tester) async {
     when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
           ProviderCategoryActivation(
             categorySlug: 'home_services',
             identityType: 'individual',
-            tier: 'B',
-            pointsCost: 2,
             activatedAt: DateTime.utc(2026, 12, 12),
           ),
         ]);
@@ -445,9 +435,6 @@ void main() {
           'home_services': ProviderCategoryType.individual,
           'legal_compliance': ProviderCategoryType.individual,
         });
-    when(() => mockRepo.activateCapability(
-          providerCapabilityId: 'cap-2',
-        )).thenAnswer((_) async {});
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pumpWidget(
@@ -459,96 +446,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining(
-          'Your Category Points · Allocated: 5 · Used: 2 · Remaining: 3'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('points'), findsNothing);
+    expect(find.textContaining('pts'), findsNothing);
     expect(find.text('Activated'), findsOneWidget);
     expect(find.text('Not activated'), findsWidgets);
-
-    await tester.tap(find.text('Activate Services'));
-    await tester.pumpAndSettle();
-
-    // Confirmation dialog shows tier, cost, and remaining balance before calling RPC.
-    expect(find.text('Activate Legal & Compliance'), findsOneWidget);
-    expect(find.textContaining('Category tier: Tier C'), findsOneWidget);
-    expect(find.textContaining('3 point(s)'), findsOneWidget);
-    verifyNever(() => mockRepo.activateCapability(
-          providerCapabilityId: any(named: 'providerCapabilityId'),
-        ));
-
-    await tester.tap(find.text('Confirm Activation'));
-    await tester.pumpAndSettle();
-
-    verify(() => mockRepo.activateCapability(providerCapabilityId: 'cap-2'))
-        .called(1);
   });
 
   testWidgets(
-      'ProviderServicesPage explains additional points required when allowance is insufficient',
-      (tester) async {
-    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
-          ProviderCategoryActivation(
-            categorySlug: 'travel_international',
-            identityType: 'individual',
-            tier: 'C',
-            pointsCost: 3,
-            activatedAt: DateTime.utc(2026, 12, 12),
-          ),
-          ProviderCategoryActivation(
-            categorySlug: 'home_services',
-            identityType: 'individual',
-            tier: 'B',
-            pointsCost: 2,
-            activatedAt: DateTime.utc(2026, 12, 12),
-          ),
-        ]);
-    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
-          _cap(
-            id: 'cap-2',
-            slug: 'legal_advice',
-            capabilityName: 'Legal Advice',
-            categorySlug: 'legal_compliance',
-            categoryName: 'Legal & Compliance',
-            isActive: false,
-            activationStatus: 'inactive',
-            status: ProviderCapabilityStatus.inactive,
-          ),
-        ]);
-    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
-          'legal_compliance': ProviderCategoryType.individual,
-        });
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: ProviderServicesPage(),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(
-      find.textContaining(
-          'Your Category Points · Allocated: 5 · Used: 5 · Remaining: 0'),
-      findsOneWidget,
-    );
-
-    await tester.tap(find.text('Activate Services'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Activation Limit Reached'), findsOneWidget);
-    expect(find.textContaining('3 additional activation point(s)'),
-        findsOneWidget);
-    verifyNever(() => mockRepo.activateCapability(
-          providerCapabilityId: any(named: 'providerCapabilityId'),
-        ));
-  });
-
-  testWidgets(
-      'Company Pro counts activated parent categories once (12 - (2+2+3) = 5) and ignores active jobs and unactivated verified categories',
+      'ProviderServicesPage keeps multiple activated categories without an allowance indicator',
       (tester) async {
     when(() => mockProfileRepo.getProfile())
         .thenAnswer((_) async => const UserProfile(
@@ -652,33 +557,22 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining(
-          'Your Category Points · Allocated: 12 · Used: 0 · Remaining: 12'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('points'), findsNothing);
 
-    // 2. All 3 company categories activated (with 2 services in Construction) -> 2+2+3 = 7 used, 5 left.
     when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
           ProviderCategoryActivation(
             categorySlug: 'business_professional_services',
             identityType: 'company',
-            tier: 'B',
-            pointsCost: 2,
             activatedAt: DateTime.utc(2026, 12, 12),
           ),
           ProviderCategoryActivation(
             categorySlug: 'construction_building',
             identityType: 'company',
-            tier: 'B',
-            pointsCost: 2,
             activatedAt: DateTime.utc(2026, 12, 12),
           ),
           ProviderCategoryActivation(
             categorySlug: 'financial_services',
             identityType: 'company',
-            tier: 'C',
-            pointsCost: 3,
             activatedAt: DateTime.utc(2026, 12, 12),
           ),
         ]);
@@ -755,11 +649,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(
-      find.textContaining(
-          'Your Category Points · Allocated: 12 · Used: 7 · Remaining: 5'),
-      findsOneWidget,
-    );
+    expect(find.textContaining('points'), findsNothing);
+    expect(find.textContaining('pts'), findsNothing);
+    expect(find.text('Activated'), findsWidgets);
   });
 
   testWidgets(

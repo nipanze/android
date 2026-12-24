@@ -4458,32 +4458,6 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerActivationActivated => 'የአቅራቢ አገልግሎት ነቅቷል።';
 
   @override
-  String get providerAllowanceTitle => 'የማንቂያ ገደብ';
-
-  @override
-  String providerAllowancePointsUsed(int used, int allowance) {
-    return '$used / $allowance ነጥቦች ጥቅም ላይ ውለዋል';
-  }
-
-  @override
-  String providerAllowanceRemaining(int remaining) {
-    return '$remaining ነጥቦች ቀርተዋል';
-  }
-
-  @override
-  String providerTierCostLabel(String tier, int cost) {
-    return 'ደረጃ $tier · $cost ነጥቦች';
-  }
-
-  @override
-  String get providerActivationLimitTitle => 'የማንቂያ ገደብ ላይ ተደርሷል';
-
-  @override
-  String providerActivationLimitMessage(int points) {
-    return 'ይህንን አገልግሎት ለማንቃት $points ተጨማሪ ነጥብ ያስፈልግዎታል። ተጨማሪ ገደብ ለመክፈት እቅድዎን ያሻሽሉ።';
-  }
-
-  @override
   String get providerUpgradeExplorePlans => 'እቅዶችን ይመልከቱ';
 
   @override
@@ -4527,10 +4501,6 @@ class AppLocalizationsAm extends AppLocalizations {
       'የደንበኝነት ምዝገባዎ ጊዜው አልፏል። አዳዲስ ቅናሾችን ማቅረብ ለመቀጠል እቅድዎን ያድሱ።';
 
   @override
-  String get offerGateLimitMessage =>
-      'ሁሉንም ያሉዎትን የማንቂያ ነጥቦች ተጠቅመዋል። ተጨማሪ የአገልግሎት ምድቦችን ለማንቃት እቅድዎን ያሻሽሉ።';
-
-  @override
   String get providerPlanFree => 'ነጻ እቅድ';
 
   @override
@@ -4538,11 +4508,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerPlanPro => 'የፕሮ እቅድ';
-
-  @override
-  String providerPointsLeft(int points) {
-    return '$points ነጥቦች ቀርተዋል';
-  }
 
   @override
   String get providerSafetyTipsDesc => 'ከደንበኞች ጋር በደህንነት እንዴት መስራት እንደሚቻል';
@@ -4565,28 +4530,6 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerSafetyContactSupportDesc => 'ከኒፓንዜ ቡድን እርዳታ ያግኙ';
-
-  @override
-  String get pricingFreeActivationPoints =>
-      '0 የአገልግሎት ማንቂያ ነጥቦች (አገልግሎቶችን ለማንቃት ያሻሽሉ)';
-
-  @override
-  String pricingProviderActivationPoints(int points) {
-    return '$points የአገልግሎት ማንቂያ ነጥቦች (ግለሰብ)';
-  }
-
-  @override
-  String pricingProActivationPoints(int points) {
-    return '$points የአገልግሎት ማንቂያ ነጥቦች (ኩባንያ እና ግለሰብ)';
-  }
-
-  @override
-  String get pricingActivationTierCostsTitle => 'የአገልግሎት ማንቂያ ነጥብ ወጪዎች';
-
-  @override
-  String pricingActivationTierCostsBody(int tierA, int tierB, int tierC) {
-    return 'ደረጃ A: $tierA · ደረጃ B: $tierB · ደረጃ C: $tierC';
-  }
 
   @override
   String providerSkippedRolesWithoutProof(String roles) {
@@ -4658,40 +4601,11 @@ class AppLocalizationsAm extends AppLocalizations {
   String get travelUnderOne => 'ከ1 ያነሰ';
 
   @override
-  String get providerCategoryPointsHeader => 'የምድብ ነጥቦችዎ';
-
-  @override
-  String providerPointsAllocated(int points) {
-    return 'የተመደበ: $points';
-  }
-
-  @override
-  String providerPointsUsed(int points) {
-    return 'ጥቅም ላይ የዋለ: $points';
-  }
-
-  @override
-  String providerPointsRemainingLabel(int points) {
-    return 'ቀሪ: $points';
-  }
-
-  @override
   String get providerStatusActivated => 'ነቅቷል';
 
   @override
   String providerConfirmActivationTitle(String category) {
     return '$categoryን አንቃ';
-  }
-
-  @override
-  String providerConfirmActivationBody(
-      String tier, int cost, int remaining, int after) {
-    return 'የምድብ ደረጃ: Tier $tier\nየነጥብ ዋጋ: $cost ነጥብ\nቀሪ ሚዛን: $remaining ነጥብ\nከማንቃት በኋላ ሚዛን: $after ነጥብ';
-  }
-
-  @override
-  String providerConfirmActivationAlreadyUnlocked(int remaining) {
-    return 'ይህ ምድብ ቀድሞውኑ ነቅቷል። በዚህ ምድብ ውስጥ ያሉ አገልግሎቶችን እንደገና ማንቃት ነጻ ነው (0 ነጥብ)።\nቀሪ ሚዛን: $remaining ነጥብ';
   }
 
   @override
@@ -4716,18 +4630,13 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get removeServiceCountdownConfirm =>
-      'ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። የምድብ ማንቂያ ነጥቦች አይመለሱም። ቆጠራው ከማለቁ በፊት በማንኛውም ጊዜ መሰረዝን መሰረዝ ይችላሉ።';
+      'ይህ አገልግሎቱን ለጊዜው ያቆመዋል እና ዝርዝሮቹን በቋሚነት ከመሰረዙ በፊት የ7 ቀን ቆጠራ ይጀምራል። ቆጠራው ከማለቁ በፊት ሂደቱን ማቋረጥ ይችላሉ።';
 
   @override
   String get pricingProviderSubtitle => 'አገልግሎትዎን ለሚፈልጉ ሰዎች ቅናሾችን ያቅርቡ';
 
   @override
   String get pricingProviderFeatureOffers => 'በነቁ ምድቦችዎ ውስጥ ቅናሾችን ያቅርቡ';
-
-  @override
-  String pricingProviderFeaturePoints(int points) {
-    return '$points የአገልግሎት ማንቂያ ነጥቦች';
-  }
 
   @override
   String pricingProviderFeatureRequests(int count) {

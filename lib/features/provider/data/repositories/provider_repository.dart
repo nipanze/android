@@ -1147,35 +1147,6 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
-  Future<Map<String, dynamic>> getActivationStatus({
-    required String providerCapabilityId,
-  }) async {
-    try {
-      final result = await _client.rpc(
-        RpcNames.getProviderActivationStatus,
-        params: {'p_capability_id': providerCapabilityId},
-      );
-      return result is Map
-          ? result.cast<String, dynamic>()
-          : const <String, dynamic>{};
-    } catch (e) {
-      throw parseSupabaseError(e);
-    }
-  }
-
-  @override
-  Future<Map<String, dynamic>> getActivationPolicy() async {
-    try {
-      final result = await _client.rpc(RpcNames.getProviderActivationPolicy);
-      return result is Map
-          ? result.cast<String, dynamic>()
-          : const <String, dynamic>{};
-    } catch (e) {
-      throw parseSupabaseError(e);
-    }
-  }
-
-  @override
   Future<List<ProviderCategoryActivation>> getCategoryActivations() async {
     try {
       final result = await _client.rpc(RpcNames.getProviderCategoryActivations);

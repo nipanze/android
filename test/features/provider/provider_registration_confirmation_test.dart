@@ -30,7 +30,17 @@ ProviderCategoryRegistration _registration(
       reference: 'NIPA-ABC123',
       status: status,
       submittedAt: DateTime(2026, 12, 24),
-      tier: 'B',
+      verificationStatus: switch (status) {
+        'verification_approved' => 'approved',
+        'verification_rejected' => 'rejected',
+        _ => 'pending',
+      },
+      activationStatus:
+          status == 'payment_confirmed' ? 'payment_confirmed' : 'not_purchased',
+      paymentStatus: status == 'payment_confirmed' ? 'successful' : null,
+      verificationReason: status == 'verification_rejected'
+          ? 'Missing business licence.'
+          : null,
       activationPriceMinorUnits: amountMinorUnits,
       currencyCode: currencyCode,
     );
@@ -45,7 +55,7 @@ Widget _app(ProviderCategoryRegistration registration) => MaterialApp(
     );
 
 void main() {
-  testWidgets('registration review shows pricing but no payment prompt',
+  testWidgets('submitted registration shows price and permits separate payment',
       (tester) async {
     await tester.pumpWidget(_app(_registration('registration_submitted')));
     await tester.pumpAndSettle();
@@ -63,17 +73,17 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('UGX 1,250,000'), findsOneWidget);
+    expect(find.text('Pay category activation'), findsOneWidget);
     expect(
-      find.text(
-          'Payment will be available after verification approval. Your category is not active yet.'),
-      findsOneWidget,
+      find.textContaining(
+          'payment does not approve your provider registration'),
+      findsNothing,
     );
-    expect(find.text('Pay category activation'), findsNothing);
   });
 
-  testWidgets('approved registration unlocks its category payment action',
+  testWidgets('payment confirmation does not approve provider verification',
       (tester) async {
-    await tester.pumpWidget(_app(_registration('verification_approved')));
+    await tester.pumpWidget(_app(_registration('payment_confirmed')));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -82,7 +92,28 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('UGX 1,250,000'), findsOneWidget);
-    expect(find.text('Pay category activation'), findsOneWidget);
+    expect(
+      find.textContaining(
+          'Payment is confirmed. Verification is reviewed separately'),
+      findsOneWidget,
+    );
+    expect(find.text('This category is permanently activated.'), findsNothing);
+    expect(find.text('Pay category activation'), findsNothing);
+  });
+
+  testWidgets('rejected verification shows the reason and resubmission path',
+      (tester) async {
+    await tester.pumpWidget(_app(_registration('verification_rejected')));
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Missing business licence.'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('Missing business licence.'), findsOneWidget);
+    expect(find.text('Edit registration and resubmit'), findsOneWidget);
+    expect(find.text('Pay category activation'), findsNothing);
   });
 
   testWidgets('prices with minor units show the amount users will be charged',
