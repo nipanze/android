@@ -4437,6 +4437,9 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerStatusNotActivated => 'አልነቃም';
 
   @override
+  String get providerActionActivateCategory => 'Activate category';
+
+  @override
   String get providerActionActivateServices => 'አገልግሎቶችን አንቃ';
 
   @override
@@ -4534,11 +4537,6 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String providerSkippedRolesWithoutProof(String roles) {
     return 'አስፈላጊው ማስረጃ ስላልተሰቀለ $roles ታልፏል።';
-  }
-
-  @override
-  String providerUpgradePlanToActivate(String plan) {
-    return 'ለማንቃት ወደ $plan ያሳድጉ';
   }
 
   @override

@@ -213,6 +213,7 @@ void main() {
       cap: _cap(
         activationStatus: 'expired',
         status: ProviderCapabilityStatus.expired,
+        isWork: true,
       ),
       subscriptionValid: false,
       hasExpiredSubscription: true,
@@ -224,6 +225,7 @@ void main() {
       cap: _cap(
         activationStatus: 'inactive',
         status: ProviderCapabilityStatus.ready,
+        isWork: true,
       ),
       subscriptionValid: false,
       hasExpiredSubscription: false,

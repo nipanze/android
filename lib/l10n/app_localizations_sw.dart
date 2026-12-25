@@ -4523,6 +4523,9 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerStatusNotActivated => 'Haijawashwa';
 
   @override
+  String get providerActionActivateCategory => 'Activate category';
+
+  @override
   String get providerActionActivateServices => 'Washa Huduma';
 
   @override
@@ -4624,11 +4627,6 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Imeruka $roles kwa sababu uthibitisho unaohitajika haukupakiwa.';
-  }
-
-  @override
-  String providerUpgradePlanToActivate(String plan) {
-    return 'Panda daraja hadi $plan ili kuwasha huduma';
   }
 
   @override

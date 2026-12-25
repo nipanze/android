@@ -1870,9 +1870,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     categoryActivated: categoryActivated,
                     requiresCategoryActivation:
                         !cap.isWork && !categoryActivated,
-                    activationPlanLabel: idKey == 'company'
-                        ? widget.l10n.providerPlanPro
-                        : widget.l10n.providerPlanProvider,
                     subscriptionValid: subValid,
                     hasExpiredSubscription: hasExpiredSubscription,
                     onTap: (item) => widget.onTapCapability(item),
@@ -1913,9 +1910,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   categoryCapabilityCount: categoryCapabilityCount,
                   categoryActivated: categoryActivated,
                   requiresCategoryActivation: !cap.isWork && !categoryActivated,
-                  activationPlanLabel: idKey == 'company'
-                      ? widget.l10n.providerPlanPro
-                      : widget.l10n.providerPlanProvider,
                   subscriptionValid: subValid,
                   hasExpiredSubscription: hasExpiredSubscription,
                   onEditCompanyDetails: (_providerIdentityForDisplay(

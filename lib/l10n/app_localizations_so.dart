@@ -4521,6 +4521,9 @@ class AppLocalizationsSo extends AppLocalizations {
   String get providerStatusNotActivated => 'Lama hawlgelin';
 
   @override
+  String get providerActionActivateCategory => 'Activate category';
+
+  @override
   String get providerActionActivateServices => 'Hawlgeli Adeegyada';
 
   @override
@@ -4623,11 +4626,6 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Waxaa laga booday $roles maxaa yeelay caddayntii loo baahnaa lama soo gelin.';
-  }
-
-  @override
-  String providerUpgradePlanToActivate(String plan) {
-    return 'U dallacsi $plan si aad u hawlgeliso';
   }
 
   @override

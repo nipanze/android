@@ -8036,6 +8036,12 @@ abstract class AppLocalizations {
   /// **'Not activated'**
   String get providerStatusNotActivated;
 
+  /// No description provided for @providerActionActivateCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate category'**
+  String get providerActionActivateCategory;
+
   /// No description provided for @providerActionActivateServices.
   ///
   /// In en, this message translates to:
@@ -8221,12 +8227,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skipped {roles} because required proof was not uploaded.'**
   String providerSkippedRolesWithoutProof(String roles);
-
-  /// No description provided for @providerUpgradePlanToActivate.
-  ///
-  /// In en, this message translates to:
-  /// **'Upgrade to {plan} to activate'**
-  String providerUpgradePlanToActivate(String plan);
 
   /// No description provided for @providerTypeIndividualServicesTitle.
   ///

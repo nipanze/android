@@ -2088,6 +2088,7 @@
   "providerStatusSubscriptionRequired": "Subscription expired",
   "providerStatusSuspended": "Suspended",
   "providerStatusNotActivated": "Not activated",
+  "providerActionActivateCategory": "Activate category",
   "providerActionActivateServices": "Activate Services",
   "providerActionViewStatus": "View Status",
   "providerActionResubmitEvidence": "Resubmit Evidence",
@@ -2122,14 +2123,6 @@
   "@providerSkippedRolesWithoutProof": {
     "placeholders": {
       "roles": {
-        "type": "String"
-      }
-    }
-  },
-  "providerUpgradePlanToActivate": "Upgrade to {plan} to activate",
-  "@providerUpgradePlanToActivate": {
-    "placeholders": {
-      "plan": {
         "type": "String"
       }
     }

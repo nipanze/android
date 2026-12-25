@@ -4563,6 +4563,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get providerStatusNotActivated => 'Non activé';
 
   @override
+  String get providerActionActivateCategory => 'Activate category';
+
+  @override
   String get providerActionActivateServices => 'Activer les services';
 
   @override
@@ -4665,11 +4668,6 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String providerSkippedRolesWithoutProof(String roles) {
     return '$roles ignoré(s) car la preuve requise n\'a pas été téléversée.';
-  }
-
-  @override
-  String providerUpgradePlanToActivate(String plan) {
-    return 'Passez au forfait $plan pour activer';
   }
 
   @override

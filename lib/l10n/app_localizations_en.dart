@@ -4496,6 +4496,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerStatusNotActivated => 'Not activated';
 
   @override
+  String get providerActionActivateCategory => 'Activate category';
+
+  @override
   String get providerActionActivateServices => 'Activate Services';
 
   @override
@@ -4596,11 +4599,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String providerSkippedRolesWithoutProof(String roles) {
     return 'Skipped $roles because required proof was not uploaded.';
-  }
-
-  @override
-  String providerUpgradePlanToActivate(String plan) {
-    return 'Upgrade to $plan to activate';
   }
 
   @override

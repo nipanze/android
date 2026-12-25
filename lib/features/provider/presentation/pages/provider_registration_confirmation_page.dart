@@ -369,6 +369,7 @@ class _ProviderRegistrationConfirmationPageState
                           if (registration.status != 'activation_active' &&
                               registration.activationStatus != 'active' &&
                               registration.activationStatus != 'suspended' &&
+                              registration.verificationStatus == 'approved' &&
                               !const {
                                 'not_submitted',
                                 'changes_required',

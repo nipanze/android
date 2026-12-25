@@ -45,10 +45,11 @@ ProviderCapabilityActionState resolveCapabilityActionState({
       capability.pendingEvidenceCount > 0) {
     return ProviderCapabilityActionState.verificationPending;
   }
-  if (capability.activationStatus == 'expired' ||
-      displayStatus == ProviderCapabilityStatus.expired ||
-      displayStatus == ProviderCapabilityStatus.subscriptionRequired ||
-      !subscriptionValid) {
+  if (capability.isWork &&
+      (capability.activationStatus == 'expired' ||
+          displayStatus == ProviderCapabilityStatus.expired ||
+          displayStatus == ProviderCapabilityStatus.subscriptionRequired ||
+          !subscriptionValid)) {
     return ProviderCapabilityActionState.subscriptionExpired;
   }
   if (capability.activationStatus == 'ready' ||
@@ -99,7 +100,6 @@ class CapabilityBadge extends StatelessWidget {
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
     this.categoryCapabilityCount = 1,
-    this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.categoryActivated = false,
@@ -123,7 +123,6 @@ class CapabilityBadge extends StatelessWidget {
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
   final int categoryCapabilityCount;
-  final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool categoryActivated;
@@ -402,7 +401,6 @@ class CapabilityBadge extends StatelessWidget {
                               capability.activationStatus == 'expired',
                           requiresCategoryActivation:
                               requiresCategoryActivation,
-                          activationPlanLabel: activationPlanLabel,
                           onActivate: onActivate,
                           onViewStatus: onTap,
                           onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
@@ -612,7 +610,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.onRenewSubscription,
     this.onAddProof,
     this.categoryCapabilityCount = 1,
-    this.activationPlanLabel,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
     this.categoryActivated = false,
@@ -634,7 +631,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final VoidCallback? onRenewSubscription;
   final ValueChanged<ProviderCapability>? onAddProof;
   final int categoryCapabilityCount;
-  final String? activationPlanLabel;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
   final bool categoryActivated;
@@ -912,7 +908,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               hasExpiredSubscription: hasExpiredSubscription ||
                   cardStatusCapability.activationStatus == 'expired',
               requiresCategoryActivation: requiresCategoryActivation,
-              activationPlanLabel: activationPlanLabel,
               onActivate: onActivate == null
                   ? null
                   : () => onActivate!(cardStatusCapability),
@@ -1434,7 +1429,6 @@ class _CapabilityContextualAction extends StatelessWidget {
     this.isJob = false,
     this.hasExpiredSubscription = false,
     this.requiresCategoryActivation = false,
-    this.activationPlanLabel,
     this.onActivate,
     this.onViewStatus,
     this.onResubmitEvidence,
@@ -1448,7 +1442,6 @@ class _CapabilityContextualAction extends StatelessWidget {
   final bool isJob;
   final bool hasExpiredSubscription;
   final bool requiresCategoryActivation;
-  final String? activationPlanLabel;
   final VoidCallback? onActivate;
   final VoidCallback? onViewStatus;
   final VoidCallback? onResubmitEvidence;
@@ -1462,7 +1455,7 @@ class _CapabilityContextualAction extends StatelessWidget {
       ProviderCapabilityActionState.readyToActivate =>
         (
           requiresCategoryActivation
-              ? 'Complete category registration'
+              ? l10n.providerActionActivateCategory
               : l10n.providerActionActivateServices,
           Icons.power_settings_new_rounded,
           onActivate,
@@ -1485,11 +1478,9 @@ class _CapabilityContextualAction extends StatelessWidget {
           onManageServices,
         ),
       ProviderCapabilityActionState.subscriptionExpired => (
-          activationPlanLabel == null
-              ? (hasExpiredSubscription
-                  ? l10n.providerActionRenewSubscription
-                  : l10n.providerUpgradeExplorePlans)
-              : l10n.providerUpgradePlanToActivate(activationPlanLabel!),
+          hasExpiredSubscription
+              ? l10n.providerActionRenewSubscription
+              : l10n.providerUpgradeExplorePlans,
           Icons.workspace_premium_rounded,
           onRenewSubscription,
         ),

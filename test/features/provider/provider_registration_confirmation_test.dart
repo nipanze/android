@@ -55,7 +55,7 @@ Widget _app(ProviderCategoryRegistration registration) => MaterialApp(
     );
 
 void main() {
-  testWidgets('submitted registration shows price and permits separate payment',
+  testWidgets('pending verification hides category activation price',
       (tester) async {
     await tester.pumpWidget(_app(_registration('registration_submitted')));
     await tester.pumpAndSettle();
@@ -67,13 +67,8 @@ void main() {
     expect(find.text('NIPA-ABC123'), findsOneWidget);
     expect(find.text('Construction & Building'), findsWidgets);
     expect(find.text('Building Contractors'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('UGX 1,250,000'),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('UGX 1,250,000'), findsOneWidget);
-    expect(find.text('Pay category activation'), findsOneWidget);
+    expect(find.text('UGX 1,250,000'), findsNothing);
+    expect(find.text('Pay category activation'), findsNothing);
     expect(
       find.textContaining(
           'payment does not approve your provider registration'),
@@ -81,22 +76,13 @@ void main() {
     );
   });
 
-  testWidgets('payment confirmation does not approve provider verification',
+  testWidgets('payment confirmation does not replace provider verification',
       (tester) async {
     await tester.pumpWidget(_app(_registration('payment_confirmed')));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('UGX 1,250,000'),
-      240,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('UGX 1,250,000'), findsOneWidget);
-    expect(
-      find.textContaining(
-          'Payment is confirmed. Verification is reviewed separately'),
-      findsOneWidget,
-    );
+    expect(find.text('UGX 1,250,000'), findsNothing);
+    expect(find.textContaining('Payment'), findsWidgets);
     expect(find.text('This category is permanently activated.'), findsNothing);
     expect(find.text('Pay category activation'), findsNothing);
   });
@@ -120,7 +106,7 @@ void main() {
   testWidgets('prices with minor units show the amount users will be charged',
       (tester) async {
     await tester.pumpWidget(_app(_registration(
-      'registration_submitted',
+      'verification_approved',
       amountMinorUnits: 1250000,
       currencyCode: 'KES',
     )));
