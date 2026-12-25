@@ -11,6 +11,7 @@ import 'package:nipanze/features/needs/data/needs_repository.dart';
 import 'package:nipanze/features/needs/domain/models/need_category.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_activation.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_category_registration.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/cubit/capabilities_cubit.dart';
@@ -454,6 +455,50 @@ void main() {
     expect(find.textContaining('pts'), findsNothing);
     expect(find.text('Activated'), findsOneWidget);
     expect(find.text('Not activated'), findsWidgets);
+  });
+
+  testWidgets(
+      'ProviderServicesPage hides category cards while registration verification is pending',
+      (tester) async {
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'cap-pending',
+            slug: 'accounting_tax',
+            capabilityName: 'Accounting & Tax',
+            categorySlug: 'business_professional_services',
+            categoryName: 'Business & Professional Services',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'business_professional_services': ProviderCategoryType.company,
+        });
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer((_) async => [
+          const ProviderCategoryRegistration(
+            id: 'registration-pending',
+            categorySlug: 'business_professional_services',
+            identityType: 'company',
+            serviceSlugs: ['accounting_tax'],
+            reference: 'REG-1',
+            status: 'verification_pending',
+            verificationStatus: 'pending',
+            submittedAt: null,
+          ),
+        ]);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Accounting & Tax'), findsNothing);
+    expect(find.text('Activate category'), findsNothing);
   });
 
   testWidgets(

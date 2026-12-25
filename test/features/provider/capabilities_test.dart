@@ -284,7 +284,7 @@ void main() {
     expect(find.text('Return to Individual'), findsOneWidget);
     expect(find.text('Services offered by your company'), findsOneWidget);
     expect(find.text('Passenger Transport'), findsOneWidget);
-    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.text('STEP 1 OF 3'), findsOneWidget);
     expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('What roles do you do?'), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
@@ -716,6 +716,169 @@ void main() {
   });
 
   testWidgets(
+      'Role detail step restores saved capability kinds and backs to role selection',
+      (tester) async {
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'technology_digital',
+            name: 'Technology & Digital',
+            icon: '💻',
+          ),
+        ]);
+    when(() => mockRepo.capabilityProfilesEnabled())
+        .thenAnswer((_) async => true);
+    when(() => mockRepo.workProfilesEnabled()).thenAnswer((_) async => true);
+    when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
+        .thenAnswer((_) async => true);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'technology_digital': ProviderCategoryType.individual,
+        });
+    when(() => mockRepo.getMyProviderIdentity('technology_digital'))
+        .thenAnswer((_) async => const {});
+
+    final savedCapabilities = [
+      ProviderCapability(
+        id: 'work-it',
+        userId: testUser.id,
+        capabilitySlug: 'work_it_technician',
+        capabilityType: 'work',
+        identityType: 'individual',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.utc(2026, 12, 1),
+        categorySlug: 'technology_digital',
+        metadata: const {
+          'roles': [
+            {
+              'role_id': 'it_technician',
+              'kind_ids': ['hardware_repair'],
+            },
+          ],
+        },
+      ),
+      ProviderCapability(
+        id: 'work-security',
+        userId: testUser.id,
+        capabilitySlug: 'work_security_specialist',
+        capabilityType: 'work',
+        identityType: 'individual',
+        verificationLevel: ProviderVerificationLevel.selfDeclared,
+        createdAt: DateTime.utc(2026, 12, 1),
+        categorySlug: 'technology_digital',
+        metadata: const {
+          'role_id': 'security_specialist',
+          'kind_ids': ['penetration_testing'],
+        },
+      ),
+    ];
+
+    await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {
+            'work_it_technician',
+            'work_security_specialist',
+          },
+          existingCapabilities: savedCapabilities,
+          preselectedCategorySlug: 'technology_digital',
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+          capabilityProfilesEnabled: true,
+          workProfilesEnabled: true,
+        ),
+      ),
+    )));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your roles or expertise'), findsOneWidget);
+    await tester.tap(find.text('Next: choose your kind'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Role details'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsNWidgets(2));
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Your roles or expertise'), findsOneWidget);
+  });
+
+  testWidgets('Company category sheet restores saved services as selected',
+      (tester) async {
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'machinery_equipment',
+            name: 'Machinery & Equipment',
+            icon: '🚜',
+          ),
+        ]);
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) async => const [
+          NeedCapability(
+            slug: 'excavator_hire',
+            categorySlug: 'machinery_equipment',
+            name: 'Excavator Hire',
+            serviceGroupSlug: 'earthmoving',
+            serviceGroupName: 'Earthmoving',
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'machinery_equipment': ProviderCategoryType.company,
+        });
+    when(() => mockRepo.getMyProviderIdentity('machinery_equipment'))
+        .thenAnswer((_) async => const {});
+
+    final savedService = ProviderCapability(
+      id: 'company-excavator',
+      userId: testUser.id,
+      capabilitySlug: 'excavator_hire',
+      capabilityType: 'service',
+      identityType: 'company',
+      verificationLevel: ProviderVerificationLevel.selfDeclared,
+      createdAt: DateTime.utc(2026, 12, 1),
+      categorySlug: 'machinery_equipment',
+    );
+
+    await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {'excavator_hire'},
+          existingCapabilities: [savedService],
+          preselectedCategorySlug: 'machinery_equipment',
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+        ),
+      ),
+    )));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Earthmoving'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Services offered by your company'), findsOneWidget);
+    expect(find.text('Excavator Hire'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.text('1 services'), findsOneWidget);
+
+    await tester.tap(find.text('Next: company details'));
+    await tester.pumpAndSettle();
+    expect(find.text('Company details'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Services offered by your company'), findsOneWidget);
+    expect(find.text('1 services'), findsOneWidget);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+  });
+
+  testWidgets(
       'Company category sheet selects multiple services without proof prompts',
       (tester) async {
     when(() => mockVerificationService.canPerform(
@@ -811,7 +974,6 @@ void main() {
           evidence: any(named: 'evidence'),
           presentation: any(named: 'presentation'),
         )).thenAnswer((_) async {});
-
     await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -847,7 +1009,6 @@ void main() {
     expect(find.text('What roles do you do?'), findsNothing);
     expect(find.text('STEP 1 OF 3'), findsNothing);
     expect(find.text('Machine Operator'), findsNothing);
-
     expect(
       tester
           .widget<ElevatedButton>(

@@ -26,6 +26,7 @@ import '../../domain/entities/provider_service_role.dart';
 import '../../domain/entities/travel_work_profile_policy.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
+import '../provider_identity_theme.dart';
 import '../widgets/category_activation_step.dart';
 import '../widgets/company_details_step.dart';
 import '../widgets/provider_flow_progress.dart';
@@ -517,6 +518,7 @@ class AddServiceSheet extends StatefulWidget {
     this.existingAudienceMetadata,
     this.existingFinancialMetadata,
     this.preselectedCategorySlug,
+    this.initialCategoryActivationStep = false,
     this.defaultCurrency = 'UGX',
     this.initialPersonalName,
     this.initialContactEmail,
@@ -542,6 +544,7 @@ class AddServiceSheet extends StatefulWidget {
   final Map<String, dynamic>? existingAudienceMetadata;
   final Map<String, dynamic>? existingFinancialMetadata;
   final String? preselectedCategorySlug;
+  final bool initialCategoryActivationStep;
   final String defaultCurrency;
   final String? initialPersonalName;
   final String? initialContactEmail;
@@ -581,6 +584,7 @@ class AddServiceSheet extends StatefulWidget {
         onFinancialServicesContinue,
     bool previewMode = false,
     String? preselectedCategorySlug,
+    bool initialCategoryActivationStep = false,
     String defaultCurrency = 'UGX',
     String? initialPersonalName,
     String? initialContactEmail,
@@ -615,6 +619,7 @@ class AddServiceSheet extends StatefulWidget {
               existingAudienceMetadata: existingAudienceMetadata,
               existingFinancialMetadata: existingFinancialMetadata,
               preselectedCategorySlug: preselectedCategorySlug,
+              initialCategoryActivationStep: initialCategoryActivationStep,
               defaultCurrency: defaultCurrency,
               initialPersonalName: initialPersonalName,
               initialContactEmail: initialContactEmail,
@@ -642,6 +647,48 @@ class AddServiceSheet extends StatefulWidget {
 
   @override
   State<AddServiceSheet> createState() => _AddServiceSheetState();
+}
+
+class _IdentityWizardSnapshot {
+  const _IdentityWizardSnapshot({
+    required this.step,
+    required this.selected,
+    required this.selectedRoles,
+    required this.selectedServiceGroupSlug,
+    required this.selectedFinanceUiGroupSlug,
+    required this.currentRoleIndex,
+    required this.kindsByRole,
+    required this.otherAnimalsByRole,
+    required this.qualificationsByRole,
+    required this.answersByRole,
+    required this.yearsExperienceByRole,
+    required this.availabilityByRole,
+    required this.languagesByRole,
+    required this.willingToTravelByRole,
+    required this.expectedPayAmountByRole,
+    required this.expectedPayPeriodByRole,
+    required this.identityPresentation,
+    required this.audiencePlatforms,
+  });
+
+  final int step;
+  final Set<String> selected;
+  final Set<String> selectedRoles;
+  final String? selectedServiceGroupSlug;
+  final String? selectedFinanceUiGroupSlug;
+  final int currentRoleIndex;
+  final Map<String, Set<String>> kindsByRole;
+  final Map<String, String> otherAnimalsByRole;
+  final Map<String, Set<String>> qualificationsByRole;
+  final Map<String, String> answersByRole;
+  final Map<String, String> yearsExperienceByRole;
+  final Map<String, String> availabilityByRole;
+  final Map<String, Set<String>> languagesByRole;
+  final Map<String, bool> willingToTravelByRole;
+  final Map<String, String> expectedPayAmountByRole;
+  final Map<String, String> expectedPayPeriodByRole;
+  final Map<String, dynamic> identityPresentation;
+  final Set<String> audiencePlatforms;
 }
 
 class _AddServiceSheetState extends State<AddServiceSheet> {
@@ -728,6 +775,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   String _companyDisplayName = '';
   String _companyPreviewName = '';
   Uint8List? _companyLogoPreviewBytes;
+  final Map<String, _IdentityWizardSnapshot> _identityWizardSnapshots = {};
 
   bool get _isPreviewMode => _previewMode;
 
@@ -861,6 +909,27 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _expectedPayPeriodByRole[roleSlug] = expectedPay['period'].toString();
       }
     }
+  }
+
+  Map<String, dynamic>? _roleMetadataForCapability(
+    ProviderCapability capability,
+    String roleSlug,
+  ) {
+    final roles = capability.metadata['roles'];
+    if (roles is List) {
+      final role = roles
+          .whereType<Map>()
+          .where((entry) => entry['role_id']?.toString() == roleSlug)
+          .firstOrNull;
+      return role?.cast<String, dynamic>();
+    }
+
+    final metadataRoleSlug = capability.metadata['role_id']?.toString();
+    final capabilityRoleSlug =
+        capability.capabilitySlug.replaceFirst('work_', '');
+    if (metadataRoleSlug != null && metadataRoleSlug != roleSlug) return null;
+    if (metadataRoleSlug == null && capabilityRoleSlug != roleSlug) return null;
+    return capability.metadata;
   }
 
   void _prefillWorkPreferencesFromAnotherCategory(
@@ -1071,6 +1140,117 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           ? ProviderCategoryType.individual
           : ProviderCategoryType.company;
 
+  String _identityWizardKey(
+    String categorySlug,
+    ProviderCategoryType identity,
+  ) =>
+      '${widget.initialUserId ?? 'anonymous'}|$categorySlug|${identity.name}';
+
+  void _saveInMemoryWizardSnapshot({
+    ProviderCategoryType? identity,
+  }) {
+    final categorySlug = _selectedCategory?.slug;
+    final snapshotIdentity = identity ??
+        _providerType ??
+        (_isPreviewMode ? _previewIdentityType : _savedProviderType);
+    if (categorySlug == null || snapshotIdentity == null) return;
+    _identityWizardSnapshots[
+            _identityWizardKey(categorySlug, snapshotIdentity)] =
+        _IdentityWizardSnapshot(
+      step: _step,
+      selected: Set<String>.of(_selected),
+      selectedRoles: Set<String>.of(_selectedRoles),
+      selectedServiceGroupSlug: _selectedServiceGroupSlug,
+      selectedFinanceUiGroupSlug: _selectedFinanceUiGroupSlug,
+      currentRoleIndex: _currentRoleIndex,
+      kindsByRole: {
+        for (final entry in _kindsByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      },
+      otherAnimalsByRole: Map<String, String>.of(_otherAnimalsByRole),
+      qualificationsByRole: {
+        for (final entry in _qualificationsByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      },
+      answersByRole: Map<String, String>.of(_answersByRole),
+      yearsExperienceByRole: Map<String, String>.of(_yearsExperienceByRole),
+      availabilityByRole: Map<String, String>.of(_availabilityByRole),
+      languagesByRole: {
+        for (final entry in _languagesByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      },
+      willingToTravelByRole: Map<String, bool>.of(_willingToTravelByRole),
+      expectedPayAmountByRole: Map<String, String>.of(_expectedPayAmountByRole),
+      expectedPayPeriodByRole: Map<String, String>.of(_expectedPayPeriodByRole),
+      identityPresentation: Map<String, dynamic>.of(_identityPresentation),
+      audiencePlatforms: Set<String>.of(_audiencePlatforms),
+    );
+  }
+
+  _IdentityWizardSnapshot? _restoreInMemoryWizardSnapshot(
+    String categorySlug,
+    ProviderCategoryType identity,
+  ) {
+    final snapshot =
+        _identityWizardSnapshots[_identityWizardKey(categorySlug, identity)];
+    if (snapshot == null) return null;
+    _selected
+      ..clear()
+      ..addAll(snapshot.selected);
+    _selectedRoles
+      ..clear()
+      ..addAll(snapshot.selectedRoles);
+    _selectedServiceGroupSlug = snapshot.selectedServiceGroupSlug;
+    _selectedFinanceUiGroupSlug = snapshot.selectedFinanceUiGroupSlug;
+    _currentRoleIndex = snapshot.currentRoleIndex;
+    _kindsByRole
+      ..clear()
+      ..addAll({
+        for (final entry in snapshot.kindsByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      });
+    _otherAnimalsByRole
+      ..clear()
+      ..addAll(snapshot.otherAnimalsByRole);
+    _qualificationsByRole
+      ..clear()
+      ..addAll({
+        for (final entry in snapshot.qualificationsByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      });
+    _answersByRole
+      ..clear()
+      ..addAll(snapshot.answersByRole);
+    _yearsExperienceByRole
+      ..clear()
+      ..addAll(snapshot.yearsExperienceByRole);
+    _availabilityByRole
+      ..clear()
+      ..addAll(snapshot.availabilityByRole);
+    _languagesByRole
+      ..clear()
+      ..addAll({
+        for (final entry in snapshot.languagesByRole.entries)
+          entry.key: Set<String>.of(entry.value),
+      });
+    _willingToTravelByRole
+      ..clear()
+      ..addAll(snapshot.willingToTravelByRole);
+    _expectedPayAmountByRole
+      ..clear()
+      ..addAll(snapshot.expectedPayAmountByRole);
+    _expectedPayPeriodByRole
+      ..clear()
+      ..addAll(snapshot.expectedPayPeriodByRole);
+    _identityPresentation = Map<String, dynamic>.of(
+      snapshot.identityPresentation,
+    );
+    _audiencePlatforms
+      ..clear()
+      ..addAll(snapshot.audiencePlatforms);
+    return snapshot;
+  }
+
   Future<void> _exploreSelectedIdentity() async {
     final category = _selectedCategory;
     final target = _providerType;
@@ -1080,6 +1260,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         target == _savedProviderType) {
       return;
     }
+    _saveInMemoryWizardSnapshot(
+      identity: _savedProviderType ?? _providerType,
+    );
     setState(() {
       _previewMode = true;
       _previewIdentityType = target;
@@ -1091,6 +1274,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _beginIdentitySwitch() {
+    _saveInMemoryWizardSnapshot(
+      identity: _savedProviderType ?? _providerType,
+    );
     setState(() {
       _previewMode = false;
       _previewIdentityType = null;
@@ -1103,9 +1289,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   void _returnToCurrentIdentity() {
     _savePreviewDraftForExit();
+    _saveInMemoryWizardSnapshot();
     final category = _categories
         .where((item) => item.slug == _previewOriginCategorySlug)
         .firstOrNull;
+    final currentType = _savedProviderType;
+    final snapshot = category != null && currentType != null
+        ? _identityWizardSnapshots[
+            _identityWizardKey(category.slug, currentType)]
+        : null;
     setState(() {
       _previewMode = false;
       _previewIdentityType = null;
@@ -1113,9 +1305,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _destinationDraftIdentity = null;
       _previewOriginCategorySlug = null;
       _providerType = _savedProviderType;
-      _step = category == null ? 0 : 4;
-      _selected.clear();
-      _selectedRoles.clear();
+      _step = snapshot?.step ?? (category == null ? 0 : 4);
+      if (snapshot == null) {
+        _selected.clear();
+        _selectedRoles.clear();
+      }
     });
     if (category != null) unawaited(_selectCategory(category));
   }
@@ -1201,7 +1395,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
 
     _CompanyRegistrationDraft? cachedDraft;
-    if (widget.preselectedCategorySlug != null &&
+    if (!widget.initialCategoryActivationStep &&
+        widget.preselectedCategorySlug != null &&
         _canRestoreCompanyDraft &&
         !_isPreviewMode &&
         categoryTypes[widget.preselectedCategorySlug] ==
@@ -1248,6 +1443,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _selectedCategory?.slug != null &&
         _selectedCategory!.slug != cat.slug) {
       _savePreviewDraftForExit();
+    }
+    if (_selectedCategory?.slug != null &&
+        _selectedCategory!.slug != cat.slug) {
+      _saveInMemoryWizardSnapshot();
     }
     setState(() {
       if (_isPreviewMode) {
@@ -1451,21 +1650,29 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       }
     }
     for (final role in roles) {
-      final capSlug = role.capabilitySlug ?? 'work_${role.slug}';
-      final existingRole = widget.existingCapabilities
+      final roleMatches = widget.existingCapabilities
           .where((capability) =>
               capability.isWork &&
-              capability.capabilitySlug == capSlug &&
-              capability.identityType == providerType?.name)
-          .firstOrNull;
-      final isActiveRole = existingRole?.metadata['is_role_active'] != false;
-      if ((widget.existingSlugs.contains(capSlug) ||
-              widget.existingSlugs.contains(role.slug)) &&
-          isActiveRole) {
+              capability.categorySlug == cat.slug &&
+              (capability.identityType == providerType?.name ||
+                  capability.identityType == null))
+          .map((capability) => (
+                capability: capability,
+                metadata: _roleMetadataForCapability(
+                  capability,
+                  role.slug,
+                ),
+              ))
+          .where((match) => match.metadata != null)
+          .toList()
+        ..sort((a, b) =>
+            (a.capability.identityType == providerType?.name ? 0 : 1).compareTo(
+                b.capability.identityType == providerType?.name ? 0 : 1));
+      final existingRole = roleMatches.firstOrNull;
+      final roleMetadata = existingRole?.metadata;
+      if (existingRole != null && roleMetadata?['is_role_active'] != false) {
         _selectedRoles.add(role.slug);
-        if (existingRole != null) {
-          _hydrateRoleDraft(role.slug, existingRole.metadata);
-        }
+        _hydrateRoleDraft(role.slug, roleMetadata!);
       }
     }
     if (!_isPreviewMode) {
@@ -1566,6 +1773,17 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                 }.contains(cat.slug)
                                   ? (providerType == null ? 4 : 1)
                                   : 8;
+      if (widget.initialCategoryActivationStep &&
+          widget.preselectedCategorySlug == cat.slug &&
+          providerType != null) {
+        _step = 10;
+      }
+      if (providerType != null) {
+        final snapshot = _restoreInMemoryWizardSnapshot(cat.slug, providerType);
+        if (snapshot != null) {
+          _step = snapshot.step;
+        }
+      }
       final requestedRoleIndex = widget.initialProofRoleSlug == null
           ? -1
           : _selectedRoles.toList().indexOf(widget.initialProofRoleSlug!);
@@ -1574,6 +1792,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (_isPreviewMode && _destinationDraftIdentity == providerType) {
       await _restoreDestinationDraft(cat.slug, providerType!);
     } else if (!_isPreviewMode &&
+        !widget.initialCategoryActivationStep &&
         widget.preselectedCategorySlug == cat.slug &&
         _canRestoreCompanyDraft &&
         providerType == ProviderCategoryType.individual) {
@@ -2325,11 +2544,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _step = _selectedFinanceUiGroupSlug == 'loans' ? 9 : 8;
         _selectedServiceGroupSlug = null;
       } else if (_step == 2) {
-        if (_currentRoleIndex > 0) {
-          _currentRoleIndex--;
-        } else {
-          _step = 1;
-        }
+        _currentRoleIndex = 0;
+        _step = 1;
       } else if (_showAudience) {
         _showAudience = false;
       } else if (_step == 1 && _selectedServiceGroupSlug != null) {
@@ -2341,7 +2557,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       } else if (_step == 4) {
         _step = 0;
         _selectedCategory = null;
-        _providerType = null;
+        if (_isPreviewMode) {
+          // Preview mode keeps its destination identity fixed; category
+          // navigation must never switch the wizard to the active identity.
+          _providerType = _previewIdentityType;
+        } else {
+          _providerType = _savedProviderType;
+        }
       } else {
         _step = 0;
       }
@@ -2715,9 +2937,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final l10n = AppLocalizations.of(context)!;
     final localeCode = Localizations.localeOf(context).languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final identityAccent = _providerType == ProviderCategoryType.individual
-        ? AppColors.accent
-        : AppColors.proPurple;
+    final identityTheme = ProviderIdentityTheme.resolve(_providerType);
+    final identityAccent = identityTheme.accent;
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final selectedServiceCapabilities = _categoryCapabilities
@@ -3445,8 +3666,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           _selectedCategory?.slug ??
                                                                               '',
                                                                       providerType:
-                                                                          ProviderCategoryType
-                                                                              .individual,
+                                                                          _providerType ??
+                                                                              ProviderCategoryType.individual,
                                                                       providerRepository:
                                                                           widget
                                                                               .providerRepository,

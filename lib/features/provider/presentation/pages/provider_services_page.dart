@@ -366,9 +366,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                   unawaited(_confirmRemove(context, cap, l10n)),
               onRestoreCategory: (cap) =>
                   unawaited(_restoreCategory(context, cap, l10n)),
-              onStartCategoryRegistration: (slug) => _showAddSheet(
+              onOpenCategoryWizard: (slug, openActivation) => _showAddSheet(
                 context,
                 preselectedCategorySlug: slug,
+                openCategoryActivation: openActivation,
               ),
             ),
           ),
@@ -388,6 +389,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     bool serviceOnlyForOffer = false,
     String? initialProofRoleSlug,
     bool initialCompanyCertification = false,
+    bool openCategoryActivation = false,
   }) async {
     final cubit = context.read<CapabilitiesCubit>();
     final l10n = AppLocalizations.of(context)!;
@@ -467,6 +469,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
               loaded.capabilities.any((c) => c.isWork))
           : true,
       preselectedCategorySlug: preselectedCategorySlug,
+      initialCategoryActivationStep: openCategoryActivation,
       requiredCapabilitySlug: requiredCapabilitySlug,
       serviceOnlyForOffer: serviceOnlyForOffer,
       initialPersonalName: initialPersonalName,
@@ -1474,7 +1477,7 @@ class _ScreenASummaryView extends StatefulWidget {
     required this.onTapCapability,
     required this.onEditCapability,
     required this.onAddProof,
-    required this.onStartCategoryRegistration,
+    required this.onOpenCategoryWizard,
     this.originRequestId,
     this.intendedAction,
     this.onReturnToRequest,
@@ -1498,7 +1501,8 @@ class _ScreenASummaryView extends StatefulWidget {
   final ValueChanged<ProviderCapability> onTapCapability;
   final ValueChanged<ProviderCapability> onEditCapability;
   final ValueChanged<ProviderCapability> onAddProof;
-  final ValueChanged<String?> onStartCategoryRegistration;
+  final Future<void> Function(String? categorySlug, bool openActivation)
+      onOpenCategoryWizard;
   final ValueChanged<ProviderCapability>? onRemoveCapability;
   final ValueChanged<ProviderCapability> onRestoreCategory;
   final ValueChanged<ProviderCapability>? onEditCompanyDetails;
@@ -1558,55 +1562,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     }
   }
 
-  String _registrationCategoryLabel(String slug) => slug
-      .split('_')
-      .where((word) => word.isNotEmpty)
-      .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
-      .join(' ');
-
-  String _registrationStatusLabel(ProviderCategoryRegistration registration) {
-    if (registration.activationStatus == 'active') return 'Active';
-    if (registration.activationStatus == 'suspended') return 'Suspended';
-    if (registration.activationStatus == 'payment_pending') {
-      return 'Pending payment';
-    }
-    if (registration.verificationStatus == 'rejected') return 'Rejected';
-    if (registration.verificationStatus == 'changes_required') {
-      return 'Changes required';
-    }
-    if (registration.activationStatus == 'payment_confirmed') {
-      return registration.verificationStatus == 'approved'
-          ? 'Payment confirmed · ready to activate'
-          : 'Payment confirmed · pending verification';
-    }
-    if (registration.verificationStatus == 'approved') {
-      return 'Approved · pending payment';
-    }
-    if (registration.verificationStatus == 'pending') {
-      return 'Pending verification';
-    }
-    return 'Not submitted';
-  }
-
-  Future<void> _openRegistration(
-    BuildContext context,
-    ProviderCategoryRegistration registration,
-  ) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => ProviderRegistrationConfirmationPage(
-          repository: getIt<IProviderRepository>(),
-          categorySlug: registration.categorySlug,
-          identityType: registration.identityType,
-          categoryName: _registrationCategoryLabel(registration.categorySlug),
-          onCorrectRegistration: () =>
-              widget.onStartCategoryRegistration(registration.categorySlug),
-        ),
-      ),
-    );
-    await _loadRegistrations();
-  }
-
   Future<void> _loadEntitySubtypes() async {
     try {
       final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
@@ -1657,13 +1612,33 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   List<ProviderCapability> get _visibleCapabilities {
     // Keep saved profiles visible after a category's current identity changes.
     final capabilities = widget.capabilities.where((capability) {
-      return !capability.isUserHidden &&
-          (!capability.isWork ||
-              capability.metadata['is_role_active'] != false);
+      if (capability.isUserHidden ||
+          (capability.isWork &&
+              capability.metadata['is_role_active'] == false)) {
+        return false;
+      }
+      if (!capability.isWork && capability.categorySlug != null) {
+        final identityType = identityFor(capability);
+        final registration = _registrations
+            .where((item) =>
+                item.categorySlug == capability.categorySlug &&
+                item.identityType == identityType)
+            .firstOrNull;
+        if (registration != null &&
+            registration.verificationStatus != 'approved') {
+          return false;
+        }
+      }
+      return true;
     }).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return capabilities;
   }
+
+  String identityFor(ProviderCapability capability) =>
+      (_providerIdentityForDisplay(capability, widget.categoryTypes) ??
+              ProviderCategoryType.individual)
+          .name;
 
   List<ProviderCapability> get _filtered {
     final activeCapabilities = _visibleCapabilities;
@@ -1793,15 +1768,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     bool isCategoryUnlocked(String? categorySlug, String identityType) {
       if (categorySlug == null) return false;
       final registration = _registrations
-          .where((item) =>
-              item.categorySlug == categorySlug &&
-              item.identityType == identityType)
+          .where((item) => item.categorySlug == categorySlug)
           .firstOrNull;
       if (registration?.activationStatus == 'suspended') return false;
       return registration?.activationStatus == 'active' ||
-          (activatedCategoriesByIdentity[identityType]
-                  ?.contains(categorySlug) ??
-              false);
+          activatedCategoriesByIdentity.values
+              .any((categories) => categories.contains(categorySlug));
     }
 
     return CustomScrollView(
@@ -2043,15 +2015,16 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     required bool requiresCategoryActivation,
     required String identityType,
   }) async {
-    if (requiresCategoryActivation) {
-      await context.push(
-        AppRoutes.categoryActivation,
-        extra: <String, dynamic>{
-          'categorySlug': cap.categorySlug,
-          'identityType': identityType,
-          'categoryName':
-              _registrationCategoryLabel(cap.categorySlug ?? ''),
-        },
+    if (!cap.isWork) {
+      final registration = _registrations
+          .where((item) =>
+              item.categorySlug == cap.categorySlug &&
+              item.identityType == identityType)
+          .firstOrNull;
+      await widget.onOpenCategoryWizard(
+        cap.categorySlug,
+        requiresCategoryActivation &&
+            registration?.verificationStatus == 'approved',
       );
       await _loadRegistrations();
       return;
