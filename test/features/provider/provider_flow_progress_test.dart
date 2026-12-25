@@ -7,6 +7,7 @@ import 'package:nipanze/features/provider/domain/entities/provider_category_regi
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/pages/add_service_sheet.dart';
+import 'package:nipanze/features/provider/presentation/widgets/category_activation_step.dart';
 import 'package:nipanze/features/provider/presentation/widgets/company_details_step.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_flow_progress.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_type_sheet.dart';
@@ -280,5 +281,63 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
     expect(find.text(l10n.categoryActivationFeeTitle), findsWidgets);
+  });
+
+  testWidgets(
+      'individual category activation step shows individual copy and opens Flutterwave checkout drawer on pay',
+      (tester) async {
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-ind-1',
+          categorySlug: 'home_services',
+          identityType: 'individual',
+          serviceSlugs: ['plumbing'],
+          reference: 'REG-IND-001',
+          status: 'verification_approved',
+          verificationStatus: 'approved',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+          activationPriceMinorUnits: 25000,
+          currencyCode: 'UGX',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CategoryActivationStep(
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            serviceNames: const ['Plumbing'],
+            providerType: ProviderCategoryType.individual,
+            providerRepository: repo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CategoryActivationStep)),
+    )!;
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text(l10n.categoryActivationIndividualSubtitle), findsOneWidget);
+    expect(
+      find.text(l10n.categoryActivationIndividualCheckApproved),
+      findsOneWidget,
+    );
+    expect(find.text('UGX 25,000'), findsOneWidget);
+    expect(
+      find.text(l10n.categoryActivationCheckServices('Plumbing')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text(l10n.categoryActivationPayButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
   });
 }

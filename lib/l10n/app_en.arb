@@ -2252,5 +2252,8 @@
   "categoryActivationPriceUnavailable": "Activation pricing is not available for your market yet.",
   "categoryActivationRetry": "Retry",
   "categoryActivationProcessingStep": "Activating category…",
-  "categoryActivationSuccessMessage": "Payment recorded for {category}. Activation completes once confirmed."
+  "categoryActivationSuccessMessage": "Payment recorded for {category}. Activation completes once confirmed.",
+  "categoryActivationIndividualSubtitle": "Your profile details have been submitted. Activate this category to start receiving matching opportunities and making offers.",
+  "categoryActivationIndividualCheckApproved": "Verification approved",
+  "categoryActivationIndividualCheckSubmitted": "Profile and verification submitted"
 }

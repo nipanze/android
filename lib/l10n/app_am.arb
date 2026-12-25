@@ -2151,5 +2151,8 @@
   "categoryActivationPriceUnavailable": "የማንቂያ ዋጋ ለገበያዎ ገና አልተዘጋጀም።",
   "categoryActivationRetry": "እንደገና ይሞክሩ",
   "categoryActivationProcessingStep": "ምድቡን በማንቃት ላይ…",
-  "categoryActivationSuccessMessage": "ለ{category} ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።"
+  "categoryActivationSuccessMessage": "ለ{category} ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።",
+  "categoryActivationIndividualSubtitle": "የመገለጫዎ ዝርዝሮች ገብተዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።",
+  "categoryActivationIndividualCheckApproved": "ማረጋገጫ ጸድቋል",
+  "categoryActivationIndividualCheckSubmitted": "መገለጫ እና ማረጋገጫ ገብተዋል"
 }

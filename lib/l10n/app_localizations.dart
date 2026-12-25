@@ -8545,6 +8545,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment recorded for {category}. Activation completes once confirmed.'**
   String categoryActivationSuccessMessage(Object category);
+
+  /// No description provided for @categoryActivationIndividualSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile details have been submitted. Activate this category to start receiving matching opportunities and making offers.'**
+  String get categoryActivationIndividualSubtitle;
+
+  /// No description provided for @categoryActivationIndividualCheckApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification approved'**
+  String get categoryActivationIndividualCheckApproved;
+
+  /// No description provided for @categoryActivationIndividualCheckSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and verification submitted'**
+  String get categoryActivationIndividualCheckSubmitted;
 }
 
 class _AppLocalizationsDelegate

@@ -4870,4 +4870,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'Paiement enregistré pour $category. L\'activation sera terminée après confirmation.';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'Les détails de votre profil ont été soumis. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.';
+
+  @override
+  String get categoryActivationIndividualCheckApproved =>
+      'Vérification approuvée';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'Profil et vérification soumis';
 }

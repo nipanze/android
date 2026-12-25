@@ -4828,4 +4828,16 @@ class AppLocalizationsSw extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'Malipo yamerekodiwa kwa $category. Kategoria itawashwa mara tu yatakapothibitishwa.';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'Taarifa za wasifu wako zimetumwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.';
+
+  @override
+  String get categoryActivationIndividualCheckApproved =>
+      'Uthibitishaji umeidhinishwa';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'Wasifu na uthibitishaji vimetumwa';
 }

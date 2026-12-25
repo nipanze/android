@@ -2151,5 +2151,8 @@
   "categoryActivationPriceUnavailable": "Qiimaha hawlgelinta wali diyaar uma aha suuqaaga.",
   "categoryActivationRetry": "Isku day mar kale",
   "categoryActivationProcessingStep": "Waa la hawlgelinayaa qaybta…",
-  "categoryActivationSuccessMessage": "Lacag-bixinta {category} waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo."
+  "categoryActivationSuccessMessage": "Lacag-bixinta {category} waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo.",
+  "categoryActivationIndividualSubtitle": "Faahfaahinta astaantaada waa la gudbiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.",
+  "categoryActivationIndividualCheckApproved": "Xaqiijinta waa la ansixiyay",
+  "categoryActivationIndividualCheckSubmitted": "Astaanta iyo xaqiijinta waa la gudbiyay"
 }

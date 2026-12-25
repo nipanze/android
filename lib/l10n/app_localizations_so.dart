@@ -4827,4 +4827,16 @@ class AppLocalizationsSo extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'Lacag-bixinta $category waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo.';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'Faahfaahinta astaantaada waa la gudbiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.';
+
+  @override
+  String get categoryActivationIndividualCheckApproved =>
+      'Xaqiijinta waa la ansixiyay';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'Astaanta iyo xaqiijinta waa la gudbiyay';
 }

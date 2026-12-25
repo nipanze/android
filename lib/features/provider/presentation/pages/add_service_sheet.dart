@@ -26,6 +26,7 @@ import '../../domain/entities/provider_service_role.dart';
 import '../../domain/entities/travel_work_profile_policy.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
+import '../widgets/category_activation_step.dart';
 import '../widgets/company_details_step.dart';
 import '../widgets/provider_flow_progress.dart';
 
@@ -698,6 +699,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   bool _savingCompanyDetails = false;
   bool _companyRegistrationSaved = false;
   bool _companyRegistrationSubmitted = false;
+  bool _individualRegistrationSubmitted = false;
   bool _draftSaveErrorShown = false;
   Timer? _companyDraftSaveTimer;
   Future<void> _companyDraftSaveQueue = Future<void>.value();
@@ -2081,6 +2083,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     setState(() {
       if (_showFinancialServicesPreview) {
         _showFinancialServicesPreview = false;
+      } else if (_step == 10) {
+        _step = 3;
       } else if (_step == 3) {
         _step = 2;
       } else if (_step == 5) {
@@ -2852,12 +2856,94 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         );
                                                                     }
                                                                   },
-                                                                  onSave: () =>
-                                                                      Navigator.of(
-                                                                              context)
-                                                                          .pop(
-                                                                              _selection()),
+                                                                  onSave: () async {
+                                                                    final categorySlug =
+                                                                        _selectedCategory
+                                                                            ?.slug;
+                                                                    final isTravel =
+                                                                        categorySlug ==
+                                                                            TravelWorkProfilePolicy
+                                                                                .categorySlug;
+                                                                    if (categorySlug !=
+                                                                            null &&
+                                                                        !isTravel &&
+                                                                        _providerType ==
+                                                                            ProviderCategoryType
+                                                                                .individual) {
+                                                                      try {
+                                                                        await widget
+                                                                            .providerRepository
+                                                                            .beginCategoryRegistration(
+                                                                          categorySlug:
+                                                                              categorySlug,
+                                                                          identityType:
+                                                                              ProviderCategoryType.individual.name,
+                                                                          serviceSlugs: _selected
+                                                                              .toList(),
+                                                                        );
+                                                                        await widget
+                                                                            .providerRepository
+                                                                            .submitCategoryRegistration(
+                                                                          categorySlug:
+                                                                              categorySlug,
+                                                                          identityType:
+                                                                              ProviderCategoryType.individual.name,
+                                                                        );
+                                                                        _individualRegistrationSubmitted =
+                                                                            true;
+                                                                      } catch (_) {
+                                                                        // Still advance so Step 4 shows status/retry cleanly.
+                                                                      }
+                                                                      if (mounted) {
+                                                                        setState(() =>
+                                                                            _step =
+                                                                                10);
+                                                                      }
+                                                                      return;
+                                                                    }
+                                                                    Navigator.of(
+                                                                            context)
+                                                                        .pop(
+                                                                      _selection(),
+                                                                    );
+                                                                  },
                                                                 )
+                                                              : _step == 10
+                                                                  ? CategoryActivationStep(
+                                                                      categorySlug:
+                                                                          _selectedCategory
+                                                                                  ?.slug ??
+                                                                              '',
+                                                                      providerType:
+                                                                          ProviderCategoryType
+                                                                              .individual,
+                                                                      providerRepository:
+                                                                          widget
+                                                                              .providerRepository,
+                                                                      categoryName: _selectedCategory ==
+                                                                              null
+                                                                          ? ''
+                                                                          : _providerCategoryName(
+                                                                              _selectedCategory!,
+                                                                              localeCode,
+                                                                            ),
+                                                                      serviceNames: _categoryRoles
+                                                                          .where((r) => _selectedRoles.contains(r.slug))
+                                                                          .map((r) => r.name)
+                                                                          .toList(),
+                                                                      scrollController:
+                                                                          scrollController,
+                                                                      onActivationCompleted:
+                                                                          () {
+                                                                        if (mounted) {
+                                                                          Navigator.of(context).pop(
+                                                                            _selection(
+                                                                              registrationSubmitted: _individualRegistrationSubmitted,
+                                                                            ),
+                                                                          );
+                                                                        }
+                                                                      },
+                                                                    )
                                                               : _showAudience
                                                                   ? _AudienceEditorView(
                                                                       audiencePlatforms:
@@ -4706,9 +4792,13 @@ class _CategoryListState extends State<_CategoryList> {
 // Category capability selection for provider services and work roles.
 // ---------------------------------------------------------------------------
 class _RoleProgressIndicator extends StatelessWidget {
-  const _RoleProgressIndicator({required this.step});
+  const _RoleProgressIndicator({
+    required this.step,
+    this.totalSteps = 4,
+  });
 
   final int step;
+  final int totalSteps;
 
   @override
   Widget build(BuildContext context) {
@@ -4716,6 +4806,7 @@ class _RoleProgressIndicator extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: ProviderFlowProgress(
         step: step,
+        totalSteps: totalSteps,
         providerType: ProviderCategoryType.individual,
       ),
     );
@@ -6758,8 +6849,11 @@ class _KindsStepViewState extends State<_KindsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 80),
           children: [
-            const _RoleProgressIndicator(step: 2),
-            Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 3',
+            _RoleProgressIndicator(
+              step: 2,
+              totalSteps: widget.travelMode ? 3 : 4,
+            ),
+            Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 4',
                 style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
@@ -7139,9 +7233,12 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           controller: widget.scrollController,
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 90),
           children: [
-            const _RoleProgressIndicator(step: 3),
+            _RoleProgressIndicator(
+              step: 3,
+              totalSteps: widget.travelMode ? 3 : 4,
+            ),
             Text(
-              widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 3',
+              widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 4',
               style: const TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,

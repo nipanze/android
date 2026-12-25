@@ -2058,5 +2058,8 @@
   "categoryActivationPriceUnavailable": "Bei ya kuwasha kategoria haipatikani kwa soko lako bado.",
   "categoryActivationRetry": "Jaribu tena",
   "categoryActivationProcessingStep": "Inawasha kategoria…",
-  "categoryActivationSuccessMessage": "Malipo yamerekodiwa kwa {category}. Kategoria itawashwa mara tu yatakapothibitishwa."
+  "categoryActivationSuccessMessage": "Malipo yamerekodiwa kwa {category}. Kategoria itawashwa mara tu yatakapothibitishwa.",
+  "categoryActivationIndividualSubtitle": "Taarifa za wasifu wako zimetumwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.",
+  "categoryActivationIndividualCheckApproved": "Uthibitishaji umeidhinishwa",
+  "categoryActivationIndividualCheckSubmitted": "Wasifu na uthibitishaji vimetumwa"
 }

@@ -2058,5 +2058,8 @@
   "categoryActivationPriceUnavailable": "Igiciro cyo gufungura ntigihari ku isoko ryawe kugeza ubu.",
   "categoryActivationRetry": "Ongera ugerageze",
   "categoryActivationProcessingStep": "Birimo gufungura icyiciro…",
-  "categoryActivationSuccessMessage": "Ubwishyu bwanditswe kuri {category}. Gufungura bizarangira nyuma yo kwemezwa."
+  "categoryActivationSuccessMessage": "Ubwishyu bwanditswe kuri {category}. Gufungura bizarangira nyuma yo kwemezwa.",
+  "categoryActivationIndividualSubtitle": "Amakuru y'umwirondoro wawe yoherejwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.",
+  "categoryActivationIndividualCheckApproved": "Igenzura ryemejwe",
+  "categoryActivationIndividualCheckSubmitted": "Umwirondoro n'igenzura byoherejwe"
 }

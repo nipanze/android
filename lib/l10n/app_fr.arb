@@ -2065,5 +2065,8 @@
   "categoryActivationPriceUnavailable": "Le tarif d'activation n'est pas encore disponible pour votre marché.",
   "categoryActivationRetry": "Réessayer",
   "categoryActivationProcessingStep": "Activation de la catégorie…",
-  "categoryActivationSuccessMessage": "Paiement enregistré pour {category}. L'activation sera terminée après confirmation."
+  "categoryActivationSuccessMessage": "Paiement enregistré pour {category}. L'activation sera terminée après confirmation.",
+  "categoryActivationIndividualSubtitle": "Les détails de votre profil ont été soumis. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.",
+  "categoryActivationIndividualCheckApproved": "Vérification approuvée",
+  "categoryActivationIndividualCheckSubmitted": "Profil et vérification soumis"
 }

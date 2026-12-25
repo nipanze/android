@@ -4793,4 +4793,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'تم تسجيل الدفع لـ $category. يكتمل التفعيل بمجرد التأكيد.';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'تم إرسال تفاصيل ملفك الشخصي. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.';
+
+  @override
+  String get categoryActivationIndividualCheckApproved =>
+      'تمت الموافقة على التوثيق';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'تم إرسال الملف الشخصي والتوثيق';
 }

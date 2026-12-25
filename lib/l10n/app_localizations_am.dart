@@ -4729,4 +4729,15 @@ class AppLocalizationsAm extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'ለ$category ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'የመገለጫዎ ዝርዝሮች ገብተዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።';
+
+  @override
+  String get categoryActivationIndividualCheckApproved => 'ማረጋገጫ ጸድቋል';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'መገለጫ እና ማረጋገጫ ገብተዋል';
 }

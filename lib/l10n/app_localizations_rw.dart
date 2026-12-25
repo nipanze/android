@@ -4830,4 +4830,15 @@ class AppLocalizationsRw extends AppLocalizations {
   String categoryActivationSuccessMessage(Object category) {
     return 'Ubwishyu bwanditswe kuri $category. Gufungura bizarangira nyuma yo kwemezwa.';
   }
+
+  @override
+  String get categoryActivationIndividualSubtitle =>
+      'Amakuru y\'umwirondoro wawe yoherejwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.';
+
+  @override
+  String get categoryActivationIndividualCheckApproved => 'Igenzura ryemejwe';
+
+  @override
+  String get categoryActivationIndividualCheckSubmitted =>
+      'Umwirondoro n\'igenzura byoherejwe';
 }

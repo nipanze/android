@@ -3,16 +3,13 @@ import 'dart:typed_data';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
-import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
+import 'category_activation_step.dart';
 import 'provider_flow_progress.dart';
 
 class CompanyDetailsStep extends StatefulWidget {
@@ -95,9 +92,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
   int _companySubstep = 0;
-  ProviderCategoryRegistration? _activationRegistration;
-  bool _loadingActivation = false;
-  String? _activationError;
 
   bool get _hasActivationStep =>
       widget.enableCategoryActivationStep && !_isTravelCompany;
@@ -565,7 +559,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           _saveError = null;
           _companySubstep = 2;
         });
-        await _loadActivationRegistration();
       }
     } catch (error) {
       if (!mounted) return;
@@ -576,377 +569,21 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     }
   }
 
-  Future<void> _loadActivationRegistration() async {
-    if (!mounted) return;
-    setState(() {
-      _loadingActivation = true;
-      _activationError = null;
-    });
-    try {
-      final registrations =
-          await widget.providerRepository.getMyCategoryRegistrations();
-      final match = registrations
-          .where((item) =>
-              item.categorySlug == widget.categorySlug &&
-              item.identityType == ProviderCategoryType.company.name)
-          .firstOrNull;
-      if (!mounted) return;
-      setState(() {
-        _activationRegistration = match;
-        _loadingActivation = false;
-      });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _loadingActivation = false;
-        _activationError = userFacingErrorMessage(error);
-      });
-    }
-  }
-
-  String _formatActivationAmount(int amountMinorUnits, String currencyCode) {
-    final code = currencyCode.toUpperCase();
-    final exponent = const {
-      'BIF',
-      'CLP',
-      'DJF',
-      'GNF',
-      'ISK',
-      'JPY',
-      'KMF',
-      'KRW',
-      'PYG',
-      'RWF',
-      'UGX',
-      'VND',
-      'VUV',
-      'XAF',
-      'XOF',
-      'XPF',
-    }.contains(code)
-        ? 0
-        : 2;
-    final divisor = exponent == 0 ? 1 : 100;
-    final whole = amountMinorUnits ~/ divisor;
-    final fraction = exponent == 0
-        ? ''
-        : '.${(amountMinorUnits % divisor).toString().padLeft(exponent, '0')}';
-    final value = whole.toString().replaceAllMapped(
-          RegExp(r'\B(?=(\d{3})+(?!\d))'),
-          (_) => ',',
-        );
-    return '$code $value$fraction';
-  }
-
-  CountryInfo _resolveCountryForCurrency(String? currencyCode) {
-    final code = currencyCode?.toUpperCase();
-    if (code != null && code.isNotEmpty) {
-      for (final c in EastAfricaCountries.all) {
-        if (c.currency.toUpperCase() == code) return c;
-      }
-    }
-    return EastAfricaCountries.findByCode(widget.countryCode);
-  }
-
-  String _displayCategoryName() {
-    final label = widget.categoryName.trim();
-    if (label.isNotEmpty) return label;
-    return widget.categorySlug
-        .split('_')
-        .where((word) => word.isNotEmpty)
-        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
-        .join(' ');
-  }
-
-  Future<void> _openFlutterwavePaymentDrawer() async {
-    final registration = _activationRegistration;
-    final amountMinor = registration?.activationPriceMinorUnits;
-    if (registration == null || amountMinor == null || amountMinor <= 0) {
-      return;
-    }
-    final l10n = AppLocalizations.of(context)!;
-    final currencyCode = registration.currencyCode ?? 'UGX';
-    final priceFormatted = _formatActivationAmount(amountMinor, currencyCode);
-    final categoryLabel = _displayCategoryName();
-    final country = _resolveCountryForCurrency(currencyCode);
-
-    final paid = await FlutterwaveCheckoutSheet.show(
-      context,
-      plan: SubscriptionPlan.provider,
-      priceFormatted: priceFormatted,
-      priceMinorUnits: amountMinor,
-      country: country,
-      orderTitle: l10n.categoryActivationFeeTitle,
-      orderSubtitle: categoryLabel,
-      processingFinalStepLabel: l10n.categoryActivationProcessingStep,
-      successMessage: l10n.categoryActivationSuccessMessage(categoryLabel),
-      onExecutePayment: () async {
-        final payment =
-            await widget.providerRepository.createCategoryActivationPayment(
-          categorySlug: widget.categorySlug,
-          identityType: ProviderCategoryType.company.name,
-        );
-        final status = payment['status']?.toString();
-        if (status == 'already_activated' || status == 'payment_confirmed') {
-          return payment['provider_tx_ref']?.toString() ?? 'ACTIVATED';
-        }
-        return payment['provider_tx_ref']?.toString();
-      },
-    );
-
-    if (paid == true && mounted) {
-      widget.onActivationCompleted?.call();
-    }
-  }
-
   Widget _buildCategoryActivationView(BuildContext context) {
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    final l10n = AppLocalizations.of(context)!;
-    final text2 = colorScheme.onSurfaceVariant;
-    final cardColor = colorScheme.surface;
-    final cardBorder = colorScheme.outlineVariant;
-    const accent = AppColors.proPurple;
-
-    final categoryLabel = _displayCategoryName();
-    final registration = _activationRegistration;
-    final isAlreadyActive = registration?.activationActive == true;
-    final amountMinor = registration?.activationPriceMinorUnits;
-    final currencyCode = registration?.currencyCode ?? 'UGX';
-    final hasPrice = amountMinor != null && amountMinor > 0;
-    final servicesLabel = widget.serviceNames.isNotEmpty
-        ? widget.serviceNames.join(', ')
-        : categoryLabel;
     final isCompanyVerified = _verificationSubmissions.any(
-          (row) => row['status']?.toString() == 'approved',
-        ) ||
-        registration?.verificationStatus == 'approved';
-
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-            children: [
-              ProviderFlowProgress(
-                step: 4,
-                totalSteps: _totalFlowSteps,
-                providerType: ProviderCategoryType.company,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.categoryActivationStepLabel(4, _totalFlowSteps),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                l10n.categoryActivationTitle,
-                style: theme.textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.categoryActivationSubtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: text2,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  border: Border.all(color: cardBorder),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.business_center_rounded,
-                            color: accent,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.categoryActivationFeeTitle,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                categoryLabel,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: text2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Divider(
-                        height: 1,
-                        color: cardBorder,
-                      ),
-                    ),
-                    if (_loadingActivation)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    else if (isAlreadyActive)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(
-                          l10n.categoryActivationAlreadyActive,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.success,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      )
-                    else if (hasPrice) ...[
-                      Text(
-                        _formatActivationAmount(amountMinor, currencyCode),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: accent.withValues(alpha: 0.7),
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.credit_card_rounded,
-                              size: 16,
-                              color: colorScheme.onSurface,
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n.categoryActivationOneTimePayment,
-                              style: theme.textTheme.labelMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ] else ...[
-                      Text(
-                        _activationError ??
-                            l10n.categoryActivationPriceUnavailable,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: _activationError != null
-                              ? colorScheme.error
-                              : text2,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: _loadActivationRegistration,
-                        icon: const Icon(Icons.refresh_rounded, size: 16),
-                        label: Text(l10n.categoryActivationRetry),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              _ActivationCheckItem(
-                text: isCompanyVerified
-                    ? l10n.categoryActivationCheckApproved
-                    : l10n.categoryActivationCheckSubmitted,
-              ),
-              const SizedBox(height: 12),
-              _ActivationCheckItem(
-                text: l10n.categoryActivationCheckServices(servicesLabel),
-              ),
-              const SizedBox(height: 12),
-              _ActivationCheckItem(
-                text: l10n.categoryActivationCheckConfirmation,
-              ),
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            decoration: BoxDecoration(
-              color: cardColor,
-              border: Border(top: BorderSide(color: cardBorder)),
-            ),
-            child: SizedBox(
-              width: double.infinity,
-              height: 50,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: accent,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: isAlreadyActive
-                    ? widget.onActivationCompleted
-                    : (_loadingActivation || !hasPrice)
-                        ? null
-                        : _openFlutterwavePaymentDrawer,
-                child: _loadingActivation
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Colors.white,
-                        ),
-                      )
-                    : Text(
-                        isAlreadyActive
-                            ? l10n.categoryActivationDoneButton
-                            : l10n.categoryActivationPayButton,
-                      ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      (row) => row['status']?.toString() == 'approved',
+    );
+    return CategoryActivationStep(
+      categorySlug: widget.categorySlug,
+      providerType: ProviderCategoryType.company,
+      providerRepository: widget.providerRepository,
+      categoryName: widget.categoryName,
+      serviceNames: widget.serviceNames,
+      countryCode: widget.countryCode,
+      isVerified: isCompanyVerified,
+      step: 4,
+      totalSteps: _totalFlowSteps,
+      onActivationCompleted: widget.onActivationCompleted,
     );
   }
 
@@ -2205,40 +1842,6 @@ class _ChoiceChips extends StatelessWidget {
                 materialTapTargetSize: MaterialTapTargetSize.padded,
               ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-class _ActivationCheckItem extends StatelessWidget {
-  const _ActivationCheckItem({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(
-            Icons.check_rounded,
-            size: 18,
-            color: theme.colorScheme.onSurface,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
-              height: 1.35,
-            ),
-          ),
         ),
       ],
     );

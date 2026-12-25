@@ -2058,5 +2058,8 @@
   "categoryActivationPriceUnavailable": "سعر التفعيل غير متاح لسوقك حاليًا.",
   "categoryActivationRetry": "إعادة المحاولة",
   "categoryActivationProcessingStep": "جارٍ تفعيل الفئة…",
-  "categoryActivationSuccessMessage": "تم تسجيل الدفع لـ {category}. يكتمل التفعيل بمجرد التأكيد."
+  "categoryActivationSuccessMessage": "تم تسجيل الدفع لـ {category}. يكتمل التفعيل بمجرد التأكيد.",
+  "categoryActivationIndividualSubtitle": "تم إرسال تفاصيل ملفك الشخصي. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.",
+  "categoryActivationIndividualCheckApproved": "تمت الموافقة على التوثيق",
+  "categoryActivationIndividualCheckSubmitted": "تم إرسال الملف الشخصي والتوثيق"
 }
