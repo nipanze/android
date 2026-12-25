@@ -1975,7 +1975,7 @@
   "providerStatusSuspended": "معلق",
   "providerStatusNotActivated": "غير مفعل",
   "providerActionActivateCategory": "Activate category",
-  "providerActionActivateServices": "تفعيل الخدمات",
+  "providerActionActivateServices": "Activate category",
   "providerActionViewStatus": "عرض الحالة",
   "providerActionResubmitEvidence": "إعادة إرسال الإثبات",
   "providerActionManageServices": "إدارة الخدمات",

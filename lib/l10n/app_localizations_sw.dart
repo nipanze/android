@@ -4561,7 +4561,7 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'Washa Huduma';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'Tazama Hali';

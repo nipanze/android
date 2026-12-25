@@ -1454,9 +1454,7 @@ class _CapabilityContextualAction extends StatelessWidget {
       ProviderCapabilityActionState.notActivated ||
       ProviderCapabilityActionState.readyToActivate =>
         (
-          requiresCategoryActivation
-              ? l10n.providerActionActivateCategory
-              : l10n.providerActionActivateServices,
+          l10n.providerActionActivateCategory,
           Icons.power_settings_new_rounded,
           onActivate,
         ),

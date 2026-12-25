@@ -4533,7 +4533,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'تفعيل الخدمات';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'عرض الحالة';

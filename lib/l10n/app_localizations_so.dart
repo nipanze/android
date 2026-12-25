@@ -4559,7 +4559,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'Hawlgeli Adeegyada';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'Eeg Xaaladda';

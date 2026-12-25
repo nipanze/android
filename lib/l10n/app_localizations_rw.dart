@@ -4565,7 +4565,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'Koresha Serivisi';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'Reba Imiterere';

@@ -4475,7 +4475,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'አገልግሎቶችን አንቃ';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'ሁኔታውን ይመልከቱ';

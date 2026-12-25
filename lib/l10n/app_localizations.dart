@@ -8105,7 +8105,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerActionActivateServices.
   ///
   /// In en, this message translates to:
-  /// **'Activate Services'**
+  /// **'Activate category'**
   String get providerActionActivateServices;
 
   /// No description provided for @providerActionViewStatus.
@@ -8567,7 +8567,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationPayButton.
   ///
   /// In en, this message translates to:
-  /// **'Pay and activate category'**
+  /// **'Continue to Payment'**
   String get categoryActivationPayButton;
 
   /// No description provided for @categoryActivationAlreadyActive.

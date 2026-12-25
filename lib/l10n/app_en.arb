@@ -2106,7 +2106,7 @@
   "providerCategorySuspended": "Suspended by an administrator. Contact support to restore.",
   "providerCategoryRestore": "Restore",
   "providerHiddenCategoriesEmpty": "No hidden categories.",
-  "providerActionActivateServices": "Activate Services",
+  "providerActionActivateServices": "Activate category",
   "providerActionViewStatus": "View Status",
   "providerActionResubmitEvidence": "Resubmit Evidence",
   "providerActionManageServices": "Manage Services",
@@ -2256,7 +2256,7 @@
     }
   },
   "categoryActivationCheckConfirmation": "Activation becomes available after payment confirmation",
-  "categoryActivationPayButton": "Pay and activate category",
+  "categoryActivationPayButton": "Continue to Payment",
   "categoryActivationAlreadyActive": "This category is already paid and activated for your account.",
   "categoryActivationDoneButton": "Done",
   "categoryActivationPriceUnavailable": "Activation pricing is not available for your market yet.",

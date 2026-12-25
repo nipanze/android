@@ -2044,16 +2044,16 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     required String identityType,
   }) async {
     if (requiresCategoryActivation) {
-      final registration = _registrations
-          .where((item) =>
-              item.categorySlug == cap.categorySlug &&
-              item.identityType == identityType)
-          .firstOrNull;
-      if (registration != null) {
-        await _openRegistration(context, registration);
-      } else {
-        widget.onStartCategoryRegistration(cap.categorySlug);
-      }
+      await context.push(
+        AppRoutes.categoryActivation,
+        extra: <String, dynamic>{
+          'categorySlug': cap.categorySlug,
+          'identityType': identityType,
+          'categoryName':
+              _registrationCategoryLabel(cap.categorySlug ?? ''),
+        },
+      );
+      await _loadRegistrations();
       return;
     }
 

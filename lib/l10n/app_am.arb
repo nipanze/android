@@ -2068,7 +2068,7 @@
   "providerStatusSuspended": "ታግዷል",
   "providerStatusNotActivated": "አልነቃም",
   "providerActionActivateCategory": "Activate category",
-  "providerActionActivateServices": "አገልግሎቶችን አንቃ",
+  "providerActionActivateServices": "Activate category",
   "providerActionViewStatus": "ሁኔታውን ይመልከቱ",
   "providerActionResubmitEvidence": "ማስረጃውን እንደገና አስገባ",
   "providerActionManageServices": "አገልግሎቶችን አስተዳድር",

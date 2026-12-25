@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
+import '../../../auth/domain/models/nipanze_user.dart';
+import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 
@@ -74,40 +78,66 @@ class _ProviderRegistrationConfirmationPageState
   Future<void> _startPayment() async {
     final registration = _registration;
     if (registration == null || _working) return;
-    setState(() {
-      _working = true;
-      _actionError = null;
-    });
-    try {
-      final payment = await widget.repository.createCategoryActivationPayment(
-        categorySlug: registration.categorySlug,
-        identityType: registration.identityType,
-      );
-      final paymentReference = payment['provider_tx_ref']?.toString();
-      if (paymentReference == null || paymentReference.isEmpty) {
-        if (payment['status'] == 'already_activated' ||
-            payment['status'] == 'payment_confirmed') {
-          await _loadRegistration();
-          return;
-        }
-        throw StateError('The payment reference was not returned.');
-      }
-      final checkout =
-          await widget.repository.initializeCategoryActivationCheckout(
-        paymentReference: paymentReference,
-      );
-      final checkoutUri = Uri.tryParse(checkout['payment_link'].toString());
-      if (checkoutUri == null ||
-          !await launchUrl(checkoutUri, mode: LaunchMode.externalApplication)) {
-        throw StateError('Could not open the secure payment page.');
-      }
-      await _loadRegistration();
-    } catch (error) {
-      if (!mounted) return;
-      setState(() => _actionError = userFacingErrorMessage(error));
-    } finally {
-      if (mounted) setState(() => _working = false);
+    final amountMinor = registration.activationPriceMinorUnits;
+    final currencyCode = registration.currencyCode?.trim().toUpperCase();
+    if (amountMinor == null ||
+        amountMinor <= 0 ||
+        currencyCode == null ||
+        currencyCode.isEmpty ||
+        registration.verificationStatus != 'approved') {
+      return;
     }
+    final country = EastAfricaCountries.findByCode(
+      EastAfricaCountries.all
+          .where((item) => item.currency.toUpperCase() == currencyCode)
+          .firstOrNull
+          ?.code,
+    );
+    final paid = await FlutterwaveCheckoutSheet.show(
+      context,
+      plan: SubscriptionPlan.provider,
+      priceFormatted: _formatAmount(amountMinor, currencyCode),
+      priceMinorUnits: amountMinor,
+      country: country,
+      orderTitle: 'One-time category activation fee',
+      orderSubtitle:
+          '${_categoryLabel(registration)} · ${registration.identityType == 'company' ? 'Company' : 'Individual'}',
+      processingFinalStepLabel: 'Confirming payment',
+      successMessage:
+          '${_categoryLabel(registration)} activated successfully.',
+      onExecutePayment: () async {
+        setState(() {
+          _working = true;
+          _actionError = null;
+        });
+        try {
+          final payment =
+              await widget.repository.createCategoryActivationPayment(
+            categorySlug: registration.categorySlug,
+            identityType: registration.identityType,
+          );
+          final status = payment['status']?.toString();
+          if (status == 'already_activated' ||
+              status == 'payment_confirmed') {
+            await _loadRegistration();
+            return payment['provider_tx_ref']?.toString();
+          }
+          final paymentReference =
+              payment['provider_tx_ref']?.toString();
+          if (paymentReference == null || paymentReference.isEmpty) {
+            throw StateError('The payment reference was not returned.');
+          }
+          await widget.repository.verifyCategoryActivationPayment(
+            paymentReference: paymentReference,
+          );
+          await _loadRegistration();
+          return paymentReference;
+        } finally {
+          if (mounted) setState(() => _working = false);
+        }
+      },
+    );
+    if (paid == true) await _loadRegistration();
   }
 
   Future<void> _checkPayment() async {
@@ -201,7 +231,7 @@ class _ProviderRegistrationConfirmationPageState
     final theme = Theme.of(context);
     final registration = _registration;
     return Scaffold(
-      appBar: AppBar(title: const Text('Registration status')),
+      appBar: AppBar(title: const Text('Category Activation')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -225,7 +255,47 @@ class _ProviderRegistrationConfirmationPageState
                   ),
                 )
               : registration == null
-                  ? const SizedBox.shrink()
+                  ? Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.category_outlined,
+                              size: 48,
+                              color: AppColors.accent,
+                            ),
+                            const SizedBox(height: 16),
+                            const Text(
+                              'Complete category registration',
+                              style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w800,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text(
+                              'Before activation, submit the applicable Individual or Company verification information for this category.',
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton(
+                              onPressed: () {
+                                context.push(
+                                  '${AppRoutes.accountServices}?category=${Uri.encodeComponent(widget.categorySlug)}',
+                                  extra: <String, dynamic>{
+                                    'openAddService': true,
+                                  },
+                                );
+                              },
+                              child: const Text('Continue registration'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
                   : RefreshIndicator(
                       onRefresh: _loadRegistration,
                       child: ListView(
@@ -546,24 +616,28 @@ class _ActivationPriceCard extends StatelessWidget {
             const SizedBox(height: 8),
             FilledButton(
               onPressed: working ? null : onPay,
-              child: const Text('Continue to payment'),
+              child: const Text('Continue to Payment'),
             ),
           ] else ...[
             const SizedBox(height: 14),
-            if (verificationStatus != 'approved')
+            if (verificationStatus == 'pending')
               const Text(
-                'Your registration is awaiting verification. You may complete payment while the review is in progress.',
+                'Your verification is pending review. Payment is unavailable until approval.',
+              )
+            else if (verificationStatus == 'not_submitted')
+              const Text(
+                'Submit the applicable verification information before payment.',
+              )
+            else
+              FilledButton(
+                onPressed: working ? null : onPay,
+                child: working
+                    ? const SizedBox.square(
+                        dimension: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Continue to Payment'),
               ),
-            if (verificationStatus != 'approved') const SizedBox(height: 10),
-            FilledButton(
-              onPressed: working ? null : onPay,
-              child: working
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Pay category activation'),
-            ),
           ],
           if (error != null) ...[
             const SizedBox(height: 10),

@@ -147,7 +147,7 @@ class _NeedsDetailPageState extends State<NeedsDetailPage> {
             ? l10n.offerGateRegisterCta
             : verifying
                 ? l10n.providerActionViewStatus
-                : l10n.providerActionActivateServices,
+                : l10n.providerActionActivateCategory,
         destination: destination,
         resumeOffer: true,
         openAddService: unregistered,

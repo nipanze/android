@@ -149,7 +149,7 @@ void main() {
           activationStatus: 'inactive',
           status: ProviderCapabilityStatus.inactive),
     );
-    expect(find.text('Activate Services'), findsOneWidget);
+    expect(find.text('Activate category'), findsOneWidget);
     expect(find.textContaining('pts'), findsNothing);
 
     // 2. Verification pending
@@ -161,7 +161,7 @@ void main() {
       ),
     );
     expect(find.text('View Status'), findsOneWidget);
-    expect(find.text('Activate Services'), findsNothing);
+    expect(find.text('Activate category'), findsNothing);
 
     // 3. Evidence rejected
     await pumpBadge(
@@ -172,7 +172,7 @@ void main() {
       ),
     );
     expect(find.text('Resubmit Evidence'), findsOneWidget);
-    expect(find.text('Activate Services'), findsNothing);
+    expect(find.text('Activate category'), findsNothing);
 
     // 4. Ready to activate
     await pumpBadge(
@@ -182,7 +182,7 @@ void main() {
         verificationLevel: ProviderVerificationLevel.providerVerified,
       ),
     );
-    expect(find.text('Activate Services'), findsOneWidget);
+    expect(find.text('Activate category'), findsOneWidget);
 
     // 5. Active
     await pumpBadge(
@@ -193,7 +193,7 @@ void main() {
       ),
     );
     expect(find.text('Manage Services'), findsOneWidget);
-    expect(find.text('Activate Services'), findsNothing);
+    expect(find.text('Activate category'), findsNothing);
     expect(find.text('Renew Subscription'), findsNothing);
 
     // Active services stay active even if the account subscription check
@@ -221,7 +221,7 @@ void main() {
       hasExpiredSubscription: true,
     );
     expect(find.text('Renew Subscription'), findsOneWidget);
-    expect(find.text('Activate Services'), findsNothing);
+    expect(find.text('Activate category'), findsNothing);
 
     await pumpBadge(
       cap: _cap(

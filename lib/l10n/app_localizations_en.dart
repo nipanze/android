@@ -4534,7 +4534,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerHiddenCategoriesEmpty => 'No hidden categories.';
 
   @override
-  String get providerActionActivateServices => 'Activate Services';
+  String get providerActionActivateServices => 'Activate category';
 
   @override
   String get providerActionViewStatus => 'View Status';
@@ -4808,7 +4808,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Activation becomes available after payment confirmation';
 
   @override
-  String get categoryActivationPayButton => 'Pay and activate category';
+  String get categoryActivationPayButton => 'Continue to Payment';
 
   @override
   String get categoryActivationAlreadyActive =>

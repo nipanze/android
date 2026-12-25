@@ -1975,7 +1975,7 @@
   "providerStatusSuspended": "Imesimamishwa",
   "providerStatusNotActivated": "Haijawashwa",
   "providerActionActivateCategory": "Activate category",
-  "providerActionActivateServices": "Washa Huduma",
+  "providerActionActivateServices": "Activate category",
   "providerActionViewStatus": "Tazama Hali",
   "providerActionResubmitEvidence": "Tuma Ushahidi Tena",
   "providerActionManageServices": "Simamia Huduma",
