@@ -4814,26 +4814,25 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'Activer cette catégorie';
+  String get categoryActivationTitle => 'Votre vérification est terminée';
 
   @override
   String get categoryActivationSubtitle =>
-      'Les documents de votre entreprise ont été vérifiés. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.';
+      'Vos informations ont été vérifiées. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.';
 
   @override
   String get categoryActivationFeeTitle => 'Frais d\'activation de catégorie';
 
   @override
   String get categoryActivationOneTimePayment =>
-      'Paiement d\'activation unique';
+      'Paiement unique d\'activation de catégorie';
 
   @override
-  String get categoryActivationCheckApproved =>
-      'Vérification de l\'entreprise approuvée';
+  String get categoryActivationCheckApproved => 'Vérification approuvée';
 
   @override
   String get categoryActivationCheckSubmitted =>
-      'Vérification de l\'entreprise soumise';
+      'Vérification soumise et en attente d\'examen';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4849,7 +4848,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get categoryActivationAlreadyActive =>
-      'Cette catégorie est déjà active.';
+      'Cette catégorie est déjà payée et activée pour votre compte.';
 
   @override
   String get categoryActivationDoneButton => 'Terminé';
@@ -4862,7 +4861,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get categoryActivationRetry => 'Réessayer';
 
   @override
-  String get categoryActivationProcessingStep => 'Activation de la catégorie…';
+  String get categoryActivationProcessingStep =>
+      'Vérification du statut du paiement…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4870,14 +4870,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'Les détails de votre profil ont été soumis. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.';
+  String get categoryActivationSeparateFromPlans =>
+      'Ce paiement unique est distinct des abonnements Provider Plan et couvre cette catégorie pour l\'ensemble de votre compte.';
 
   @override
-  String get categoryActivationIndividualCheckApproved =>
-      'Vérification approuvée';
+  String get categoryActivationNotNow => 'Pas maintenant';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'Profil et vérification soumis';
+  String get categoryActivationPendingTitle => 'Vérification en cours';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'Vos informations ont été enregistrées. L\'activation de la catégorie et le paiement seront débloqués une fois votre vérification approuvée.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus =>
+      'Vérifier le statut du paiement';
 }

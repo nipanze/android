@@ -584,6 +584,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       step: 4,
       totalSteps: _totalFlowSteps,
       onActivationCompleted: widget.onActivationCompleted,
+      onNotNow: widget.onActivationCompleted,
     );
   }
 

@@ -4771,26 +4771,25 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'Hawlgeli qaybtan';
+  String get categoryActivationTitle => 'Xaqiijintaadu way dhammaatay';
 
   @override
   String get categoryActivationSubtitle =>
-      'Dukumentiyada shirkaddaada waa la xaqiijiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.';
+      'Faahfaahintaada waa la xaqiijiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.';
 
   @override
   String get categoryActivationFeeTitle => 'Khidmadda hawlgelinta qaybta';
 
   @override
   String get categoryActivationOneTimePayment =>
-      'Lacag-bixin hawlgelin ah oo hal mar ah';
+      'Lacag-bixin hal mar ah oo hawlgelinta qaybta';
 
   @override
-  String get categoryActivationCheckApproved =>
-      'Xaqiijinta shirkadda waa la ansixiyay';
+  String get categoryActivationCheckApproved => 'Xaqiijinta waa la ansixiyay';
 
   @override
   String get categoryActivationCheckSubmitted =>
-      'Xaqiijinta shirkadda waa la gudbiyay';
+      'Xaqiijinta waa la gudbiyay waxayna sugaysaa dib u eegis';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4806,7 +4805,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get categoryActivationAlreadyActive =>
-      'Qaybtan horay ayaa loo hawlgeliyay.';
+      'Qaybtan horay ayaa looga bixiyay loona hawlgeliyay koontadaada.';
 
   @override
   String get categoryActivationDoneButton => 'La dhammeeyay';
@@ -4819,7 +4818,8 @@ class AppLocalizationsSo extends AppLocalizations {
   String get categoryActivationRetry => 'Isku day mar kale';
 
   @override
-  String get categoryActivationProcessingStep => 'Waa la hawlgelinayaa qaybta…';
+  String get categoryActivationProcessingStep =>
+      'Waa la hubinayaa xaaladda lacag-bixinta…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4827,14 +4827,20 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'Faahfaahinta astaantaada waa la gudbiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.';
+  String get categoryActivationSeparateFromPlans =>
+      'Lacag-bixintan hal mar ah way ka gooni tahay rukunka Provider Plan waxayna dabooshaa qaybtan koontadaada oo dhan.';
 
   @override
-  String get categoryActivationIndividualCheckApproved =>
-      'Xaqiijinta waa la ansixiyay';
+  String get categoryActivationNotNow => 'Hadda maaha';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'Astaanta iyo xaqiijinta waa la gudbiyay';
+  String get categoryActivationPendingTitle => 'Xaqiijinta way socotaa';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'Faahfaahintaada waa la kaydiyay. Hawlgelinta qaybta iyo lacag-bixintu waxay furmi doonaan marka xaqiijintaada la ansixiyo.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus =>
+      'Hubi xaaladda lacag-bixinta';
 }

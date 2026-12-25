@@ -4772,26 +4772,25 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'Washa kategoria hii';
+  String get categoryActivationTitle => 'Uthibitishaji wako umekamilika';
 
   @override
   String get categoryActivationSubtitle =>
-      'Nyaraka za kampuni yako zimethibitishwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.';
+      'Taarifa zako zimethibitishwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.';
 
   @override
   String get categoryActivationFeeTitle => 'Ada ya kuwasha kategoria';
 
   @override
   String get categoryActivationOneTimePayment =>
-      'Malipo ya mara moja ya kuwasha';
+      'Malipo ya mara moja ya kuwasha kategoria';
 
   @override
-  String get categoryActivationCheckApproved =>
-      'Uthibitishaji wa kampuni umeidhinishwa';
+  String get categoryActivationCheckApproved => 'Uthibitishaji umeidhinishwa';
 
   @override
   String get categoryActivationCheckSubmitted =>
-      'Uthibitishaji wa kampuni umetumwa';
+      'Uthibitishaji umetumwa na unasubiri ukaguzi';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4807,7 +4806,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get categoryActivationAlreadyActive =>
-      'Kategoria hii tayari imewashwa.';
+      'Kategoria hii tayari imelipiwa na kuwashwa kwenye akaunti yako.';
 
   @override
   String get categoryActivationDoneButton => 'Imekamilika';
@@ -4820,7 +4819,8 @@ class AppLocalizationsSw extends AppLocalizations {
   String get categoryActivationRetry => 'Jaribu tena';
 
   @override
-  String get categoryActivationProcessingStep => 'Inawasha kategoria…';
+  String get categoryActivationProcessingStep =>
+      'Inathibitisha hali ya malipo…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4828,14 +4828,19 @@ class AppLocalizationsSw extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'Taarifa za wasifu wako zimetumwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.';
+  String get categoryActivationSeparateFromPlans =>
+      'Malipo haya ya mara moja ni tofauti na usajili wa Provider Plan na yanashughulikia kategoria hii kwenye akaunti yako yote.';
 
   @override
-  String get categoryActivationIndividualCheckApproved =>
-      'Uthibitishaji umeidhinishwa';
+  String get categoryActivationNotNow => 'Si sasa';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'Wasifu na uthibitishaji vimetumwa';
+  String get categoryActivationPendingTitle => 'Uthibitishaji unaendelea';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'Taarifa zako zimehifadhiwa. Kuwasha kategoria na malipo vitafunguliwa mara tu uthibitishaji wako utakapoidhinishwa.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus => 'Angalia hali ya malipo';
 }

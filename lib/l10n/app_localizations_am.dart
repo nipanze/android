@@ -4679,23 +4679,23 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'ይህን ምድብ ያንቁ';
+  String get categoryActivationTitle => 'ማረጋገጫዎ ተጠናቋል';
 
   @override
   String get categoryActivationSubtitle =>
-      'የኩባንያዎ ሰነዶች ተረጋግጠዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።';
+      'ዝርዝሮችዎ ተረጋግጠዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።';
 
   @override
   String get categoryActivationFeeTitle => 'የምድብ ማንቂያ ክፍያ';
 
   @override
-  String get categoryActivationOneTimePayment => 'የአንድ ጊዜ የማንቂያ ክፍያ';
+  String get categoryActivationOneTimePayment => 'የአንድ ጊዜ የምድብ ማንቂያ ክፍያ';
 
   @override
-  String get categoryActivationCheckApproved => 'የኩባንያ ማረጋገጫ ጸድቋል';
+  String get categoryActivationCheckApproved => 'ማረጋገጫ ጸድቋል';
 
   @override
-  String get categoryActivationCheckSubmitted => 'የኩባንያ ማረጋገጫ ገብቷል';
+  String get categoryActivationCheckSubmitted => 'ማረጋገጫ ገብቷል እና ግምገማ ላይ ነው';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4709,7 +4709,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get categoryActivationPayButton => 'ይክፈሉ እና ምድቡን ያንቁ';
 
   @override
-  String get categoryActivationAlreadyActive => 'ይህ ምድብ አስቀድሞ ንቁ ነው።';
+  String get categoryActivationAlreadyActive => 'ይህ ምድብ ለመለያዎ አስቀድሞ ተከፍሎ ነቅቷል።';
 
   @override
   String get categoryActivationDoneButton => 'ተጠናቋል';
@@ -4721,7 +4721,7 @@ class AppLocalizationsAm extends AppLocalizations {
   String get categoryActivationRetry => 'እንደገና ይሞክሩ';
 
   @override
-  String get categoryActivationProcessingStep => 'ምድቡን በማንቃት ላይ…';
+  String get categoryActivationProcessingStep => 'የክፍያ ሁኔታን በማረጋገጥ ላይ…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4729,13 +4729,19 @@ class AppLocalizationsAm extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'የመገለጫዎ ዝርዝሮች ገብተዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።';
+  String get categoryActivationSeparateFromPlans =>
+      'ይህ የአንድ ጊዜ ክፍያ ከProvider Plan ምዝገባዎች የተለየ ሲሆን ይህን ምድብ ለመላው መለያዎ ይሸፍናል።';
 
   @override
-  String get categoryActivationIndividualCheckApproved => 'ማረጋገጫ ጸድቋል';
+  String get categoryActivationNotNow => 'አሁን አይደለም';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'መገለጫ እና ማረጋገጫ ገብተዋል';
+  String get categoryActivationPendingTitle => 'ማረጋገጫ በሂደት ላይ ነው';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'ዝርዝሮችዎ ተቀምጠዋል። ማረጋገጫዎ ሲጸድቅ የምድብ ማንቃት እና ክፍያ ይከፈታል።';
+
+  @override
+  String get categoryActivationCheckPaymentStatus => 'የክፍያ ሁኔታን ያረጋግጡ';
 }

@@ -2224,12 +2224,12 @@
       }
     }
   },
-  "categoryActivationTitle": "Activate this category",
-  "categoryActivationSubtitle": "Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.",
+  "categoryActivationTitle": "Your verification is complete",
+  "categoryActivationSubtitle": "Your details have been verified. Activate this category to start receiving matching opportunities and making offers.",
   "categoryActivationFeeTitle": "Category activation fee",
-  "categoryActivationOneTimePayment": "One-time activation payment",
-  "categoryActivationCheckApproved": "Company verification approved",
-  "categoryActivationCheckSubmitted": "Company verification submitted",
+  "categoryActivationOneTimePayment": "One-time category activation payment",
+  "categoryActivationCheckApproved": "Verification approved",
+  "categoryActivationCheckSubmitted": "Verification submitted and pending review",
   "categoryActivationCheckServices": "Selected services: {services}",
   "@categoryActivationCheckServices": {
     "placeholders": {
@@ -2240,13 +2240,15 @@
   },
   "categoryActivationCheckConfirmation": "Activation becomes available after payment confirmation",
   "categoryActivationPayButton": "Pay and activate category",
-  "categoryActivationAlreadyActive": "This category is already active.",
+  "categoryActivationAlreadyActive": "This category is already paid and activated for your account.",
   "categoryActivationDoneButton": "Done",
   "categoryActivationPriceUnavailable": "Activation pricing is not available for your market yet.",
   "categoryActivationRetry": "Retry",
-  "categoryActivationProcessingStep": "Activating category…",
+  "categoryActivationProcessingStep": "Verifying payment status…",
   "categoryActivationSuccessMessage": "Payment recorded for {category}. Activation completes once confirmed.",
-  "categoryActivationIndividualSubtitle": "Your profile details have been submitted. Activate this category to start receiving matching opportunities and making offers.",
-  "categoryActivationIndividualCheckApproved": "Verification approved",
-  "categoryActivationIndividualCheckSubmitted": "Profile and verification submitted"
+  "categoryActivationSeparateFromPlans": "This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.",
+  "categoryActivationNotNow": "Not now",
+  "categoryActivationPendingTitle": "Verification in progress",
+  "categoryActivationPendingSubtitle": "Your details have been saved. Category activation and payment will unlock once your verification is approved.",
+  "categoryActivationCheckPaymentStatus": "Check payment status"
 }

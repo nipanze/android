@@ -4743,24 +4743,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'Activate this category';
+  String get categoryActivationTitle => 'Your verification is complete';
 
   @override
   String get categoryActivationSubtitle =>
-      'Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.';
+      'Your details have been verified. Activate this category to start receiving matching opportunities and making offers.';
 
   @override
   String get categoryActivationFeeTitle => 'Category activation fee';
 
   @override
-  String get categoryActivationOneTimePayment => 'One-time activation payment';
+  String get categoryActivationOneTimePayment =>
+      'One-time category activation payment';
 
   @override
-  String get categoryActivationCheckApproved => 'Company verification approved';
+  String get categoryActivationCheckApproved => 'Verification approved';
 
   @override
   String get categoryActivationCheckSubmitted =>
-      'Company verification submitted';
+      'Verification submitted and pending review';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4776,7 +4777,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryActivationAlreadyActive =>
-      'This category is already active.';
+      'This category is already paid and activated for your account.';
 
   @override
   String get categoryActivationDoneButton => 'Done';
@@ -4789,7 +4790,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryActivationRetry => 'Retry';
 
   @override
-  String get categoryActivationProcessingStep => 'Activating category…';
+  String get categoryActivationProcessingStep => 'Verifying payment status…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4797,14 +4798,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'Your profile details have been submitted. Activate this category to start receiving matching opportunities and making offers.';
+  String get categoryActivationSeparateFromPlans =>
+      'This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.';
 
   @override
-  String get categoryActivationIndividualCheckApproved =>
-      'Verification approved';
+  String get categoryActivationNotNow => 'Not now';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'Profile and verification submitted';
+  String get categoryActivationPendingTitle => 'Verification in progress';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'Your details have been saved. Category activation and payment will unlock once your verification is approved.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus => 'Check payment status';
 }

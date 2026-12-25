@@ -8459,13 +8459,13 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Activate this category'**
+  /// **'Your verification is complete'**
   String get categoryActivationTitle;
 
   /// No description provided for @categoryActivationSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.'**
+  /// **'Your details have been verified. Activate this category to start receiving matching opportunities and making offers.'**
   String get categoryActivationSubtitle;
 
   /// No description provided for @categoryActivationFeeTitle.
@@ -8477,19 +8477,19 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationOneTimePayment.
   ///
   /// In en, this message translates to:
-  /// **'One-time activation payment'**
+  /// **'One-time category activation payment'**
   String get categoryActivationOneTimePayment;
 
   /// No description provided for @categoryActivationCheckApproved.
   ///
   /// In en, this message translates to:
-  /// **'Company verification approved'**
+  /// **'Verification approved'**
   String get categoryActivationCheckApproved;
 
   /// No description provided for @categoryActivationCheckSubmitted.
   ///
   /// In en, this message translates to:
-  /// **'Company verification submitted'**
+  /// **'Verification submitted and pending review'**
   String get categoryActivationCheckSubmitted;
 
   /// No description provided for @categoryActivationCheckServices.
@@ -8513,7 +8513,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationAlreadyActive.
   ///
   /// In en, this message translates to:
-  /// **'This category is already active.'**
+  /// **'This category is already paid and activated for your account.'**
   String get categoryActivationAlreadyActive;
 
   /// No description provided for @categoryActivationDoneButton.
@@ -8537,7 +8537,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationProcessingStep.
   ///
   /// In en, this message translates to:
-  /// **'Activating category…'**
+  /// **'Verifying payment status…'**
   String get categoryActivationProcessingStep;
 
   /// No description provided for @categoryActivationSuccessMessage.
@@ -8546,23 +8546,35 @@ abstract class AppLocalizations {
   /// **'Payment recorded for {category}. Activation completes once confirmed.'**
   String categoryActivationSuccessMessage(Object category);
 
-  /// No description provided for @categoryActivationIndividualSubtitle.
+  /// No description provided for @categoryActivationSeparateFromPlans.
   ///
   /// In en, this message translates to:
-  /// **'Your profile details have been submitted. Activate this category to start receiving matching opportunities and making offers.'**
-  String get categoryActivationIndividualSubtitle;
+  /// **'This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.'**
+  String get categoryActivationSeparateFromPlans;
 
-  /// No description provided for @categoryActivationIndividualCheckApproved.
+  /// No description provided for @categoryActivationNotNow.
   ///
   /// In en, this message translates to:
-  /// **'Verification approved'**
-  String get categoryActivationIndividualCheckApproved;
+  /// **'Not now'**
+  String get categoryActivationNotNow;
 
-  /// No description provided for @categoryActivationIndividualCheckSubmitted.
+  /// No description provided for @categoryActivationPendingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Profile and verification submitted'**
-  String get categoryActivationIndividualCheckSubmitted;
+  /// **'Verification in progress'**
+  String get categoryActivationPendingTitle;
+
+  /// No description provided for @categoryActivationPendingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details have been saved. Category activation and payment will unlock once your verification is approved.'**
+  String get categoryActivationPendingSubtitle;
+
+  /// No description provided for @categoryActivationCheckPaymentStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Check payment status'**
+  String get categoryActivationCheckPaymentStatus;
 }
 
 class _AppLocalizationsDelegate

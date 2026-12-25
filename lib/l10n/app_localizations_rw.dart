@@ -4776,24 +4776,25 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'Fungura iki cyiciro';
+  String get categoryActivationTitle => 'Igenzura ryawe rirangiye';
 
   @override
   String get categoryActivationSubtitle =>
-      'Inyandiko z\'ikigo cyawe zagenzuwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.';
+      'Amakuru yawe yagenzuwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.';
 
   @override
   String get categoryActivationFeeTitle => 'Ikiguzi cyo gufungura icyiciro';
 
   @override
-  String get categoryActivationOneTimePayment => 'Ubwishyu bumwe bwo gufungura';
+  String get categoryActivationOneTimePayment =>
+      'Ubwishyu bumwe bwo gufungura icyiciro';
 
   @override
-  String get categoryActivationCheckApproved => 'Igenzura ry\'ikigo ryemejwe';
+  String get categoryActivationCheckApproved => 'Igenzura ryemejwe';
 
   @override
   String get categoryActivationCheckSubmitted =>
-      'Igenzura ry\'ikigo ryoherejwe';
+      'Igenzura ryoherejwe kandi ritegereje gusuzumwa';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4809,7 +4810,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get categoryActivationAlreadyActive =>
-      'Iki cyiciro gisanzwe gifunguye.';
+      'Iki cyiciro cyamaze kwishyurwa no gufungurwa kuri konti yawe.';
 
   @override
   String get categoryActivationDoneButton => 'Byakozwe';
@@ -4822,7 +4823,8 @@ class AppLocalizationsRw extends AppLocalizations {
   String get categoryActivationRetry => 'Ongera ugerageze';
 
   @override
-  String get categoryActivationProcessingStep => 'Birimo gufungura icyiciro…';
+  String get categoryActivationProcessingStep =>
+      'Birimo kugenzura uko ubwishyu buhagaze…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4830,13 +4832,20 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'Amakuru y\'umwirondoro wawe yoherejwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.';
+  String get categoryActivationSeparateFromPlans =>
+      'Ubu bwishyu bumwe butandukanye na gahunda za Provider Plan kandi bufungura iki cyiciro kuri konti yawe yose.';
 
   @override
-  String get categoryActivationIndividualCheckApproved => 'Igenzura ryemejwe';
+  String get categoryActivationNotNow => 'Si ubu';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'Umwirondoro n\'igenzura byoherejwe';
+  String get categoryActivationPendingTitle => 'Igenzura ririmo gukorwa';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'Amakuru yawe yabitswe. Gufungura icyiciro n\'ubwishyu bizafunguka igihe igenzura ryawe ryemejwe.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus =>
+      'Reba uko ubwishyu buhagaze';
 }

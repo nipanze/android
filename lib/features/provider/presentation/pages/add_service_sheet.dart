@@ -2943,6 +2943,16 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           );
                                                                         }
                                                                       },
+                                                                      onNotNow:
+                                                                          () {
+                                                                        if (mounted) {
+                                                                          Navigator.of(context).pop(
+                                                                            _selection(
+                                                                              registrationSubmitted: _individualRegistrationSubmitted,
+                                                                            ),
+                                                                          );
+                                                                        }
+                                                                      },
                                                                     )
                                                               : _showAudience
                                                                   ? _AudienceEditorView(

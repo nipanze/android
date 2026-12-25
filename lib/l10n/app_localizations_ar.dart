@@ -4741,23 +4741,24 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationTitle => 'تفعيل هذه الفئة';
+  String get categoryActivationTitle => 'اكتمل التحقق الخاص بك';
 
   @override
   String get categoryActivationSubtitle =>
-      'تم التحقق من مستندات شركتك. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.';
+      'تم التحقق من بياناتك. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.';
 
   @override
   String get categoryActivationFeeTitle => 'رسوم تفعيل الفئة';
 
   @override
-  String get categoryActivationOneTimePayment => 'دفعة تفعيل لمرة واحدة';
+  String get categoryActivationOneTimePayment => 'دفعة واحدة لتفعيل الفئة';
 
   @override
-  String get categoryActivationCheckApproved => 'تمت الموافقة على توثيق الشركة';
+  String get categoryActivationCheckApproved => 'تمت الموافقة على التوثيق';
 
   @override
-  String get categoryActivationCheckSubmitted => 'تم إرسال توثيق الشركة';
+  String get categoryActivationCheckSubmitted =>
+      'تم إرسال التوثيق وهو قيد المراجعة';
 
   @override
   String categoryActivationCheckServices(String services) {
@@ -4772,7 +4773,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryActivationPayButton => 'الدفع وتفعيل الفئة';
 
   @override
-  String get categoryActivationAlreadyActive => 'هذه الفئة مفعلة بالفعل.';
+  String get categoryActivationAlreadyActive =>
+      'هذه الفئة مدفوعة ومفعلة بالفعل لحسابك.';
 
   @override
   String get categoryActivationDoneButton => 'تم';
@@ -4785,7 +4787,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryActivationRetry => 'إعادة المحاولة';
 
   @override
-  String get categoryActivationProcessingStep => 'جارٍ تفعيل الفئة…';
+  String get categoryActivationProcessingStep => 'جارٍ التحقق من حالة الدفع…';
 
   @override
   String categoryActivationSuccessMessage(Object category) {
@@ -4793,14 +4795,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get categoryActivationIndividualSubtitle =>
-      'تم إرسال تفاصيل ملفك الشخصي. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.';
+  String get categoryActivationSeparateFromPlans =>
+      'هذه الدفعة الواحدة منفصلة عن اشتراكات Provider Plan وتغطي هذه الفئة عبر حسابك بالكامل.';
 
   @override
-  String get categoryActivationIndividualCheckApproved =>
-      'تمت الموافقة على التوثيق';
+  String get categoryActivationNotNow => 'ليس الآن';
 
   @override
-  String get categoryActivationIndividualCheckSubmitted =>
-      'تم إرسال الملف الشخصي والتوثيق';
+  String get categoryActivationPendingTitle => 'التحقق قيد المراجعة';
+
+  @override
+  String get categoryActivationPendingSubtitle =>
+      'تم حفظ بياناتك. سيصبح تفعيل الفئة والدفع متاحين بعد الموافقة على التحقق.';
+
+  @override
+  String get categoryActivationCheckPaymentStatus => 'التحقق من حالة الدفع';
 }

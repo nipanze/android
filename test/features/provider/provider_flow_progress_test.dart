@@ -272,10 +272,14 @@ void main() {
     expect(find.text(l10n.categoryActivationTitle), findsOneWidget);
     expect(find.text('UGX 50,000'), findsOneWidget);
     expect(find.text(l10n.categoryActivationOneTimePayment), findsOneWidget);
-    expect(
-      find.text(l10n.categoryActivationCheckServices('Accounting & Tax')),
-      findsOneWidget,
+    final servicesFinder =
+        find.text(l10n.categoryActivationCheckServices('Accounting & Tax'));
+    await tester.scrollUntilVisible(
+      servicesFinder,
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
+    expect(servicesFinder, findsOneWidget);
 
     await tester.tap(find.text(l10n.categoryActivationPayButton));
     await tester.pumpAndSettle();
@@ -284,7 +288,7 @@ void main() {
   });
 
   testWidgets(
-      'individual category activation step shows individual copy and opens Flutterwave checkout drawer on pay',
+      'individual category activation step shows unified neutral copy and opens Flutterwave checkout drawer on pay',
       (tester) async {
     final repo = _TestProviderRepository(
       registrations: const [
@@ -325,19 +329,134 @@ void main() {
       tester.element(find.byType(CategoryActivationStep)),
     )!;
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text(l10n.categoryActivationIndividualSubtitle), findsOneWidget);
+    expect(find.text(l10n.categoryActivationTitle), findsOneWidget);
+    expect(find.text(l10n.categoryActivationSubtitle), findsOneWidget);
+    expect(find.text(l10n.categoryActivationOneTimePayment), findsOneWidget);
     expect(
-      find.text(l10n.categoryActivationIndividualCheckApproved),
+      find.text(l10n.categoryActivationSeparateFromPlans),
       findsOneWidget,
     );
+    expect(find.text(l10n.categoryActivationNotNow), findsOneWidget);
+    expect(find.text(l10n.categoryActivationCheckApproved), findsOneWidget);
     expect(find.text('UGX 25,000'), findsOneWidget);
-    expect(
-      find.text(l10n.categoryActivationCheckServices('Plumbing')),
-      findsOneWidget,
+    final servicesFinder =
+        find.text(l10n.categoryActivationCheckServices('Plumbing'));
+    await tester.scrollUntilVisible(
+      servicesFinder,
+      200,
+      scrollable: find.byType(Scrollable).first,
     );
+    expect(servicesFinder, findsOneWidget);
 
     await tester.tap(find.text(l10n.categoryActivationPayButton));
     await tester.pumpAndSettle();
     expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
+  });
+
+  testWidgets(
+      'category activation recognises existing account-level entitlement across identities',
+      (tester) async {
+    // Activated previously as Individual, now registering as Company.
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-ind-paid',
+          categorySlug: 'business_services',
+          identityType: 'individual',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-IND-PAID',
+          status: 'activation_active',
+          verificationStatus: 'approved',
+          activationStatus: 'active',
+          submittedAt: null,
+          activationActive: true,
+        ),
+        ProviderCategoryRegistration(
+          id: 'reg-co-new',
+          categorySlug: 'business_services',
+          identityType: 'company',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-CO-NEW',
+          status: 'verification_approved',
+          verificationStatus: 'approved',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+          activationPriceMinorUnits: 50000,
+          currencyCode: 'UGX',
+          activationActive: false,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CategoryActivationStep(
+            categorySlug: 'business_services',
+            categoryName: 'Business & Professional Services',
+            serviceNames: const ['Accounting & Tax'],
+            providerType: ProviderCategoryType.company,
+            providerRepository: repo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CategoryActivationStep)),
+    )!;
+    expect(find.text(l10n.categoryActivationAlreadyActive), findsOneWidget);
+    expect(find.text(l10n.categoryActivationPayButton), findsNothing);
+    expect(find.text(l10n.categoryActivationDoneButton), findsOneWidget);
+  });
+
+  testWidgets('category activation disables payment until verification approved',
+      (tester) async {
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-pending',
+          categorySlug: 'business_services',
+          identityType: 'company',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-PENDING',
+          status: 'verification_pending',
+          verificationStatus: 'pending',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+          activationPriceMinorUnits: 50000,
+          currencyCode: 'UGX',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CategoryActivationStep(
+            categorySlug: 'business_services',
+            categoryName: 'Business & Professional Services',
+            serviceNames: const ['Accounting & Tax'],
+            providerType: ProviderCategoryType.company,
+            providerRepository: repo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CategoryActivationStep)),
+    )!;
+    expect(find.text(l10n.categoryActivationPendingTitle), findsOneWidget);
+    final payButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, l10n.categoryActivationPayButton),
+    );
+    expect(payButton.onPressed, isNull);
   });
 }
