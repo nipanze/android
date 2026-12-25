@@ -2089,6 +2089,23 @@
   "providerStatusSuspended": "Suspended",
   "providerStatusNotActivated": "Not activated",
   "providerActionActivateCategory": "Activate category",
+  "providerHideCategoryTitle": "Hide this category?",
+  "providerHideCategoryMessage": "Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.",
+  "providerHideCategoryConfirm": "Hide Category",
+  "providerCategoryHiddenSuccess": "Category hidden successfully.",
+  "providerCategoryRestoredSuccess": "Category restored successfully.",
+  "providerSummaryHidden": "Hidden {count}",
+  "@providerSummaryHidden": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "providerCategoryHiddenState": "Hidden",
+  "providerCategorySuspended": "Suspended by an administrator. Contact support to restore.",
+  "providerCategoryRestore": "Restore",
+  "providerHiddenCategoriesEmpty": "No hidden categories.",
   "providerActionActivateServices": "Activate Services",
   "providerActionViewStatus": "View Status",
   "providerActionResubmitEvidence": "Resubmit Evidence",

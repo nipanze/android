@@ -8042,6 +8042,66 @@ abstract class AppLocalizations {
   /// **'Activate category'**
   String get providerActionActivateCategory;
 
+  /// No description provided for @providerHideCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide this category?'**
+  String get providerHideCategoryTitle;
+
+  /// No description provided for @providerHideCategoryMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.'**
+  String get providerHideCategoryMessage;
+
+  /// No description provided for @providerHideCategoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide Category'**
+  String get providerHideCategoryConfirm;
+
+  /// No description provided for @providerCategoryHiddenSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Category hidden successfully.'**
+  String get providerCategoryHiddenSuccess;
+
+  /// No description provided for @providerCategoryRestoredSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Category restored successfully.'**
+  String get providerCategoryRestoredSuccess;
+
+  /// No description provided for @providerSummaryHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden {count}'**
+  String providerSummaryHidden(int count);
+
+  /// No description provided for @providerCategoryHiddenState.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden'**
+  String get providerCategoryHiddenState;
+
+  /// No description provided for @providerCategorySuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended by an administrator. Contact support to restore.'**
+  String get providerCategorySuspended;
+
+  /// No description provided for @providerCategoryRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get providerCategoryRestore;
+
+  /// No description provided for @providerHiddenCategoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No hidden categories.'**
+  String get providerHiddenCategoriesEmpty;
+
   /// No description provided for @providerActionActivateServices.
   ///
   /// In en, this message translates to:

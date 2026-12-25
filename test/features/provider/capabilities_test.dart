@@ -1130,6 +1130,26 @@ void main() {
       expect(cap.categoryIcon, '🚜');
     });
 
+    test('reads reversible hidden state without changing verification data',
+        () {
+      final cap = ProviderCapability.fromMap({
+        'id': 'cap-hidden',
+        'user_id': 'u-1',
+        'capability_slug': 'excavator_hire',
+        'verification_level': 'provider_verified',
+        'verified_by': 'admin-1',
+        'verified_at': '2026-09-02T12:00:00Z',
+        'is_active': false,
+        'user_hidden': true,
+        'created_at': '2026-09-01T12:00:00Z',
+      });
+
+      expect(cap.isUserHidden, isTrue);
+      expect(cap.isActive, isFalse);
+      expect(cap.isVerified, isTrue);
+      expect(cap.verifiedBy, 'admin-1');
+    });
+
     group('NeedCapability provider catalog fields', () {
       test('parses Provider Services v2 group and ordering metadata', () {
         final capability = NeedCapability.fromMap({

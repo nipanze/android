@@ -134,6 +134,14 @@ abstract class IProviderRepository {
     String capabilitySlug, {
     Map<String, dynamic> metadata = const {},
   });
+  Future<void> hideProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  });
+  Future<void> restoreProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  });
   Future<void> removeCapability(String providerCapabilityId);
   Future<void> cancelCapabilityRemoval(String providerCapabilityId);
   Future<bool> hasCapability(String capabilitySlug);

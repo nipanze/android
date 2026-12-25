@@ -102,6 +102,7 @@ class ProviderCapability {
     this.deactivatedAt,
     this.deactivationReason,
     this.suspendedAt,
+    this.isUserHidden = false,
     DateTime? scheduledDeletionAt,
   })  : _scheduledDeletionAt = scheduledDeletionAt,
         status = status ??
@@ -171,6 +172,7 @@ class ProviderCapability {
       suspendedAt: map['suspended_at'] != null
           ? DateTime.tryParse(map['suspended_at'] as String)
           : null,
+      isUserHidden: map['user_hidden'] as bool? ?? false,
       scheduledDeletionAt: map['scheduled_deletion_at'] != null
           ? DateTime.tryParse(map['scheduled_deletion_at'] as String)
           : null,
@@ -231,6 +233,7 @@ class ProviderCapability {
   final DateTime? deactivatedAt;
   final String? deactivationReason;
   final DateTime? suspendedAt;
+  final bool isUserHidden;
   final DateTime? _scheduledDeletionAt;
 
   ProviderCapability markActivated({DateTime? at}) => ProviderCapability(
@@ -261,6 +264,7 @@ class ProviderCapability {
         isActive: true,
         activationStatus: 'active',
         activatedAt: activatedAt ?? at ?? DateTime.now(),
+        isUserHidden: isUserHidden,
       );
 
   bool get isVerified =>

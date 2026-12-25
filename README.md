@@ -126,6 +126,15 @@ names and grouping in the database.
   content. Country-specific regulatory verification rules can be configured in
   `verification_requirement_country_overrides`. Clients cannot write
   subscription entitlements or verification decisions directly.
+- **Provider category removal is reversible.** Apply
+  `sql/20261226001000_provider_category_soft_hide.sql` after the provider
+  registration and activation migrations. The Provider Services Remove action
+  hides the selected category from active services without deleting its
+  registration, selected services or roles, profile details, evidence,
+  verification records, or historical activity. Hidden categories appear in a
+  separate list and can be restored; administrator-suspended categories cannot
+  be restored by the user. Existing activation and offer eligibility checks
+  still apply after restoration.
 - **Progressive verification, never trusted from onboarding alone:**
 
 | Level | How earned | Shown as |

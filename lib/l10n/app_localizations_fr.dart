@@ -4566,6 +4566,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get providerActionActivateCategory => 'Activate category';
 
   @override
+  String get providerHideCategoryTitle => 'Hide this category?';
+
+  @override
+  String get providerHideCategoryMessage =>
+      'Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.';
+
+  @override
+  String get providerHideCategoryConfirm => 'Hide Category';
+
+  @override
+  String get providerCategoryHiddenSuccess => 'Category hidden successfully.';
+
+  @override
+  String get providerCategoryRestoredSuccess =>
+      'Category restored successfully.';
+
+  @override
+  String providerSummaryHidden(int count) {
+    return 'Hidden $count';
+  }
+
+  @override
+  String get providerCategoryHiddenState => 'Hidden';
+
+  @override
+  String get providerCategorySuspended =>
+      'Suspended by an administrator. Contact support to restore.';
+
+  @override
+  String get providerCategoryRestore => 'Restore';
+
+  @override
+  String get providerHiddenCategoriesEmpty => 'No hidden categories.';
+
+  @override
   String get providerActionActivateServices => 'Activer les services';
 
   @override

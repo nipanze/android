@@ -40,6 +40,7 @@ ProviderCapability _cap({
   int pendingEvidenceCount = 0,
   int rejectedEvidenceCount = 0,
   bool isWork = false,
+  bool isUserHidden = false,
 }) =>
     ProviderCapability(
       id: id,
@@ -57,6 +58,7 @@ ProviderCapability _cap({
       pendingEvidenceCount: pendingEvidenceCount,
       rejectedEvidenceCount: rejectedEvidenceCount,
       capabilityType: isWork ? 'work' : 'service',
+      isUserHidden: isUserHidden,
     );
 
 Widget _wrap(Widget child) => MaterialApp(
@@ -703,6 +705,118 @@ void main() {
     await tester.pumpAndSettle();
 
     verify(() => mockRepo.cancelCapabilityRemoval('cap-del-1')).called(1);
+  });
+
+  testWidgets('category removal confirms before hiding and preserves it', (
+    tester,
+  ) async {
+    var hidden = false;
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            isActive: !hidden,
+            activationStatus: 'active',
+            isUserHidden: hidden,
+          ),
+        ]);
+    when(() => mockRepo.hideProviderCategory(
+          categorySlug: 'home_services',
+          identityType: 'individual',
+        )).thenAnswer((_) async {
+      hidden = true;
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hide this category?'), findsOneWidget);
+    expect(
+      find.text(
+        'Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.',
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    verifyNever(() => mockRepo.hideProviderCategory(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+        ));
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Remove').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hide Category'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockRepo.hideProviderCategory(
+          categorySlug: 'home_services',
+          identityType: 'individual',
+        )).called(1);
+    expect(find.text('Category hidden successfully.'), findsOneWidget);
+    expect(find.text('Hidden 1'), findsOneWidget);
+    expect(find.text('Home Services'), findsNothing);
+  });
+
+  testWidgets('hidden categories can be restored from the Hidden filter', (
+    tester,
+  ) async {
+    var hidden = true;
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            isActive: !hidden,
+            activationStatus: 'active',
+            isUserHidden: hidden,
+          ),
+        ]);
+    when(() => mockRepo.restoreProviderCategory(
+          categorySlug: 'home_services',
+          identityType: 'individual',
+        )).thenAnswer((_) async {
+      hidden = false;
+    });
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hidden 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home Services'), findsOneWidget);
+    expect(find.text('Restore'), findsOneWidget);
+
+    await tester.tap(find.text('Restore'));
+    await tester.pumpAndSettle();
+
+    verify(() => mockRepo.restoreProviderCategory(
+          categorySlug: 'home_services',
+          identityType: 'individual',
+        )).called(1);
+    expect(find.text('Category restored successfully.'), findsOneWidget);
+    expect(find.text('Home Services'), findsNothing);
+    await tester.tap(find.text('All 1'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Home Services'), findsOneWidget);
   });
 
   testWidgets(

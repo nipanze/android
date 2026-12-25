@@ -92,7 +92,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     }
   }
 
-  Future<void> loadWithOpportunities() async {
+  Future<void> loadWithOpportunities({bool rethrowOnError = false}) async {
     if (state is! CapabilitiesLoaded) emit(const CapabilitiesLoading());
     try {
       final results = await Future.wait<Object>([
@@ -124,6 +124,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       if (state is! CapabilitiesLoaded) {
         emit(CapabilitiesError(userFacingErrorMessage(e)));
       }
+      if (rethrowOnError) rethrow;
     }
   }
 
@@ -250,6 +251,44 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     try {
       await _repo.removeCapability(providerCapabilityId);
       await loadWithOpportunities();
+    } catch (e) {
+      OfflineService().reportRequestFailure(e);
+      if (state is! CapabilitiesLoaded) {
+        emit(CapabilitiesError(userFacingErrorMessage(e)));
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> hideProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    try {
+      await _repo.hideProviderCategory(
+        categorySlug: categorySlug,
+        identityType: identityType,
+      );
+      await loadWithOpportunities(rethrowOnError: true);
+    } catch (e) {
+      OfflineService().reportRequestFailure(e);
+      if (state is! CapabilitiesLoaded) {
+        emit(CapabilitiesError(userFacingErrorMessage(e)));
+      }
+      rethrow;
+    }
+  }
+
+  Future<void> restoreProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    try {
+      await _repo.restoreProviderCategory(
+        categorySlug: categorySlug,
+        identityType: identityType,
+      );
+      await loadWithOpportunities(rethrowOnError: true);
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {

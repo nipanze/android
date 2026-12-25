@@ -761,7 +761,6 @@ class ProviderRepository implements IProviderRepository {
               .order('created_at');
           final capabilities = (data as List)
               .map((e) => ProviderCapability.fromMap(e as Map<String, dynamic>))
-              .where((cap) => visibleCategorySlugs.contains(cap.categorySlug))
               .toList();
           dynamic identityRows;
           try {
@@ -769,7 +768,7 @@ class ProviderRepository implements IProviderRepository {
                 .from(TableNames.providerCapabilities)
                 .select(
                   'id, identity_type, activation_status, activated_at, '
-                  'deactivated_at, deactivation_reason, suspended_at',
+                  'deactivated_at, deactivation_reason, suspended_at, user_hidden',
                 )
                 .eq('user_id', uid);
           } catch (_) {
@@ -777,7 +776,7 @@ class ProviderRepository implements IProviderRepository {
             // activation lifecycle migration yet.
             identityRows = await _client
                 .from(TableNames.providerCapabilities)
-                .select('id, identity_type')
+                .select('id, identity_type, user_hidden')
                 .eq('user_id', uid);
           }
           final lifecycleById = {
@@ -850,7 +849,12 @@ class ProviderRepository implements IProviderRepository {
                     suspendedAt: DateTime.tryParse(
                       lifecycleById[cap.id]?['suspended_at']?.toString() ?? '',
                     ),
+                    isUserHidden:
+                        lifecycleById[cap.id]?['user_hidden'] as bool? ?? false,
                   ))
+              .where((cap) =>
+                  cap.isUserHidden ||
+                  visibleCategorySlugs.contains(cap.categorySlug))
               .toList();
           _capabilityCache[uid] = withIdentity;
           OfflineService().reportRequestSuccess();
@@ -867,7 +871,7 @@ class ProviderRepository implements IProviderRepository {
             .from(TableNames.providerCapabilities)
             .select(
               'id, user_id, capability_slug, identity_type, verification_level, is_active, evidence_url, '
-              'metadata, verified_by, verified_at, created_at, '
+              'metadata, verified_by, verified_at, created_at, user_hidden, '
               'need_capabilities!capability_slug(name, category_slug, verification_policy, '
               'need_categories!category_slug(name, icon))',
             )
@@ -881,7 +885,7 @@ class ProviderRepository implements IProviderRepository {
               .from(TableNames.providerCapabilities)
               .select(
                 'id, user_id, capability_slug, identity_type, verification_level, '
-                'is_active, evidence_url, metadata, verified_by, verified_at, '
+                'is_active, evidence_url, metadata, verified_by, verified_at, user_hidden, '
                 'created_at, need_capabilities!capability_slug(name, category_slug, '
                 'need_categories!category_slug(name, icon))',
               )
@@ -917,7 +921,9 @@ class ProviderRepository implements IProviderRepository {
               'category_icon': cat?['icon'],
             });
           })
-          .where((cap) => visibleCategorySlugs.contains(cap.categorySlug))
+          .where((cap) =>
+              cap.isUserHidden ||
+              visibleCategorySlugs.contains(cap.categorySlug))
           .toList();
       final companyDocuments = await _client
           .from(TableNames.providerCompanyVerificationSubmissions)
@@ -964,6 +970,7 @@ class ProviderRepository implements IProviderRepository {
           roleQualificationClaims: cap.roleQualificationClaims,
           verificationPolicy: cap.verificationPolicy,
           isActive: cap.isActive,
+          isUserHidden: cap.isUserHidden,
         );
       }).toList();
       _capabilityCache[uid] = withCompanyReviewStatus;
@@ -1388,6 +1395,44 @@ class ProviderRepository implements IProviderRepository {
       await _client.rpc(
         RpcNames.activateProviderCapability,
         params: {'p_capability_id': providerCapabilityId},
+      );
+      _clearCache();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> hideProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    try {
+      await _client.rpc(
+        RpcNames.hideMyProviderCategory,
+        params: {
+          'p_category_slug': categorySlug,
+          'p_identity_type': identityType,
+        },
+      );
+      _clearCache();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> restoreProviderCategory({
+    required String categorySlug,
+    required String identityType,
+  }) async {
+    try {
+      await _client.rpc(
+        RpcNames.restoreMyProviderCategory,
+        params: {
+          'p_category_slug': categorySlug,
+          'p_identity_type': identityType,
+        },
       );
       _clearCache();
     } catch (e) {

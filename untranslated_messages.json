@@ -1,1 +1,79 @@
-{}
+{
+  "am": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ],
+
+  "ar": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ],
+
+  "fr": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ],
+
+  "rw": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ],
+
+  "so": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ],
+
+  "sw": [
+    "providerHideCategoryTitle",
+    "providerHideCategoryMessage",
+    "providerHideCategoryConfirm",
+    "providerCategoryHiddenSuccess",
+    "providerCategoryRestoredSuccess",
+    "providerSummaryHidden",
+    "providerCategoryHiddenState",
+    "providerCategorySuspended",
+    "providerCategoryRestore",
+    "providerHiddenCategoriesEmpty"
+  ]
+}

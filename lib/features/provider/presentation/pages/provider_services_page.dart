@@ -362,7 +362,10 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 context,
                 preselectedCategorySlug: cap.categorySlug,
               ),
-              onRemoveCapability: (cap) => _confirmRemove(context, cap, l10n),
+              onRemoveCapability: (cap) =>
+                  unawaited(_confirmRemove(context, cap, l10n)),
+              onRestoreCategory: (cap) =>
+                  unawaited(_restoreCategory(context, cap, l10n)),
               onStartCategoryRegistration: (slug) => _showAddSheet(
                 context,
                 preselectedCategorySlug: slug,
@@ -828,67 +831,98 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     }
   }
 
-  void _confirmRemove(
+  Future<void> _confirmRemove(
     BuildContext context,
     ProviderCapability cap,
     AppLocalizations l10n,
-  ) {
+  ) async {
     if (cap.isWork) {
-      unawaited(_deactivateWorkRole(context, cap));
+      await _deactivateWorkRole(context, cap);
       return;
     }
     final cubit = context.read<CapabilitiesCubit>();
-    showDialog<void>(
+    final categorySlug = cap.categorySlug;
+    if (categorySlug == null) return;
+    final loaded = cubit.state;
+    final identityType = loaded is CapabilitiesLoaded
+        ? _providerIdentityForDisplay(cap, loaded.categoryTypes)?.name
+        : cap.identityType;
+    final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dCtx) => AlertDialog(
-        title: Text(l10n.removeService),
-        content: Text(l10n.removeServiceCountdownConfirm),
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.providerHideCategoryTitle),
+        content: Text(l10n.providerHideCategoryMessage),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dCtx),
-            child: Text(
-              MaterialLocalizations.of(dCtx).cancelButtonLabel,
-            ),
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
           ),
-          TextButton(
+          FilledButton(
             onPressed: () async {
-              Navigator.pop(dCtx);
-              try {
-                await cubit.removeCapability(cap.id);
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context)
-                    ..hideCurrentSnackBar()
-                    ..showSnackBar(
-                      SnackBar(
-                        behavior: SnackBarBehavior.floating,
-                        content: Text(l10n.providerDeletingInDays(7)),
-                        action: SnackBarAction(
-                          label: l10n.providerActionCancelRemoval,
-                          onPressed: () =>
-                              unawaited(cubit.cancelCapabilityRemoval(cap.id)),
-                        ),
-                      ),
-                    );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(userFacingErrorMessage(e)),
-                      backgroundColor: AppColors.danger,
-                    ),
-                  );
-                }
-              }
+              Navigator.pop(dialogContext, true);
             },
-            child: Text(
-              l10n.removeService,
-              style: const TextStyle(color: AppColors.danger),
-            ),
+            child: Text(l10n.providerHideCategoryConfirm),
           ),
         ],
       ),
     );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await cubit.hideProviderCategory(
+        categorySlug: categorySlug,
+        identityType: identityType ?? 'individual',
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(content: Text(l10n.providerCategoryHiddenSuccess)),
+          );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(userFacingErrorMessage(e)),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _restoreCategory(
+    BuildContext context,
+    ProviderCapability cap,
+    AppLocalizations l10n,
+  ) async {
+    final categorySlug = cap.categorySlug;
+    if (categorySlug == null) return;
+    final cubit = context.read<CapabilitiesCubit>();
+    final loaded = cubit.state;
+    final identityType = loaded is CapabilitiesLoaded
+        ? _providerIdentityForDisplay(cap, loaded.categoryTypes)?.name
+        : cap.identityType;
+    try {
+      await cubit.restoreProviderCategory(
+        categorySlug: categorySlug,
+        identityType: identityType ?? 'individual',
+      );
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.providerCategoryRestoredSuccess)),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(userFacingErrorMessage(e)),
+            backgroundColor: AppColors.danger,
+          ),
+        );
+      }
+    }
   }
 
   Future<void> _deactivateWorkRole(
@@ -1426,7 +1460,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
 // Screen A — unified summary view (capabilityProfilesEnabled = true)
 // ────────────────────────────────────────────────────────────────────────────
 
-enum _CapFilter { all, services, jobs }
+enum _CapFilter { all, services, jobs, hidden }
 
 class _ScreenASummaryView extends StatefulWidget {
   const _ScreenASummaryView({
@@ -1446,6 +1480,7 @@ class _ScreenASummaryView extends StatefulWidget {
     this.onReturnToRequest,
     this.onExplorePlans,
     this.onRemoveCapability,
+    required this.onRestoreCategory,
     this.onEditCompanyDetails,
   });
 
@@ -1465,6 +1500,7 @@ class _ScreenASummaryView extends StatefulWidget {
   final ValueChanged<ProviderCapability> onAddProof;
   final ValueChanged<String?> onStartCategoryRegistration;
   final ValueChanged<ProviderCapability>? onRemoveCapability;
+  final ValueChanged<ProviderCapability> onRestoreCategory;
   final ValueChanged<ProviderCapability>? onEditCompanyDetails;
 
   @override
@@ -1621,8 +1657,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   List<ProviderCapability> get _visibleCapabilities {
     // Keep saved profiles visible after a category's current identity changes.
     final capabilities = widget.capabilities.where((capability) {
-      return !capability.isWork ||
-          capability.metadata['is_role_active'] != false;
+      return !capability.isUserHidden &&
+          (!capability.isWork ||
+              capability.metadata['is_role_active'] != false);
     }).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return capabilities;
@@ -1635,6 +1672,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         return activeCapabilities.where((c) => !c.isWork).toList();
       case _CapFilter.jobs:
         return activeCapabilities.where((c) => c.isWork).toList();
+      case _CapFilter.hidden:
+        return widget.capabilities
+            .where((capability) => capability.isUserHidden)
+            .toList();
       case _CapFilter.all:
         return activeCapabilities;
     }
@@ -1686,6 +1727,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
 
     final servicesCount = cardCount(caps.where((c) => !c.isWork));
     final jobsCount = cardCount(caps.where((c) => c.isWork));
+    final hiddenCount = cardCount(
+      widget.capabilities.where((c) => c.isUserHidden),
+    );
     final allCount = servicesCount + jobsCount;
     final displayItems = <List<ProviderCapability>>[];
     final workGroups = <String, List<ProviderCapability>>{};
@@ -1801,6 +1845,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     enabled: jobsCount > 0,
                     onTap: () => setState(() => _filter = _CapFilter.jobs),
                   ),
+                  const SizedBox(width: 8),
+                  _FilterChip(
+                    label: widget.l10n.providerSummaryHidden(hiddenCount),
+                    selected: _filter == _CapFilter.hidden,
+                    enabled: hiddenCount > 0,
+                    onTap: () => setState(() => _filter = _CapFilter.hidden),
+                  ),
                 ],
               ),
             ),
@@ -1822,7 +1873,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-              child: _EmptyState(l10n: widget.l10n, isDark: widget.isDark),
+              child: _filter == _CapFilter.hidden
+                  ? _EmptyHiddenCategories(l10n: widget.l10n)
+                  : _EmptyState(l10n: widget.l10n, isDark: widget.isDark),
             ),
           )
         else
@@ -1851,6 +1904,30 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final idKey =
                     (providerType ?? ProviderCategoryType.individual).name;
                 final categoryCapabilityCount = group.length;
+                if (_filter == _CapFilter.hidden) {
+                  final registration = _registrations
+                      .where((item) =>
+                          item.categorySlug == cap.categorySlug &&
+                          item.identityType == idKey)
+                      .firstOrNull;
+                  final isSuspended =
+                      registration?.activationStatus == 'suspended' ||
+                          group.any((item) =>
+                              item.activationStatus == 'suspended' ||
+                              item.suspendedAt != null ||
+                              item.metadata['is_suspended'] == true);
+                  return _HiddenProviderCategoryCard(
+                    categoryName: cap.categoryName ?? cap.categorySlug ?? '',
+                    identityLabel: providerType == ProviderCategoryType.company
+                        ? widget.l10n.providerTypeCompany
+                        : widget.l10n.providerTypeIndividual,
+                    isSuspended: isSuspended,
+                    onRestore: isSuspended
+                        ? null
+                        : () => widget.onRestoreCategory(cap),
+                    l10n: widget.l10n,
+                  );
+                }
                 final categoryActivated =
                     !cap.isWork && isCategoryUnlocked(cap.categorySlug, idKey);
                 // Category activation is permanent and independent of the
@@ -1887,7 +1964,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         .read<CapabilitiesCubit>()
                         .setCapabilityPaused(
                             providerCapabilityId: item.id, paused: value),
-                    onRemove: (item) => widget.onRemoveCapability?.call(item),
+                    onRemove: (item) => widget.onRemoveCapability?.call(
+                      group.firstWhere(
+                        (candidate) => !candidate.isWork,
+                        orElse: () => item,
+                      ),
+                    ),
                     onCancelRemoval: (item) => context
                         .read<CapabilitiesCubit>()
                         .cancelCapabilityRemoval(item.id),
@@ -2398,6 +2480,95 @@ class _FilterChip extends StatelessWidget {
                     ? null
                     : (isDark ? AppColors.text3Dark : AppColors.text3Light),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HiddenProviderCategoryCard extends StatelessWidget {
+  const _HiddenProviderCategoryCard({
+    required this.categoryName,
+    required this.identityLabel,
+    required this.isSuspended,
+    required this.onRestore,
+    required this.l10n,
+  });
+
+  final String categoryName;
+  final String identityLabel;
+  final bool isSuspended;
+  final VoidCallback? onRestore;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.bg2Dark : AppColors.bg2Light,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: isDark ? AppColors.borderDark : AppColors.borderLight,
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.visibility_off_outlined,
+            color: isDark ? AppColors.text2Dark : AppColors.text2Light,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  categoryName,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 4),
+                Text('$identityLabel · ${l10n.providerCategoryHiddenState}'),
+                if (isSuspended) ...[
+                  const SizedBox(height: 4),
+                  Text(
+                    l10n.providerCategorySuspended,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          if (!isSuspended)
+            TextButton.icon(
+              onPressed: onRestore,
+              icon: const Icon(Icons.restore),
+              label: Text(l10n.providerCategoryRestore),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyHiddenCategories extends StatelessWidget {
+  const _EmptyHiddenCategories({required this.l10n});
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(
+          l10n.providerHiddenCategoriesEmpty,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyLarge,
         ),
       ),
     );

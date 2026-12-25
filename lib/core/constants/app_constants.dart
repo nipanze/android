@@ -133,6 +133,9 @@ class RpcNames {
       'get_provider_category_activations';
   static const String activateProviderCapability =
       'activate_provider_capability';
+  static const String hideMyProviderCategory = 'hide_my_provider_category';
+  static const String restoreMyProviderCategory =
+      'restore_my_provider_category';
   static const String scheduleProviderCapabilityRemoval =
       'schedule_provider_capability_removal';
   static const String cancelProviderCapabilityRemoval =

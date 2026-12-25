@@ -70,7 +70,8 @@ history, and verification outcomes are not deleted.
 For an existing database, apply `sql/patch.sql` after the base schema, then
 apply the provider activation and monetisation migrations in timestamp order,
 including `sql/20261224190000_provider_category_registration_activation.sql`
-and `sql/20261224200000_direct_category_activation_purchase.sql`.
+and `sql/20261224200000_direct_category_activation_purchase.sql`, followed by
+`sql/20261226001000_provider_category_soft_hide.sql`.
 The category registration migrations create the owner-readable
 `provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from
@@ -78,6 +79,11 @@ The category registration migrations create the owner-readable
 `(user_id, category_slug, identity_type)` and exposes
 `public.get_provider_category_activations()` so permanent category activations
 persist even if capability rows are removed or subscriptions expire.
+The soft-hide migration adds a separate reversible visibility state; it retains
+registration, service and job-role details, evidence, verification outcomes,
+and history. Hidden categories can be restored unless an administrator has
+suspended them, and existing activation and offer eligibility checks still
+apply.
 For a fresh database, follow the setup order documented in the repository
 README, then apply the same follow-up SQL.
 
