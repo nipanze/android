@@ -4674,4 +4674,59 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get pricingLoading => 'በመጫን ላይ…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'ደረጃ $step ከ $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'ይህን ምድብ ያንቁ';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'የኩባንያዎ ሰነዶች ተረጋግጠዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።';
+
+  @override
+  String get categoryActivationFeeTitle => 'የምድብ ማንቂያ ክፍያ';
+
+  @override
+  String get categoryActivationOneTimePayment => 'የአንድ ጊዜ የማንቂያ ክፍያ';
+
+  @override
+  String get categoryActivationCheckApproved => 'የኩባንያ ማረጋገጫ ጸድቋል';
+
+  @override
+  String get categoryActivationCheckSubmitted => 'የኩባንያ ማረጋገጫ ገብቷል';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'የተመረጡ አገልግሎቶች: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation => 'ክፍያ ከተረጋገጠ በኋላ ማንቃት ይቻላል';
+
+  @override
+  String get categoryActivationPayButton => 'ይክፈሉ እና ምድቡን ያንቁ';
+
+  @override
+  String get categoryActivationAlreadyActive => 'ይህ ምድብ አስቀድሞ ንቁ ነው።';
+
+  @override
+  String get categoryActivationDoneButton => 'ተጠናቋል';
+
+  @override
+  String get categoryActivationPriceUnavailable => 'የማንቂያ ዋጋ ለገበያዎ ገና አልተዘጋጀም።';
+
+  @override
+  String get categoryActivationRetry => 'እንደገና ይሞክሩ';
+
+  @override
+  String get categoryActivationProcessingStep => 'ምድቡን በማንቃት ላይ…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'ለ$category ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።';
+  }
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:nipanze/core/theme/app_theme.dart';
+import 'package:nipanze/features/pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_category_registration.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/pages/add_service_sheet.dart';
@@ -11,6 +13,24 @@ import 'package:nipanze/features/provider/presentation/widgets/provider_type_she
 import 'package:nipanze/l10n/app_localizations.dart';
 
 class _TestProviderRepository implements IProviderRepository {
+  _TestProviderRepository({this.registrations = const []});
+
+  final List<ProviderCategoryRegistration> registrations;
+
+  @override
+  Future<List<ProviderCategoryRegistration>>
+      getMyCategoryRegistrations() async => registrations;
+
+  @override
+  Future<Map<String, dynamic>> createCategoryActivationPayment({
+    required String categorySlug,
+    required String identityType,
+  }) async =>
+      {
+        'status': 'pending',
+        'provider_tx_ref': 'NIPA-CAT-TEST-0001',
+      };
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -188,5 +208,77 @@ void main() {
     await tester.tap(find.text(saveLabel));
     await tester.pump();
     expect(saveCount, 1);
+  });
+
+  testWidgets(
+      'company categories advance to step 4 and open Flutterwave checkout drawer on pay',
+      (tester) async {
+    var saveCount = 0;
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-1',
+          categorySlug: 'business_services',
+          identityType: 'company',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-001',
+          status: 'verification_approved',
+          verificationStatus: 'approved',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+          activationPriceMinorUnits: 50000,
+          currencyCode: 'UGX',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CompanyDetailsStep(
+            categorySlug: 'business_services',
+            categoryName: 'Business & Professional Services',
+            serviceCount: 1,
+            serviceNames: const ['Accounting & Tax'],
+            roleCount: 0,
+            initialProfile: null,
+            companyName: 'Acme',
+            enableCategoryActivationStep: true,
+            providerRepository: repo,
+            onDraftChanged: (_) {},
+            onSave: ({required profile}) async {
+              saveCount++;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('STEP 2 OF 4'), findsOneWidget);
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 3 OF 4'), findsOneWidget);
+
+    final l10n =
+        AppLocalizations.of(tester.element(find.byType(CompanyDetailsStep)))!;
+    await tester.tap(find.text(l10n.companySave));
+    await tester.pumpAndSettle();
+    expect(saveCount, 1);
+
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text(l10n.categoryActivationTitle), findsOneWidget);
+    expect(find.text('UGX 50,000'), findsOneWidget);
+    expect(find.text(l10n.categoryActivationOneTimePayment), findsOneWidget);
+    expect(
+      find.text(l10n.categoryActivationCheckServices('Accounting & Tax')),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text(l10n.categoryActivationPayButton));
+    await tester.pumpAndSettle();
+    expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
+    expect(find.text(l10n.categoryActivationFeeTitle), findsWidgets);
   });
 }

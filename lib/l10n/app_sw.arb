@@ -2042,5 +2042,21 @@
   "pricingPopularBadge": "Maarufu",
   "pricingBestValueBadge": "Thamani bora",
   "pricingUnavailable": "Haipatikani",
-  "pricingLoading": "Inapakia…"
+  "pricingLoading": "Inapakia…",
+  "categoryActivationStepLabel": "HATUA {step} KATI YA {total}",
+  "categoryActivationTitle": "Washa kategoria hii",
+  "categoryActivationSubtitle": "Nyaraka za kampuni yako zimethibitishwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.",
+  "categoryActivationFeeTitle": "Ada ya kuwasha kategoria",
+  "categoryActivationOneTimePayment": "Malipo ya mara moja ya kuwasha",
+  "categoryActivationCheckApproved": "Uthibitishaji wa kampuni umeidhinishwa",
+  "categoryActivationCheckSubmitted": "Uthibitishaji wa kampuni umetumwa",
+  "categoryActivationCheckServices": "Huduma zilizochaguliwa: {services}",
+  "categoryActivationCheckConfirmation": "Kategoria itawashwa baada ya uthibitisho wa malipo",
+  "categoryActivationPayButton": "Lipa na uwashe kategoria",
+  "categoryActivationAlreadyActive": "Kategoria hii tayari imewashwa.",
+  "categoryActivationDoneButton": "Imekamilika",
+  "categoryActivationPriceUnavailable": "Bei ya kuwasha kategoria haipatikani kwa soko lako bado.",
+  "categoryActivationRetry": "Jaribu tena",
+  "categoryActivationProcessingStep": "Inawasha kategoria…",
+  "categoryActivationSuccessMessage": "Malipo yamerekodiwa kwa {category}. Kategoria itawashwa mara tu yatakapothibitishwa."
 }

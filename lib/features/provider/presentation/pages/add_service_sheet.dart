@@ -1730,6 +1730,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   Future<void> _saveCompanyDetails({
     required Map<String, dynamic> profile,
+    bool popOnComplete = true,
   }) async {
     final categorySlug = _selectedCategory?.slug;
     if (categorySlug == null || _savingCompanyDetails) return;
@@ -1790,7 +1791,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           );
         }
       }
-      if (mounted) {
+      if (mounted && popOnComplete) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
             Navigator.of(context).pop(
@@ -2670,8 +2671,33 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               );
                                                             }
                                                           },
-                                                          onSave:
-                                                              _saveCompanyDetails,
+                                                          enableCategoryActivationStep:
+                                                              _selectedCategory
+                                                                      ?.slug !=
+                                                                  'travel_international',
+                                                          onActivationCompleted:
+                                                              () {
+                                                            if (mounted) {
+                                                              Navigator.of(
+                                                                      context)
+                                                                  .pop(
+                                                                _selection(
+                                                                  registrationSubmitted:
+                                                                      _companyRegistrationSubmitted,
+                                                                ),
+                                                              );
+                                                            }
+                                                          },
+                                                          onSave: ({
+                                                            required profile,
+                                                          }) =>
+                                                              _saveCompanyDetails(
+                                                            profile: profile,
+                                                            popOnComplete:
+                                                                _selectedCategory
+                                                                        ?.slug ==
+                                                                    'travel_international',
+                                                          ),
                                                         )
                                                       : _step == 2
                                                           ? _KindsStepView(

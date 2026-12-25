@@ -2042,5 +2042,21 @@
   "pricingPopularBadge": "Bikunzwe",
   "pricingBestValueBadge": "Agaciro keza",
   "pricingUnavailable": "Ntibiboneka",
-  "pricingLoading": "Birimo gufungura…"
+  "pricingLoading": "Birimo gufungura…",
+  "categoryActivationStepLabel": "INTAMBWE {step} KURI {total}",
+  "categoryActivationTitle": "Fungura iki cyiciro",
+  "categoryActivationSubtitle": "Inyandiko z'ikigo cyawe zagenzuwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.",
+  "categoryActivationFeeTitle": "Ikiguzi cyo gufungura icyiciro",
+  "categoryActivationOneTimePayment": "Ubwishyu bumwe bwo gufungura",
+  "categoryActivationCheckApproved": "Igenzura ry'ikigo ryemejwe",
+  "categoryActivationCheckSubmitted": "Igenzura ry'ikigo ryoherejwe",
+  "categoryActivationCheckServices": "Serivisi zatoranyijwe: {services}",
+  "categoryActivationCheckConfirmation": "Gufungura bizashoboka nyuma yo kwemeza ubwishyu",
+  "categoryActivationPayButton": "Ishyura ufungure icyiciro",
+  "categoryActivationAlreadyActive": "Iki cyiciro gisanzwe gifunguye.",
+  "categoryActivationDoneButton": "Byakozwe",
+  "categoryActivationPriceUnavailable": "Igiciro cyo gufungura ntigihari ku isoko ryawe kugeza ubu.",
+  "categoryActivationRetry": "Ongera ugerageze",
+  "categoryActivationProcessingStep": "Birimo gufungura icyiciro…",
+  "categoryActivationSuccessMessage": "Ubwishyu bwanditswe kuri {category}. Gufungura bizarangira nyuma yo kwemezwa."
 }

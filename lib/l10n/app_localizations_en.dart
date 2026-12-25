@@ -4738,4 +4738,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pricingLoading => 'Loading…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'STEP $step OF $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'Activate this category';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.';
+
+  @override
+  String get categoryActivationFeeTitle => 'Category activation fee';
+
+  @override
+  String get categoryActivationOneTimePayment => 'One-time activation payment';
+
+  @override
+  String get categoryActivationCheckApproved => 'Company verification approved';
+
+  @override
+  String get categoryActivationCheckSubmitted =>
+      'Company verification submitted';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'Selected services: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation =>
+      'Activation becomes available after payment confirmation';
+
+  @override
+  String get categoryActivationPayButton => 'Pay and activate category';
+
+  @override
+  String get categoryActivationAlreadyActive =>
+      'This category is already active.';
+
+  @override
+  String get categoryActivationDoneButton => 'Done';
+
+  @override
+  String get categoryActivationPriceUnavailable =>
+      'Activation pricing is not available for your market yet.';
+
+  @override
+  String get categoryActivationRetry => 'Retry';
+
+  @override
+  String get categoryActivationProcessingStep => 'Activating category…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'Payment recorded for $category. Activation completes once confirmed.';
+  }
 }

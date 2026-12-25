@@ -2135,5 +2135,21 @@
   "pricingPopularBadge": "Caan ah",
   "pricingBestValueBadge": "Qiimaha ugu fiican",
   "pricingUnavailable": "Lama heli karo",
-  "pricingLoading": "Waa la rarayaa…"
+  "pricingLoading": "Waa la rarayaa…",
+  "categoryActivationStepLabel": "TALLAABADA {step} EE {total}",
+  "categoryActivationTitle": "Hawlgeli qaybtan",
+  "categoryActivationSubtitle": "Dukumentiyada shirkaddaada waa la xaqiijiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.",
+  "categoryActivationFeeTitle": "Khidmadda hawlgelinta qaybta",
+  "categoryActivationOneTimePayment": "Lacag-bixin hawlgelin ah oo hal mar ah",
+  "categoryActivationCheckApproved": "Xaqiijinta shirkadda waa la ansixiyay",
+  "categoryActivationCheckSubmitted": "Xaqiijinta shirkadda waa la gudbiyay",
+  "categoryActivationCheckServices": "Adeegyada la doortay: {services}",
+  "categoryActivationCheckConfirmation": "Hawlgelintu waxay diyaar noqonaysaa marka lacag-bixinta la xaqiijiyo",
+  "categoryActivationPayButton": "Bixi oo hawlgeli qaybta",
+  "categoryActivationAlreadyActive": "Qaybtan horay ayaa loo hawlgeliyay.",
+  "categoryActivationDoneButton": "La dhammeeyay",
+  "categoryActivationPriceUnavailable": "Qiimaha hawlgelinta wali diyaar uma aha suuqaaga.",
+  "categoryActivationRetry": "Isku day mar kale",
+  "categoryActivationProcessingStep": "Waa la hawlgelinayaa qaybta…",
+  "categoryActivationSuccessMessage": "Lacag-bixinta {category} waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo."
 }

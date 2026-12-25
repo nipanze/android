@@ -2049,5 +2049,21 @@
   "pricingPopularBadge": "Populaire",
   "pricingBestValueBadge": "Meilleur rapport",
   "pricingUnavailable": "Indisponible",
-  "pricingLoading": "Chargement…"
+  "pricingLoading": "Chargement…",
+  "categoryActivationStepLabel": "ÉTAPE {step} SUR {total}",
+  "categoryActivationTitle": "Activer cette catégorie",
+  "categoryActivationSubtitle": "Les documents de votre entreprise ont été vérifiés. Activez cette catégorie pour recevoir des opportunités correspondantes et faire des offres.",
+  "categoryActivationFeeTitle": "Frais d'activation de catégorie",
+  "categoryActivationOneTimePayment": "Paiement d'activation unique",
+  "categoryActivationCheckApproved": "Vérification de l'entreprise approuvée",
+  "categoryActivationCheckSubmitted": "Vérification de l'entreprise soumise",
+  "categoryActivationCheckServices": "Services sélectionnés : {services}",
+  "categoryActivationCheckConfirmation": "L'activation sera disponible après confirmation du paiement",
+  "categoryActivationPayButton": "Payer et activer la catégorie",
+  "categoryActivationAlreadyActive": "Cette catégorie est déjà active.",
+  "categoryActivationDoneButton": "Terminé",
+  "categoryActivationPriceUnavailable": "Le tarif d'activation n'est pas encore disponible pour votre marché.",
+  "categoryActivationRetry": "Réessayer",
+  "categoryActivationProcessingStep": "Activation de la catégorie…",
+  "categoryActivationSuccessMessage": "Paiement enregistré pour {category}. L'activation sera terminée après confirmation."
 }

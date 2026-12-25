@@ -2135,5 +2135,21 @@
   "pricingPopularBadge": "ታዋቂ",
   "pricingBestValueBadge": "ምርጥ ዋጋ",
   "pricingUnavailable": "አይገኝም",
-  "pricingLoading": "በመጫን ላይ…"
+  "pricingLoading": "በመጫን ላይ…",
+  "categoryActivationStepLabel": "ደረጃ {step} ከ {total}",
+  "categoryActivationTitle": "ይህን ምድብ ያንቁ",
+  "categoryActivationSubtitle": "የኩባንያዎ ሰነዶች ተረጋግጠዋል። ተዛማጅ እድሎችን መቀበል እና ቅናሾችን ማቅረብ ለመጀመር ይህን ምድብ ያንቁ።",
+  "categoryActivationFeeTitle": "የምድብ ማንቂያ ክፍያ",
+  "categoryActivationOneTimePayment": "የአንድ ጊዜ የማንቂያ ክፍያ",
+  "categoryActivationCheckApproved": "የኩባንያ ማረጋገጫ ጸድቋል",
+  "categoryActivationCheckSubmitted": "የኩባንያ ማረጋገጫ ገብቷል",
+  "categoryActivationCheckServices": "የተመረጡ አገልግሎቶች: {services}",
+  "categoryActivationCheckConfirmation": "ክፍያ ከተረጋገጠ በኋላ ማንቃት ይቻላል",
+  "categoryActivationPayButton": "ይክፈሉ እና ምድቡን ያንቁ",
+  "categoryActivationAlreadyActive": "ይህ ምድብ አስቀድሞ ንቁ ነው።",
+  "categoryActivationDoneButton": "ተጠናቋል",
+  "categoryActivationPriceUnavailable": "የማንቂያ ዋጋ ለገበያዎ ገና አልተዘጋጀም።",
+  "categoryActivationRetry": "እንደገና ይሞክሩ",
+  "categoryActivationProcessingStep": "ምድቡን በማንቃት ላይ…",
+  "categoryActivationSuccessMessage": "ለ{category} ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።"
 }

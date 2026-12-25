@@ -4771,4 +4771,63 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get pricingLoading => 'Birimo gufungura…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'INTAMBWE $step KURI $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'Fungura iki cyiciro';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'Inyandiko z\'ikigo cyawe zagenzuwe. Fungura iki cyiciro kugira ngo utangire kubona amahirwe ahuye no gutanga ibiciro.';
+
+  @override
+  String get categoryActivationFeeTitle => 'Ikiguzi cyo gufungura icyiciro';
+
+  @override
+  String get categoryActivationOneTimePayment => 'Ubwishyu bumwe bwo gufungura';
+
+  @override
+  String get categoryActivationCheckApproved => 'Igenzura ry\'ikigo ryemejwe';
+
+  @override
+  String get categoryActivationCheckSubmitted =>
+      'Igenzura ry\'ikigo ryoherejwe';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'Serivisi zatoranyijwe: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation =>
+      'Gufungura bizashoboka nyuma yo kwemeza ubwishyu';
+
+  @override
+  String get categoryActivationPayButton => 'Ishyura ufungure icyiciro';
+
+  @override
+  String get categoryActivationAlreadyActive =>
+      'Iki cyiciro gisanzwe gifunguye.';
+
+  @override
+  String get categoryActivationDoneButton => 'Byakozwe';
+
+  @override
+  String get categoryActivationPriceUnavailable =>
+      'Igiciro cyo gufungura ntigihari ku isoko ryawe kugeza ubu.';
+
+  @override
+  String get categoryActivationRetry => 'Ongera ugerageze';
+
+  @override
+  String get categoryActivationProcessingStep => 'Birimo gufungura icyiciro…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'Ubwishyu bwanditswe kuri $category. Gufungura bizarangira nyuma yo kwemezwa.';
+  }
 }

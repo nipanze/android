@@ -4767,4 +4767,65 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get pricingLoading => 'Inapakia…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'HATUA $step KATI YA $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'Washa kategoria hii';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'Nyaraka za kampuni yako zimethibitishwa. Washa kategoria hii ili uanze kupokea fursa zinazokufaa na kutoa ofa.';
+
+  @override
+  String get categoryActivationFeeTitle => 'Ada ya kuwasha kategoria';
+
+  @override
+  String get categoryActivationOneTimePayment =>
+      'Malipo ya mara moja ya kuwasha';
+
+  @override
+  String get categoryActivationCheckApproved =>
+      'Uthibitishaji wa kampuni umeidhinishwa';
+
+  @override
+  String get categoryActivationCheckSubmitted =>
+      'Uthibitishaji wa kampuni umetumwa';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'Huduma zilizochaguliwa: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation =>
+      'Kategoria itawashwa baada ya uthibitisho wa malipo';
+
+  @override
+  String get categoryActivationPayButton => 'Lipa na uwashe kategoria';
+
+  @override
+  String get categoryActivationAlreadyActive =>
+      'Kategoria hii tayari imewashwa.';
+
+  @override
+  String get categoryActivationDoneButton => 'Imekamilika';
+
+  @override
+  String get categoryActivationPriceUnavailable =>
+      'Bei ya kuwasha kategoria haipatikani kwa soko lako bado.';
+
+  @override
+  String get categoryActivationRetry => 'Jaribu tena';
+
+  @override
+  String get categoryActivationProcessingStep => 'Inawasha kategoria…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'Malipo yamerekodiwa kwa $category. Kategoria itawashwa mara tu yatakapothibitishwa.';
+  }
 }

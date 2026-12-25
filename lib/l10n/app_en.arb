@@ -2219,5 +2219,38 @@
   "pricingPopularBadge": "Popular",
   "pricingBestValueBadge": "Best value",
   "pricingUnavailable": "Unavailable",
-  "pricingLoading": "Loading…"
+  "pricingLoading": "Loading…",
+  "categoryActivationStepLabel": "STEP {step} OF {total}",
+  "@categoryActivationStepLabel": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "categoryActivationTitle": "Activate this category",
+  "categoryActivationSubtitle": "Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.",
+  "categoryActivationFeeTitle": "Category activation fee",
+  "categoryActivationOneTimePayment": "One-time activation payment",
+  "categoryActivationCheckApproved": "Company verification approved",
+  "categoryActivationCheckSubmitted": "Company verification submitted",
+  "categoryActivationCheckServices": "Selected services: {services}",
+  "@categoryActivationCheckServices": {
+    "placeholders": {
+      "services": {
+        "type": "String"
+      }
+    }
+  },
+  "categoryActivationCheckConfirmation": "Activation becomes available after payment confirmation",
+  "categoryActivationPayButton": "Pay and activate category",
+  "categoryActivationAlreadyActive": "This category is already active.",
+  "categoryActivationDoneButton": "Done",
+  "categoryActivationPriceUnavailable": "Activation pricing is not available for your market yet.",
+  "categoryActivationRetry": "Retry",
+  "categoryActivationProcessingStep": "Activating category…",
+  "categoryActivationSuccessMessage": "Payment recorded for {category}. Activation completes once confirmed."
 }

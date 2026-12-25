@@ -4766,4 +4766,65 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get pricingLoading => 'Waa la rarayaa…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'TALLAABADA $step EE $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'Hawlgeli qaybtan';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'Dukumentiyada shirkaddaada waa la xaqiijiyay. Hawlgeli qaybtan si aad u bilowdo helitaanka fursadaha ku habboon iyo bixinta dalabyada.';
+
+  @override
+  String get categoryActivationFeeTitle => 'Khidmadda hawlgelinta qaybta';
+
+  @override
+  String get categoryActivationOneTimePayment =>
+      'Lacag-bixin hawlgelin ah oo hal mar ah';
+
+  @override
+  String get categoryActivationCheckApproved =>
+      'Xaqiijinta shirkadda waa la ansixiyay';
+
+  @override
+  String get categoryActivationCheckSubmitted =>
+      'Xaqiijinta shirkadda waa la gudbiyay';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'Adeegyada la doortay: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation =>
+      'Hawlgelintu waxay diyaar noqonaysaa marka lacag-bixinta la xaqiijiyo';
+
+  @override
+  String get categoryActivationPayButton => 'Bixi oo hawlgeli qaybta';
+
+  @override
+  String get categoryActivationAlreadyActive =>
+      'Qaybtan horay ayaa loo hawlgeliyay.';
+
+  @override
+  String get categoryActivationDoneButton => 'La dhammeeyay';
+
+  @override
+  String get categoryActivationPriceUnavailable =>
+      'Qiimaha hawlgelinta wali diyaar uma aha suuqaaga.';
+
+  @override
+  String get categoryActivationRetry => 'Isku day mar kale';
+
+  @override
+  String get categoryActivationProcessingStep => 'Waa la hawlgelinayaa qaybta…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'Lacag-bixinta $category waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo.';
+  }
 }

@@ -4736,4 +4736,61 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pricingLoading => 'جارٍ التحميل…';
+
+  @override
+  String categoryActivationStepLabel(int step, int total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get categoryActivationTitle => 'تفعيل هذه الفئة';
+
+  @override
+  String get categoryActivationSubtitle =>
+      'تم التحقق من مستندات شركتك. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.';
+
+  @override
+  String get categoryActivationFeeTitle => 'رسوم تفعيل الفئة';
+
+  @override
+  String get categoryActivationOneTimePayment => 'دفعة تفعيل لمرة واحدة';
+
+  @override
+  String get categoryActivationCheckApproved => 'تمت الموافقة على توثيق الشركة';
+
+  @override
+  String get categoryActivationCheckSubmitted => 'تم إرسال توثيق الشركة';
+
+  @override
+  String categoryActivationCheckServices(String services) {
+    return 'الخدمات المحددة: $services';
+  }
+
+  @override
+  String get categoryActivationCheckConfirmation =>
+      'يصبح التفعيل متاحًا بعد تأكيد الدفع';
+
+  @override
+  String get categoryActivationPayButton => 'الدفع وتفعيل الفئة';
+
+  @override
+  String get categoryActivationAlreadyActive => 'هذه الفئة مفعلة بالفعل.';
+
+  @override
+  String get categoryActivationDoneButton => 'تم';
+
+  @override
+  String get categoryActivationPriceUnavailable =>
+      'سعر التفعيل غير متاح لسوقك حاليًا.';
+
+  @override
+  String get categoryActivationRetry => 'إعادة المحاولة';
+
+  @override
+  String get categoryActivationProcessingStep => 'جارٍ تفعيل الفئة…';
+
+  @override
+  String categoryActivationSuccessMessage(Object category) {
+    return 'تم تسجيل الدفع لـ $category. يكتمل التفعيل بمجرد التأكيد.';
+  }
 }

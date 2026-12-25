@@ -2042,5 +2042,21 @@
   "pricingPopularBadge": "الأكثر شيوعًا",
   "pricingBestValueBadge": "أفضل قيمة",
   "pricingUnavailable": "غير متاح",
-  "pricingLoading": "جارٍ التحميل…"
+  "pricingLoading": "جارٍ التحميل…",
+  "categoryActivationStepLabel": "الخطوة {step} من {total}",
+  "categoryActivationTitle": "تفعيل هذه الفئة",
+  "categoryActivationSubtitle": "تم التحقق من مستندات شركتك. فعّل هذه الفئة لبدء تلقي الفرص المناسبة وتقديم العروض.",
+  "categoryActivationFeeTitle": "رسوم تفعيل الفئة",
+  "categoryActivationOneTimePayment": "دفعة تفعيل لمرة واحدة",
+  "categoryActivationCheckApproved": "تمت الموافقة على توثيق الشركة",
+  "categoryActivationCheckSubmitted": "تم إرسال توثيق الشركة",
+  "categoryActivationCheckServices": "الخدمات المحددة: {services}",
+  "categoryActivationCheckConfirmation": "يصبح التفعيل متاحًا بعد تأكيد الدفع",
+  "categoryActivationPayButton": "الدفع وتفعيل الفئة",
+  "categoryActivationAlreadyActive": "هذه الفئة مفعلة بالفعل.",
+  "categoryActivationDoneButton": "تم",
+  "categoryActivationPriceUnavailable": "سعر التفعيل غير متاح لسوقك حاليًا.",
+  "categoryActivationRetry": "إعادة المحاولة",
+  "categoryActivationProcessingStep": "جارٍ تفعيل الفئة…",
+  "categoryActivationSuccessMessage": "تم تسجيل الدفع لـ {category}. يكتمل التفعيل بمجرد التأكيد."
 }

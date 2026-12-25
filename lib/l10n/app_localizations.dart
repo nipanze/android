@@ -8449,6 +8449,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Loading…'**
   String get pricingLoading;
+
+  /// No description provided for @categoryActivationStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'STEP {step} OF {total}'**
+  String categoryActivationStepLabel(int step, int total);
+
+  /// No description provided for @categoryActivationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Activate this category'**
+  String get categoryActivationTitle;
+
+  /// No description provided for @categoryActivationSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your company documents have been verified. Activate this category to start receiving matching opportunities and making offers.'**
+  String get categoryActivationSubtitle;
+
+  /// No description provided for @categoryActivationFeeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category activation fee'**
+  String get categoryActivationFeeTitle;
+
+  /// No description provided for @categoryActivationOneTimePayment.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time activation payment'**
+  String get categoryActivationOneTimePayment;
+
+  /// No description provided for @categoryActivationCheckApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Company verification approved'**
+  String get categoryActivationCheckApproved;
+
+  /// No description provided for @categoryActivationCheckSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Company verification submitted'**
+  String get categoryActivationCheckSubmitted;
+
+  /// No description provided for @categoryActivationCheckServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected services: {services}'**
+  String categoryActivationCheckServices(String services);
+
+  /// No description provided for @categoryActivationCheckConfirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation becomes available after payment confirmation'**
+  String get categoryActivationCheckConfirmation;
+
+  /// No description provided for @categoryActivationPayButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay and activate category'**
+  String get categoryActivationPayButton;
+
+  /// No description provided for @categoryActivationAlreadyActive.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is already active.'**
+  String get categoryActivationAlreadyActive;
+
+  /// No description provided for @categoryActivationDoneButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get categoryActivationDoneButton;
+
+  /// No description provided for @categoryActivationPriceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation pricing is not available for your market yet.'**
+  String get categoryActivationPriceUnavailable;
+
+  /// No description provided for @categoryActivationRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get categoryActivationRetry;
+
+  /// No description provided for @categoryActivationProcessingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Activating category…'**
+  String get categoryActivationProcessingStep;
+
+  /// No description provided for @categoryActivationSuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment recorded for {category}. Activation completes once confirmed.'**
+  String categoryActivationSuccessMessage(Object category);
 }
 
 class _AppLocalizationsDelegate

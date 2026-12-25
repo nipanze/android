@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -30,6 +30,11 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
     required this.country,
     this.priceMinorUnits = 0,
     this.providerDurationType,
+    this.orderTitle,
+    this.orderSubtitle,
+    this.processingFinalStepLabel,
+    this.successMessage,
+    this.onExecutePayment,
   });
 
   final SubscriptionPlan plan;
@@ -40,29 +45,54 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
   /// Written to `subscriptions.amount_minor_units` on checkout completion.
   final int priceMinorUnits;
   final String? providerDurationType;
+  final String? orderTitle;
+  final String? orderSubtitle;
+  final String? processingFinalStepLabel;
+  final String? successMessage;
+  final Future<String?> Function()? onExecutePayment;
 
-  static void show(
+  static Future<bool?> show(
     BuildContext context, {
     required SubscriptionPlan plan,
     required String priceFormatted,
     required EastAfricaCountry country,
     int priceMinorUnits = 0,
     String? providerDurationType,
+    String? orderTitle,
+    String? orderSubtitle,
+    String? processingFinalStepLabel,
+    String? successMessage,
+    Future<String?> Function()? onExecutePayment,
   }) {
-    showModalBottomSheet(
+    AuthBloc? authBloc;
+    try {
+      authBloc = context.read<AuthBloc>();
+    } catch (_) {
+      authBloc = null;
+    }
+
+    return showModalBottomSheet<bool>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => BlocProvider.value(
-        value: context.read<AuthBloc>(),
-        child: FlutterwaveCheckoutSheet(
+      builder: (_) {
+        final sheet = FlutterwaveCheckoutSheet(
           plan: plan,
           priceFormatted: priceFormatted,
           country: country,
           priceMinorUnits: priceMinorUnits,
           providerDurationType: providerDurationType,
-        ),
-      ),
+          orderTitle: orderTitle,
+          orderSubtitle: orderSubtitle,
+          processingFinalStepLabel: processingFinalStepLabel,
+          successMessage: successMessage,
+          onExecutePayment: onExecutePayment,
+        );
+        if (authBloc != null) {
+          return BlocProvider.value(value: authBloc, child: sheet);
+        }
+        return sheet;
+      },
     );
   }
 
@@ -98,7 +128,12 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   @override
   void initState() {
     super.initState();
-    final authState = context.read<AuthBloc>().state;
+    AuthState? authState;
+    try {
+      authState = context.read<AuthBloc>().state;
+    } catch (_) {
+      authState = null;
+    }
     final userPhone =
         authState is AuthAuthenticated ? authState.user.phone : null;
     final cleanPhone = _formatPrefillPhone(userPhone);
@@ -199,24 +234,36 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     if (!mounted) return;
 
     try {
-      final authState = context.read<AuthBloc>().state;
-      if (authState is AuthAuthenticated) {
-        final client = Supabase.instance.client;
-        final durationType =
-            widget.providerDurationType ?? 'monthly';
-
-        await client.rpc('create_provider_plan_payment', params: {
-          'p_duration_type': durationType,
-          'p_tx_ref': _txRef,
-        });
-
-        if (!mounted) return;
-        // Do not refresh entitlement state here. Entitlement is activated only
-        // by the signature-verified server payment callback.
-        context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+      if (widget.onExecutePayment != null) {
+        final returnedRef = await widget.onExecutePayment!();
+        if (returnedRef != null && returnedRef.isNotEmpty) {
+          _txRef = returnedRef;
+        }
+      } else {
+        AuthState? authState;
         try {
-          unawaited(context.read<ProfileCubit>().refresh());
-        } catch (_) {}
+          authState = context.read<AuthBloc>().state;
+        } catch (_) {
+          authState = null;
+        }
+        if (authState is AuthAuthenticated) {
+          final client = Supabase.instance.client;
+          final durationType =
+              widget.providerDurationType ?? 'monthly';
+
+          await client.rpc('create_provider_plan_payment', params: {
+            'p_duration_type': durationType,
+            'p_tx_ref': _txRef,
+          });
+
+          if (!mounted) return;
+          // Do not refresh entitlement state here. Entitlement is activated only
+          // by the signature-verified server payment callback.
+          context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+          try {
+            unawaited(context.read<ProfileCubit>().refresh());
+          } catch (_) {}
+        }
       }
 
       if (!mounted) return;
@@ -224,7 +271,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
       unawaited(_successAnim.forward());
 
       await Future.delayed(const Duration(seconds: 3));
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -390,7 +437,8 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _OrderSummaryCard(
-          planName: _planName,
+          title: widget.orderTitle ?? '$_planName Subscription',
+          subtitle: widget.orderSubtitle,
           priceFormatted: widget.priceFormatted,
           l10n: l10n,
         ),
@@ -672,7 +720,9 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     final steps = [
       l10n?.paymentProcessingStep1 ?? 'Connecting to Flutterwave\u2026',
       l10n?.paymentProcessingStep2 ?? 'Verifying payment\u2026',
-      l10n?.paymentProcessingStep3 ?? 'Activating subscription\u2026',
+      widget.processingFinalStepLabel ??
+          l10n?.paymentProcessingStep3 ??
+          'Activating subscription\u2026',
     ];
     return Padding(
       key: const ValueKey('processing'),
@@ -782,7 +832,8 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
           ),
           const SizedBox(height: 6),
           Text(
-            l10n?.subscriptionActivated(_planName) ??
+            widget.successMessage ??
+                l10n?.subscriptionActivated(_planName) ??
                 'Your $_planName subscription is now active.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: Theme.of(context)
@@ -990,11 +1041,13 @@ class _StepIndicator extends StatelessWidget {
 
 class _OrderSummaryCard extends StatelessWidget {
   const _OrderSummaryCard({
-    required this.planName,
+    required this.title,
+    this.subtitle,
     required this.priceFormatted,
     required this.l10n,
   });
-  final String planName;
+  final String title;
+  final String? subtitle;
   final String priceFormatted;
   final AppLocalizations? l10n;
 
@@ -1043,12 +1096,24 @@ class _OrderSummaryCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$planName Subscription',
+                  title,
                   style: Theme.of(context)
                       .textTheme
                       .titleSmall
                       ?.copyWith(fontWeight: FontWeight.bold),
                 ),
+                if (subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6),
+                        ),
+                  ),
+                ],
               ],
             ),
           ),
