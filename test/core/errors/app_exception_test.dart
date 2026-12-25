@@ -67,6 +67,19 @@ void main() {
       expect(result.message, contains('Provider or Pro'));
     });
 
+    test('maps inactive Provider and Pro offer entitlement clearly', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_SUBSCRIPTION_REQUIRED: An active Provider Plan or Pro membership is required to make offers.',
+        code: 'P0204',
+      ));
+      expect(result, isA<DatabaseException>());
+      expect(
+        result.message,
+        'An active Provider Plan or Pro membership is required to make offers.',
+      );
+    });
+
     test('maps blocked offer failures to a clear validation message', () {
       final result = parseSupabaseError(const PostgrestException(
         message: 'NIPANZE_BLOCKED: You cannot make a bid on this listing.',
@@ -109,6 +122,58 @@ void main() {
       ));
       expect(result, isA<DatabaseException>());
       expect(result.message, contains('active request limit'));
+    });
+
+    test('maps Provider Plan request cap to actionable message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_MAX_REQUESTS: You have reached your limit of 8 active requests. Close an existing request to create another.',
+        code: 'P0002',
+      ));
+      expect(
+        result.message,
+        'You have reached your limit of 8 active requests. '
+        'Close an existing request to create another.',
+      );
+    });
+
+    test('maps Provider Plan response cap to actionable message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_MAX_RESPONSES: You have reached your limit of 10 active responses. Close an existing response to make another offer.',
+        code: 'P0002',
+      ));
+      expect(
+        result.message,
+        'You have reached your limit of 10 active responses. '
+        'Close an existing response to make another offer.',
+      );
+    });
+
+    test('maps expired Provider Plan to renewal message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_PROVIDER_PLAN_EXPIRED: Your Provider Plan has expired. Renew to continue making new offers. Your existing activities remain accessible.',
+        code: 'P0204',
+      ));
+      expect(
+        result.message,
+        'Your Provider Plan has expired. Renew to continue making new offers. '
+        'Your existing activities remain accessible.',
+      );
+    });
+
+    test('maps expired Pro membership to renewal message', () {
+      final result = parseSupabaseError(const PostgrestException(
+        message:
+            'NIPANZE_PRO_PLAN_EXPIRED: Your Pro membership has expired. Renew to continue making new offers. Your existing activities remain accessible.',
+        code: 'P0204',
+      ));
+      expect(
+        result.message,
+        'Your Pro membership has expired. Renew to continue making new offers. '
+        'Your existing activities remain accessible.',
+      );
     });
 
     test('maps generic 23505 to duplicate entry error', () {

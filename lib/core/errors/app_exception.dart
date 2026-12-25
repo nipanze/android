@@ -250,6 +250,24 @@ AppException _parsePostgrestError(String code, String message) {
       'A selected service is no longer available. Refresh the category and try again.',
     );
   }
+  if (message.contains('NIPANZE_PROVIDER_PLAN_EXPIRED')) {
+    return const DatabaseException(
+      'Your Provider Plan has expired. Renew to continue making new offers. '
+      'Your existing activities remain accessible.',
+    );
+  }
+  if (message.contains('NIPANZE_PRO_PLAN_EXPIRED')) {
+    return const DatabaseException(
+      'Your Pro membership has expired. Renew to continue making new offers. '
+      'Your existing activities remain accessible.',
+    );
+  }
+  if (message.contains('NIPANZE_SUBSCRIPTION_REQUIRED') &&
+      message.contains('active Provider Plan or Pro membership')) {
+    return const DatabaseException(
+      'An active Provider Plan or Pro membership is required to make offers.',
+    );
+  }
   if (code == 'P0204') {
     return const ValidationException(
       'Check the company name, registration number, team size, years in business, and service area.',
@@ -416,10 +434,20 @@ AppException _parsePostgrestError(String code, String message) {
       message.contains('NIPANZE_PROVIDER_SUBSCRIPTION_REQUIRED')) {
     return const SubscriptionRequiredException('Provider');
   }
+  if (message.contains('NIPANZE_PROVIDER_PLAN_REQUIRED')) {
+    return const SubscriptionRequiredException('Provider');
+  }
   if (message.contains('NIPANZE_PRO_REQUIRED')) {
     return const SubscriptionRequiredException('Pro');
   }
   if (message.contains('NIPANZE_MAX_REQUESTS')) {
+    final limit = RegExp(r'limit of (\d+) active requests').firstMatch(message);
+    if (limit != null) {
+      return DatabaseException(
+        'You have reached your limit of ${limit.group(1)} active requests. '
+        'Close an existing request to create another.',
+      );
+    }
     final count = RegExp(r'(\d+) of (\d+) active requests').firstMatch(message);
     if (count != null) {
       return DatabaseException(
@@ -430,6 +458,14 @@ AppException _parsePostgrestError(String code, String message) {
         'You have reached the active request limit.');
   }
   if (message.contains('NIPANZE_MAX_RESPONSES')) {
+    final limit =
+        RegExp(r'limit of (\d+) active responses').firstMatch(message);
+    if (limit != null) {
+      return DatabaseException(
+        'You have reached your limit of ${limit.group(1)} active responses. '
+        'Close an existing response to make another offer.',
+      );
+    }
     final count =
         RegExp(r'(\d+) of (\d+) active responses').firstMatch(message);
     if (count != null) {
