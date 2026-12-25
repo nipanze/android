@@ -77,7 +77,10 @@ void main() {
     isEmailVerified: true,
   );
 
-  setUpAll(() => registerFallbackValue(Uint8List(0)));
+  setUpAll(() {
+    registerFallbackValue(Uint8List(0));
+    registerFallbackValue(ProviderCategoryType.individual);
+  });
 
   test('Foreman trade test certificate is proof-enabled', () {
     final role = ProviderServiceRole.defaults
@@ -203,6 +206,392 @@ void main() {
         isTrue);
     expect(selectedSemantics.getSemanticsData().flagsCollection.isSelected,
         Tristate.isTrue);
+  });
+
+  testWidgets(
+      'exploring another identity across categories returns without writes',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'transport_logistics',
+            name: 'Transport & Logistics',
+            icon: '🚚',
+          ),
+          NeedCategory(
+            slug: 'education_training',
+            name: 'Education & Training',
+            icon: '📚',
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'transport_logistics': ProviderCategoryType.individual,
+        });
+    when(mockRepo.getMyCategoryIdentityUpdatedAt)
+        .thenAnswer((_) async => const {});
+    when(() => mockRepo.getMyProviderIdentity(any()))
+        .thenAnswer((_) async => const {});
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((invocation) async {
+      final categorySlug = invocation.namedArguments[#categorySlug] as String;
+      return categorySlug == 'transport_logistics'
+          ? const [
+              NeedCapability(
+                slug: 'passenger_transport',
+                categorySlug: 'transport_logistics',
+                name: 'Passenger Transport',
+                isActive: true,
+              ),
+            ]
+          : const [];
+    });
+    when(() => mockRepo.getServiceRoles(
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+        )).thenAnswer((_) async => const []);
+    when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
+        .thenAnswer((_) async => true);
+
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {},
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transport & Logistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Business / Organization').first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(OutlinedButton, 'Explore Business / Organization'),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
+    expect(find.text('Return to Individual'), findsOneWidget);
+    expect(find.text('Services offered by your company'), findsOneWidget);
+    expect(find.text('Passenger Transport'), findsOneWidget);
+    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.textContaining('Next:'), findsNothing);
+    expect(find.text('What roles do you do?'), findsNothing);
+    expect(find.byType(Checkbox), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Education & Training'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
+    expect(find.text('Education & Training'), findsOneWidget);
+
+    await tester.tap(find.text('Return to Individual'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PREVIEW MODE'), findsNothing);
+    expect(find.text('Transport & Logistics'), findsOneWidget);
+
+    verifyNever(
+        () => mockRepo.setCategoryType(any(), ProviderCategoryType.company));
+    verifyNever(() => mockRepo.setProviderEntitySubtype(
+        any(), ProviderEntitySubtype.company));
+    verifyNever(() => mockRepo.switchProviderIdentity(
+          categorySlug: any(named: 'categorySlug'),
+          type: ProviderCategoryType.company,
+          presentation: any(named: 'presentation'),
+        ));
+    verifyNever(() => mockRepo.beginCategoryRegistration(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+        ));
+    verifyNever(() => mockRepo.saveCompanyCategory(
+          categorySlug: any(named: 'categorySlug'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+          roleCapabilitySlugs: any(named: 'roleCapabilitySlugs'),
+          profile: any(named: 'profile'),
+          evidence: any(named: 'evidence'),
+          presentation: any(named: 'presentation'),
+        ));
+    verifyNever(() => mockRepo.getCompanyProfile('transport_logistics'));
+    verifyNever(() =>
+        mockRepo.getCompanyVerificationSubmissions('transport_logistics'));
+  });
+
+  testWidgets(
+      'business identity can preview individual across categories without writes',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'transport_logistics',
+            name: 'Transport & Logistics',
+            icon: '🚚',
+          ),
+          NeedCategory(
+            slug: 'education_training',
+            name: 'Education & Training',
+            icon: '📚',
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'transport_logistics': ProviderCategoryType.company,
+        });
+    when(mockRepo.getMyCategoryIdentityUpdatedAt)
+        .thenAnswer((_) async => const {});
+    when(() => mockRepo.getMyProviderIdentity(any()))
+        .thenAnswer((_) async => const {});
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((invocation) async {
+      final categorySlug = invocation.namedArguments[#categorySlug] as String;
+      return categorySlug == 'transport_logistics'
+          ? const [
+              NeedCapability(
+                slug: 'passenger_transport',
+                categorySlug: 'transport_logistics',
+                name: 'Passenger Transport',
+                isActive: true,
+              ),
+            ]
+          : const [];
+    });
+    when(() => mockRepo.getServiceRoles(
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+        )).thenAnswer((_) async => const []);
+    when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
+        .thenAnswer((_) async => true);
+
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {},
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transport & Logistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Individual').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Explore Individual'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        "PREVIEW MODE – You're exploring another identity. Your current identity remains active.",
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Return to Business / Organization'), findsOneWidget);
+    expect(find.text('Driver'), findsOneWidget);
+    expect(find.text('Passenger Transport'), findsOneWidget);
+    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.textContaining('Next:'), findsNothing);
+    expect(find.text('Qualifications & proof'), findsNothing);
+    expect(find.byType(Checkbox), findsNothing);
+
+    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Education & Training'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
+    expect(find.text('Education & Training'), findsOneWidget);
+
+    await tester.tap(find.text('Return to Business / Organization'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PREVIEW MODE'), findsNothing);
+    expect(find.text('Transport & Logistics'), findsOneWidget);
+
+    verifyNever(
+        () => mockRepo.setCategoryType(any(), ProviderCategoryType.individual));
+    verifyNever(() => mockRepo.switchProviderIdentity(
+          categorySlug: any(named: 'categorySlug'),
+          type: ProviderCategoryType.individual,
+          presentation: any(named: 'presentation'),
+        ));
+    verifyNever(() => mockRepo.beginCategoryRegistration(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: 'individual',
+          serviceSlugs: any(named: 'serviceSlugs'),
+        ));
+  });
+
+  testWidgets('both preview identities save separate editable drafts',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'transport_logistics',
+            name: 'Transport & Logistics',
+            icon: '🚚',
+          ),
+        ]);
+    when(() => mockRepo.capabilityProfilesEnabled())
+        .thenAnswer((_) async => true);
+    var activeIdentity = ProviderCategoryType.individual;
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'transport_logistics': activeIdentity,
+        });
+    when(() => mockRepo.getMyProviderIdentity(any()))
+        .thenAnswer((_) async => const {});
+    when(() => mockRepo.getServiceRoles(
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+        )).thenAnswer((_) async => const [
+          ProviderServiceRole(
+            slug: 'driver',
+            name: 'Driver',
+            categorySlug: 'transport_logistics',
+            capabilitySlug: 'work_driver',
+          ),
+        ]);
+    when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
+        .thenAnswer((_) async => true);
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) async => const [
+          NeedCapability(
+            slug: 'passenger_transport',
+            categorySlug: 'transport_logistics',
+            name: 'Passenger Transport',
+          ),
+        ]);
+
+    final savedDrafts = <String, Map<String, dynamic>>{};
+    when(() => mockRepo.getIdentityRegistrationDraft(
+              categorySlug: any(named: 'categorySlug'),
+              identityType: any(named: 'identityType'),
+            ))
+        .thenAnswer((invocation) async =>
+            savedDrafts[invocation.namedArguments[#identityType] as String]);
+    when(() => mockRepo.saveIdentityRegistrationDraft(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+          draft: any(named: 'draft'),
+        )).thenAnswer((invocation) async {
+      final identityType = invocation.namedArguments[#identityType] as String;
+      final categorySlug = invocation.namedArguments[#categorySlug] as String;
+      savedDrafts[identityType] = {
+        'category_slug': categorySlug,
+        'identity_type': identityType,
+        'draft': invocation.namedArguments[#draft] as Map<String, dynamic>,
+      };
+    });
+
+    for (final active in [
+      ProviderCategoryType.individual,
+      ProviderCategoryType.company,
+    ]) {
+      activeIdentity = active;
+      final destination = active == ProviderCategoryType.individual
+          ? ProviderCategoryType.company
+          : ProviderCategoryType.individual;
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: AddServiceSheet(
+            key: ValueKey(active.name),
+            existingSlugs: const {},
+            initialUserId: testUser.id,
+            needsRepository: needsRepo,
+            providerRepository: mockRepo,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Transport & Logistics'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Change'));
+      await tester.pumpAndSettle();
+      final destinationName = destination == ProviderCategoryType.company
+          ? 'Business / Organization'
+          : 'Individual';
+      await tester.tap(find.text(destinationName).first);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Explore $destinationName'),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
+      if (destination == ProviderCategoryType.company) {
+        await tester.tap(find.text('Passenger Transport'));
+      } else {
+        await tester.tap(find.text('Driver'));
+      }
+      await tester.pump();
+      final saveDraftButton = find.widgetWithText(ElevatedButton, 'Save Draft');
+      await tester.ensureVisible(saveDraftButton);
+      await tester.pumpAndSettle();
+      final saveDraft =
+          tester.widget<ElevatedButton>(saveDraftButton).onPressed;
+      expect(saveDraft, isNotNull);
+      saveDraft!();
+      await tester.pumpAndSettle();
+
+      final row = savedDrafts[destination.name]!;
+      final payload = row['draft'] as Map<String, dynamic>;
+      if (destination == ProviderCategoryType.company) {
+        expect(payload['selected_services'], contains('passenger_transport'));
+      } else {
+        expect(payload['selected_roles'], contains('driver'));
+      }
+      expect(row['identity_type'], destination.name);
+      expect(activeIdentity, active);
+      await tester.tap(find.text(
+          'Return to ${active == ProviderCategoryType.company ? 'Business / Organization' : 'Individual'}'));
+      await tester.pumpAndSettle();
+    }
+
+    verifyNever(() => mockRepo.setCategoryType(
+          any(),
+          any<ProviderCategoryType>(),
+        ));
+    verifyNever(() => mockRepo.switchProviderIdentity(
+          categorySlug: any(named: 'categorySlug'),
+          type: any(named: 'type'),
+          presentation: any(named: 'presentation'),
+        ));
+    verifyNever(() => mockRepo.beginCategoryRegistration(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+        ));
+    verifyNever(() => mockRepo.saveCompanyCategory(
+          categorySlug: any(named: 'categorySlug'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+          roleCapabilitySlugs: any(named: 'roleCapabilitySlugs'),
+          profile: any(named: 'profile'),
+          evidence: any(named: 'evidence'),
+          presentation: any(named: 'presentation'),
+        ));
   });
 
   testWidgets(

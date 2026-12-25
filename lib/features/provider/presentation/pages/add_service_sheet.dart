@@ -534,6 +534,7 @@ class AddServiceSheet extends StatefulWidget {
     this.requiredCapabilitySlug,
     this.initialCompanyCertification = false,
     this.onFinancialServicesContinue,
+    this.previewMode = false,
   });
 
   final Set<String> existingSlugs;
@@ -559,6 +560,7 @@ class AddServiceSheet extends StatefulWidget {
   final bool initialCompanyCertification;
   final Future<String?> Function(ProviderCapabilitySelection selection)?
       onFinancialServicesContinue;
+  final bool previewMode;
 
   static Future<ProviderCapabilitySelection?> show(
     BuildContext context, {
@@ -577,6 +579,7 @@ class AddServiceSheet extends StatefulWidget {
     bool initialCompanyCertification = false,
     Future<String?> Function(ProviderCapabilitySelection selection)?
         onFinancialServicesContinue,
+    bool previewMode = false,
     String? preselectedCategorySlug,
     String defaultCurrency = 'UGX',
     String? initialPersonalName,
@@ -629,6 +632,7 @@ class AddServiceSheet extends StatefulWidget {
               requiredCapabilitySlug: requiredCapabilitySlug,
               initialCompanyCertification: initialCompanyCertification,
               onFinancialServicesContinue: onFinancialServicesContinue,
+              previewMode: previewMode,
             ),
           ),
         ],
@@ -688,6 +692,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   bool _showAudience = false;
   bool _loading = true;
   ProviderCategoryType? _providerType;
+  ProviderCategoryType? _previewIdentityType;
+  ProviderCategoryType? _previewCurrentIdentityType;
+  ProviderCategoryType? _destinationDraftIdentity;
+  String? _previewOriginCategorySlug;
+  late bool _previewMode = widget.previewMode;
   bool _providerTypeRequired = false;
   bool _categoryWorkProfilesEnabled = false;
   bool _savingProviderType = false;
@@ -701,6 +710,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   bool _companyRegistrationSubmitted = false;
   bool _individualRegistrationSubmitted = false;
   bool _draftSaveErrorShown = false;
+  bool _savingDestinationDraft = false;
   Timer? _companyDraftSaveTimer;
   Future<void> _companyDraftSaveQueue = Future<void>.value();
   bool _savingFinancialServices = false;
@@ -718,6 +728,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   String _companyDisplayName = '';
   String _companyPreviewName = '';
   Uint8List? _companyLogoPreviewBytes;
+
+  bool get _isPreviewMode => _previewMode;
 
   @override
   void initState() {
@@ -892,6 +904,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     bool? capabilitiesSaved,
     bool registrationSubmitted = false,
   }) {
+    if (_isPreviewMode) {
+      return ProviderCapabilitySelection(
+        slugs: const [],
+        companyPath: _savedProviderType == ProviderCategoryType.company,
+        identityType: _savedProviderType?.name ?? 'individual',
+      );
+    }
     final slugs = <String>[];
     slugs.addAll(_selected);
     final metadataBySlug = <String, Map<String, dynamic>>{};
@@ -987,6 +1006,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Future<void> _continueFinancialServices() async {
+    if (_isPreviewMode) {
+      _showReadOnlyMessage();
+      return;
+    }
     if (_savingFinancialServices) return;
     final save = widget.onFinancialServicesContinue;
     if (save == null) {
@@ -1028,7 +1051,73 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _saveIndividualFinanceServices() {
+    if (_isPreviewMode) {
+      unawaited(_savePreviewDraft());
+      return;
+    }
     Navigator.of(context).pop(_selection());
+  }
+
+  void _showReadOnlyMessage() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Switch identities to make changes.'),
+      ),
+    );
+  }
+
+  ProviderCategoryType _otherIdentity(ProviderCategoryType type) =>
+      type == ProviderCategoryType.company
+          ? ProviderCategoryType.individual
+          : ProviderCategoryType.company;
+
+  Future<void> _exploreSelectedIdentity() async {
+    final category = _selectedCategory;
+    final target = _providerType;
+    if (_isPreviewMode ||
+        category == null ||
+        target == null ||
+        target == _savedProviderType) {
+      return;
+    }
+    setState(() {
+      _previewMode = true;
+      _previewIdentityType = target;
+      _previewCurrentIdentityType = _savedProviderType;
+      _destinationDraftIdentity = target;
+      _previewOriginCategorySlug = category.slug;
+    });
+    await _selectCategory(category);
+  }
+
+  void _beginIdentitySwitch() {
+    setState(() {
+      _previewMode = false;
+      _previewIdentityType = null;
+      _previewCurrentIdentityType = null;
+      _destinationDraftIdentity = null;
+      _previewOriginCategorySlug = null;
+      _step = 6;
+    });
+  }
+
+  void _returnToCurrentIdentity() {
+    _savePreviewDraftForExit();
+    final category = _categories
+        .where((item) => item.slug == _previewOriginCategorySlug)
+        .firstOrNull;
+    setState(() {
+      _previewMode = false;
+      _previewIdentityType = null;
+      _previewCurrentIdentityType = null;
+      _destinationDraftIdentity = null;
+      _previewOriginCategorySlug = null;
+      _providerType = _savedProviderType;
+      _step = category == null ? 0 : 4;
+      _selected.clear();
+      _selectedRoles.clear();
+    });
+    if (category != null) unawaited(_selectCategory(category));
   }
 
   Map<String, List<String>> _selectedFinancialServicesByGroup(
@@ -1112,7 +1201,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
 
     _CompanyRegistrationDraft? cachedDraft;
-    if (widget.preselectedCategorySlug != null && _canRestoreCompanyDraft) {
+    if (widget.preselectedCategorySlug != null &&
+        _canRestoreCompanyDraft &&
+        !_isPreviewMode &&
+        categoryTypes[widget.preselectedCategorySlug] ==
+            ProviderCategoryType.company) {
       try {
         final rows =
             await widget.providerRepository.getCompanyRegistrationDrafts();
@@ -1151,7 +1244,25 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Future<void> _selectCategory(NeedCategory cat) async {
+    if (_isPreviewMode &&
+        _selectedCategory?.slug != null &&
+        _selectedCategory!.slug != cat.slug) {
+      _savePreviewDraftForExit();
+    }
     setState(() {
+      if (_isPreviewMode) {
+        _kindsByRole.clear();
+        _otherAnimalsByRole.clear();
+        _qualificationsByRole.clear();
+        _answersByRole.clear();
+        _yearsExperienceByRole.clear();
+        _availabilityByRole.clear();
+        _languagesByRole.clear();
+        _willingToTravelByRole.clear();
+        _expectedPayAmountByRole.clear();
+        _expectedPayPeriodByRole.clear();
+        _roleEvidenceDrafts.clear();
+      }
       _selected.clear();
       _identityExistingSlugs.clear();
       _selectedRoles.clear();
@@ -1171,15 +1282,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       includeFinancialServices: cat.slug == _financialCategorySlug,
     );
     const needsProviderType = true;
-    ProviderCategoryType? providerType;
+    ProviderCategoryType? savedProviderType;
     try {
-      providerType =
+      savedProviderType =
           (await widget.providerRepository.getMyCategoryTypes())[cat.slug];
     } catch (_) {
       // Continue to the category sheet if the preference lookup is unavailable.
     }
     Map<String, dynamic> identityInfo = const {};
-    if (needsProviderType && providerType != null) {
+    if (needsProviderType && savedProviderType != null) {
       try {
         identityInfo =
             await widget.providerRepository.getMyProviderIdentity(cat.slug);
@@ -1203,6 +1314,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         // Keep the company icon when a previously uploaded logo is unavailable.
       }
     }
+    final providerType = _isPreviewMode
+        ? (_previewIdentityType ??
+            _otherIdentity(savedProviderType ??
+                _categoryTypes[cat.slug] ??
+                ProviderCategoryType.individual))
+        : savedProviderType;
     final initialCompanyName = providerType == ProviderCategoryType.company
         ? ((companyData['company_name']?.toString().trim().isNotEmpty == true)
             ? companyData['company_name'].toString()
@@ -1337,7 +1454,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       final capSlug = role.capabilitySlug ?? 'work_${role.slug}';
       final existingRole = widget.existingCapabilities
           .where((capability) =>
-              capability.isWork && capability.capabilitySlug == capSlug)
+              capability.isWork &&
+              capability.capabilitySlug == capSlug &&
+              capability.identityType == providerType?.name)
           .firstOrNull;
       final isActiveRole = existingRole?.metadata['is_role_active'] != false;
       if ((widget.existingSlugs.contains(capSlug) ||
@@ -1349,7 +1468,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         }
       }
     }
-    _prefillWorkPreferencesFromAnotherCategory(cat.slug, roles);
+    if (!_isPreviewMode) {
+      _prefillWorkPreferencesFromAnotherCategory(cat.slug, roles);
+    }
 
     setState(() {
       _categoryCapabilities = filteredCaps;
@@ -1360,7 +1481,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _identityExistingSlugs = Set.of(_identityExistingSlugs);
       _providerTypeRequired = needsProviderType;
       _providerType = providerType;
-      _savedProviderType = providerType;
+      if (_isPreviewMode && _previewIdentityType == null) {
+        _previewIdentityType = providerType;
+      }
+      if (_isPreviewMode && _previewOriginCategorySlug == null) {
+        _previewOriginCategorySlug = cat.slug;
+        _previewCurrentIdentityType = savedProviderType ??
+            _otherIdentity(providerType ?? ProviderCategoryType.individual);
+      }
+      _savedProviderType = savedProviderType;
       _providerEntitySubtype = providerType == ProviderCategoryType.company
           ? ProviderEntitySubtype.fromValue(companyData['entity_subtype'])
           : null;
@@ -1404,42 +1533,59 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _categoryWorkProfilesEnabled = categoryWorkEnabled;
       _providerTypeError = null;
       _loading = false;
-      _step = widget.initialCompanyCertification
-          ? 5
-          : widget.serviceOnlyForOffer
-              ? (providerType == null ? 4 : 1)
-              : widget.initialProofRoleSlug != null && _selectedRoles.isNotEmpty
-                  ? 3
-                  : cat.slug == _financialCategorySlug
-                      ? (providerType == null ? 4 : 1)
-                      : _directIdentityGateCategorySlugs.contains(cat.slug)
+      _step = _isPreviewMode
+          ? 1
+          : widget.initialCompanyCertification
+              ? 5
+              : widget.serviceOnlyForOffer
+                  ? (providerType == null ? 4 : 1)
+                  : widget.initialProofRoleSlug != null &&
+                          _selectedRoles.isNotEmpty
+                      ? 3
+                      : cat.slug == _financialCategorySlug
                           ? (providerType == null ? 4 : 1)
-                          : const {
-                              'traditional_cultural',
-                              'property_real_estate',
-                              'education_training',
-                              'agriculture_agribusiness',
-                              'photo_video_music_talent',
-                              'photo_video_talent',
-                              'music_video',
-                              'events_production',
-                              'events_celebrations',
-                              'weddings_celebrations',
-                              'energy_utilities',
-                              'beauty_fashion_styling',
-                              'transport_logistics',
-                              'procurement_sourcing',
-                              'travel_international',
-                              'domestic_household',
-                            }.contains(cat.slug)
+                          : _directIdentityGateCategorySlugs.contains(cat.slug)
                               ? (providerType == null ? 4 : 1)
-                              : 8;
+                              : const {
+                                  'traditional_cultural',
+                                  'property_real_estate',
+                                  'education_training',
+                                  'agriculture_agribusiness',
+                                  'photo_video_music_talent',
+                                  'photo_video_talent',
+                                  'music_video',
+                                  'events_production',
+                                  'events_celebrations',
+                                  'weddings_celebrations',
+                                  'energy_utilities',
+                                  'beauty_fashion_styling',
+                                  'transport_logistics',
+                                  'procurement_sourcing',
+                                  'travel_international',
+                                  'domestic_household',
+                                }.contains(cat.slug)
+                                  ? (providerType == null ? 4 : 1)
+                                  : 8;
       final requestedRoleIndex = widget.initialProofRoleSlug == null
           ? -1
           : _selectedRoles.toList().indexOf(widget.initialProofRoleSlug!);
       if (requestedRoleIndex >= 0) _currentRoleIndex = requestedRoleIndex;
     });
-    if (widget.initialCompanyCertification && !_initialProofDestinationOpened) {
+    if (_isPreviewMode && _destinationDraftIdentity == providerType) {
+      await _restoreDestinationDraft(cat.slug, providerType!);
+    } else if (!_isPreviewMode &&
+        widget.preselectedCategorySlug == cat.slug &&
+        _canRestoreCompanyDraft &&
+        providerType == ProviderCategoryType.individual) {
+      await _restoreDestinationDraft(
+        cat.slug,
+        ProviderCategoryType.individual,
+        preview: false,
+      );
+    }
+    if (!_isPreviewMode &&
+        widget.initialCompanyCertification &&
+        !_initialProofDestinationOpened) {
       _initialProofDestinationOpened = true;
       await _openCompanyDetails();
     }
@@ -1448,7 +1594,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   void _selectServiceSubcategory(String groupSlug) {
     setState(() {
       _selectedServiceGroupSlug = groupSlug;
-      _step = _providerTypeRequired && _savedProviderType == null ? 4 : 1;
+      _step =
+          !_isPreviewMode && _providerTypeRequired && _savedProviderType == null
+              ? 4
+              : 1;
     });
     _scheduleCompanyDraftSave();
   }
@@ -1457,9 +1606,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     setState(() {
       _selectedFinanceUiGroupSlug = groupSlug;
       _selectedServiceGroupSlug = groupSlug;
-      _step = _providerTypeRequired && _savedProviderType == null
-          ? 4
-          : (groupSlug == 'loans' ? 9 : 1);
+      _step =
+          !_isPreviewMode && _providerTypeRequired && _savedProviderType == null
+              ? 4
+              : (groupSlug == 'loans' ? 9 : 1);
     });
     _scheduleCompanyDraftSave();
   }
@@ -1503,15 +1653,20 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         }
       }
       if (type == 'service' &&
-          _savedProviderType == ProviderCategoryType.individual) {
+          _providerType == ProviderCategoryType.individual) {
         _step = 4;
       } else if (!_providerTypeRequired || _savedProviderType != null) {
         _step = 1;
       }
     });
+    _scheduleCompanyDraftSave();
   }
 
   Future<void> _continueProviderType() async {
+    if (_isPreviewMode) {
+      setState(() => _step = 1);
+      return;
+    }
     final type = _providerType;
     final slug = _selectedCategory?.slug;
     if (type == null || slug == null || _savingProviderType) return;
@@ -1605,6 +1760,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Future<void> _confirmIdentitySwitch() async {
+    if (_isPreviewMode) {
+      _showReadOnlyMessage();
+      return;
+    }
     final category = _selectedCategory;
     final type = _providerType;
     if (category == null || type == null || _savingProviderType) return;
@@ -1613,9 +1772,26 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _providerTypeError = null;
     });
     try {
+      Map<String, dynamic>? setupDraft;
+      if (widget.initialUserId != null) {
+        try {
+          final row =
+              await widget.providerRepository.getIdentityRegistrationDraft(
+            categorySlug: category.slug,
+            identityType: type.name,
+          );
+          final payload = row?['draft'];
+          if (payload is Map) {
+            setupDraft = payload.cast<String, dynamic>();
+          }
+        } catch (_) {
+          setupDraft = null;
+        }
+      }
       await widget.providerRepository.switchProviderIdentity(
         categorySlug: category.slug,
         type: type,
+        setupDraft: setupDraft,
         presentation: {
           ..._identityPresentation,
           'representative_authorized': _representativeAuthorized,
@@ -1734,6 +1910,29 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     required Map<String, dynamic> profile,
     bool popOnComplete = true,
   }) async {
+    if (_isPreviewMode) {
+      final categorySlug = _selectedCategory?.slug;
+      if (categorySlug == null) return;
+      setState(() {
+        _companyProfile = ProviderCompanyProfile.fromMap({
+          ...profile,
+          'category_slug': categorySlug,
+          'entity_subtype': _providerEntitySubtype?.name,
+        });
+        final displayName = profile['company_name']?.toString();
+        if (displayName != null) {
+          _companyDisplayName = displayName;
+          _companyPreviewName = displayName;
+          _identityPresentation = {
+            ..._identityPresentation,
+            'display_name': displayName,
+          };
+        }
+        _step = 1;
+      });
+      await _savePreviewDraft();
+      return;
+    }
     final categorySlug = _selectedCategory?.slug;
     if (categorySlug == null || _savingCompanyDetails) return;
     _companyDraftSaveTimer?.cancel();
@@ -1808,6 +2007,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   Future<void> _changeRepresentativeProfile() async {
+    if (_isPreviewMode) {
+      _showReadOnlyMessage();
+      return;
+    }
     final profileCubit = context.read<ProfileCubit>();
     await context.push<void>('/profile');
     if (!mounted) return;
@@ -1840,7 +2043,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final role = _categoryRoles.where((item) => item.slug == slug).firstOrNull;
     final capabilitySlug = role?.capabilitySlug ?? 'work_$slug';
     return widget.existingCapabilities
-        .where((capability) => capability.capabilitySlug == capabilitySlug)
+        .where((capability) =>
+            capability.capabilitySlug == capabilitySlug &&
+            capability.identityType == _providerType?.name)
         .firstOrNull;
   }
 
@@ -2003,6 +2208,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       );
 
   Future<void> _toggleRoleSelection(String slug) async {
+    if (_isPreviewMode) {
+      setState(() {
+        if (!_selectedRoles.add(slug)) _selectedRoles.remove(slug);
+      });
+      _scheduleCompanyDraftSave();
+      return;
+    }
     if (_removingRoleSlugs.contains(slug)) return;
     final role = _categoryRoles.where((item) => item.slug == slug).firstOrNull;
     if (role == null) return;
@@ -2080,9 +2292,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _goBack() {
+    if (_isPreviewMode) _scheduleCompanyDraftSave();
     setState(() {
       if (_showFinancialServicesPreview) {
         _showFinancialServicesPreview = false;
+      } else if (_isPreviewMode && _step == 1) {
+        _step = 0;
+        _selectedCategory = null;
+        _selectedServiceGroupSlug = null;
+        _selectedFinanceUiGroupSlug = null;
       } else if (_step == 10) {
         _step = 3;
       } else if (_step == 3) {
@@ -2158,7 +2376,69 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     );
   }
 
+  Map<String, dynamic>? _currentDestinationDraft() {
+    final categorySlug = _selectedCategory?.slug;
+    final identityType = _destinationDraftIdentity;
+    if (!_isPreviewMode ||
+        widget.initialUserId == null ||
+        widget.serviceOnlyForOffer ||
+        widget.initialCompanyCertification ||
+        widget.initialProofRoleSlug != null ||
+        categorySlug == null ||
+        identityType == null ||
+        identityType != _previewIdentityType) {
+      return null;
+    }
+
+    return {
+      'draft_version': 1,
+      'step': _step,
+      'selected_services': _selected.toList(),
+      'selected_roles': _selectedRoles.toList(),
+      'role_metadata': {
+        for (final roleSlug in _selectedRoles)
+          roleSlug: _buildWorkMetadata(roleSlug),
+      },
+      'service_group_slug': _selectedServiceGroupSlug,
+      'finance_ui_group_slug': _selectedFinanceUiGroupSlug,
+      'entity_subtype': _providerEntitySubtype?.name,
+      'company_profile': _companyProfile?.toJson(),
+      'identity_presentation': Map<String, dynamic>.of(_identityPresentation),
+      'representative_authorized': _representativeAuthorized,
+      'role_index': _currentRoleIndex,
+      'audience': {
+        'platforms': _audiencePlatforms.toList(),
+        'followers_count': _audienceCountController.text.trim(),
+        'main_location': _audienceLocationController.text.trim(),
+        'main_interest': _audienceInterestController.text.trim(),
+      },
+      'financial_profile': {
+        'institution': _institutionController.text.trim(),
+        'role': _roleController.text.trim(),
+        'show_professional_tag': _showProfessionalTag,
+        'allow_institution_matching': _allowInstitutionMatching,
+      },
+    };
+  }
+
   void _scheduleCompanyDraftSave() {
+    if (_isPreviewMode) {
+      final categorySlug = _selectedCategory?.slug;
+      final identityType = _destinationDraftIdentity;
+      final draft = _currentDestinationDraft();
+      if (draft == null || categorySlug == null || identityType == null) return;
+      _companyDraftSaveTimer?.cancel();
+      _companyDraftSaveTimer = Timer(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+        _enqueueDestinationDraftSave(
+          categorySlug: categorySlug,
+          identityType: identityType,
+          draft: draft,
+          messenger: ScaffoldMessenger.maybeOf(context),
+        );
+      });
+      return;
+    }
     final draft = _currentCompanyRegistrationDraft();
     if (draft == null) return;
     _companyDraftSaveTimer?.cancel();
@@ -2196,7 +2476,74 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     });
   }
 
+  void _enqueueDestinationDraftSave({
+    required String categorySlug,
+    required ProviderCategoryType identityType,
+    required Map<String, dynamic> draft,
+    ScaffoldMessengerState? messenger,
+  }) {
+    _companyDraftSaveQueue = _companyDraftSaveQueue.then((_) async {
+      try {
+        await widget.providerRepository.saveIdentityRegistrationDraft(
+          categorySlug: categorySlug,
+          identityType: identityType.name,
+          draft: draft,
+        );
+        _draftSaveErrorShown = false;
+      } catch (error) {
+        OfflineService().reportRequestFailure(error);
+        if (!_draftSaveErrorShown) {
+          _draftSaveErrorShown = true;
+          if (messenger?.mounted == true) {
+            messenger!.showSnackBar(
+              SnackBar(content: Text(userFacingErrorMessage(error))),
+            );
+          }
+        }
+      }
+    });
+  }
+
+  Future<void> _savePreviewDraft() async {
+    final categorySlug = _selectedCategory?.slug;
+    final identityType = _destinationDraftIdentity;
+    final draft = _currentDestinationDraft();
+    if (draft == null || categorySlug == null || identityType == null) {
+      _showReadOnlyMessage();
+      return;
+    }
+    _companyDraftSaveTimer?.cancel();
+    setState(() => _savingDestinationDraft = true);
+    try {
+      await _companyDraftSaveQueue;
+      await widget.providerRepository.saveIdentityRegistrationDraft(
+        categorySlug: categorySlug,
+        identityType: identityType.name,
+        draft: draft,
+      );
+      _draftSaveErrorShown = false;
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Draft saved for this identity.')),
+        );
+      }
+    } catch (error) {
+      OfflineService().reportRequestFailure(error);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(userFacingErrorMessage(error))),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _savingDestinationDraft = false);
+    }
+  }
+
   void _saveCompanyDraftForExit() {
+    if (_isPreviewMode) {
+      _savePreviewDraftForExit();
+      return;
+    }
     _companyDraftSaveTimer?.cancel();
     final draft = _currentCompanyRegistrationDraft();
     if (draft == null) return;
@@ -2204,6 +2551,126 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       draft,
       messenger: ScaffoldMessenger.maybeOf(context),
     );
+  }
+
+  void _savePreviewDraftForExit() {
+    _companyDraftSaveTimer?.cancel();
+    final categorySlug = _selectedCategory?.slug;
+    final identityType = _destinationDraftIdentity;
+    final draft = _currentDestinationDraft();
+    if (draft == null || categorySlug == null || identityType == null) return;
+    _enqueueDestinationDraftSave(
+      categorySlug: categorySlug,
+      identityType: identityType,
+      draft: draft,
+      messenger: ScaffoldMessenger.maybeOf(context),
+    );
+  }
+
+  Future<void> _restoreDestinationDraft(
+    String categorySlug,
+    ProviderCategoryType identityType, {
+    bool preview = true,
+  }) async {
+    if (widget.initialUserId == null) return;
+    final row = await widget.providerRepository.getIdentityRegistrationDraft(
+      categorySlug: categorySlug,
+      identityType: identityType.name,
+    );
+    if (!mounted ||
+        row == null ||
+        row['identity_type'] != identityType.name ||
+        (preview
+            ? !_isPreviewMode || _destinationDraftIdentity != identityType
+            : _isPreviewMode || _providerType != identityType)) {
+      return;
+    }
+    final rawDraft = row['draft'];
+    if (rawDraft is! Map) return;
+    final draft = rawDraft.cast<String, dynamic>();
+    final serviceSlugs =
+        _categoryCapabilities.map((capability) => capability.slug).toSet();
+    final roleSlugs = _categoryRoles.map((role) => role.slug).toSet();
+    final selectedServices = (draft['selected_services'] as List? ?? const [])
+        .map((value) => value.toString())
+        .toSet()
+        .intersection(serviceSlugs);
+    final selectedRoles = (draft['selected_roles'] as List? ?? const [])
+        .map((value) => value.toString())
+        .toSet()
+        .intersection(roleSlugs);
+    final roleMetadata = draft['role_metadata'];
+    final presentation = draft['identity_presentation'];
+    final companyProfile = draft['company_profile'];
+    final audience = draft['audience'];
+    final financialProfile = draft['financial_profile'];
+    final step = int.tryParse(draft['step']?.toString() ?? '');
+    setState(() {
+      _selected
+        ..clear()
+        ..addAll(selectedServices);
+      _selectedRoles
+        ..clear()
+        ..addAll(selectedRoles);
+      if (roleMetadata is Map) {
+        for (final roleSlug in selectedRoles) {
+          final metadata = roleMetadata[roleSlug];
+          if (metadata is Map) {
+            _hydrateRoleDraft(roleSlug, metadata.cast<String, dynamic>());
+          }
+        }
+      }
+      _selectedServiceGroupSlug = draft['service_group_slug']?.toString();
+      _selectedFinanceUiGroupSlug = draft['finance_ui_group_slug']?.toString();
+      _providerEntitySubtype =
+          ProviderEntitySubtype.fromValue(draft['entity_subtype']) ??
+              (identityType == ProviderCategoryType.company
+                  ? ProviderEntitySubtype.company
+                  : null);
+      _identityPresentation = presentation is Map
+          ? presentation.cast<String, dynamic>()
+          : _identityPresentation;
+      _representativeAuthorized = draft['representative_authorized'] == true;
+      _companyDisplayName =
+          _identityPresentation['display_name']?.toString() ?? '';
+      _companyPreviewName = _companyDisplayName;
+      if (companyProfile is Map) {
+        _companyProfile = ProviderCompanyProfile.fromMap({
+          ...companyProfile.cast<String, dynamic>(),
+          'category_slug': categorySlug,
+          'entity_subtype': draft['entity_subtype'],
+        });
+      }
+      if (audience is Map) {
+        _audiencePlatforms
+          ..clear()
+          ..addAll((audience['platforms'] as List? ?? const [])
+              .map((value) => value.toString()));
+        _audienceCountController.text =
+            audience['followers_count']?.toString() ?? '';
+        _audienceLocationController.text =
+            audience['main_location']?.toString() ?? '';
+        _audienceInterestController.text =
+            audience['main_interest']?.toString() ?? '';
+      }
+      if (financialProfile is Map) {
+        _institutionController.text =
+            financialProfile['institution']?.toString() ?? '';
+        _roleController.text = financialProfile['role']?.toString() ?? '';
+        _showProfessionalTag =
+            financialProfile['show_professional_tag'] as bool? ?? true;
+        _allowInstitutionMatching =
+            financialProfile['allow_institution_matching'] as bool? ?? false;
+      }
+      _currentRoleIndex =
+          int.tryParse(draft['role_index']?.toString() ?? '') ?? 0;
+      _step = switch ((identityType, step)) {
+        (ProviderCategoryType.company, 5) => 5,
+        (ProviderCategoryType.individual, 2) when selectedRoles.isNotEmpty => 2,
+        (ProviderCategoryType.individual, 3) when selectedRoles.isNotEmpty => 3,
+        _ => 1,
+      };
+    });
   }
 
   Future<void> _restoreCompanyDraft(
@@ -2273,7 +2740,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                 .toList();
 
     return PopScope<Object?>(
-      canPop: !_savingFinancialServices,
+      canPop: _isPreviewMode || !_savingFinancialServices,
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _saveCompanyDraftForExit();
       },
@@ -2368,6 +2835,34 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                     ),
                   ),
                 ),
+                if (_isPreviewMode)
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
+                    color: Theme.of(context)
+                        .colorScheme
+                        .primary
+                        .withValues(alpha: 0.08),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            "PREVIEW MODE – You're exploring another identity. Your current identity remains active.",
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: _returnToCurrentIdentity,
+                          child: Text(
+                            'Return to ${(_previewCurrentIdentityType ?? _savedProviderType) == ProviderCategoryType.company ? 'Business / Organization' : 'Individual'}',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 if (!_showFinancialServicesPreview && _step != 6)
                   const Divider(height: 1),
 
@@ -2379,11 +2874,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                             Localizations.localeOf(context).languageCode,
                           ),
                           saving: _savingFinancialServices,
-                          onSave: _continueFinancialServices,
+                          onSave: _isPreviewMode
+                              ? _savePreviewDraft
+                              : _continueFinancialServices,
                           onEdit: _goBack,
                           accentColor: identityAccent,
                           isCompany:
                               _providerType == ProviderCategoryType.company,
+                          previewMode: _isPreviewMode,
                         )
                       : _loading
                           ? const Center(child: CircularProgressIndicator())
@@ -2405,6 +2903,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                   onRequest:
                                       widget.needsRepository.requestCatalogItem,
                                   onCatalogResult: _openCatalogResult,
+                                  readOnly: _isPreviewMode,
                                 )
                               : _step == 4
                                   ? ProviderTypeStep(
@@ -2460,6 +2959,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                         };
                                       }),
                                       onContinue: _continueProviderType,
+                                      onExplore: _exploreSelectedIdentity,
+                                      onSwitch: _beginIdentitySwitch,
                                     )
                                   : _step == 9
                                       ? _SubcategoryList(
@@ -2485,22 +2986,26 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                 slugs.every(_selected.contains);
                                           },
                                           providerType: _providerType,
-                                          onChangeProviderType: () =>
-                                              setState(() => _step = 4),
-                                          onContinueCompany:
-                                              _openCompanyDetails,
-                                          onGroupToggle: (groupSlug) =>
-                                              _toggleLoanGroup(
-                                            groupSlug,
-                                            _categoryCapabilities
-                                                .where(
-                                                  (capability) =>
-                                                      _financeUiGroupSlug(
-                                                          capability) ==
-                                                      'loans',
-                                                )
-                                                .toList(),
-                                          ),
+                                          onChangeProviderType: _isPreviewMode
+                                              ? null
+                                              : () => setState(() => _step = 4),
+                                          onContinueCompany: _isPreviewMode
+                                              ? null
+                                              : _openCompanyDetails,
+                                          onGroupToggle: _isPreviewMode
+                                              ? null
+                                              : (groupSlug) => _toggleLoanGroup(
+                                                    groupSlug,
+                                                    _categoryCapabilities
+                                                        .where(
+                                                          (capability) =>
+                                                              _financeUiGroupSlug(
+                                                                  capability) ==
+                                                              'loans',
+                                                        )
+                                                        .toList(),
+                                                  ),
+                                          previewMode: _isPreviewMode,
                                         )
                                       : _step == 8
                                           ? _SubcategoryList(
@@ -2515,6 +3020,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                       _financialCategorySlug
                                                   ? _selectFinanceUiGroup
                                                   : _selectServiceSubcategory,
+                                              previewMode: _isPreviewMode,
                                             )
                                           : _step == 6
                                               ? IdentitySwitchConfirmStep(
@@ -2530,7 +3036,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                       _pendingIdentityOffers,
                                                   onContinue: () =>
                                                       setState(() => _step = 7),
-                                                  onCancel: _goBack,
                                                   onKeepCurrent:
                                                       _keepCurrentProviderTypeAndReturn,
                                                 )
@@ -2692,6 +3197,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               );
                                                             }
                                                           },
+                                                          previewMode:
+                                                              _isPreviewMode,
+                                                          draftMode:
+                                                              _isPreviewMode,
                                                           onSave: ({
                                                             required profile,
                                                           }) =>
@@ -2740,17 +3249,21 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .categorySlug &&
                                                                   widget
                                                                       .capabilityProfilesEnabled,
-                                                              onOtherAnimalsChanged: (roleSlug,
-                                                                      value) =>
-                                                                  _otherAnimalsByRole[
-                                                                          roleSlug] =
-                                                                      value,
+                                                              onOtherAnimalsChanged:
+                                                                  (roleSlug,
+                                                                      value) {
+                                                                _otherAnimalsByRole[
+                                                                        roleSlug] =
+                                                                    value;
+                                                                _scheduleCompanyDraftSave();
+                                                              },
                                                               scrollController:
                                                                   scrollController,
-                                                              onNext: () =>
-                                                                  setState(() =>
-                                                                      _step =
-                                                                          3),
+                                                              onNext: () {
+                                                                setState(() =>
+                                                                    _step = 3);
+                                                                _scheduleCompanyDraftSave();
+                                                              },
                                                             )
                                                           : _step == 3
                                                               ? _QualificationsStepView(
@@ -2774,9 +3287,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           r.slug !=
                                                                               TravelWorkProfilePolicy.legacyDriverGuideRole)
                                                                       .toList(),
-                                                                  existingCapabilities:
-                                                                      widget
-                                                                          .existingCapabilities,
+                                                                  existingCapabilities: widget
+                                                                      .existingCapabilities
+                                                                      .where((capability) =>
+                                                                          capability.identityType ==
+                                                                              _providerType
+                                                                                  ?.name ||
+                                                                          (!_isPreviewMode &&
+                                                                              capability.identityType == null))
+                                                                      .toList(),
                                                                   providerRepository:
                                                                       widget
                                                                           .providerRepository,
@@ -2813,6 +3332,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       _roleEvidenceDrafts,
                                                                   showSharedPreferencesHint:
                                                                       _sharedPreferencesPrefilled,
+                                                                  readOnly:
+                                                                      false,
+                                                                  draftMode:
+                                                                      _isPreviewMode,
+                                                                  previewMode:
+                                                                      _isPreviewMode,
                                                                   scrollController:
                                                                       scrollController,
                                                                   onDropRoles:
@@ -2856,38 +3381,44 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         );
                                                                     }
                                                                   },
-                                                                  onSave: () async {
+                                                                  onSave:
+                                                                      () async {
+                                                                    if (_isPreviewMode) {
+                                                                      await _savePreviewDraft();
+                                                                      return;
+                                                                    }
                                                                     final categorySlug =
                                                                         _selectedCategory
                                                                             ?.slug;
                                                                     final isTravel =
                                                                         categorySlug ==
-                                                                            TravelWorkProfilePolicy
-                                                                                .categorySlug;
+                                                                            TravelWorkProfilePolicy.categorySlug;
                                                                     if (categorySlug !=
                                                                             null &&
+                                                                        !_isPreviewMode &&
                                                                         !isTravel &&
                                                                         _providerType ==
-                                                                            ProviderCategoryType
-                                                                                .individual) {
+                                                                            ProviderCategoryType.individual) {
                                                                       try {
                                                                         await widget
                                                                             .providerRepository
                                                                             .beginCategoryRegistration(
                                                                           categorySlug:
                                                                               categorySlug,
-                                                                          identityType:
-                                                                              ProviderCategoryType.individual.name,
-                                                                          serviceSlugs: _selected
-                                                                              .toList(),
+                                                                          identityType: ProviderCategoryType
+                                                                              .individual
+                                                                              .name,
+                                                                          serviceSlugs:
+                                                                              _selected.toList(),
                                                                         );
                                                                         await widget
                                                                             .providerRepository
                                                                             .submitCategoryRegistration(
                                                                           categorySlug:
                                                                               categorySlug,
-                                                                          identityType:
-                                                                              ProviderCategoryType.individual.name,
+                                                                          identityType: ProviderCategoryType
+                                                                              .individual
+                                                                              .name,
                                                                         );
                                                                         _individualRegistrationSubmitted =
                                                                             true;
@@ -2911,8 +3442,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               : _step == 10
                                                                   ? CategoryActivationStep(
                                                                       categorySlug:
-                                                                          _selectedCategory
-                                                                                  ?.slug ??
+                                                                          _selectedCategory?.slug ??
                                                                               '',
                                                                       providerType:
                                                                           ProviderCategoryType
@@ -2928,15 +3458,18 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               localeCode,
                                                                             ),
                                                                       serviceNames: _categoryRoles
-                                                                          .where((r) => _selectedRoles.contains(r.slug))
-                                                                          .map((r) => r.name)
+                                                                          .where((r) => _selectedRoles.contains(r
+                                                                              .slug))
+                                                                          .map((r) =>
+                                                                              r.name)
                                                                           .toList(),
                                                                       scrollController:
                                                                           scrollController,
                                                                       onActivationCompleted:
                                                                           () {
                                                                         if (mounted) {
-                                                                          Navigator.of(context).pop(
+                                                                          Navigator.of(context)
+                                                                              .pop(
                                                                             _selection(
                                                                               registrationSubmitted: _individualRegistrationSubmitted,
                                                                             ),
@@ -2946,153 +3479,149 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                       onNotNow:
                                                                           () {
                                                                         if (mounted) {
-                                                                          Navigator.of(context).pop(
+                                                                          Navigator.of(context)
+                                                                              .pop(
                                                                             _selection(
                                                                               registrationSubmitted: _individualRegistrationSubmitted,
                                                                             ),
                                                                           );
                                                                         }
                                                                       },
+                                                                      previewMode:
+                                                                          _isPreviewMode,
                                                                     )
-                                                              : _showAudience
-                                                                  ? _AudienceEditorView(
-                                                                      audiencePlatforms:
-                                                                          _audiencePlatforms,
-                                                                      audienceCountController:
-                                                                          _audienceCountController,
-                                                                      audienceLocationController:
-                                                                          _audienceLocationController,
-                                                                      audienceInterestController:
-                                                                          _audienceInterestController,
-                                                                      scrollController:
-                                                                          scrollController,
-                                                                      onPlatformToggle:
-                                                                          (platform) =>
+                                                                  : _showAudience
+                                                                      ? _AudienceEditorView(
+                                                                          audiencePlatforms:
+                                                                              _audiencePlatforms,
+                                                                          audienceCountController:
+                                                                              _audienceCountController,
+                                                                          audienceLocationController:
+                                                                              _audienceLocationController,
+                                                                          audienceInterestController:
+                                                                              _audienceInterestController,
+                                                                          scrollController:
+                                                                              scrollController,
+                                                                          onPlatformToggle: (platform) =>
                                                                               setState(() {
-                                                                        if (_audiencePlatforms
-                                                                            .contains(platform)) {
-                                                                          _audiencePlatforms
-                                                                              .remove(platform);
-                                                                        } else {
-                                                                          _audiencePlatforms
-                                                                              .add(platform);
-                                                                        }
-                                                                      }),
-                                                                      onDone: () =>
-                                                                          setState(() =>
-                                                                              _showAudience = false),
-                                                                    )
-                                                                  : _CategoryCapabilitiesView(
-                                                                      categorySlug:
-                                                                          _selectedCategory
-                                                                              ?.slug,
-                                                                      financeProviderCategory:
-                                                                          _financeProviderCategorySlugs
-                                                                              .contains(
-                                                                        _selectedCategory
-                                                                            ?.slug,
-                                                                      ),
-                                                                      capabilities: _selectedCategory?.slug == 'forex_money_services' &&
-                                                                              _providerType == ProviderCategoryType.individual
-                                                                          ? const []
-                                                                          : _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug && _providerType == ProviderCategoryType.company
-                                                                              ? _travelCompanyCapabilities(
-                                                                                  _categoryCapabilities,
-                                                                                )
-                                                                              : _categoryCapabilities.where((capability) {
-                                                                                  final groupSlug = _selectedServiceGroupSlug;
-                                                                                  if (groupSlug == null) {
-                                                                                    return true;
-                                                                                  }
-                                                                                  if (_selectedCategory?.slug == _financialCategorySlug) {
-                                                                                    if (const {
-                                                                                      'loans',
-                                                                                      'forex',
-                                                                                      'saccos_cooperatives',
-                                                                                      'investment_opportunities',
-                                                                                    }.contains(groupSlug)) {
-                                                                                      return _financeUiGroupSlug(capability) == groupSlug;
-                                                                                    }
-                                                                                  }
-                                                                                  return (capability.serviceGroupSlug ?? 'services') == groupSlug;
-                                                                                }).toList(),
-                                                                      roles: _categoryRoles
-                                                                          .where((role) =>
-                                                                              !widget.capabilityProfilesEnabled ||
-                                                                              _selectedCategory?.slug != TravelWorkProfilePolicy.categorySlug ||
-                                                                              (role.slug != TravelWorkProfilePolicy.legacyDriverGuideRole && role.slug != 'visa_assistance_specialist'))
-                                                                          .toList(),
-                                                                      existingSlugs:
-                                                                          _identityExistingSlugs,
-                                                                      selected:
-                                                                          _selected,
-                                                                      selectedRoles:
-                                                                          _selectedRoles,
-                                                                      pendingProofCounts:
-                                                                          _rolePendingProofCounts,
-                                                                      approvedProofCounts:
-                                                                          _roleApprovedProofCounts,
-                                                                      removingRoleSlugs:
-                                                                          _removingRoleSlugs,
-                                                                      iWantJobs:
-                                                                          _categoryWorkProfilesEnabled &&
-                                                                              !widget.serviceOnlyForOffer,
-                                                                      travelWorkProfile:
-                                                                          _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug &&
-                                                                              widget.capabilityProfilesEnabled,
-                                                                      companyType:
-                                                                          _providerType !=
-                                                                              ProviderCategoryType.individual,
-                                                                      providerType:
-                                                                          _providerType,
-                                                                      savingServices:
-                                                                          _savingFinancialServices,
-                                                                      scrollController:
-                                                                          scrollController,
-                                                                      onToggleCapability:
-                                                                          (slug) {
-                                                                        setState(
-                                                                            () {
-                                                                          if (_selected
-                                                                              .contains(slug)) {
-                                                                            _selected.remove(slug);
-                                                                          } else {
-                                                                            _selected.add(slug);
-                                                                          }
-                                                                        });
-                                                                        _scheduleCompanyDraftSave();
-                                                                      },
-                                                                      onToggleRole:
-                                                                          _toggleRoleSelection,
-                                                                      onChangeProviderType: () =>
-                                                                          setState(() =>
-                                                                              _step = 4),
-                                                                      onSaveServices: _providerType ==
-                                                                              ProviderCategoryType.individual
-                                                                          ? (_selectedCategory?.slug == _financialCategorySlug
-                                                                              ? _previewFinancialServices
-                                                                              : _financeProviderCategorySlugs.contains(_selectedCategory?.slug)
-                                                                                  ? _saveIndividualFinanceServices
-                                                                                  : _openCompanyDetails)
-                                                                          : _openCompanyDetails,
-                                                                      onNextKind:
-                                                                          () {
-                                                                        setState(
-                                                                            () {
-                                                                          _step =
-                                                                              2;
-                                                                          _currentRoleIndex =
-                                                                              0;
-                                                                        });
-                                                                      },
-                                                                      onAudienceTap:
-                                                                          _openAudience,
-                                                                      audiencePlatforms:
-                                                                          _audiencePlatforms,
-                                                                      audienceFollowersCount: int.tryParse(_audienceCountController
-                                                                          .text
-                                                                          .trim()),
-                                                                    ),
+                                                                            if (_audiencePlatforms.contains(platform)) {
+                                                                              _audiencePlatforms.remove(platform);
+                                                                            } else {
+                                                                              _audiencePlatforms.add(platform);
+                                                                            }
+                                                                          }),
+                                                                          onDone: () =>
+                                                                              setState(() {
+                                                                            _showAudience =
+                                                                                false;
+                                                                            _scheduleCompanyDraftSave();
+                                                                          }),
+                                                                        )
+                                                                      : _CategoryCapabilitiesView(
+                                                                          categorySlug:
+                                                                              _selectedCategory?.slug,
+                                                                          financeProviderCategory:
+                                                                              _financeProviderCategorySlugs.contains(
+                                                                            _selectedCategory?.slug,
+                                                                          ),
+                                                                          capabilities: _selectedCategory?.slug == 'forex_money_services' && _providerType == ProviderCategoryType.individual
+                                                                              ? const []
+                                                                              : _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug && _providerType == ProviderCategoryType.company
+                                                                                  ? _travelCompanyCapabilities(
+                                                                                      _categoryCapabilities,
+                                                                                    )
+                                                                                  : _categoryCapabilities.where((capability) {
+                                                                                      final groupSlug = _selectedServiceGroupSlug;
+                                                                                      if (groupSlug == null) {
+                                                                                        return true;
+                                                                                      }
+                                                                                      if (_selectedCategory?.slug == _financialCategorySlug) {
+                                                                                        if (const {
+                                                                                          'loans',
+                                                                                          'forex',
+                                                                                          'saccos_cooperatives',
+                                                                                          'investment_opportunities',
+                                                                                        }.contains(groupSlug)) {
+                                                                                          return _financeUiGroupSlug(capability) == groupSlug;
+                                                                                        }
+                                                                                      }
+                                                                                      return (capability.serviceGroupSlug ?? 'services') == groupSlug;
+                                                                                    }).toList(),
+                                                                          roles: _categoryRoles
+                                                                              .where((role) => !widget.capabilityProfilesEnabled || _selectedCategory?.slug != TravelWorkProfilePolicy.categorySlug || (role.slug != TravelWorkProfilePolicy.legacyDriverGuideRole && role.slug != 'visa_assistance_specialist'))
+                                                                              .toList(),
+                                                                          existingSlugs:
+                                                                              _identityExistingSlugs,
+                                                                          selected:
+                                                                              _selected,
+                                                                          selectedRoles:
+                                                                              _selectedRoles,
+                                                                          pendingProofCounts:
+                                                                              _rolePendingProofCounts,
+                                                                          approvedProofCounts:
+                                                                              _roleApprovedProofCounts,
+                                                                          removingRoleSlugs:
+                                                                              _removingRoleSlugs,
+                                                                          iWantJobs:
+                                                                              _categoryWorkProfilesEnabled && !widget.serviceOnlyForOffer,
+                                                                          travelWorkProfile:
+                                                                              _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug && widget.capabilityProfilesEnabled,
+                                                                          companyType:
+                                                                              _providerType != ProviderCategoryType.individual,
+                                                                          providerType:
+                                                                              _providerType,
+                                                                          savingServices:
+                                                                              _savingFinancialServices,
+                                                                          savingDraft:
+                                                                              _savingDestinationDraft,
+                                                                          scrollController:
+                                                                              scrollController,
+                                                                          onToggleCapability:
+                                                                              (slug) {
+                                                                            setState(() {
+                                                                              if (_selected.contains(slug)) {
+                                                                                _selected.remove(slug);
+                                                                              } else {
+                                                                                _selected.add(slug);
+                                                                              }
+                                                                            });
+                                                                            _scheduleCompanyDraftSave();
+                                                                          },
+                                                                          onToggleRole:
+                                                                              _toggleRoleSelection,
+                                                                          onChangeProviderType: _isPreviewMode
+                                                                              ? null
+                                                                              : () => setState(() => _step = 4),
+                                                                          onSaveServices: _providerType == ProviderCategoryType.individual
+                                                                              ? (_selectedCategory?.slug == _financialCategorySlug
+                                                                                  ? _previewFinancialServices
+                                                                                  : _financeProviderCategorySlugs.contains(_selectedCategory?.slug)
+                                                                                      ? _saveIndividualFinanceServices
+                                                                                      : _openCompanyDetails)
+                                                                              : _openCompanyDetails,
+                                                                          onSaveDraft:
+                                                                              _savePreviewDraft,
+                                                                          onEditDetails: _providerType == ProviderCategoryType.company
+                                                                              ? _openCompanyDetails
+                                                                              : null,
+                                                                          onNextKind:
+                                                                              () {
+                                                                            setState(() {
+                                                                              _step = 2;
+                                                                              _currentRoleIndex = 0;
+                                                                            });
+                                                                            _scheduleCompanyDraftSave();
+                                                                          },
+                                                                          onAudienceTap:
+                                                                              _openAudience,
+                                                                          audiencePlatforms:
+                                                                              _audiencePlatforms,
+                                                                          audienceFollowersCount: int.tryParse(_audienceCountController
+                                                                              .text
+                                                                              .trim()),
+                                                                          previewMode:
+                                                                              _isPreviewMode,
+                                                                        ),
                 ),
               ],
             ),
@@ -3112,6 +3641,8 @@ class ProviderTypeStep extends StatelessWidget {
     required this.error,
     required this.onSelect,
     required this.onContinue,
+    this.onExplore,
+    this.onSwitch,
     required this.initialDisplayName,
     this.initialAvatarUrl,
     this.companyLogoBytes,
@@ -3128,6 +3659,8 @@ class ProviderTypeStep extends StatelessWidget {
   final String? error;
   final ValueChanged<ProviderCategoryType> onSelect;
   final VoidCallback onContinue;
+  final VoidCallback? onExplore;
+  final VoidCallback? onSwitch;
   final String initialDisplayName;
   final String? initialAvatarUrl;
   final Uint8List? companyLogoBytes;
@@ -3415,6 +3948,9 @@ class ProviderTypeStep extends StatelessWidget {
     final currentTypeName = currentType == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
+    final selectedTypeName = selected == ProviderCategoryType.company
+        ? l10n.providerBusinessOrganization
+        : l10n.providerTypeIndividual;
     final selectedAccent = selected == ProviderCategoryType.company
         ? AppColors.proPurple
         : AppColors.accent;
@@ -3464,7 +4000,7 @@ class ProviderTypeStep extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          l10n.providerTypeReviewPrompt,
+                          'Explore the other identity without changing your active identity, or choose Switch to review and confirm the change.',
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
@@ -3572,51 +4108,97 @@ class ProviderTypeStep extends StatelessWidget {
             ],
           ),
         ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: FilledButton(
-                style: FilledButton.styleFrom(
-                  backgroundColor: selectedAccent,
-                  disabledBackgroundColor:
-                      selectedAccent.withValues(alpha: 0.35),
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+        if (currentType != null && selected != null && selected != currentType)
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: Column(children: [
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
+                    style: OutlinedButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      side: BorderSide(
+                        color: Theme.of(context).colorScheme.outlineVariant,
+                      ),
+                    ),
+                    onPressed: saving ? null : onExplore,
+                    child: Text(
+                      'Explore $selectedTypeName',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
                   ),
                 ),
-                onPressed: saving ||
-                        selected == null ||
-                        (selected == ProviderCategoryType.company &&
-                            entitySubtype == null &&
-                            selected != currentType)
-                    ? null
-                    : onContinue,
-                child: saving
-                    ? const SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Text(
-                        currentType != null && selected == currentType
-                            ? l10n.providerTypeKeepAndReturn(currentTypeName)
-                            : currentType != null
-                                ? l10n.providerIdentityReviewTitle
-                                : l10n.btnContinue,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
-                        ),
+                const SizedBox(height: 8),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton(
+                    style: FilledButton.styleFrom(
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
                       ),
+                    ),
+                    onPressed: saving ? null : onSwitch,
+                    child: Text(
+                      'Switch to $selectedTypeName',
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+          )
+        else
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: selectedAccent,
+                    disabledBackgroundColor:
+                        selectedAccent.withValues(alpha: 0.35),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: saving ||
+                          selected == null ||
+                          (selected == ProviderCategoryType.company &&
+                              entitySubtype == null &&
+                              selected != currentType)
+                      ? null
+                      : onContinue,
+                  child: saving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Text(
+                          currentType != null && selected == currentType
+                              ? l10n.providerTypeKeepAndReturn(currentTypeName)
+                              : currentType != null
+                                  ? 'Explore $selectedTypeName'
+                                  : l10n.btnContinue,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -3630,8 +4212,8 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
     required this.to,
     required this.pendingOffers,
     required this.onContinue,
-    required this.onCancel,
-    required this.onKeepCurrent,
+    this.onKeepCurrent,
+    this.onCancel,
   });
 
   final String categoryName;
@@ -3639,8 +4221,8 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
   final ProviderCategoryType to;
   final int pendingOffers;
   final VoidCallback onContinue;
-  final VoidCallback onCancel;
-  final VoidCallback onKeepCurrent;
+  final VoidCallback? onKeepCurrent;
+  final VoidCallback? onCancel;
 
   @override
   Widget build(BuildContext context) {
@@ -3687,6 +4269,20 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: colors.primary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: colors.primary.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: const Text(
+                    'Your active identity stays unchanged while you review this switch. The change only happens after you confirm on the next step.',
+                  ),
+                ),
+                const SizedBox(height: 12),
                 Text(
                   categoryName.isNotEmpty
                       ? l10n.providerIdentitySwitchCategoryBody(categoryName)
@@ -3990,33 +4586,14 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: onKeepCurrent,
+                    onPressed: onKeepCurrent ?? onCancel,
                     child: Text(
-                      l10n.providerTypeKeepAndReturn(fromNameShort),
+                      onKeepCurrent != null
+                          ? l10n.providerTypeKeepAndReturn(fromNameShort)
+                          : 'Cancel',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      foregroundColor: colors.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: onCancel,
-                    child: Text(
-                      l10n.btnBack,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
@@ -4167,8 +4744,13 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
                     ),
                     const Divider(height: 1, indent: 12, endIndent: 12),
                     _IdentityReviewRow(
-                      label: l10n.providerIdentityNewIdentity,
-                      value: '$toName\nwas $fromName',
+                      label: 'Current identity',
+                      value: fromName,
+                    ),
+                    const Divider(height: 1, indent: 12, endIndent: 12),
+                    _IdentityReviewRow(
+                      label: 'Destination identity',
+                      value: toName,
                     ),
                     const Divider(height: 1, indent: 12, endIndent: 12),
                     _IdentityReviewRow(
@@ -4329,7 +4911,7 @@ class _IdentitySwitchReviewStep extends StatelessWidget {
                       foregroundColor: colors.primary,
                     ),
                     child: Text(
-                      l10n.btnBack,
+                      'Cancel',
                       style: const TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w500,
@@ -4524,6 +5106,7 @@ class _CategoryList extends StatefulWidget {
     required this.onSearch,
     required this.onRequest,
     required this.onCatalogResult,
+    this.readOnly = false,
   });
 
   final List<NeedCategory> categories;
@@ -4535,6 +5118,7 @@ class _CategoryList extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function(String) onSearch;
   final Future<void> Function(String) onRequest;
   final Future<void> Function(Map<String, dynamic>) onCatalogResult;
+  final bool readOnly;
 
   @override
   State<_CategoryList> createState() => _CategoryListState();
@@ -4643,7 +5227,7 @@ class _CategoryListState extends State<_CategoryList> {
                           children: [
                             Text(l10n.catalogNoMatch),
                             TextButton(
-                              onPressed: _requesting
+                              onPressed: widget.readOnly || _requesting
                                   ? null
                                   : () async {
                                       setState(() => _requesting = true);
@@ -4675,7 +5259,11 @@ class _CategoryListState extends State<_CategoryList> {
                                         }
                                       }
                                     },
-                              child: Text(l10n.requestService),
+                              child: Text(
+                                widget.readOnly
+                                    ? 'Switch identities to request this service.'
+                                    : l10n.requestService,
+                              ),
                             ),
                           ],
                         ),
@@ -4835,6 +5423,7 @@ class _SubcategoryList extends StatelessWidget {
     this.providerType,
     this.onChangeProviderType,
     this.onContinueCompany,
+    this.previewMode = false,
   });
 
   final List<NeedCapability> capabilities;
@@ -4847,6 +5436,7 @@ class _SubcategoryList extends StatelessWidget {
   final ProviderCategoryType? providerType;
   final VoidCallback? onChangeProviderType;
   final VoidCallback? onContinueCompany;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -4892,14 +5482,17 @@ class _SubcategoryList extends StatelessWidget {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    trailing: TextButton(
-                      onPressed: onChangeProviderType,
-                      style: TextButton.styleFrom(
-                        foregroundColor: identityColor,
-                        textStyle: const TextStyle(fontWeight: FontWeight.w600),
-                      ),
-                      child: const Text('Change'),
-                    ),
+                    trailing: previewMode
+                        ? null
+                        : TextButton(
+                            onPressed: onChangeProviderType,
+                            style: TextButton.styleFrom(
+                              foregroundColor: identityColor,
+                              textStyle:
+                                  const TextStyle(fontWeight: FontWeight.w600),
+                            ),
+                            child: const Text('Change'),
+                          ),
                   ),
                 ),
               );
@@ -4916,6 +5509,31 @@ class _SubcategoryList extends StatelessWidget {
                     first.serviceGroupName ??
                     'Services';
             if (groupSelectable) {
+              if (previewMode) {
+                final serviceLabels = entry.value
+                    .map((capability) =>
+                        NeedCatalogLocalizations.capabilityName(
+                            localeCode, capability.slug) ??
+                        capability.name)
+                    .toList();
+                return ListTile(
+                  leading: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: bg,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    alignment: Alignment.center,
+                    child: const Icon(Icons.grid_view_rounded, size: 20),
+                  ),
+                  title: Text(name,
+                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                  subtitle: Text(serviceLabels.join('  •  ')),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => onSelect(entry.key),
+                );
+              }
               final selected = isGroupSelected?.call(entry.key) ?? false;
               final accent = providerType == ProviderCategoryType.company
                   ? AppColors.proPurple
@@ -5039,7 +5657,9 @@ class _SubcategoryList extends StatelessWidget {
             );
           },
         ),
-        if (groupSelectable && providerType == ProviderCategoryType.company)
+        if (!previewMode &&
+            groupSelectable &&
+            providerType == ProviderCategoryType.company)
           Positioned(
             left: 16,
             right: 16,
@@ -5084,15 +5704,19 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     required this.companyType,
     required this.providerType,
     this.savingServices = false,
+    this.savingDraft = false,
     required this.scrollController,
     required this.onToggleCapability,
     required this.onToggleRole,
     required this.onChangeProviderType,
     required this.onSaveServices,
+    this.onSaveDraft,
+    this.onEditDetails,
     required this.onNextKind,
     this.onAudienceTap,
     this.audiencePlatforms = const {},
     this.audienceFollowersCount,
+    this.previewMode = false,
   });
 
   final String? categorySlug;
@@ -5110,15 +5734,19 @@ class _CategoryCapabilitiesView extends StatelessWidget {
   final bool companyType;
   final ProviderCategoryType? providerType;
   final bool savingServices;
+  final bool savingDraft;
   final ScrollController scrollController;
   final ValueChanged<String> onToggleCapability;
   final ValueChanged<String> onToggleRole;
-  final VoidCallback onChangeProviderType;
+  final VoidCallback? onChangeProviderType;
   final VoidCallback onSaveServices;
+  final VoidCallback? onSaveDraft;
+  final VoidCallback? onEditDetails;
   final VoidCallback onNextKind;
   final VoidCallback? onAudienceTap;
   final Set<String> audiencePlatforms;
   final int? audienceFollowersCount;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -5175,7 +5803,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final showRoles = iWantJobs && individualType && roles.isNotEmpty;
     final showServices = companyType ||
         financeProviderCategory ||
-        (individualType && !iWantJobs);
+        (individualType && (!iWantJobs || previewMode));
     final hasServices = showServices && selected.isNotEmpty;
     final hasRoles = showRoles && selectedRoles.isNotEmpty;
 
@@ -5185,7 +5813,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
           controller: scrollController,
           // Leave enough room for the sticky count and action button without
           // adding a large blank tail after the last service group.
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 75),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 190),
           children: [
             // Provider type is category scoped and can be changed from C/D.
             if (providerType != null)
@@ -5236,21 +5864,22 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                           ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: onChangeProviderType,
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          minimumSize: Size.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        child: Text(
-                          l10n.providerTypeChange,
-                          style: TextStyle(
-                            color: serviceAccent,
-                            fontWeight: FontWeight.w600,
+                      if (onChangeProviderType != null)
+                        TextButton(
+                          onPressed: onChangeProviderType,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            l10n.providerTypeChange,
+                            style: TextStyle(
+                              color: serviceAccent,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -5295,13 +5924,14 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               ),
 
             // ── Service capability rows (grouped, flat list style) ──
-            if (showServices && companyType)
+            if (showServices && companyType && !previewMode)
               const ProviderFlowProgress(
                 step: 1,
                 providerType: ProviderCategoryType.company,
               ),
-            if (showServices && companyType) const SizedBox(height: 12),
-            if (showServices && companyType)
+            if (showServices && companyType && !previewMode)
+              const SizedBox(height: 12),
+            if (showServices && companyType && !previewMode)
               Text(
                 'STEP 1 OF 3',
                 style: TextStyle(
@@ -5311,7 +5941,8 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   color: serviceAccent,
                 ),
               ),
-            if (showServices && companyType) const SizedBox(height: 8),
+            if (showServices && companyType && !previewMode)
+              const SizedBox(height: 8),
             if (showServices && companyType)
               Text(
                 categorySlug == TravelWorkProfilePolicy.categorySlug
@@ -5354,6 +5985,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                 border: border,
                 text2: text2,
                 onToggleCapability: onToggleCapability,
+                previewMode: previewMode,
               ),
               for (final (_, groupName, groupCaps) in orderedGroups.where(
                 (group) => !_loanFinancingGroupSlugs.contains(group.$1),
@@ -5367,6 +5999,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   border: border,
                   text2: text2,
                   onToggleCapability: onToggleCapability,
+                  previewMode: previewMode,
                 ),
             ],
 
@@ -5391,12 +6024,15 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                                   )),
                         ),
                         Text(
-                          l10n.providerTypeGroupCount(
-                            caps
-                                .where((cap) => selected.contains(cap.slug))
-                                .length,
-                            caps.length,
-                          ),
+                          previewMode
+                              ? l10n.servicesCount(caps.length)
+                              : l10n.providerTypeGroupCount(
+                                  caps
+                                      .where(
+                                          (cap) => selected.contains(cap.slug))
+                                      .length,
+                                  caps.length,
+                                ),
                           style:
                               Theme.of(context).textTheme.labelSmall?.copyWith(
                                     color: text2,
@@ -5440,6 +6076,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                             companyStyle: true,
                             accentColor: serviceAccent,
                             showDivider: index < caps.length - 1,
+                            previewMode: previewMode,
                             onTap: () {
                               final slug = caps[index].slug;
                               if (slug == _audienceCapabilitySlug) {
@@ -5474,6 +6111,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                       accentColor: serviceAccent,
                       border: border,
                       text2: text2,
+                      previewMode: previewMode,
                       onTap: () {
                         if (cap.slug == _audienceCapabilitySlug) {
                           if (!selected.contains(cap.slug)) {
@@ -5497,8 +6135,8 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             // ── Jobs: role selection ───────────────────────────────
             if (showRoles) ...[
               const SizedBox(height: 0),
-              const _RoleProgressIndicator(step: 1),
-              if (individualType)
+              if (!previewMode) const _RoleProgressIndicator(step: 1),
+              if (individualType && !previewMode)
                 Text(
                   l10n.providerTypeStepOneOfThree,
                   style: const TextStyle(
@@ -5540,6 +6178,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   text2: text2,
                   accentColor: serviceAccent,
                   travelWorkProfile: travelWorkProfile,
+                  previewMode: previewMode,
                   onTap: removingRoleSlugs.contains(role.slug)
                       ? null
                       : () => onToggleRole(role.slug),
@@ -5549,121 +6188,169 @@ class _CategoryCapabilitiesView extends StatelessWidget {
         ),
 
         // ── Sticky bottom action button ─────────────────────────────
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 8,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(
-                individualType &&
-                        showRoles &&
-                        (!financeProviderCategory ||
-                            categorySlug == 'forex_money_services')
-                    ? l10n.rolesCount(showRoles ? selectedRoles.length : 0)
-                    : companyMode
-                        ? l10n.servicesCount(selected.length)
-                        : l10n.servicesCount(selected.length),
-                style: TextStyle(fontSize: 11, color: text2)),
-            const SizedBox(height: 8),
-            if (individualType &&
-                showRoles &&
-                (!financeProviderCategory ||
-                    categorySlug == 'forex_money_services'))
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: serviceAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      serviceAccent.withValues(alpha: 0.35),
-                  disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+        if (previewMode)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 8,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (companyMode && onEditDetails != null)
+                  OutlinedButton(
+                    onPressed: onEditDetails,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      foregroundColor: serviceAccent,
+                    ),
+                    child: const Text('Edit business details'),
+                  ),
+                if (individualType && showRoles && hasRoles)
+                  OutlinedButton(
+                    onPressed: onNextKind,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(44),
+                      foregroundColor: serviceAccent,
+                    ),
+                    child: const Text('Edit role details'),
+                  ),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: savingDraft ? null : onSaveDraft,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: serviceAccent,
+                      foregroundColor: Colors.white,
+                    ),
+                    child: savingDraft
+                        ? const _LoadingDots()
+                        : const Text('Save Draft'),
                   ),
                 ),
-                onPressed: hasRoles ? onNextKind : null,
-                child: Text(
-                  hasRoles
-                      ? categorySlug == TravelWorkProfilePolicy.categorySlug
-                          ? l10n.travelNextDetails
-                          : l10n.providerTypeNextKind
-                      : l10n.selectAtLeastOneRole,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-              )
-            else if (individualType && financeProviderCategory && hasRoles)
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: serviceAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      serviceAccent.withValues(alpha: 0.35),
-                  disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
-                  minimumSize: const Size.fromHeight(48),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+              ],
+            ),
+          ),
+        if (!previewMode)
+          Positioned(
+            left: 16,
+            right: 16,
+            bottom: 8,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                  individualType &&
+                          showRoles &&
+                          (!financeProviderCategory ||
+                              categorySlug == 'forex_money_services')
+                      ? l10n.rolesCount(showRoles ? selectedRoles.length : 0)
+                      : companyMode
+                          ? l10n.servicesCount(selected.length)
+                          : l10n.servicesCount(selected.length),
+                  style: TextStyle(fontSize: 11, color: text2)),
+              const SizedBox(height: 8),
+              if (individualType &&
+                  showRoles &&
+                  (!financeProviderCategory ||
+                      categorySlug == 'forex_money_services'))
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: serviceAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        serviceAccent.withValues(alpha: 0.35),
+                    disabledForegroundColor:
+                        Colors.white.withValues(alpha: 0.6),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                ),
-                onPressed: onNextKind,
-                child: Text(
-                  l10n.providerTypeNextKind,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700, fontSize: 15),
-                ),
-              )
-            else if (companyMode)
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: serviceAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      serviceAccent.withValues(alpha: 0.35),
-                  disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
-                  minimumSize: const Size.fromHeight(48),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                onPressed: hasServices || hasRoles ? onSaveServices : null,
-                child: Text(
-                    categorySlug == TravelWorkProfilePolicy.categorySlug
-                        ? 'Next: company details'
-                        : l10n.providerTypeNextCompanyDetails,
+                  onPressed: hasRoles ? onNextKind : null,
+                  child: Text(
+                    hasRoles
+                        ? categorySlug == TravelWorkProfilePolicy.categorySlug
+                            ? l10n.travelNextDetails
+                            : l10n.providerTypeNextKind
+                        : l10n.selectAtLeastOneRole,
                     style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 15)),
-              )
-            else
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: serviceAccent,
-                  foregroundColor: Colors.white,
-                  disabledBackgroundColor:
-                      serviceAccent.withValues(alpha: 0.35),
-                  disabledForegroundColor: Colors.white.withValues(alpha: 0.6),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                        fontWeight: FontWeight.w700, fontSize: 15),
                   ),
+                )
+              else if (individualType && financeProviderCategory && hasRoles)
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: serviceAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        serviceAccent.withValues(alpha: 0.35),
+                    disabledForegroundColor:
+                        Colors.white.withValues(alpha: 0.6),
+                    minimumSize: const Size.fromHeight(48),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: onNextKind,
+                  child: Text(
+                    l10n.providerTypeNextKind,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 15),
+                  ),
+                )
+              else if (companyMode)
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: serviceAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        serviceAccent.withValues(alpha: 0.35),
+                    disabledForegroundColor:
+                        Colors.white.withValues(alpha: 0.6),
+                    minimumSize: const Size.fromHeight(48),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: hasServices || hasRoles ? onSaveServices : null,
+                  child: Text(
+                      categorySlug == TravelWorkProfilePolicy.categorySlug
+                          ? 'Next: company details'
+                          : l10n.providerTypeNextCompanyDetails,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 15)),
+                )
+              else
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: serviceAccent,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor:
+                        serviceAccent.withValues(alpha: 0.35),
+                    disabledForegroundColor:
+                        Colors.white.withValues(alpha: 0.6),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  onPressed: (hasServices || canSaveFinancialChanges) &&
+                          !savingServices
+                      ? onSaveServices
+                      : null,
+                  child: savingServices
+                      ? const _LoadingDots()
+                      : Text(
+                          hasServices || canSaveFinancialChanges
+                              ? l10n.btnContinue
+                              : l10n.providerTypeSelectService,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 15),
+                        ),
                 ),
-                onPressed:
-                    (hasServices || canSaveFinancialChanges) && !savingServices
-                        ? onSaveServices
-                        : null,
-                child: savingServices
-                    ? const _LoadingDots()
-                    : Text(
-                        hasServices || canSaveFinancialChanges
-                            ? l10n.btnContinue
-                            : l10n.providerTypeSelectService,
-                        style: const TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 15),
-                      ),
-              ),
-          ]),
-        ),
+            ]),
+          ),
       ],
     );
   }
@@ -5677,6 +6364,7 @@ class _FinancialServicesPreview extends StatelessWidget {
     required this.onEdit,
     required this.accentColor,
     required this.isCompany,
+    this.previewMode = false,
   });
 
   final Map<String, List<String>> groupedServices;
@@ -5685,6 +6373,7 @@ class _FinancialServicesPreview extends StatelessWidget {
   final VoidCallback onEdit;
   final Color accentColor;
   final bool isCompany;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -5942,7 +6631,11 @@ class _FinancialServicesPreview extends StatelessWidget {
             ),
             child: saving
                 ? const _LoadingDots()
-                : Text(loanProductText(context, 'save_selection')),
+                : Text(
+                    previewMode
+                        ? 'Save Draft'
+                        : loanProductText(context, 'save_selection'),
+                  ),
           ),
         ),
       ),
@@ -6009,6 +6702,7 @@ class _FinancialLoanGroupsTile extends StatelessWidget {
     required this.border,
     required this.text2,
     required this.onToggleCapability,
+    this.previewMode = false,
   });
 
   final List<(String?, String?, List<NeedCapability>)> groups;
@@ -6019,6 +6713,7 @@ class _FinancialLoanGroupsTile extends StatelessWidget {
   final Color border;
   final Color text2;
   final ValueChanged<String> onToggleCapability;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -6161,6 +6856,7 @@ class _FinancialCompanyGroupSection extends StatelessWidget {
     required this.border,
     required this.text2,
     required this.onToggleCapability,
+    this.previewMode = false,
   });
 
   final String title;
@@ -6171,6 +6867,7 @@ class _FinancialCompanyGroupSection extends StatelessWidget {
   final Color border;
   final Color text2;
   final ValueChanged<String> onToggleCapability;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -6183,25 +6880,27 @@ class _FinancialCompanyGroupSection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(title,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: accentColor,
-                            fontWeight: FontWeight.w700,
+          if (!previewMode)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(title,
+                        style:
+                            Theme.of(context).textTheme.labelMedium?.copyWith(
+                                  color: accentColor,
+                                  fontWeight: FontWeight.w700,
+                                )),
+                  ),
+                  Text('$selectedCount of ${capabilities.length}',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                            color: text2,
+                            fontWeight: FontWeight.w600,
                           )),
-                ),
-                Text('$selectedCount of ${capabilities.length}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: text2,
-                          fontWeight: FontWeight.w600,
-                        )),
-              ],
+                ],
+              ),
             ),
-          ),
           Container(
             decoration: BoxDecoration(
               color: isDark ? AppColors.bg2Dark : Colors.white,
@@ -6222,6 +6921,7 @@ class _FinancialCompanyGroupSection extends StatelessWidget {
                     companyStyle: true,
                     accentColor: accentColor,
                     showDivider: false,
+                    previewMode: previewMode,
                     onTap: () => onToggleCapability(capabilities[index].slug),
                   ),
                 ],
@@ -6248,6 +6948,7 @@ class _CapabilityRow extends StatelessWidget {
     this.accentColor,
     this.audiencePlatforms,
     this.audienceFollowersCount,
+    this.previewMode = false,
   });
 
   final NeedCapability cap;
@@ -6262,6 +6963,7 @@ class _CapabilityRow extends StatelessWidget {
   final Color? accentColor;
   final Set<String>? audiencePlatforms;
   final int? audienceFollowersCount;
+  final bool previewMode;
 
   @override
   Widget build(BuildContext context) {
@@ -6300,16 +7002,18 @@ class _CapabilityRow extends StatelessWidget {
     final selectedBackground = accentColor.withValues(
       alpha: theme.brightness == Brightness.dark ? 0.22 : 0.09,
     );
-    final checkColor = isSelected ? theme.colorScheme.primary : border;
+    final selectedForDisplay = isSelected;
+    final lockedExisting = alreadyOwned && !previewMode;
+    final checkColor = selectedForDisplay ? theme.colorScheme.primary : border;
 
     return Column(
       children: [
         Material(
-          color: companyStyle && isSelected
+          color: companyStyle && selectedForDisplay
               ? selectedBackground
               : Colors.transparent,
           child: InkWell(
-            onTap: alreadyOwned ? null : onTap,
+            onTap: lockedExisting ? null : onTap,
             child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: companyStyle ? 8 : 2,
@@ -6318,7 +7022,7 @@ class _CapabilityRow extends StatelessWidget {
               child: Row(
                 children: [
                   // Square checkbox
-                  if (alreadyOwned)
+                  if (lockedExisting)
                     const Icon(Icons.check_circle_rounded,
                         color: AppColors.success, size: 20)
                   else
@@ -6328,13 +7032,15 @@ class _CapabilityRow extends StatelessWidget {
                       height: 20,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(4),
-                        color: isSelected ? accentColor : Colors.transparent,
+                        color: selectedForDisplay
+                            ? accentColor
+                            : Colors.transparent,
                         border: Border.all(
-                          color: isSelected ? accentColor : checkColor,
+                          color: selectedForDisplay ? accentColor : checkColor,
                           width: 1.5,
                         ),
                       ),
-                      child: isSelected
+                      child: selectedForDisplay
                           ? const Icon(Icons.check_rounded,
                               size: 13, color: Colors.white)
                           : null,
@@ -6347,7 +7053,7 @@ class _CapabilityRow extends StatelessWidget {
                         Text(
                           cap.localizedName(localeCode),
                           style: TextStyle(
-                            fontWeight: isSelected && companyStyle
+                            fontWeight: selectedForDisplay && companyStyle
                                 ? FontWeight.w700
                                 : FontWeight.w500,
                             fontSize: companyStyle ? 12 : 14,
@@ -6411,6 +7117,7 @@ class _RoleCard extends StatelessWidget {
     required this.text2,
     required this.accentColor,
     this.travelWorkProfile = false,
+    this.previewMode = false,
     required this.onTap,
   });
 
@@ -6423,6 +7130,7 @@ class _RoleCard extends StatelessWidget {
   final Color text2;
   final Color accentColor;
   final bool travelWorkProfile;
+  final bool previewMode;
   final VoidCallback? onTap;
 
   @override
@@ -6432,6 +7140,11 @@ class _RoleCard extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
+    final requirements = role.qualifications
+        .map((item) => item.isEvidence
+            ? '${item.name} (verification document)'
+            : item.name)
+        .join(', ');
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -6508,6 +7221,17 @@ class _RoleCard extends StatelessWidget {
                               ? _roleQuestion(context, role)
                               : role.description ?? role.kindQuestion!,
                       style: TextStyle(fontSize: 12, color: text2),
+                    ),
+                  ],
+                  if (previewMode && role.qualifications.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      'Requirements: $requirements',
+                      style: TextStyle(
+                        fontSize: 11,
+                        height: 1.35,
+                        color: text2,
+                      ),
                     ),
                   ],
                   if (role.requiresProof ||
@@ -7005,6 +7729,9 @@ class _QualificationsStepView extends StatefulWidget {
     required this.scrollController,
     required this.onSave,
     this.onDropRoles,
+    this.readOnly = false,
+    this.previewMode = false,
+    this.draftMode = false,
   });
 
   final Color accentColor;
@@ -7028,6 +7755,9 @@ class _QualificationsStepView extends StatefulWidget {
   final ScrollController scrollController;
   final VoidCallback onSave;
   final ValueChanged<List<ProviderServiceRole>>? onDropRoles;
+  final bool readOnly;
+  final bool previewMode;
+  final bool draftMode;
 
   @override
   State<_QualificationsStepView> createState() =>
@@ -7108,9 +7838,12 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
       widget.travelMode || widget.roles.any(_roleProofsReady);
 
   void _handleSave() {
+    if (widget.readOnly) return;
     final missing = widget.travelMode
         ? const <ProviderServiceRole>[]
-        : widget.roles.where((r) => !_roleProofsReady(r)).toList();
+        : widget.draftMode
+            ? const <ProviderServiceRole>[]
+            : widget.roles.where((r) => !_roleProofsReady(r)).toList();
     if (missing.isNotEmpty) {
       widget.onDropRoles?.call(missing);
     }
@@ -7156,6 +7889,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
   Future<void> _pickQualificationEvidence({
     required (ProviderServiceRole, ProviderRoleQualification) target,
   }) async {
+    if (widget.readOnly || widget.previewMode || widget.draftMode) return;
     final (role, qualification) = target;
     if (!role.acceptsProofFor(qualification)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -7405,7 +8139,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                   return Column(
                     children: [
                       InkWell(
-                        onTap: isPendingEvidence || hasProof
+                        onTap: widget.readOnly || isPendingEvidence || hasProof
                             ? null
                             : isChecked
                                 ? () => _untickQualification(
@@ -7534,7 +8268,10 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                 IconButton(
                                   tooltip: 'Upload proof for ${qual.name}',
                                   visualDensity: VisualDensity.compact,
-                                  onPressed: isExistingEvidenceApproved
+                                  onPressed: widget.readOnly ||
+                                          widget.previewMode ||
+                                          widget.draftMode ||
+                                          isExistingEvidenceApproved
                                       ? null
                                       : () => _pickQualificationEvidence(
                                             target: (role, qual),
@@ -7550,9 +8287,12 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                                   tooltip: AppLocalizations.of(context)!
                                       .companyDocumentRemove,
                                   visualDensity: VisualDensity.compact,
-                                  onPressed: () => setState(() {
-                                    widget.evidenceDrafts.remove(evidenceDraft);
-                                  }),
+                                  onPressed: widget.readOnly
+                                      ? null
+                                      : () => setState(() {
+                                            widget.evidenceDrafts
+                                                .remove(evidenceDraft);
+                                          }),
                                   icon: Icon(
                                     Icons.delete_outline,
                                     color: widget.accentColor,
@@ -7833,11 +8573,18 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            onPressed: widget.travelMode || (_hasAnyReadyRole && _hasChanges)
+            onPressed: !widget.readOnly &&
+                    (widget.draftMode ||
+                        widget.travelMode ||
+                        (_hasAnyReadyRole && _hasChanges))
                 ? _handleSave
                 : null,
             child: Text(
-              l10n.saveWorkProfile,
+              widget.draftMode
+                  ? 'Save Draft'
+                  : widget.readOnly
+                      ? 'Switch identities to save'
+                      : l10n.saveWorkProfile,
               style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
             ),
           ),

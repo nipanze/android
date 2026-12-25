@@ -38,6 +38,7 @@ class CategoryActivationStep extends StatefulWidget {
     this.scrollController,
     this.onActivationCompleted,
     this.onNotNow,
+    this.previewMode = false,
   });
 
   final String categorySlug;
@@ -52,6 +53,7 @@ class CategoryActivationStep extends StatefulWidget {
   final ScrollController? scrollController;
   final VoidCallback? onActivationCompleted;
   final VoidCallback? onNotNow;
+  final bool previewMode;
 
   @override
   State<CategoryActivationStep> createState() => _CategoryActivationStepState();
@@ -112,6 +114,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   }
 
   Future<void> _verifyPendingPayment() async {
+    if (widget.previewMode) return;
     final reference = _registration?.paymentReference;
     if (reference == null || reference.isEmpty || _checkingPayment) return;
     setState(() {
@@ -186,6 +189,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   }
 
   Future<void> _openFlutterwavePaymentDrawer() async {
+    if (widget.previewMode) return;
     final registration = _registration;
     final amountMinor = registration?.activationPriceMinorUnits;
     if (registration == null ||
@@ -272,7 +276,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         ? widget.serviceNames.join(', ')
         : categoryLabel;
 
-    final canPay = !_loading && !isAlreadyActive && isVerified && hasPrice;
+    final canPay = !widget.previewMode &&
+        !_loading &&
+        !isAlreadyActive &&
+        isVerified &&
+        hasPrice;
 
     final heading = isVerified || isAlreadyActive
         ? l10n.categoryActivationTitle
@@ -460,8 +468,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     if (!isAlreadyActive && hasPendingPayment) ...[
                       const SizedBox(height: 12),
                       OutlinedButton.icon(
-                        onPressed:
-                            _checkingPayment ? null : _verifyPendingPayment,
+                        onPressed: widget.previewMode || _checkingPayment
+                            ? null
+                            : _verifyPendingPayment,
                         icon: _checkingPayment
                             ? const SizedBox(
                                 width: 14,
@@ -490,9 +499,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               ),
               const SizedBox(height: 22),
               _ActivationCheckItem(
-                iconColor: isVerified || isAlreadyActive
-                    ? _verificationAccent
-                    : text2,
+                iconColor:
+                    isVerified || isAlreadyActive ? _verificationAccent : text2,
                 text: isVerified || isAlreadyActive
                     ? l10n.categoryActivationCheckApproved
                     : l10n.categoryActivationCheckSubmitted,

@@ -30,9 +30,23 @@ abstract class IProviderRepository {
     required String categorySlug,
     required ProviderCategoryType type,
     required Map<String, dynamic> presentation,
+    Map<String, dynamic>? setupDraft,
   });
   Future<ProviderCompanyProfile?> getCompanyProfile(String categorySlug);
   Future<List<Map<String, dynamic>>> getCompanyRegistrationDrafts();
+  Future<Map<String, dynamic>?> getIdentityRegistrationDraft({
+    required String categorySlug,
+    required String identityType,
+  });
+  Future<void> saveIdentityRegistrationDraft({
+    required String categorySlug,
+    required String identityType,
+    required Map<String, dynamic> draft,
+  });
+  Future<void> deleteIdentityRegistrationDraft({
+    required String categorySlug,
+    required String identityType,
+  });
   Future<void> saveCompanyRegistrationDraft({
     required String categorySlug,
     required Map<String, dynamic> draft,

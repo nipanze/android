@@ -165,6 +165,7 @@ class ProviderRepository implements IProviderRepository {
     required String categorySlug,
     required ProviderCategoryType type,
     required Map<String, dynamic> presentation,
+    Map<String, dynamic>? setupDraft,
   }) async {
     try {
       final result =
@@ -173,6 +174,7 @@ class ProviderRepository implements IProviderRepository {
         'p_to_identity': type.name,
         'p_presentation': presentation,
         'p_confirm': true,
+        if (setupDraft != null) 'p_setup_draft': setupDraft,
       });
       _clearCache();
       return result is Map ? result.cast<String, dynamic>() : const {};
@@ -209,8 +211,9 @@ class ProviderRepository implements IProviderRepository {
     try {
       final rows = await _client
           .from(TableNames.providerServiceRegistrationDrafts)
-          .select('category_slug, draft, updated_at')
+          .select('category_slug, identity_type, draft, updated_at')
           .eq('user_id', uid)
+          .eq('identity_type', 'company')
           .gt('expires_at', DateTime.now().toUtc().toIso8601String())
           .order('updated_at', ascending: false);
       return (rows as List)
@@ -223,8 +226,31 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
-  Future<void> saveCompanyRegistrationDraft({
+  Future<Map<String, dynamic>?> getIdentityRegistrationDraft({
     required String categorySlug,
+    required String identityType,
+  }) async {
+    final uid = _uid;
+    if (uid == null) return null;
+    try {
+      final row = await _client
+          .from(TableNames.providerServiceRegistrationDrafts)
+          .select('category_slug, identity_type, draft, updated_at')
+          .eq('user_id', uid)
+          .eq('category_slug', categorySlug)
+          .eq('identity_type', identityType)
+          .gt('expires_at', DateTime.now().toUtc().toIso8601String())
+          .maybeSingle();
+      return row?.cast<String, dynamic>();
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
+  Future<void> saveIdentityRegistrationDraft({
+    required String categorySlug,
+    required String identityType,
     required Map<String, dynamic> draft,
   }) async {
     final uid = _uid;
@@ -234,9 +260,10 @@ class ProviderRepository implements IProviderRepository {
         {
           'user_id': uid,
           'category_slug': categorySlug,
+          'identity_type': identityType,
           'draft': draft,
         },
-        onConflict: 'user_id,category_slug',
+        onConflict: 'user_id,category_slug,identity_type',
       );
     } catch (e) {
       throw parseSupabaseError(e);
@@ -244,7 +271,10 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
-  Future<void> deleteCompanyRegistrationDraft(String categorySlug) async {
+  Future<void> deleteIdentityRegistrationDraft({
+    required String categorySlug,
+    required String identityType,
+  }) async {
     final uid = _uid;
     if (uid == null) throw const AuthException('Not authenticated');
     try {
@@ -252,10 +282,31 @@ class ProviderRepository implements IProviderRepository {
           .from(TableNames.providerServiceRegistrationDrafts)
           .delete()
           .eq('user_id', uid)
-          .eq('category_slug', categorySlug);
+          .eq('category_slug', categorySlug)
+          .eq('identity_type', identityType);
     } catch (e) {
       throw parseSupabaseError(e);
     }
+  }
+
+  @override
+  Future<void> saveCompanyRegistrationDraft({
+    required String categorySlug,
+    required Map<String, dynamic> draft,
+  }) async {
+    await saveIdentityRegistrationDraft(
+      categorySlug: categorySlug,
+      identityType: 'company',
+      draft: draft,
+    );
+  }
+
+  @override
+  Future<void> deleteCompanyRegistrationDraft(String categorySlug) async {
+    await deleteIdentityRegistrationDraft(
+      categorySlug: categorySlug,
+      identityType: 'company',
+    );
   }
 
   @override

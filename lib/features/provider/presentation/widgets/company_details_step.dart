@@ -40,6 +40,8 @@ class CompanyDetailsStep extends StatefulWidget {
     this.enableCategoryActivationStep = false,
     this.onActivationCompleted,
     this.countryCode,
+    this.previewMode = false,
+    this.draftMode = false,
   });
 
   final String categorySlug;
@@ -67,6 +69,8 @@ class CompanyDetailsStep extends StatefulWidget {
   final bool enableCategoryActivationStep;
   final VoidCallback? onActivationCompleted;
   final String? countryCode;
+  final bool previewMode;
+  final bool draftMode;
 
   @override
   State<CompanyDetailsStep> createState() => _CompanyDetailsStepState();
@@ -94,7 +98,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   int _companySubstep = 0;
 
   bool get _hasActivationStep =>
-      widget.enableCategoryActivationStep && !_isTravelCompany;
+      widget.enableCategoryActivationStep &&
+      !_isTravelCompany &&
+      !widget.draftMode;
+
+  bool get _readOnly => widget.previewMode && !widget.draftMode;
 
   int get _totalFlowSteps => _hasActivationStep ? 4 : 3;
 
@@ -245,7 +253,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   }
 
   Future<void> _pickCompanyLogo() async {
-    if (_uploadingLogo) return;
+    if (widget.previewMode || _uploadingLogo) return;
     setState(() => _uploadingLogo = true);
     try {
       final file = await openFile(
@@ -320,12 +328,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             .toList(),
       );
 
-  void _notifyDraftChanged() => widget.onDraftChanged(_currentProfile());
+  void _notifyDraftChanged() {
+    if (!_readOnly) widget.onDraftChanged(_currentProfile());
+  }
 
   Future<void> _pickCompanyDocument({
     Map<String, dynamic>? existing,
     String? selectedDocumentType,
   }) async {
+    if (_readOnly) return;
     final l10n = AppLocalizations.of(context)!;
     final documentType = existing?['document_type']?.toString() ??
         selectedDocumentType ??
@@ -452,16 +463,20 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             Tooltip(
               message: pending
                   ? l10n.companyVerificationPending
-                  : submission == null
-                      ? 'Upload'
-                      : 'Replace',
+                  : widget.previewMode
+                      ? 'Switch identities to upload'
+                      : submission == null
+                          ? 'Upload'
+                          : 'Replace',
               child: TextButton.icon(
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.proPurple,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
                   minimumSize: const Size(0, 40),
                 ),
-                onPressed: _uploadingDocumentType == null && !pending
+                onPressed: !widget.previewMode &&
+                        _uploadingDocumentType == null &&
+                        !pending
                     ? () => _pickCompanyDocument(
                           selectedDocumentType: documentType,
                           existing: submission,
@@ -514,15 +529,17 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   }
 
   Future<void> _save() async {
-    if (_saving) return;
-    if (_isTravelCompany && !widget.representativeAuthorized) {
+    if (_readOnly || _saving) return;
+    if (!widget.draftMode &&
+        _isTravelCompany &&
+        !widget.representativeAuthorized) {
       setState(() {
         _saveError =
             'Turn on “I am authorized to represent this business” before saving.';
       });
       return;
     }
-    if (!_hasRequiredCompanyDocuments) {
+    if (!widget.draftMode && !_hasRequiredCompanyDocuments) {
       final l10n = AppLocalizations.of(context)!;
       setState(() => _saveError = widget.entitySubtype ==
               ProviderEntitySubtype.organization
@@ -530,14 +547,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
           : '${l10n.companyVerificationRegistration} + ${l10n.companyVerificationLicence} · ${l10n.requiredField}');
       return;
     }
-    if (_companyNameController.text.trim().isEmpty) {
+    if (!widget.draftMode && _companyNameController.text.trim().isEmpty) {
       setState(() => _saveError =
           widget.entitySubtype == ProviderEntitySubtype.organization
               ? 'Organization name is required.'
               : 'Company or business name is required.');
       return;
     }
-    if (widget.representativeAuthorized &&
+    if (!widget.draftMode &&
+        widget.representativeAuthorized &&
         widget.representativeName.trim().isEmpty) {
       setState(() => _saveError =
           'Add your name to your Profile or turn off the representative option.');
@@ -583,9 +601,18 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       isVerified: isCompanyVerified,
       step: 4,
       totalSteps: _totalFlowSteps,
-      onActivationCompleted: widget.onActivationCompleted,
-      onNotNow: widget.onActivationCompleted,
+      onActivationCompleted: widget.previewMode
+          ? _returnFromActivationPreview
+          : widget.onActivationCompleted,
+      onNotNow: widget.previewMode
+          ? _returnFromActivationPreview
+          : widget.onActivationCompleted,
+      previewMode: widget.previewMode,
     );
+  }
+
+  void _returnFromActivationPreview() {
+    if (mounted) setState(() => _companySubstep = 1);
   }
 
   Widget _buildTravelCompanyView(
@@ -611,6 +638,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     }) =>
         TextField(
           controller: controller,
+          readOnly: _readOnly,
           maxLines: maxLines,
           keyboardType: keyboardType,
           onChanged: (_) => _notifyDraftChanged(),
@@ -649,7 +677,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   color: cardColor,
                   borderRadius: BorderRadius.circular(15),
                   child: InkWell(
-                    onTap: _uploadingLogo ? null : _pickCompanyLogo,
+                    onTap: widget.previewMode || _uploadingLogo
+                        ? null
+                        : _pickCompanyLogo,
                     borderRadius: BorderRadius.circular(15),
                     child: Container(
                       padding: const EdgeInsets.all(12),
@@ -737,6 +767,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   selected: _teamSize,
                   labels: const ['1–5', '6–20', '21–50', '50+'],
                   onSelected: (value) {
+                    if (_readOnly) return;
                     setState(() => _teamSize = value);
                     _notifyDraftChanged();
                   },
@@ -752,6 +783,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   selected: _yearsInBusiness,
                   labels: const ['Under 1', '1–2', '2–5', '5–10', '10+'],
                   onSelected: (value) {
+                    if (_readOnly) return;
                     setState(() => _yearsInBusiness = value);
                     _notifyDraftChanged();
                   },
@@ -783,7 +815,8 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     ),
                   ),
                   onPressed: () {
-                    if (_companyNameController.text.trim().isEmpty) {
+                    if (!widget.previewMode &&
+                        _companyNameController.text.trim().isEmpty) {
                       setState(
                         () => _saveError =
                             'Company or business name is required.',
@@ -891,11 +924,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             ? accent.withValues(alpha: 0.35)
                             : cardBorder,
                       ),
-                      onChanged: (value) => widget.onPresentationChanged?.call({
-                        'representative_authorized': value,
-                        'display_mode':
-                            value ? 'company_with_representative' : 'company',
-                      }),
+                      onChanged: _readOnly
+                          ? null
+                          : (value) => widget.onPresentationChanged?.call({
+                                'representative_authorized': value,
+                                'display_mode': value
+                                    ? 'company_with_representative'
+                                    : 'company',
+                              }),
                     ),
                   ],
                 ),
@@ -948,11 +984,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: _saving ||
-                            widget.serviceCount == 0 ||
-                            _companyNameController.text.trim().isEmpty ||
-                            !widget.representativeAuthorized ||
-                            widget.representativeName.trim().isEmpty
+                    onPressed: _readOnly ||
+                            _saving ||
+                            (!widget.draftMode &&
+                                (widget.serviceCount == 0 ||
+                                    _companyNameController.text
+                                        .trim()
+                                        .isEmpty ||
+                                    !widget.representativeAuthorized ||
+                                    widget.representativeName.trim().isEmpty))
                         ? null
                         : _save,
                     child: _saving
@@ -964,7 +1004,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Save company profile'),
+                        : Text(widget.draftMode
+                            ? 'Save Draft'
+                            : widget.previewMode
+                                ? 'Switch identities to save'
+                                : 'Save company profile'),
                   ),
                 ),
               ],
@@ -1113,8 +1157,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed:
-                        _saving || !_hasRequiredCompanyDocuments ? null : _save,
+                    onPressed: _readOnly
+                        ? _hasActivationStep
+                            ? () => setState(() => _companySubstep = 2)
+                            : null
+                        : _saving ||
+                                (!widget.draftMode &&
+                                    !_hasRequiredCompanyDocuments)
+                            ? null
+                            : _save,
                     child: _saving
                         ? const SizedBox(
                             width: 20,
@@ -1124,7 +1175,13 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                               color: Colors.white,
                             ),
                           )
-                        : Text(l10n.companySave),
+                        : Text(widget.draftMode
+                            ? 'Save Draft'
+                            : widget.previewMode
+                                ? _hasActivationStep
+                                    ? 'View activation requirements'
+                                    : 'Switch identities to save'
+                                : l10n.companySave),
                   ),
                 ),
               ],
@@ -1213,7 +1270,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 color: cardColor,
                 borderRadius: BorderRadius.circular(15),
                 child: InkWell(
-                  onTap: _uploadingLogo ? null : _pickCompanyLogo,
+                  onTap: widget.previewMode || _uploadingLogo
+                      ? null
+                      : _pickCompanyLogo,
                   borderRadius: BorderRadius.circular(15),
                   child: Container(
                     padding: const EdgeInsets.all(12),
@@ -1287,7 +1346,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 6),
               TextField(
                 controller: _companyNameController,
-                readOnly: _companyIdentityLocked,
+                readOnly: _readOnly || _companyIdentityLocked,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
@@ -1298,7 +1357,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
                       : null,
                 ),
-                onChanged: _companyIdentityLocked
+                onChanged: _readOnly || _companyIdentityLocked
                     ? null
                     : (value) {
                         setState(() {});
@@ -1323,6 +1382,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 const SizedBox(height: 6),
                 TextField(
                   controller: _organizationTypeController,
+                  readOnly: _readOnly,
                   maxLength: 120,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: const InputDecoration(
@@ -1343,6 +1403,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 6),
               TextField(
                 controller: _descriptionController,
+                readOnly: _readOnly,
                 maxLength: 2000,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
@@ -1363,6 +1424,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 6),
               TextField(
                 controller: _contactEmailController,
+                readOnly: _readOnly,
                 maxLength: 254,
                 keyboardType: TextInputType.emailAddress,
                 decoration: const InputDecoration(
@@ -1375,6 +1437,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 10),
               TextField(
                 controller: _contactPhoneController,
+                readOnly: _readOnly,
                 maxLength: 30,
                 keyboardType: TextInputType.phone,
                 decoration: const InputDecoration(
@@ -1430,12 +1493,14 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             (states) => states.contains(WidgetState.selected)
                                 ? accent
                                 : theme.colorScheme.outlineVariant),
-                        onChanged: (value) =>
-                            widget.onPresentationChanged?.call({
-                          'representative_authorized': value,
-                          'display_mode':
-                              value ? 'company_with_representative' : 'company',
-                        }),
+                        onChanged: _readOnly
+                            ? null
+                            : (value) => widget.onPresentationChanged?.call({
+                                  'representative_authorized': value,
+                                  'display_mode': value
+                                      ? 'company_with_representative'
+                                      : 'company',
+                                }),
                       ),
                     ],
                   ),
@@ -1445,6 +1510,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _representativePositionController,
+                  readOnly: _readOnly,
                   maxLength: 100,
                   textCapitalization: TextCapitalization.words,
                   decoration: const InputDecoration(
@@ -1561,7 +1627,8 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: TextButton(
-                      onPressed: widget.onChangeProfile,
+                      onPressed:
+                          widget.previewMode ? null : widget.onChangeProfile,
                       style: TextButton.styleFrom(
                         foregroundColor: accent,
                         padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -1649,7 +1716,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 6),
               TextField(
                 controller: _registrationController,
-                readOnly: _companyIdentityLocked,
+                readOnly: _readOnly || _companyIdentityLocked,
                 maxLength: 40,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
@@ -1659,7 +1726,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       ? const Icon(Icons.lock_outline_rounded, size: 18)
                       : null,
                 ),
-                onChanged: _companyIdentityLocked
+                onChanged: _readOnly || _companyIdentityLocked
                     ? null
                     : (_) => _notifyDraftChanged(),
               ),
@@ -1668,10 +1735,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 label: l10n.companyTeamSize,
                 values: _teamSizes,
                 selected: _teamSize,
-                onSelected: (value) {
-                  setState(() => _teamSize = value);
-                  _notifyDraftChanged();
-                },
+                onSelected: _readOnly
+                    ? null
+                    : (value) {
+                        setState(() => _teamSize = value);
+                        _notifyDraftChanged();
+                      },
                 labels: [
                   l10n.companyTeamOneToFive,
                   l10n.companyTeamSixToTwenty,
@@ -1684,10 +1753,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 label: l10n.companyYearsInBusiness,
                 values: _businessYears,
                 selected: _yearsInBusiness,
-                onSelected: (value) {
-                  setState(() => _yearsInBusiness = value);
-                  _notifyDraftChanged();
-                },
+                onSelected: _readOnly
+                    ? null
+                    : (value) {
+                        setState(() => _yearsInBusiness = value);
+                        _notifyDraftChanged();
+                      },
                 labels: _isTravelCompany
                     ? const ['Under 1', '1–2', '2–5', '5–10', '10+']
                     : [
@@ -1705,6 +1776,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               const SizedBox(height: 6),
               TextField(
                 controller: _areasController,
+                readOnly: _readOnly,
                 textCapitalization: TextCapitalization.words,
                 decoration: InputDecoration(
                   border: const OutlineInputBorder(),
@@ -1803,7 +1875,7 @@ class _ChoiceChips extends StatelessWidget {
   final String label;
   final List<String> values;
   final String? selected;
-  final ValueChanged<String> onSelected;
+  final ValueChanged<String>? onSelected;
   final List<String> labels;
 
   @override
@@ -1827,7 +1899,8 @@ class _ChoiceChips extends StatelessWidget {
               ChoiceChip(
                 label: Text(labels[i]),
                 selected: selected == values[i],
-                onSelected: (_) => onSelected(values[i]),
+                onSelected:
+                    onSelected == null ? null : (_) => onSelected!(values[i]),
                 selectedColor: accent.withValues(alpha: isDark ? 0.2 : 0.1),
                 backgroundColor:
                     isDark ? colors.surfaceContainerHighest : colors.surface,

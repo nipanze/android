@@ -75,15 +75,14 @@ void main() {
           categoryName: 'Transport & Logistics',
           currentType: null,
           entitySubtype: selected,
-          onEntitySubtypeSelect: (value) =>
-              setState(() => selected = value),
+          onEntitySubtypeSelect: (value) => setState(() => selected = value),
         ),
       ),
     ));
     await tester.pumpAndSettle();
 
-    final continueButton =
-        tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
+    final continueButton = tester
+        .widget<FilledButton>(find.widgetWithText(FilledButton, 'Continue'));
     expect(continueButton.onPressed, isNull);
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -400));
@@ -100,14 +99,17 @@ void main() {
 
   testWidgets('company name is shown as a read-only identity preview',
       (tester) async {
-    var continued = false;
+    var explored = false;
+    var switched = false;
     await tester.pumpWidget(_localizedApp(
       ProviderTypeStep(
         selected: ProviderCategoryType.company,
         saving: false,
         error: null,
         onSelect: (_) {},
-        onContinue: () => continued = true,
+        onContinue: () {},
+        onExplore: () => explored = true,
+        onSwitch: () => switched = true,
         initialDisplayName: '',
         companyPreviewName: 'Acme Services',
         categoryName: 'Transport & Logistics',
@@ -121,8 +123,13 @@ void main() {
     expect(find.text('Acme Services'), findsOneWidget);
     expect(find.byType(TextFormField), findsNothing);
     expect(find.text('Transport & Logistics'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
-    expect(continued, isTrue);
+    await tester.tap(
+        find.widgetWithText(OutlinedButton, 'Explore Business / Organization'));
+    expect(explored, isTrue);
+    expect(switched, isFalse);
+    await tester.tap(
+        find.widgetWithText(FilledButton, 'Switch to Business / Organization'));
+    expect(switched, isTrue);
   });
 
   testWidgets('company details keeps the saved name editable', (tester) async {
@@ -149,6 +156,51 @@ void main() {
     expect(nameField.readOnly, isFalse);
   });
 
+  testWidgets('company preview details are read-only and cannot be saved',
+      (tester) async {
+    var saved = false;
+    await tester.pumpWidget(_localizedApp(
+      CompanyDetailsStep(
+        categorySlug: 'education_training',
+        entitySubtype: ProviderEntitySubtype.organization,
+        serviceCount: 1,
+        roleCount: 0,
+        initialProfile: ProviderCompanyProfile.fromMap({
+          'category_slug': 'education_training',
+          'entity_subtype': 'organization',
+          'company_name': 'Learning Foundation',
+        }),
+        companyName: 'Learning Foundation',
+        providerRepository: _ProviderRepositoryStub(),
+        onDraftChanged: (_) {},
+        onSave: ({required profile}) async {
+          saved = true;
+        },
+        previewMode: true,
+      ),
+    ));
+
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).readOnly,
+      isTrue,
+    );
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('Review and verify'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(
+              FilledButton,
+              'Switch identities to save',
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(saved, isFalse);
+  });
+
   testWidgets('organization details use organization-specific labels',
       (tester) async {
     await tester.pumpWidget(_localizedApp(
@@ -173,6 +225,8 @@ void main() {
     expect(find.text('Organization name *'), findsOneWidget);
     expect(find.text('Organization type'), findsOneWidget);
     expect(find.text('Organization details'), findsOneWidget);
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Organization legitimacy review'),
       400,
@@ -275,13 +329,14 @@ void main() {
     expect(find.byIcon(Icons.sync_rounded), findsOneWidget);
 
     // Action buttons
-    expect(find.widgetWithText(FilledButton, 'Continue'), findsOneWidget);
-    expect(find.widgetWithText(TextButton, 'Cancel'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Review your switch'),
+        findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Cancel'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.tap(find.widgetWithText(FilledButton, 'Review your switch'));
     expect(continued, isTrue);
 
-    await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
     expect(cancelled, isTrue);
   });
 
