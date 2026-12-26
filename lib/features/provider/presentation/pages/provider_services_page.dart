@@ -1702,17 +1702,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           )
           .add(activation.categorySlug);
     }
-    for (final cap in caps) {
-      if (cap.activationStatus != 'suspended' &&
-          cap.suspendedAt == null &&
-          cap.activatedAt != null &&
-          cap.categorySlug != null) {
-        final id = identityFor(cap);
-        activatedCategoriesByIdentity
-            .putIfAbsent(id, () => <String>{})
-            .add(cap.categorySlug!);
-      }
-    }
     bool isCategoryUnlocked(String? categorySlug, String identityType) {
       if (categorySlug == null) return false;
       final registration = _registrations
@@ -1721,8 +1710,11 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
               item.identityType == identityType)
           .firstOrNull;
       if (registration?.activationStatus == 'suspended') return false;
-      return registration?.activationStatus == 'active' ||
-          activatedCategoriesByIdentity[identityType]!.contains(categorySlug);
+      if (registration != null) {
+        return registration.activationActive &&
+            registration.activationStatus == 'active';
+      }
+      return activatedCategoriesByIdentity[identityType]!.contains(categorySlug);
     }
 
     return CustomScrollView(
