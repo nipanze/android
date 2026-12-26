@@ -31,7 +31,6 @@ import '../cubit/capabilities_state.dart';
 import '../widgets/capability_badge.dart';
 import 'add_service_sheet.dart';
 import 'capability_detail_sheet.dart';
-import 'provider_registration_confirmation_page.dart';
 
 ProviderCategoryType? _providerIdentityForDisplay(
   ProviderCapability capability,
@@ -526,35 +525,12 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       return;
     }
     if (selection?.companyPath == true) {
-      if (selection?.registrationSubmitted == true &&
-          selection?.categorySlug != null &&
-          !serviceOnlyForOffer &&
-          context.mounted) {
-        await _showRegistrationConfirmation(
-          context,
-          providerRepo,
-          selection!.categorySlug!,
-          selection.identityType ?? 'company',
-          selection.categoryName,
-        );
-      }
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.companyProfileSaved)),
         );
       }
       if (context.mounted) await cubit.loadWithOpportunities();
-      if (selection?.registrationSubmitted == true &&
-          selection?.categorySlug != null &&
-          context.mounted) {
-        await _showRegistrationConfirmation(
-          context,
-          providerRepo,
-          selection!.categorySlug!,
-          selection.identityType ?? 'individual',
-          selection.categoryName,
-        );
-      }
       return;
     }
     var registrationStarted = false;
@@ -776,15 +752,13 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           categorySlug: selection!.categorySlug!,
           identityType: selection.identityType ?? 'individual',
         );
-        if (!context.mounted) return;
-        await _showRegistrationConfirmation(
-          context,
-          providerRepo,
-          selection.categorySlug!,
-          selection.identityType ?? 'individual',
-          selection.categoryName,
-        );
         await cubit.loadWithOpportunities();
+        if (!context.mounted) return;
+        await _showAddSheet(
+          context,
+          preselectedCategorySlug: selection.categorySlug,
+          openCategoryActivation: true,
+        );
       } catch (error) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -798,39 +772,13 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     } else if (selection?.registrationSubmitted == true &&
         selection?.categorySlug != null &&
         context.mounted) {
-      await _showRegistrationConfirmation(
+      await cubit.loadWithOpportunities();
+      if (!context.mounted) return;
+      await _showAddSheet(
         context,
-        providerRepo,
-        selection!.categorySlug!,
-        selection.identityType ?? 'individual',
-        selection.categoryName,
+        preselectedCategorySlug: selection!.categorySlug,
+        openCategoryActivation: true,
       );
-    }
-  }
-
-  Future<void> _showRegistrationConfirmation(
-    BuildContext context,
-    IProviderRepository repository,
-    String categorySlug,
-    String identityType,
-    String? categoryName,
-  ) async {
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute(
-        builder: (_) => ProviderRegistrationConfirmationPage(
-          repository: repository,
-          categorySlug: categorySlug,
-          identityType: identityType,
-          categoryName: categoryName,
-          onCorrectRegistration: () => _showAddSheet(
-            context,
-            preselectedCategorySlug: categorySlug,
-          ),
-        ),
-      ),
-    );
-    if (context.mounted) {
-      await context.read<CapabilitiesCubit>().loadWithOpportunities();
     }
   }
 

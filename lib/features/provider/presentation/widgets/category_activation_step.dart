@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../../../core/constants/country_constants.dart';
@@ -9,20 +11,22 @@ import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
+import '../provider_identity_theme.dart';
 import 'provider_flow_progress.dart';
 
-/// Unified Step 4 ("Your verification is complete") screen shared by BOTH
-/// Individual and Company / Organisation registration flows.
+/// Unified Step 4 (final step) screen shared by BOTH Business / Organization
+/// (purple) and Individual / Job (blue) provider-service wizards.
 ///
-/// Design invariants:
-/// - Identical layout, neutral copy, pricing presentation, payment behaviour,
-///   and button labels for both account types.
-/// - Blue (`AppColors.accent`) verification indicators.
-/// - Purple (`AppColors.proPurple`) activation and payment accents.
-/// - Enforces account-level one-time activation across all identities: if the
-///   account has already activated [categorySlug] under either identity, payment
-///   is never requested again.
-/// - Enforces Step 3 approval before payment can be initiated.
+/// Renders ONE primary dynamic card driven strictly by backend registration,
+/// verification, and payment statuses:
+/// - State A (`submitted` / `underReview`): Pending Verification (no payment).
+/// - State B (`approved`): Provider Verification Approved + activation price
+///   and payment action.
+/// - State C (`activated`): Category Successfully Activated! (`PAID & ACTIVATED`)
+///   once backend confirms `activationActive == true`.
+/// - `rejected`: Rejection status with reason and resubmission action.
+///
+/// Reuses existing configured pricing and Flutterwave checkout verification.
 class CategoryActivationStep extends StatefulWidget {
   const CategoryActivationStep({
     super.key,
@@ -34,11 +38,13 @@ class CategoryActivationStep extends StatefulWidget {
     this.countryCode,
     this.isVerified = false,
     this.step = 4,
-    this.totalSteps = 4,
+    this.totalSteps = ProviderFlowProgress.defaultTotalSteps,
     this.scrollController,
     this.onActivationCompleted,
     this.onNotNow,
+    this.onResubmit,
     this.previewMode = false,
+    this.pollInterval = const Duration(seconds: 30),
   });
 
   final String categorySlug;
@@ -53,21 +59,30 @@ class CategoryActivationStep extends StatefulWidget {
   final ScrollController? scrollController;
   final VoidCallback? onActivationCompleted;
   final VoidCallback? onNotNow;
+  final VoidCallback? onResubmit;
   final bool previewMode;
+  final Duration pollInterval;
 
   @override
   State<CategoryActivationStep> createState() => _CategoryActivationStepState();
 }
 
-class _CategoryActivationStepState extends State<CategoryActivationStep> {
-  static const _verificationAccent = AppColors.accent;
-  static const _activationAccent = AppColors.proPurple;
+enum _LifecycleState {
+  pending,
+  underReview,
+  approved,
+  activated,
+  rejected,
+}
 
+class _CategoryActivationStepState extends State<CategoryActivationStep> {
   ProviderCategoryRegistration? _registration;
   bool _accountAlreadyActivated = false;
   bool _loading = true;
   bool _checkingPayment = false;
+  bool _paymentAttemptFailed = false;
   String? _error;
+  Timer? _statusPollTimer;
 
   @override
   void initState() {
@@ -75,12 +90,38 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     _loadRegistration();
   }
 
-  Future<void> _loadRegistration() async {
+  @override
+  void dispose() {
+    _statusPollTimer?.cancel();
+    super.dispose();
+  }
+
+  void _syncPolling(_LifecycleState state) {
+    final shouldPoll = !widget.previewMode &&
+        (state == _LifecycleState.pending ||
+            state == _LifecycleState.underReview ||
+            (state == _LifecycleState.approved &&
+                _registration?.paymentStatus == 'pending'));
+    if (shouldPoll && _statusPollTimer == null) {
+      _statusPollTimer = Timer.periodic(widget.pollInterval, (_) {
+        if (mounted && !_loading && !_checkingPayment) {
+          unawaited(_loadRegistration(silent: true));
+        }
+      });
+    } else if (!shouldPoll && _statusPollTimer != null) {
+      _statusPollTimer?.cancel();
+      _statusPollTimer = null;
+    }
+  }
+
+  Future<void> _loadRegistration({bool silent = false}) async {
     if (!mounted) return;
-    setState(() {
-      _loading = true;
-      _error = null;
-    });
+    if (!silent) {
+      setState(() {
+        _loading = true;
+        _error = null;
+      });
+    }
     try {
       final registrations =
           await widget.providerRepository.getMyCategoryRegistrations();
@@ -103,13 +144,20 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         _registration = match;
         _accountAlreadyActivated = activatedOnAccount;
         _loading = false;
+        _error = null;
+        if (activatedOnAccount) {
+          _paymentAttemptFailed = false;
+        }
       });
+      _syncPolling(_resolveLifecycleState());
     } catch (error) {
       if (!mounted) return;
-      setState(() {
-        _loading = false;
-        _error = userFacingErrorMessage(error);
-      });
+      if (!silent) {
+        setState(() {
+          _loading = false;
+          _error = userFacingErrorMessage(error);
+        });
+      }
     }
   }
 
@@ -132,6 +180,21 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     } finally {
       if (mounted) setState(() => _checkingPayment = false);
     }
+  }
+
+  _LifecycleState _resolveLifecycleState() {
+    if (_accountAlreadyActivated) {
+      return _LifecycleState.activated;
+    }
+    if (widget.isVerified) {
+      return _LifecycleState.approved;
+    }
+    return switch (_registration?.verificationStatus) {
+      'approved' => _LifecycleState.approved,
+      'under_review' || 'in_review' => _LifecycleState.underReview,
+      'rejected' || 'changes_required' => _LifecycleState.rejected,
+      _ => _LifecycleState.pending,
+    };
   }
 
   String _formatAmount(int amountMinorUnits, String currencyCode) {
@@ -198,9 +261,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         amountMinor <= 0) {
       return;
     }
-    final isApproved =
-        widget.isVerified || registration.verificationStatus == 'approved';
-    if (!isApproved) return;
+    if (_resolveLifecycleState() != _LifecycleState.approved) {
+      return;
+    }
 
     final l10n = AppLocalizations.of(context)!;
     final currencyCode = registration.currencyCode?.trim().toUpperCase();
@@ -210,6 +273,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     final priceFormatted = _formatAmount(amountMinor, currencyCode);
     final categoryLabel = _displayCategoryName();
     final country = _resolveCountryForCurrency(currencyCode);
+
+    setState(() {
+      _paymentAttemptFailed = false;
+      _error = null;
+    });
 
     final paid = await FlutterwaveCheckoutSheet.show(
       context,
@@ -235,12 +303,36 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       },
     );
 
-    if (paid == true && mounted) {
-      await _loadRegistration();
-      if (_accountAlreadyActivated && mounted) {
-        widget.onActivationCompleted?.call();
+    if (!mounted) return;
+    if (paid == true) {
+      final reference = _registration?.paymentReference;
+      if (reference != null && reference.isNotEmpty) {
+        try {
+          await widget.providerRepository.verifyCategoryActivationPayment(
+            paymentReference: reference,
+          );
+        } catch (_) {
+          // Reload below reflects authoritative backend status.
+        }
       }
+      await _loadRegistration();
+    } else {
+      // Payment failed or was cancelled: keep approved state and allow retry.
+      setState(() => _paymentAttemptFailed = true);
+      await _loadRegistration(silent: true);
     }
+  }
+
+  void _handleReturnToServices() {
+    if (widget.onActivationCompleted != null) {
+      widget.onActivationCompleted!();
+      return;
+    }
+    if (widget.onNotNow != null) {
+      widget.onNotNow!();
+      return;
+    }
+    Navigator.of(context).maybePop();
   }
 
   void _handleNotNow() {
@@ -251,43 +343,45 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     Navigator.of(context).maybePop();
   }
 
+  void _handleResubmit() {
+    if (widget.onResubmit != null) {
+      widget.onResubmit!();
+      return;
+    }
+    _handleNotNow();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context)!;
-    final text2 = colorScheme.onSurfaceVariant;
     final cardColor = colorScheme.surface;
     final cardBorder = colorScheme.outlineVariant;
+    final accent = ProviderIdentityTheme.resolve(widget.providerType).accent;
 
     final categoryLabel = _displayCategoryName();
     final registration = _registration;
-    final isAlreadyActive = _accountAlreadyActivated;
-    final isVerified =
-        widget.isVerified || registration?.verificationStatus == 'approved';
+    final state = _resolveLifecycleState();
+    final isActivated = state == _LifecycleState.activated;
+    final isApproved = state == _LifecycleState.approved;
+    final isRejected = state == _LifecycleState.rejected;
+    final isPending =
+        state == _LifecycleState.pending || state == _LifecycleState.underReview;
+
     final amountMinor = registration?.activationPriceMinorUnits;
     final currencyCode = registration?.currencyCode?.trim().toUpperCase();
     final hasCurrency = currencyCode != null && currencyCode.isNotEmpty;
     final hasPrice = amountMinor != null && amountMinor > 0 && hasCurrency;
-    final hasPendingPayment = !isAlreadyActive &&
+    final hasPendingPayment = !isActivated &&
         registration?.paymentStatus == 'pending' &&
         (registration?.paymentReference?.isNotEmpty ?? false);
-    final servicesLabel = widget.serviceNames.isNotEmpty
-        ? widget.serviceNames.join(', ')
-        : categoryLabel;
 
     final canPay = !widget.previewMode &&
         !_loading &&
-        !isAlreadyActive &&
-        isVerified &&
+        !isActivated &&
+        isApproved &&
         hasPrice;
-
-    final heading = isVerified || isAlreadyActive
-        ? l10n.categoryActivationTitle
-        : l10n.categoryActivationPendingTitle;
-    final subtitle = isVerified || isAlreadyActive
-        ? l10n.categoryActivationSubtitle
-        : l10n.categoryActivationPendingSubtitle;
 
     return Column(
       children: [
@@ -299,221 +393,27 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               ProviderFlowProgress(
                 step: widget.step,
                 totalSteps: widget.totalSteps,
-                providerType: ProviderCategoryType.company,
+                providerType: widget.providerType,
               ),
-              const SizedBox(height: 12),
-              Text(
-                l10n.categoryActivationStepLabel(
-                  widget.step,
-                  widget.totalSteps,
-                ),
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: _activationAccent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                heading,
-                style: theme.textTheme.headlineMedium,
-              ),
-              const SizedBox(height: 6),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: text2,
-                  height: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  border: Border.all(color: cardBorder),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: _activationAccent.withValues(alpha: 0.16),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.category_rounded,
-                            color: _activationAccent,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                l10n.categoryActivationFeeTitle,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                categoryLabel,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: text2,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Divider(height: 1, color: cardBorder),
-                    ),
-                    if (_loading)
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 12),
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    else if (isAlreadyActive)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(
-                              Icons.verified_rounded,
-                              color: _verificationAccent,
-                              size: 20,
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                l10n.categoryActivationAlreadyActive,
-                                style: theme.textTheme.titleSmall?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: _verificationAccent,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ],
-                        ),
-                      )
-                    else if (hasPrice) ...[
-                      Text(
-                        _formatAmount(amountMinor, currencyCode),
-                        style: theme.textTheme.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 0.3,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 14),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: _activationAccent.withValues(alpha: 0.7),
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.credit_card_rounded,
-                              size: 16,
-                              color: colorScheme.onSurface,
-                            ),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                l10n.categoryActivationOneTimePayment,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                  fontWeight: FontWeight.w600,
-                                ),
-                                textAlign: TextAlign.center,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ] else ...[
-                      Text(
-                        _error ?? l10n.categoryActivationPriceUnavailable,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: _error != null ? colorScheme.error : text2,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 10),
-                      OutlinedButton.icon(
-                        onPressed: _loadRegistration,
-                        icon: const Icon(Icons.refresh_rounded, size: 16),
-                        label: Text(l10n.categoryActivationRetry),
-                      ),
-                    ],
-                    if (!isAlreadyActive && hasPendingPayment) ...[
-                      const SizedBox(height: 12),
-                      OutlinedButton.icon(
-                        onPressed: widget.previewMode || _checkingPayment
-                            ? null
-                            : _verifyPendingPayment,
-                        icon: _checkingPayment
-                            ? const SizedBox(
-                                width: 14,
-                                height: 14,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.sync_rounded, size: 16),
-                        label: Text(l10n.categoryActivationCheckPaymentStatus),
-                      ),
-                    ],
-                    if (!isAlreadyActive) ...[
-                      const SizedBox(height: 14),
-                      Text(
-                        l10n.categoryActivationSeparateFromPlans,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: text2,
-                          height: 1.35,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              _ActivationCheckItem(
-                iconColor:
-                    isVerified || isAlreadyActive ? _verificationAccent : text2,
-                text: isVerified || isAlreadyActive
-                    ? l10n.categoryActivationCheckApproved
-                    : l10n.categoryActivationCheckSubmitted,
-              ),
-              const SizedBox(height: 12),
-              _ActivationCheckItem(
-                iconColor: _verificationAccent,
-                text: l10n.categoryActivationCheckServices(servicesLabel),
-              ),
-              const SizedBox(height: 12),
-              _ActivationCheckItem(
-                iconColor: _verificationAccent,
-                text: l10n.categoryActivationCheckConfirmation,
+              const SizedBox(height: 18),
+              // ── One Dynamic Final-Step Lifecycle Card ────────────────────
+              _DynamicLifecycleCard(
+                state: state,
+                loading: _loading,
+                checkingPayment: _checkingPayment,
+                paymentAttemptFailed: _paymentAttemptFailed,
+                hasPrice: hasPrice,
+                hasPendingPayment: hasPendingPayment,
+                formattedPrice:
+                    hasPrice ? _formatAmount(amountMinor, currencyCode) : null,
+                categoryLabel: categoryLabel,
+                accentColor: accent,
+                rejectionReason: registration?.verificationReason,
+                errorMessage: _error,
+                onRefreshStatus: _loadRegistration,
+                onVerifyPendingPayment:
+                    widget.previewMode ? null : _verifyPendingPayment,
+                onResubmit: isRejected ? _handleResubmit : null,
               ),
             ],
           ),
@@ -529,45 +429,93 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: _activationAccent,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                if (isActivated)
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
+                      onPressed: _handleReturnToServices,
+                      child: Text(l10n.providerFinalReturnToServices),
                     ),
-                    onPressed: isAlreadyActive
-                        ? widget.onActivationCompleted
-                        : canPay
-                            ? _openFlutterwavePaymentDrawer
-                            : null,
-                    child: _loading
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            isAlreadyActive
-                                ? l10n.categoryActivationDoneButton
-                                : l10n.categoryActivationPayButton,
-                          ),
+                  )
+                else if (isApproved) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: canPay ? _openFlutterwavePaymentDrawer : null,
+                      child: _loading
+                          ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(l10n.categoryActivationPayButton),
+                    ),
                   ),
-                ),
-                if (!isAlreadyActive) ...[
                   const SizedBox(height: 6),
                   SizedBox(
                     width: double.infinity,
                     child: TextButton(
                       onPressed: _handleNotNow,
                       child: Text(l10n.categoryActivationNotNow),
+                    ),
+                  ),
+                ] else if (isRejected) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _handleResubmit,
+                      child: Text(l10n.kycGateResubmitCta),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  SizedBox(
+                    width: double.infinity,
+                    child: TextButton(
+                      onPressed: _handleNotNow,
+                      child: Text(l10n.providerFinalReturnToServices),
+                    ),
+                  ),
+                ] else if (isPending) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: FilledButton(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: accent,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      onPressed: _handleNotNow,
+                      child: Text(l10n.providerFinalReturnToServices),
                     ),
                   ),
                 ],
@@ -580,40 +528,388 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   }
 }
 
-class _ActivationCheckItem extends StatelessWidget {
-  const _ActivationCheckItem({
-    required this.text,
-    required this.iconColor,
+class _DynamicLifecycleCard extends StatelessWidget {
+  const _DynamicLifecycleCard({
+    required this.state,
+    required this.loading,
+    required this.checkingPayment,
+    required this.paymentAttemptFailed,
+    required this.hasPrice,
+    required this.hasPendingPayment,
+    required this.formattedPrice,
+    required this.categoryLabel,
+    required this.accentColor,
+    required this.onRefreshStatus,
+    this.rejectionReason,
+    this.errorMessage,
+    this.onVerifyPendingPayment,
+    this.onResubmit,
   });
 
-  final String text;
-  final Color iconColor;
+  final _LifecycleState state;
+  final bool loading;
+  final bool checkingPayment;
+  final bool paymentAttemptFailed;
+  final bool hasPrice;
+  final bool hasPendingPayment;
+  final String? formattedPrice;
+  final String categoryLabel;
+  final Color accentColor;
+  final VoidCallback onRefreshStatus;
+  final String? rejectionReason;
+  final String? errorMessage;
+  final VoidCallback? onVerifyPendingPayment;
+  final VoidCallback? onResubmit;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 1),
-          child: Icon(
-            Icons.check_rounded,
-            size: 18,
-            color: iconColor,
-          ),
+    final colorScheme = theme.colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final cardColor = colorScheme.surface;
+    final cardBorder = colorScheme.outlineVariant;
+    final text2 = colorScheme.onSurfaceVariant;
+
+    final (statusColor, icon, badgeText, title, message) = switch (state) {
+      _LifecycleState.activated => (
+          AppColors.success,
+          Icons.verified_rounded,
+          l10n.providerFinalPaidActivatedStatus,
+          l10n.providerFinalActivatedTitle,
+          l10n.providerFinalActivatedMessage,
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Text(
-            text,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurface.withValues(alpha: 0.85),
-              height: 1.35,
+      _LifecycleState.approved => (
+          accentColor,
+          Icons.verified_user_rounded,
+          l10n.companyEvidenceApproved,
+          l10n.providerFinalApprovedTitle,
+          l10n.providerFinalApprovedMessage,
+        ),
+      _LifecycleState.underReview => (
+          AppColors.warning,
+          Icons.hourglass_top_rounded,
+          l10n.companyEvidenceUnderReview,
+          l10n.providerFinalSubmittedTitle,
+          l10n.providerFinalSubmittedMessage,
+        ),
+      _LifecycleState.rejected => (
+          AppColors.danger,
+          Icons.cancel_rounded,
+          l10n.companyEvidenceRejected,
+          l10n.kycGateRejectedTitle,
+          rejectionReason != null && rejectionReason!.trim().isNotEmpty
+              ? rejectionReason!.trim()
+              : l10n.kycGateRejectedBody,
+        ),
+      _LifecycleState.pending => (
+          accentColor,
+          Icons.schedule_rounded,
+          l10n.providerFinalPendingStatus,
+          l10n.providerFinalSubmittedTitle,
+          l10n.providerFinalSubmittedMessage,
+        ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: cardColor,
+        border: Border.all(
+          color: loading ? cardBorder : statusColor.withValues(alpha: 0.45),
+        ),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: loading
+          ? const Padding(
+              padding: EdgeInsets.symmetric(vertical: 28),
+              child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: statusColor.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: statusColor, size: 22),
+                    ),
+                    const SizedBox(width: 12),
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusColor.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          badgeText,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.2,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  message,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: text2,
+                    height: 1.45,
+                  ),
+                ),
+
+                // ── STATE A: Pending / Under review refresh action ─────────
+                if (state == _LifecycleState.pending ||
+                    state == _LifecycleState.underReview) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: onRefreshStatus,
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: Text(l10n.providerFinalRefreshStatus),
+                  ),
+                ],
+
+                // ── STATE B: Approved — embedded activation price card ─────
+                if (state == _LifecycleState.approved) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(height: 1, color: cardBorder),
+                  ),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.5),
+                      border: Border.all(color: cardBorder),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.categoryActivationFeeTitle,
+                                    style:
+                                        theme.textTheme.titleSmall?.copyWith(
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    categoryLabel,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: text2,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: accentColor.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text(
+                                hasPendingPayment
+                                    ? l10n.providerFinalPaymentPending
+                                    : l10n.providerFinalPaymentRequired,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: accentColor,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 14),
+                        if (hasPrice && formattedPrice != null)
+                          Text(
+                            formattedPrice!,
+                            style: theme.textTheme.headlineMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
+                            ),
+                          )
+                        else ...[
+                          Text(
+                            errorMessage ??
+                                l10n.categoryActivationPriceUnavailable,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: errorMessage != null
+                                  ? colorScheme.error
+                                  : text2,
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          OutlinedButton.icon(
+                            onPressed: onRefreshStatus,
+                            icon: const Icon(Icons.refresh_rounded, size: 16),
+                            label: Text(l10n.categoryActivationRetry),
+                          ),
+                        ],
+                        if (paymentAttemptFailed) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.providerFinalPaymentFailed,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: AppColors.warning,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
+                        if (hasPendingPayment &&
+                            onVerifyPendingPayment != null) ...[
+                          const SizedBox(height: 12),
+                          OutlinedButton.icon(
+                            onPressed: checkingPayment
+                                ? null
+                                : onVerifyPendingPayment,
+                            icon: checkingPayment
+                                ? const SizedBox(
+                                    width: 14,
+                                    height: 14,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.sync_rounded, size: 16),
+                            label: Text(
+                              l10n.categoryActivationCheckPaymentStatus,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.categoryActivationSeparateFromPlans,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: text2,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
+                // ── STATE C: Paid & Activated confirmation summary ─────────
+                if (state == _LifecycleState.activated) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Divider(height: 1, color: cardBorder),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          categoryLabel,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      _StatusChip(
+                        icon: Icons.payments_outlined,
+                        label: l10n.providerFinalPaidLabel,
+                        color: AppColors.success,
+                      ),
+                      _StatusChip(
+                        icon: Icons.check_circle_outline_rounded,
+                        label: l10n.providerFinalActivatedLabel,
+                        color: AppColors.success,
+                      ),
+                    ],
+                  ),
+                ],
+
+                // ── Rejected state retry/resubmit action ───────────────────
+                if (state == _LifecycleState.rejected &&
+                    onResubmit != null) ...[
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: onResubmit,
+                    icon: const Icon(Icons.upload_file_rounded, size: 16),
+                    label: Text(l10n.kycGateResubmitCta),
+                  ),
+                ],
+              ],
+            ),
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({
+    required this.icon,
+    required this.label,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: color,
+              fontWeight: FontWeight.w700,
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

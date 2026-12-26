@@ -2070,5 +2070,20 @@
   "categoryActivationNotNow": "Pas maintenant",
   "categoryActivationPendingTitle": "Vérification en cours",
   "categoryActivationPendingSubtitle": "Vos informations ont été enregistrées. L'activation de la catégorie et le paiement seront débloqués une fois votre vérification approuvée.",
-  "categoryActivationCheckPaymentStatus": "Vérifier le statut du paiement"
+  "categoryActivationCheckPaymentStatus": "Vérifier le statut du paiement",
+  "providerFinalSubmittedTitle": "Inscription du prestataire soumise",
+  "providerFinalSubmittedMessage": "Merci d'avoir inscrit vos services sur Nipanze. Vos informations de prestataire et vos documents de vérification ont bien été reçus.",
+  "providerFinalPendingStatus": "En attente de vérification",
+  "providerFinalApprovedTitle": "Vérification du prestataire approuvée",
+  "providerFinalApprovedMessage": "Vos documents de prestataire ont été vérifiés avec succès. Effectuez le paiement d'activation de la catégorie pour commencer à proposer vos services.",
+  "providerFinalActivatedTitle": "Catégorie activée avec succès !",
+  "providerFinalActivatedMessage": "Votre paiement a été reçu et votre catégorie de prestataire est désormais active. Vous pouvez commencer à proposer vos services sur Nipanze.",
+  "providerFinalPaidActivatedStatus": "PAYÉ ET ACTIVÉ",
+  "providerFinalPaidLabel": "Payé",
+  "providerFinalActivatedLabel": "Activé",
+  "providerFinalReturnToServices": "Retour aux Services prestataires",
+  "providerFinalRefreshStatus": "Actualiser le statut",
+  "providerFinalPaymentPending": "Paiement en attente de confirmation",
+  "providerFinalPaymentRequired": "Paiement requis",
+  "providerFinalPaymentFailed": "Le paiement a échoué ou a été annulé. Votre vérification reste approuvée — vous pouvez réessayer à tout moment."
 }

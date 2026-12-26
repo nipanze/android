@@ -2156,5 +2156,20 @@
   "categoryActivationNotNow": "Hadda maaha",
   "categoryActivationPendingTitle": "Xaqiijinta way socotaa",
   "categoryActivationPendingSubtitle": "Faahfaahintaada waa la kaydiyay. Hawlgelinta qaybta iyo lacag-bixintu waxay furmi doonaan marka xaqiijintaada la ansixiyo.",
-  "categoryActivationCheckPaymentStatus": "Hubi xaaladda lacag-bixinta"
+  "categoryActivationCheckPaymentStatus": "Hubi xaaladda lacag-bixinta",
+  "providerFinalSubmittedTitle": "Diiwaangelinta Bixiyaha Adeegga waa la gudbiyey",
+  "providerFinalSubmittedMessage": "Waad ku mahadsan tahay diiwaangelinta adeegyadaada Nipanze. Macluumaadkaaga bixiyaha iyo dukumeentiyada xaqiijinta si guul leh ayaa loo helay.",
+  "providerFinalPendingStatus": "Xaqiijin la sugayo",
+  "providerFinalApprovedTitle": "Xaqiijinta Bixiyaha Adeegga waa la ansixiyey",
+  "providerFinalApprovedMessage": "Dukumeentiyadaada bixiyaha si guul leh ayaa loo xaqiijiyey. Dhammaystir lacag-bixinta hawlgelinta qaybta si aad u bilowdo bixinta adeegyada.",
+  "providerFinalActivatedTitle": "Qaybta si guul leh ayaa loo hawlgeliyey!",
+  "providerFinalActivatedMessage": "Lacag-bixintaada waa la helay qaybtaada bixiyahana hadda way shaqaynaysaa. Waxaad ku bilaabi kartaa bixinta adeegyadaada Nipanze.",
+  "providerFinalPaidActivatedStatus": "LA BIXIYEY & LA HAWLGELIYEY",
+  "providerFinalPaidLabel": "La bixiyey",
+  "providerFinalActivatedLabel": "La hawlgeliyey",
+  "providerFinalReturnToServices": "Ku noqo Adeegyada Bixiyaha",
+  "providerFinalRefreshStatus": "Cusboonaysii xaaladda",
+  "providerFinalPaymentPending": "Lacag-bixin sugaysa xaqiijin",
+  "providerFinalPaymentRequired": "Lacag-bixin ayaa loo baahan yahay",
+  "providerFinalPaymentFailed": "Lacag-bixintu way fashilantay ama waa la joojiyey. Xaqiijintaadu way ansaxsan tahay — waxaad mar kale isku dayi kartaa lacag-bixinta wakhti kasta."
 }

@@ -2063,5 +2063,20 @@
   "categoryActivationNotNow": "ليس الآن",
   "categoryActivationPendingTitle": "التحقق قيد المراجعة",
   "categoryActivationPendingSubtitle": "تم حفظ بياناتك. سيصبح تفعيل الفئة والدفع متاحين بعد الموافقة على التحقق.",
-  "categoryActivationCheckPaymentStatus": "التحقق من حالة الدفع"
+  "categoryActivationCheckPaymentStatus": "التحقق من حالة الدفع",
+  "providerFinalSubmittedTitle": "تم إرسال تسجيل مقدم الخدمة",
+  "providerFinalSubmittedMessage": "شكراً لتسجيل خدماتك على Nipanze. تم استلام معلومات مقدم الخدمة ومستندات التحقق بنجاح.",
+  "providerFinalPendingStatus": "بانتظار التحقق",
+  "providerFinalApprovedTitle": "تمت الموافقة على التحقق من مقدم الخدمة",
+  "providerFinalApprovedMessage": "تم التحقق من مستنداتك بنجاح. أكمل دفع تفعيل الفئة للبدء في تقديم خدماتك.",
+  "providerFinalActivatedTitle": "تم تفعيل الفئة بنجاح!",
+  "providerFinalActivatedMessage": "تم استلام الدفع وأصبحت فئة مقدم الخدمة نشطة الآن. يمكنك البدء في تقديم خدماتك على Nipanze.",
+  "providerFinalPaidActivatedStatus": "مدفوع ومفعّل",
+  "providerFinalPaidLabel": "مدفوع",
+  "providerFinalActivatedLabel": "مفعّل",
+  "providerFinalReturnToServices": "العودة إلى خدمات مقدم الخدمة",
+  "providerFinalRefreshStatus": "تحديث الحالة",
+  "providerFinalPaymentPending": "الدفع بانتظار التأكيد",
+  "providerFinalPaymentRequired": "الدفع مطلوب",
+  "providerFinalPaymentFailed": "فشل الدفع أو تم إلغاؤه. لا يزال التحقق معتمداً — يمكنك إعادة محاولة الدفع في أي وقت."
 }

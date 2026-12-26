@@ -158,6 +158,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       final segments = tester.widgetList<Container>(
         find.descendant(
@@ -169,7 +170,19 @@ void main() {
           .map((segment) => (segment.decoration! as BoxDecoration).color)
           .toList();
 
-      expect(colors, [expectedAccent, expectedAccent, isNot(expectedAccent)]);
+      expect(colors, [
+        expectedAccent,
+        expectedAccent,
+        isNot(expectedAccent),
+        isNot(expectedAccent),
+      ]);
+      expect(find.text('STEP 2 OF 4'), findsOneWidget);
+      expect(
+        DefaultTextStyle.of(tester.element(find.text('STEP 2 OF 4')))
+            .style
+            .color,
+        expectedAccent,
+      );
     }
   });
 
@@ -197,10 +210,10 @@ void main() {
       ),
     );
 
-    expect(find.text('STEP 2 OF 3'), findsOneWidget);
+    expect(find.text('STEP 2 OF 4'), findsOneWidget);
     await tester.tap(find.text('Next: review and verify'));
     await tester.pumpAndSettle();
-    expect(find.text('STEP 3 OF 3'), findsOneWidget);
+    expect(find.text('STEP 3 OF 4'), findsOneWidget);
     expect(find.text('Back to details'), findsNothing);
 
     final saveLabel =
@@ -269,17 +282,15 @@ void main() {
     expect(saveCount, 1);
 
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text(l10n.categoryActivationTitle), findsOneWidget);
+    expect(find.text(l10n.providerFinalApprovedTitle), findsOneWidget);
+    expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
     expect(find.text('UGX 50,000'), findsOneWidget);
-    expect(find.text(l10n.categoryActivationOneTimePayment), findsOneWidget);
-    final servicesFinder =
-        find.text(l10n.categoryActivationCheckServices('Accounting & Tax'));
-    await tester.scrollUntilVisible(
-      servicesFinder,
-      200,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.text(l10n.providerFinalPaymentRequired), findsOneWidget);
+    expect(find.text('REG-001'), findsNothing);
+    expect(
+      find.text(l10n.categoryActivationCheckServices('Accounting & Tax')),
+      findsNothing,
     );
-    expect(servicesFinder, findsOneWidget);
 
     await tester.tap(find.text(l10n.categoryActivationPayButton));
     await tester.pumpAndSettle();
@@ -329,24 +340,21 @@ void main() {
       tester.element(find.byType(CategoryActivationStep)),
     )!;
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text(l10n.categoryActivationTitle), findsOneWidget);
-    expect(find.text(l10n.categoryActivationSubtitle), findsOneWidget);
-    expect(find.text(l10n.categoryActivationOneTimePayment), findsOneWidget);
+    expect(find.text(l10n.providerFinalApprovedTitle), findsOneWidget);
+    expect(find.text(l10n.providerFinalApprovedMessage), findsOneWidget);
+    expect(find.text(l10n.providerFinalPaymentRequired), findsOneWidget);
     expect(
       find.text(l10n.categoryActivationSeparateFromPlans),
       findsOneWidget,
     );
     expect(find.text(l10n.categoryActivationNotNow), findsOneWidget);
-    expect(find.text(l10n.categoryActivationCheckApproved), findsOneWidget);
+    expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
     expect(find.text('UGX 25,000'), findsOneWidget);
-    final servicesFinder =
-        find.text(l10n.categoryActivationCheckServices('Plumbing'));
-    await tester.scrollUntilVisible(
-      servicesFinder,
-      200,
-      scrollable: find.byType(Scrollable).first,
+    expect(find.text('REG-IND-001'), findsNothing);
+    expect(
+      find.text(l10n.categoryActivationCheckServices('Plumbing')),
+      findsNothing,
     );
-    expect(servicesFinder, findsOneWidget);
 
     await tester.tap(find.text(l10n.categoryActivationPayButton));
     await tester.pumpAndSettle();
@@ -408,9 +416,12 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.categoryActivationAlreadyActive), findsOneWidget);
+    expect(find.text(l10n.providerFinalActivatedTitle), findsOneWidget);
+    expect(find.text(l10n.providerFinalPaidActivatedStatus), findsOneWidget);
+    expect(find.text(l10n.providerFinalPaidLabel), findsOneWidget);
+    expect(find.text(l10n.providerFinalActivatedLabel), findsOneWidget);
     expect(find.text(l10n.categoryActivationPayButton), findsNothing);
-    expect(find.text(l10n.categoryActivationDoneButton), findsOneWidget);
+    expect(find.text(l10n.providerFinalReturnToServices), findsOneWidget);
   });
 
   testWidgets('category activation disables payment until verification approved',
@@ -453,11 +464,63 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.categoryActivationPendingTitle), findsOneWidget);
-    final payButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, l10n.categoryActivationPayButton),
+    expect(find.text(l10n.providerFinalSubmittedTitle), findsOneWidget);
+    expect(find.text(l10n.providerFinalSubmittedMessage), findsOneWidget);
+    expect(find.text(l10n.providerFinalPendingStatus), findsOneWidget);
+    expect(find.text('REG-PENDING'), findsNothing);
+    expect(find.text(l10n.categoryActivationFeeTitle), findsNothing);
+    expect(find.text('UGX 50,000'), findsNothing);
+    expect(find.text(l10n.categoryActivationPayButton), findsNothing);
+    expect(find.text(l10n.providerFinalReturnToServices), findsOneWidget);
+  });
+
+  testWidgets('category activation shows rejection reason and resubmit action',
+      (tester) async {
+    var resubmitted = false;
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-rejected',
+          categorySlug: 'business_services',
+          identityType: 'company',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-REJECTED',
+          status: 'verification_rejected',
+          verificationStatus: 'rejected',
+          verificationReason: 'Blurry business certificate',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+          activationPriceMinorUnits: 50000,
+          currencyCode: 'UGX',
+        ),
+      ],
     );
-    expect(payButton.onPressed, isNull);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CategoryActivationStep(
+            categorySlug: 'business_services',
+            categoryName: 'Business & Professional Services',
+            providerType: ProviderCategoryType.company,
+            providerRepository: repo,
+            onResubmit: () => resubmitted = true,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CategoryActivationStep)),
+    )!;
+    expect(find.text(l10n.companyEvidenceRejected), findsOneWidget);
+    expect(find.text('Blurry business certificate'), findsOneWidget);
+    expect(find.text(l10n.categoryActivationFeeTitle), findsNothing);
+    await tester.tap(find.text(l10n.kycGateResubmitCta).first);
+    expect(resubmitted, isTrue);
   });
 
   test('ProviderIdentityTheme resolves blue for individual and purple for company', () {
@@ -470,7 +533,83 @@ void main() {
     expect(company.accent, AppColors.proPurple);
   });
 
-  testWidgets('progress supports 4-step wizard for both identities',
+  test('ProviderFlowTheme resolves business purple and individual blue', () {
+    expect(
+      ProviderFlowTheme.fromProviderType(ProviderCategoryType.company),
+      ProviderFlowTheme.business,
+    );
+    expect(
+      ProviderFlowTheme.fromProviderType(ProviderCategoryType.individual),
+      ProviderFlowTheme.individual,
+    );
+    expect(ProviderFlowTheme.business.accentColor, AppColors.proPurple);
+    expect(ProviderFlowTheme.individual.accentColor, AppColors.accent);
+  });
+
+  testWidgets('progress updates segments and counter forward and backward',
+      (tester) async {
+    Future<void> pumpStep(int step, ProviderCategoryType type) {
+      return tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData.dark(),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ProviderFlowProgress(
+              step: step,
+              providerType: type,
+            ),
+          ),
+        ),
+      );
+    }
+
+    await pumpStep(1, ProviderCategoryType.company);
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 1 OF 4'), findsOneWidget);
+
+    await pumpStep(4, ProviderCategoryType.company);
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+
+    final forwardColors = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(ProviderFlowProgress),
+            matching: find.byType(Container),
+          ),
+        )
+        .map((segment) => (segment.decoration! as BoxDecoration).color)
+        .toList();
+    expect(forwardColors, [
+      AppColors.proPurple,
+      AppColors.proPurple,
+      AppColors.proPurple,
+      AppColors.proPurple,
+    ]);
+
+    await pumpStep(2, ProviderCategoryType.individual);
+    await tester.pumpAndSettle();
+    expect(find.text('STEP 2 OF 4'), findsOneWidget);
+
+    final backColors = tester
+        .widgetList<Container>(
+          find.descendant(
+            of: find.byType(ProviderFlowProgress),
+            matching: find.byType(Container),
+          ),
+        )
+        .map((segment) => (segment.decoration! as BoxDecoration).color)
+        .toList();
+    expect(backColors, [
+      AppColors.accent,
+      AppColors.accent,
+      isNot(AppColors.accent),
+      isNot(AppColors.accent),
+    ]);
+  });
+
+  testWidgets('progress supports 4-step override for both identities',
       (tester) async {
     for (final (providerType, expectedAccent) in [
       (ProviderCategoryType.individual, AppColors.accent),
@@ -487,6 +626,7 @@ void main() {
           ),
         ),
       );
+      await tester.pumpAndSettle();
 
       final segments = tester.widgetList<Container>(
         find.descendant(
@@ -504,6 +644,7 @@ void main() {
         isNot(expectedAccent),
         isNot(expectedAccent),
       ]);
+      expect(find.text('STEP 2 OF 4'), findsOneWidget);
     }
   });
 }

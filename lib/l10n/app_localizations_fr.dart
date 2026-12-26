@@ -4921,4 +4921,57 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get categoryActivationCheckPaymentStatus =>
       'Vérifier le statut du paiement';
+
+  @override
+  String get providerFinalSubmittedTitle =>
+      'Inscription du prestataire soumise';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'Merci d\'avoir inscrit vos services sur Nipanze. Vos informations de prestataire et vos documents de vérification ont bien été reçus.';
+
+  @override
+  String get providerFinalPendingStatus => 'En attente de vérification';
+
+  @override
+  String get providerFinalApprovedTitle =>
+      'Vérification du prestataire approuvée';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'Vos documents de prestataire ont été vérifiés avec succès. Effectuez le paiement d\'activation de la catégorie pour commencer à proposer vos services.';
+
+  @override
+  String get providerFinalActivatedTitle => 'Catégorie activée avec succès !';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'Votre paiement a été reçu et votre catégorie de prestataire est désormais active. Vous pouvez commencer à proposer vos services sur Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'PAYÉ ET ACTIVÉ';
+
+  @override
+  String get providerFinalPaidLabel => 'Payé';
+
+  @override
+  String get providerFinalActivatedLabel => 'Activé';
+
+  @override
+  String get providerFinalReturnToServices =>
+      'Retour aux Services prestataires';
+
+  @override
+  String get providerFinalRefreshStatus => 'Actualiser le statut';
+
+  @override
+  String get providerFinalPaymentPending =>
+      'Paiement en attente de confirmation';
+
+  @override
+  String get providerFinalPaymentRequired => 'Paiement requis';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'Le paiement a échoué ou a été annulé. Votre vérification reste approuvée — vous pouvez réessayer à tout moment.';
 }

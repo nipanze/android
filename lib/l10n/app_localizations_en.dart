@@ -4848,4 +4848,53 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryActivationCheckPaymentStatus => 'Check payment status';
+
+  @override
+  String get providerFinalSubmittedTitle => 'Provider Registration Submitted';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'Thank you for registering your services on Nipanze. Your provider information and verification documents have been received successfully.';
+
+  @override
+  String get providerFinalPendingStatus => 'Pending Verification';
+
+  @override
+  String get providerFinalApprovedTitle => 'Provider Verification Approved';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'Your provider documents have been successfully verified. Complete your category activation payment to start offering services.';
+
+  @override
+  String get providerFinalActivatedTitle => 'Category Successfully Activated!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'Your payment has been received and your provider category is now active. You can start offering your services on Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'PAID & ACTIVATED';
+
+  @override
+  String get providerFinalPaidLabel => 'Paid';
+
+  @override
+  String get providerFinalActivatedLabel => 'Activated';
+
+  @override
+  String get providerFinalReturnToServices => 'Return to Provider Services';
+
+  @override
+  String get providerFinalRefreshStatus => 'Refresh status';
+
+  @override
+  String get providerFinalPaymentPending => 'Payment pending confirmation';
+
+  @override
+  String get providerFinalPaymentRequired => 'Payment required';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'Payment failed or cancelled. Your verification remains approved — you can retry payment anytime.';
 }

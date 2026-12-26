@@ -4878,4 +4878,57 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get categoryActivationCheckPaymentStatus => 'Angalia hali ya malipo';
+
+  @override
+  String get providerFinalSubmittedTitle =>
+      'Usajili wa Mtoa Huduma Umewasilishwa';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'Asante kwa kusajili huduma zako kwenye Nipanze. Taarifa zako za mtoa huduma na nyaraka za uthibitishaji zimepokelewa kwa mafanikio.';
+
+  @override
+  String get providerFinalPendingStatus => 'Inasubiri Uthibitishaji';
+
+  @override
+  String get providerFinalApprovedTitle =>
+      'Uthibitishaji wa Mtoa Huduma Umeidhinishwa';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'Nyaraka zako za mtoa huduma zimethibitishwa kwa mafanikio. Kamilisha malipo ya kuwezesha kategoria ili uanze kutoa huduma.';
+
+  @override
+  String get providerFinalActivatedTitle =>
+      'Kategoria Imewezeshwa Kwa Mafanikio!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'Malipo yako yamepokelewa na kategoria yako ya mtoa huduma sasa iko hai. Unaweza kuanza kutoa huduma zako kwenye Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'IMELIPWA NA IMEWEZESHWA';
+
+  @override
+  String get providerFinalPaidLabel => 'Imelipwa';
+
+  @override
+  String get providerFinalActivatedLabel => 'Imewezeshwa';
+
+  @override
+  String get providerFinalReturnToServices =>
+      'Rudi kwenye Huduma za Mtoa Huduma';
+
+  @override
+  String get providerFinalRefreshStatus => 'Sasisha hali';
+
+  @override
+  String get providerFinalPaymentPending => 'Malipo yanasubiri uthibitisho';
+
+  @override
+  String get providerFinalPaymentRequired => 'Malipo yanahitajika';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'Malipo yameshindikana au yameghairiwa. Uthibitishaji wako bado umeidhinishwa — unaweza kujaribu kulipa tena wakati wowote.';
 }

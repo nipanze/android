@@ -2267,5 +2267,20 @@
   "categoryActivationNotNow": "Not now",
   "categoryActivationPendingTitle": "Verification in progress",
   "categoryActivationPendingSubtitle": "Your details have been saved. Category activation and payment will unlock once your verification is approved.",
-  "categoryActivationCheckPaymentStatus": "Check payment status"
+  "categoryActivationCheckPaymentStatus": "Check payment status",
+  "providerFinalSubmittedTitle": "Provider Registration Submitted",
+  "providerFinalSubmittedMessage": "Thank you for registering your services on Nipanze. Your provider information and verification documents have been received successfully.",
+  "providerFinalPendingStatus": "Pending Verification",
+  "providerFinalApprovedTitle": "Provider Verification Approved",
+  "providerFinalApprovedMessage": "Your provider documents have been successfully verified. Complete your category activation payment to start offering services.",
+  "providerFinalActivatedTitle": "Category Successfully Activated!",
+  "providerFinalActivatedMessage": "Your payment has been received and your provider category is now active. You can start offering your services on Nipanze.",
+  "providerFinalPaidActivatedStatus": "PAID & ACTIVATED",
+  "providerFinalPaidLabel": "Paid",
+  "providerFinalActivatedLabel": "Activated",
+  "providerFinalReturnToServices": "Return to Provider Services",
+  "providerFinalRefreshStatus": "Refresh status",
+  "providerFinalPaymentPending": "Payment pending confirmation",
+  "providerFinalPaymentRequired": "Payment required",
+  "providerFinalPaymentFailed": "Payment failed or cancelled. Your verification remains approved — you can retry payment anytime."
 }

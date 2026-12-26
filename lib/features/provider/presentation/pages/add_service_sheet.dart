@@ -3441,9 +3441,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                             }
                                                           },
                                                           enableCategoryActivationStep:
-                                                              _selectedCategory
-                                                                      ?.slug !=
-                                                                  'travel_international',
+                                                              true,
                                                           onActivationCompleted:
                                                               () {
                                                             if (mounted) {
@@ -3467,9 +3465,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                               _saveCompanyDetails(
                                                             profile: profile,
                                                             popOnComplete:
-                                                                _selectedCategory
-                                                                        ?.slug ==
-                                                                    'travel_international',
+                                                                false,
                                                           ),
                                                         )
                                                       : _step == 2
@@ -5657,12 +5653,10 @@ class _CategoryListState extends State<_CategoryList> {
 class _RoleProgressIndicator extends StatelessWidget {
   const _RoleProgressIndicator({
     required this.step,
-    this.totalSteps = 4,
     this.providerType = ProviderCategoryType.individual,
   });
 
   final int step;
-  final int totalSteps;
   final ProviderCategoryType providerType;
 
   @override
@@ -5671,7 +5665,6 @@ class _RoleProgressIndicator extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: ProviderFlowProgress(
         step: step,
-        totalSteps: totalSteps,
         providerType: providerType,
       ),
     );
@@ -6191,25 +6184,15 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               ),
 
             // ── Service capability rows (grouped, flat list style) ──
-            if (showServices && companyType && !previewMode)
-              const ProviderFlowProgress(
+            if (showServices && !showRoles && !previewMode && (companyType || individualType)) ...[
+              ProviderFlowProgress(
                 step: 1,
-                providerType: ProviderCategoryType.company,
+                providerType: companyType
+                    ? ProviderCategoryType.company
+                    : ProviderCategoryType.individual,
               ),
-            if (showServices && companyType && !previewMode)
-              const SizedBox(height: 12),
-            if (showServices && companyType && !previewMode)
-              Text(
-                'STEP 1 OF 3',
-                style: TextStyle(
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.6,
-                  color: serviceAccent,
-                ),
-              ),
-            if (showServices && companyType && !previewMode)
               const SizedBox(height: 8),
+            ],
             if (showServices && companyType)
               Text(
                 categorySlug == TravelWorkProfilePolicy.categorySlug
@@ -6407,16 +6390,6 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                   step: 1,
                   providerType:
                       providerType ?? ProviderCategoryType.individual,
-                ),
-              if (individualType && !previewMode)
-                Text(
-                  l10n.providerTypeStepOneOfThree,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.6,
-                    color: serviceAccent,
-                  ),
                 ),
               if (companyMode) const Divider(height: 24),
               if (companyMode)
@@ -7860,16 +7833,8 @@ class _KindsStepViewState extends State<_KindsStepView> {
           children: [
             _RoleProgressIndicator(
               step: 2,
-              totalSteps: widget.travelMode ? 3 : 4,
               providerType: widget.providerType,
             ),
-            Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 4',
-                style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: .6,
-                    color: widget.accentColor)),
-            const SizedBox(height: 12),
             Text('Role details',
                 style: Theme.of(context)
                     .textTheme
@@ -8257,19 +8222,8 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
           children: [
             _RoleProgressIndicator(
               step: 3,
-              totalSteps: widget.travelMode ? 3 : 4,
               providerType: widget.providerType,
             ),
-            Text(
-              widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 4',
-              style: TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.6,
-                color: widget.accentColor,
-              ),
-            ),
-            const SizedBox(height: 12),
             Text(
               widget.travelMode
                   ? l10n.travelNextProofSave

@@ -2156,5 +2156,20 @@
   "categoryActivationNotNow": "አሁን አይደለም",
   "categoryActivationPendingTitle": "ማረጋገጫ በሂደት ላይ ነው",
   "categoryActivationPendingSubtitle": "ዝርዝሮችዎ ተቀምጠዋል። ማረጋገጫዎ ሲጸድቅ የምድብ ማንቃት እና ክፍያ ይከፈታል።",
-  "categoryActivationCheckPaymentStatus": "የክፍያ ሁኔታን ያረጋግጡ"
+  "categoryActivationCheckPaymentStatus": "የክፍያ ሁኔታን ያረጋግጡ",
+  "providerFinalSubmittedTitle": "የአገልግሎት አቅራቢ ምዝገባ ቀርቧል",
+  "providerFinalSubmittedMessage": "አገልግሎቶችዎን በ Nipanze ላይ ስለመዘገቡ እናመሰግናለን። የአገልግሎት አቅራቢ መረጃዎ እና የማረጋገጫ ሰነዶችዎ በተሳካ ሁኔታ ደርሰዋል።",
+  "providerFinalPendingStatus": "ማረጋገጫ በመጠባበቅ ላይ",
+  "providerFinalApprovedTitle": "የአገልግሎት አቅራቢ ማረጋገጫ ጸድቋል",
+  "providerFinalApprovedMessage": "የአገልግሎት አቅራቢ ሰነዶችዎ በተሳካ ሁኔታ ተረጋግጠዋል። አገልግሎቶችን መስጠት ለመጀመር የምድብ ማንቃት ክፍያዎን ያጠናቅቁ።",
+  "providerFinalActivatedTitle": "ምድቡ በተሳካ ሁኔታ ነቅቷል!",
+  "providerFinalActivatedMessage": "ክፍያዎ ደርሷል እና የአገልግሎት አቅራቢ ምድብዎ አሁን ንቁ ነው። አገልግሎቶችዎን በ Nipanze ላይ መስጠት መጀመር ይችላሉ።",
+  "providerFinalPaidActivatedStatus": "ተከፍሏል እና ነቅቷል",
+  "providerFinalPaidLabel": "ተከፍሏል",
+  "providerFinalActivatedLabel": "ነቅቷል",
+  "providerFinalReturnToServices": "ወደ አገልግሎት አቅራቢ አገልግሎቶች ተመለስ",
+  "providerFinalRefreshStatus": "ሁኔታን አድስ",
+  "providerFinalPaymentPending": "ክፍያ ማረጋገጫ በመጠባበቅ ላይ",
+  "providerFinalPaymentRequired": "ክፍያ ያስፈልጋል",
+  "providerFinalPaymentFailed": "ክፍያ አልተሳካም ወይም ተሰርዟል። ማረጋገጫዎ እንደጸደቀ ይቆያል — በማንኛውም ጊዜ ክፍያ እንደገና መሞከር ይችላሉ።"
 }

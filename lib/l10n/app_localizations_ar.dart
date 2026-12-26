@@ -4845,4 +4845,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoryActivationCheckPaymentStatus => 'التحقق من حالة الدفع';
+
+  @override
+  String get providerFinalSubmittedTitle => 'تم إرسال تسجيل مقدم الخدمة';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'شكراً لتسجيل خدماتك على Nipanze. تم استلام معلومات مقدم الخدمة ومستندات التحقق بنجاح.';
+
+  @override
+  String get providerFinalPendingStatus => 'بانتظار التحقق';
+
+  @override
+  String get providerFinalApprovedTitle =>
+      'تمت الموافقة على التحقق من مقدم الخدمة';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'تم التحقق من مستنداتك بنجاح. أكمل دفع تفعيل الفئة للبدء في تقديم خدماتك.';
+
+  @override
+  String get providerFinalActivatedTitle => 'تم تفعيل الفئة بنجاح!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'تم استلام الدفع وأصبحت فئة مقدم الخدمة نشطة الآن. يمكنك البدء في تقديم خدماتك على Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'مدفوع ومفعّل';
+
+  @override
+  String get providerFinalPaidLabel => 'مدفوع';
+
+  @override
+  String get providerFinalActivatedLabel => 'مفعّل';
+
+  @override
+  String get providerFinalReturnToServices => 'العودة إلى خدمات مقدم الخدمة';
+
+  @override
+  String get providerFinalRefreshStatus => 'تحديث الحالة';
+
+  @override
+  String get providerFinalPaymentPending => 'الدفع بانتظار التأكيد';
+
+  @override
+  String get providerFinalPaymentRequired => 'الدفع مطلوب';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'فشل الدفع أو تم إلغاؤه. لا يزال التحقق معتمداً — يمكنك إعادة محاولة الدفع في أي وقت.';
 }

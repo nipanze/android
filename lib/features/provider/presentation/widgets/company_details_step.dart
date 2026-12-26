@@ -98,13 +98,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   int _companySubstep = 0;
 
   bool get _hasActivationStep =>
-      widget.enableCategoryActivationStep &&
-      !_isTravelCompany &&
-      !widget.draftMode;
+      widget.enableCategoryActivationStep && !widget.draftMode;
 
   bool get _readOnly => widget.previewMode && !widget.draftMode;
 
-  int get _totalFlowSteps => _hasActivationStep ? 4 : 3;
+  int get _totalFlowSteps => ProviderFlowProgress.defaultTotalSteps;
 
   bool get _isTravelCompany => widget.categorySlug == 'travel_international';
 
@@ -627,6 +625,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
 
     Widget progress(int step) => ProviderFlowProgress(
           step: step,
+          totalSteps: _totalFlowSteps,
           providerType: ProviderCategoryType.company,
         );
 
@@ -656,15 +655,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
               children: [
                 progress(2),
-                const SizedBox(height: 12),
-                Text(
-                  'STEP 2 OF 3',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: accent,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.7,
-                  ),
-                ),
                 const SizedBox(height: 5),
                 Text('Company details', style: theme.textTheme.headlineMedium),
                 const SizedBox(height: 4),
@@ -844,15 +834,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             children: [
               progress(3),
-              const SizedBox(height: 12),
-              Text(
-                'STEP 3 OF 3',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
-              ),
               const SizedBox(height: 5),
               Text('Verification', style: theme.textTheme.headlineMedium),
               const SizedBox(height: 4),
@@ -1040,15 +1021,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 step: 3,
                 totalSteps: _totalFlowSteps,
                 providerType: ProviderCategoryType.company,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'STEP 3 OF $_totalFlowSteps',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 0.7,
-                ),
               ),
               const SizedBox(height: 5),
               Text(
@@ -1246,12 +1218,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 totalSteps: _totalFlowSteps,
                 providerType: ProviderCategoryType.company,
               ),
-              const SizedBox(height: 12),
-              Text('STEP 2 OF $_totalFlowSteps',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      color: accent,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.7)),
               const SizedBox(height: 5),
               Text(_isTravelCompany ? 'Company details' : '$entityName details',
                   style: theme.textTheme.headlineMedium),

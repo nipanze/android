@@ -2063,5 +2063,20 @@
   "categoryActivationNotNow": "Si ubu",
   "categoryActivationPendingTitle": "Igenzura ririmo gukorwa",
   "categoryActivationPendingSubtitle": "Amakuru yawe yabitswe. Gufungura icyiciro n'ubwishyu bizafunguka igihe igenzura ryawe ryemejwe.",
-  "categoryActivationCheckPaymentStatus": "Reba uko ubwishyu buhagaze"
+  "categoryActivationCheckPaymentStatus": "Reba uko ubwishyu buhagaze",
+  "providerFinalSubmittedTitle": "Kwiyandikisha kw'utanga serivisi byoherejwe",
+  "providerFinalSubmittedMessage": "Urakoze kwandikisha serivisi zawe kuri Nipanze. Amakuru yawe n'inyandiko z'isuzuma byakiriwe neza.",
+  "providerFinalPendingStatus": "Bitegereje Igenzura",
+  "providerFinalApprovedTitle": "Igenzura ry'utanga serivisi ryemejwe",
+  "providerFinalApprovedMessage": "Inyandiko zawe z'utanga serivisi zagenzuwe neza. Kora ubwishyu bwo gufungura icyiciro kugira ngo utangire gutanga serivisi.",
+  "providerFinalActivatedTitle": "Icyiciro cyafunguwe neza!",
+  "providerFinalActivatedMessage": "Ubwishyu bwawe bwakiriwe kandi icyiciro cyawe kirakora ubu. Ushobora gutangira gutanga serivisi zawe kuri Nipanze.",
+  "providerFinalPaidActivatedStatus": "BYISHYUWE & BIRAKORA",
+  "providerFinalPaidLabel": "Byishyuwe",
+  "providerFinalActivatedLabel": "Birakora",
+  "providerFinalReturnToServices": "Subira kuri Serivisi z'utanga serivisi",
+  "providerFinalRefreshStatus": "Vugurura uko bihagaze",
+  "providerFinalPaymentPending": "Ubwishyu butegereje kwemezwa",
+  "providerFinalPaymentRequired": "Ubwishyu burakenewe",
+  "providerFinalPaymentFailed": "Ubwishyu bwanze cyangwa bwahagaritswe. Igenzura ryawe riracyemejwe — ushobora kongera kugerageza kwishyura igihe icyo ari cyo cyose."
 }

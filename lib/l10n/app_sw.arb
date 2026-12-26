@@ -2063,5 +2063,20 @@
   "categoryActivationNotNow": "Si sasa",
   "categoryActivationPendingTitle": "Uthibitishaji unaendelea",
   "categoryActivationPendingSubtitle": "Taarifa zako zimehifadhiwa. Kuwasha kategoria na malipo vitafunguliwa mara tu uthibitishaji wako utakapoidhinishwa.",
-  "categoryActivationCheckPaymentStatus": "Angalia hali ya malipo"
+  "categoryActivationCheckPaymentStatus": "Angalia hali ya malipo",
+  "providerFinalSubmittedTitle": "Usajili wa Mtoa Huduma Umewasilishwa",
+  "providerFinalSubmittedMessage": "Asante kwa kusajili huduma zako kwenye Nipanze. Taarifa zako za mtoa huduma na nyaraka za uthibitishaji zimepokelewa kwa mafanikio.",
+  "providerFinalPendingStatus": "Inasubiri Uthibitishaji",
+  "providerFinalApprovedTitle": "Uthibitishaji wa Mtoa Huduma Umeidhinishwa",
+  "providerFinalApprovedMessage": "Nyaraka zako za mtoa huduma zimethibitishwa kwa mafanikio. Kamilisha malipo ya kuwezesha kategoria ili uanze kutoa huduma.",
+  "providerFinalActivatedTitle": "Kategoria Imewezeshwa Kwa Mafanikio!",
+  "providerFinalActivatedMessage": "Malipo yako yamepokelewa na kategoria yako ya mtoa huduma sasa iko hai. Unaweza kuanza kutoa huduma zako kwenye Nipanze.",
+  "providerFinalPaidActivatedStatus": "IMELIPWA NA IMEWEZESHWA",
+  "providerFinalPaidLabel": "Imelipwa",
+  "providerFinalActivatedLabel": "Imewezeshwa",
+  "providerFinalReturnToServices": "Rudi kwenye Huduma za Mtoa Huduma",
+  "providerFinalRefreshStatus": "Sasisha hali",
+  "providerFinalPaymentPending": "Malipo yanasubiri uthibitisho",
+  "providerFinalPaymentRequired": "Malipo yanahitajika",
+  "providerFinalPaymentFailed": "Malipo yameshindikana au yameghairiwa. Uthibitishaji wako bado umeidhinishwa — unaweza kujaribu kulipa tena wakati wowote."
 }

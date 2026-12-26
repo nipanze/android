@@ -4883,4 +4883,56 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get categoryActivationCheckPaymentStatus =>
       'Reba uko ubwishyu buhagaze';
+
+  @override
+  String get providerFinalSubmittedTitle =>
+      'Kwiyandikisha kw\'utanga serivisi byoherejwe';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'Urakoze kwandikisha serivisi zawe kuri Nipanze. Amakuru yawe n\'inyandiko z\'isuzuma byakiriwe neza.';
+
+  @override
+  String get providerFinalPendingStatus => 'Bitegereje Igenzura';
+
+  @override
+  String get providerFinalApprovedTitle =>
+      'Igenzura ry\'utanga serivisi ryemejwe';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'Inyandiko zawe z\'utanga serivisi zagenzuwe neza. Kora ubwishyu bwo gufungura icyiciro kugira ngo utangire gutanga serivisi.';
+
+  @override
+  String get providerFinalActivatedTitle => 'Icyiciro cyafunguwe neza!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'Ubwishyu bwawe bwakiriwe kandi icyiciro cyawe kirakora ubu. Ushobora gutangira gutanga serivisi zawe kuri Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'BYISHYUWE & BIRAKORA';
+
+  @override
+  String get providerFinalPaidLabel => 'Byishyuwe';
+
+  @override
+  String get providerFinalActivatedLabel => 'Birakora';
+
+  @override
+  String get providerFinalReturnToServices =>
+      'Subira kuri Serivisi z\'utanga serivisi';
+
+  @override
+  String get providerFinalRefreshStatus => 'Vugurura uko bihagaze';
+
+  @override
+  String get providerFinalPaymentPending => 'Ubwishyu butegereje kwemezwa';
+
+  @override
+  String get providerFinalPaymentRequired => 'Ubwishyu burakenewe';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'Ubwishyu bwanze cyangwa bwahagaritswe. Igenzura ryawe riracyemejwe — ushobora kongera kugerageza kwishyura igihe icyo ari cyo cyose.';
 }

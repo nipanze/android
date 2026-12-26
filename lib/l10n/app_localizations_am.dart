@@ -4779,4 +4779,53 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get categoryActivationCheckPaymentStatus => 'የክፍያ ሁኔታን ያረጋግጡ';
+
+  @override
+  String get providerFinalSubmittedTitle => 'የአገልግሎት አቅራቢ ምዝገባ ቀርቧል';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'አገልግሎቶችዎን በ Nipanze ላይ ስለመዘገቡ እናመሰግናለን። የአገልግሎት አቅራቢ መረጃዎ እና የማረጋገጫ ሰነዶችዎ በተሳካ ሁኔታ ደርሰዋል።';
+
+  @override
+  String get providerFinalPendingStatus => 'ማረጋገጫ በመጠባበቅ ላይ';
+
+  @override
+  String get providerFinalApprovedTitle => 'የአገልግሎት አቅራቢ ማረጋገጫ ጸድቋል';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'የአገልግሎት አቅራቢ ሰነዶችዎ በተሳካ ሁኔታ ተረጋግጠዋል። አገልግሎቶችን መስጠት ለመጀመር የምድብ ማንቃት ክፍያዎን ያጠናቅቁ።';
+
+  @override
+  String get providerFinalActivatedTitle => 'ምድቡ በተሳካ ሁኔታ ነቅቷል!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'ክፍያዎ ደርሷል እና የአገልግሎት አቅራቢ ምድብዎ አሁን ንቁ ነው። አገልግሎቶችዎን በ Nipanze ላይ መስጠት መጀመር ይችላሉ።';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'ተከፍሏል እና ነቅቷል';
+
+  @override
+  String get providerFinalPaidLabel => 'ተከፍሏል';
+
+  @override
+  String get providerFinalActivatedLabel => 'ነቅቷል';
+
+  @override
+  String get providerFinalReturnToServices => 'ወደ አገልግሎት አቅራቢ አገልግሎቶች ተመለስ';
+
+  @override
+  String get providerFinalRefreshStatus => 'ሁኔታን አድስ';
+
+  @override
+  String get providerFinalPaymentPending => 'ክፍያ ማረጋገጫ በመጠባበቅ ላይ';
+
+  @override
+  String get providerFinalPaymentRequired => 'ክፍያ ያስፈልጋል';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'ክፍያ አልተሳካም ወይም ተሰርዟል። ማረጋገጫዎ እንደጸደቀ ይቆያል — በማንኛውም ጊዜ ክፍያ እንደገና መሞከር ይችላሉ።';
 }

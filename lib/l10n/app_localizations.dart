@@ -8635,6 +8635,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Check payment status'**
   String get categoryActivationCheckPaymentStatus;
+
+  /// No description provided for @providerFinalSubmittedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider Registration Submitted'**
+  String get providerFinalSubmittedTitle;
+
+  /// No description provided for @providerFinalSubmittedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for registering your services on Nipanze. Your provider information and verification documents have been received successfully.'**
+  String get providerFinalSubmittedMessage;
+
+  /// No description provided for @providerFinalPendingStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending Verification'**
+  String get providerFinalPendingStatus;
+
+  /// No description provided for @providerFinalApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider Verification Approved'**
+  String get providerFinalApprovedTitle;
+
+  /// No description provided for @providerFinalApprovedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider documents have been successfully verified. Complete your category activation payment to start offering services.'**
+  String get providerFinalApprovedMessage;
+
+  /// No description provided for @providerFinalActivatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Successfully Activated!'**
+  String get providerFinalActivatedTitle;
+
+  /// No description provided for @providerFinalActivatedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment has been received and your provider category is now active. You can start offering your services on Nipanze.'**
+  String get providerFinalActivatedMessage;
+
+  /// No description provided for @providerFinalPaidActivatedStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID & ACTIVATED'**
+  String get providerFinalPaidActivatedStatus;
+
+  /// No description provided for @providerFinalPaidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get providerFinalPaidLabel;
+
+  /// No description provided for @providerFinalActivatedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activated'**
+  String get providerFinalActivatedLabel;
+
+  /// No description provided for @providerFinalReturnToServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Return to Provider Services'**
+  String get providerFinalReturnToServices;
+
+  /// No description provided for @providerFinalRefreshStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh status'**
+  String get providerFinalRefreshStatus;
+
+  /// No description provided for @providerFinalPaymentPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending confirmation'**
+  String get providerFinalPaymentPending;
+
+  /// No description provided for @providerFinalPaymentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment required'**
+  String get providerFinalPaymentRequired;
+
+  /// No description provided for @providerFinalPaymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed or cancelled. Your verification remains approved — you can retry payment anytime.'**
+  String get providerFinalPaymentFailed;
 }
 
 class _AppLocalizationsDelegate

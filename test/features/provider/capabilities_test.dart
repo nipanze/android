@@ -35,6 +35,7 @@ import 'package:nipanze/features/provider/presentation/pages/capability_detail_s
 import 'package:nipanze/features/provider/presentation/pages/provider_services_page.dart';
 import 'package:nipanze/features/provider/presentation/widgets/capability_badge.dart';
 import 'package:nipanze/features/provider/presentation/widgets/company_details_step.dart';
+import 'package:nipanze/features/provider/presentation/widgets/provider_flow_progress.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_opportunities_section.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_type_sheet.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_verification_chip.dart';
@@ -286,7 +287,7 @@ void main() {
     expect(find.text('Return to Individual'), findsOneWidget);
     expect(find.text('Services offered by your company'), findsOneWidget);
     expect(find.text('Passenger Transport'), findsOneWidget);
-    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.text('STEP 1 OF 4'), findsNothing);
     expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('What roles do you do?'), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
@@ -410,7 +411,7 @@ void main() {
     expect(find.text('Return to Business / Organization'), findsOneWidget);
     expect(find.text('Driver'), findsOneWidget);
     expect(find.text('Passenger Transport'), findsOneWidget);
-    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.text('STEP 1 OF 4'), findsNothing);
     expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('Qualifications & proof'), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
@@ -1026,7 +1027,7 @@ void main() {
     expect(find.text('Plant Hire'), findsOneWidget);
     expect(find.text('Needs proof'), findsNothing);
     expect(find.text('What roles do you do?'), findsNothing);
-    expect(find.text('STEP 1 OF 3'), findsOneWidget);
+    expect(find.text('STEP 1 OF 4'), findsOneWidget);
     expect(find.text('Machine Operator'), findsNothing);
     expect(
       tester
@@ -1118,9 +1119,9 @@ void main() {
       (tester) async {
     List<Color?> progressColors() => tester
         .widgetList<Container>(
-          find.byWidgetPredicate(
-            (widget) =>
-                widget is Container && widget.constraints?.maxHeight == 3,
+          find.descendant(
+            of: find.byType(ProviderFlowProgress),
+            matching: find.byType(Container),
           ),
         )
         .map((bar) => (bar.decoration! as BoxDecoration).color)
@@ -1179,7 +1180,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Verification'), findsOneWidget);
-    expect(progressColors(), everyElement(AppColors.proPurple));
+    expect(find.text('STEP 3 OF 4'), findsOneWidget);
+    expect(progressColors().take(3), everyElement(AppColors.proPurple));
+    expect(progressColors().skip(3), everyElement(isNot(AppColors.proPurple)));
     expect(find.text('Business registration certificate'), findsOneWidget);
     expect(find.text('I am authorized to represent this business'),
         findsOneWidget);

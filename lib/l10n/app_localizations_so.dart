@@ -4878,4 +4878,57 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get categoryActivationCheckPaymentStatus =>
       'Hubi xaaladda lacag-bixinta';
+
+  @override
+  String get providerFinalSubmittedTitle =>
+      'Diiwaangelinta Bixiyaha Adeegga waa la gudbiyey';
+
+  @override
+  String get providerFinalSubmittedMessage =>
+      'Waad ku mahadsan tahay diiwaangelinta adeegyadaada Nipanze. Macluumaadkaaga bixiyaha iyo dukumeentiyada xaqiijinta si guul leh ayaa loo helay.';
+
+  @override
+  String get providerFinalPendingStatus => 'Xaqiijin la sugayo';
+
+  @override
+  String get providerFinalApprovedTitle =>
+      'Xaqiijinta Bixiyaha Adeegga waa la ansixiyey';
+
+  @override
+  String get providerFinalApprovedMessage =>
+      'Dukumeentiyadaada bixiyaha si guul leh ayaa loo xaqiijiyey. Dhammaystir lacag-bixinta hawlgelinta qaybta si aad u bilowdo bixinta adeegyada.';
+
+  @override
+  String get providerFinalActivatedTitle =>
+      'Qaybta si guul leh ayaa loo hawlgeliyey!';
+
+  @override
+  String get providerFinalActivatedMessage =>
+      'Lacag-bixintaada waa la helay qaybtaada bixiyahana hadda way shaqaynaysaa. Waxaad ku bilaabi kartaa bixinta adeegyadaada Nipanze.';
+
+  @override
+  String get providerFinalPaidActivatedStatus => 'LA BIXIYEY & LA HAWLGELIYEY';
+
+  @override
+  String get providerFinalPaidLabel => 'La bixiyey';
+
+  @override
+  String get providerFinalActivatedLabel => 'La hawlgeliyey';
+
+  @override
+  String get providerFinalReturnToServices => 'Ku noqo Adeegyada Bixiyaha';
+
+  @override
+  String get providerFinalRefreshStatus => 'Cusboonaysii xaaladda';
+
+  @override
+  String get providerFinalPaymentPending => 'Lacag-bixin sugaysa xaqiijin';
+
+  @override
+  String get providerFinalPaymentRequired =>
+      'Lacag-bixin ayaa loo baahan yahay';
+
+  @override
+  String get providerFinalPaymentFailed =>
+      'Lacag-bixintu way fashilantay ama waa la joojiyey. Xaqiijintaadu way ansaxsan tahay — waxaad mar kale isku dayi kartaa lacag-bixinta wakhti kasta.';
 }
