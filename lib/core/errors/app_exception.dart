@@ -283,11 +283,6 @@ AppException _parsePostgrestError(String code, String message) {
       'A company document could not be verified. Replace it and try again.',
     );
   }
-  if (code == 'P0206') {
-    return const ValidationException(
-      'You have reached the provider service limit. Remove a service and try again.',
-    );
-  }
   if (code == 'P0213') {
     final lower = message.toLowerCase();
     if (lower.contains('cannot declare provider capability')) {

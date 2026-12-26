@@ -14,7 +14,6 @@ import 'package:nipanze/features/needs/data/need_draft_store.dart';
 import 'package:nipanze/features/needs/data/needs_repository.dart';
 import 'package:nipanze/features/needs/domain/models/need_category.dart';
 import 'package:nipanze/features/needs/presentation/pages/posting_system_page.dart';
-import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/l10n/app_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,12 +21,9 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockNeedsRepository extends Mock implements NeedsRepository {}
 
-class MockProviderRepository extends Mock implements IProviderRepository {}
-
 void main() {
   late MockAuthRepository authRepository;
   late MockNeedsRepository needsRepository;
-  late MockProviderRepository providerRepository;
   late AuthBloc authBloc;
   late List<String> navigatedRoutes;
 
@@ -47,7 +43,6 @@ void main() {
 
     authRepository = MockAuthRepository();
     needsRepository = MockNeedsRepository();
-    providerRepository = MockProviderRepository();
 
     when(() => authRepository.authStateChanges)
         .thenAnswer((_) => const Stream.empty());
@@ -56,11 +51,8 @@ void main() {
 
     when(() => needsRepository.getCategories())
         .thenAnswer((_) async => NeedCategory.defaultCategories);
-    when(() => providerRepository.capabilityProfilesEnabled())
-        .thenAnswer((_) async => false);
 
     getIt.registerSingleton<NeedsRepository>(needsRepository);
-    getIt.registerSingleton<IProviderRepository>(providerRepository);
 
     authBloc = AuthBloc(authRepository)
       ..emit(const AuthAuthenticated(user: testUser));
@@ -185,6 +177,19 @@ void main() {
   });
 
   group('PostingSystemPage search & navigation', () {
+    testWidgets('opens provider registration without a service-count check',
+        (tester) async {
+      await tester.pumpWidget(buildApp());
+      await tester.pumpAndSettle();
+
+      await tester.tap(
+        find.byKey(const Key('provider-services-registration-button')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(navigatedRoutes, contains(AppRoutes.accountServices));
+    });
+
     testWidgets('filters prompts and presets on search and clears search',
         (tester) async {
       await tester.pumpWidget(buildApp());

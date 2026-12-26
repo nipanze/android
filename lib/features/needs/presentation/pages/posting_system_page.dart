@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/di/injection.dart';
@@ -13,7 +12,6 @@ import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
-import '../../../provider/domain/repositories/provider_repository_interface.dart';
 import '../../data/need_draft_exit_guard.dart';
 import '../../data/need_draft_store.dart';
 import '../../data/needs_repository.dart';
@@ -52,8 +50,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   bool _allowExit = false;
   bool _locationSelected = false;
   String? _draftId;
-  bool _providerLimitReached = false;
-  int _providerMaxCapabilities = 30;
   bool _modalOpen = false;
   bool _edgeButtonTucked = false;
   Timer? _scrollIdleTimer;
@@ -76,7 +72,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
     _pickerScroll.addListener(_onPickerScroll);
     _budget.addListener(_refresh);
     _loadNeedCategories();
-    _loadProviderButtonState();
     _loadDrafts();
     NeedDraftExitGuard.register(
       this,
@@ -84,40 +79,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
       saveDraft: _savePromptDraft,
     );
     if (widget.draftId != null) _loadPromptDraft();
-  }
-
-  Future<void> _loadProviderButtonState() async {
-    try {
-      final auth = context.read<AuthBloc>().state;
-      final country = auth is AuthAuthenticated ? auth.user.country : null;
-      final providerRepository = getIt<IProviderRepository>();
-      if (!await providerRepository.capabilityProfilesEnabled()) return;
-      if (!mounted) return;
-      final capabilities = await providerRepository.getProviderCapabilities();
-      final settings = await supabase.Supabase.instance.client
-          .from('system_settings')
-          .select('country, setting_value')
-          .eq('setting_key', 'max_provider_capabilities')
-          .eq('is_public', true);
-      final settingRows = (settings as List).whereType<Map>();
-      final selectedSetting = settingRows.firstWhere(
-        (row) => row['country']?.toString() == country,
-        orElse: () => settingRows.firstWhere(
-          (row) => row['country'] == null,
-          orElse: () => const {},
-        ),
-      );
-      final maxCapabilities =
-          int.tryParse(selectedSetting['setting_value']?.toString() ?? '') ??
-              30;
-      if (!mounted) return;
-      setState(() {
-        _providerMaxCapabilities = maxCapabilities;
-        _providerLimitReached = capabilities.length >= maxCapabilities;
-      });
-    } catch (_) {
-      // Capability features remain unavailable when the flag cannot be read.
-    }
   }
 
   void _onPickerScroll() {
@@ -138,17 +99,6 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
   }
 
   void _openProviderServices() {
-    if (_providerLimitReached) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Maximum limit of $_providerMaxCapabilities provider capabilities reached.',
-          ),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      return;
-    }
     context.push(AppRoutes.accountServices);
   }
 
@@ -671,6 +621,7 @@ class _PostingSystemPageState extends State<PostingSystemPage> {
                     if (!_modalOpen &&
                         MediaQuery.viewInsetsOf(context).bottom == 0)
                       _AddServiceEdgeButton(
+                        key: const Key('provider-services-registration-button'),
                         tucked: _edgeButtonTucked,
                         onPressed: _openProviderServices,
                       ),
@@ -1228,6 +1179,7 @@ class _PostingPrompt {
 
 class _AddServiceEdgeButton extends StatelessWidget {
   const _AddServiceEdgeButton({
+    super.key,
     required this.tucked,
     required this.onPressed,
   });
