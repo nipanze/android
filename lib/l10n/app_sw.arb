@@ -2059,7 +2059,7 @@
   "categoryActivationRetry": "Jaribu tena",
   "categoryActivationProcessingStep": "Inathibitisha hali ya malipo…",
   "categoryActivationSuccessMessage": "Malipo yamerekodiwa kwa {category}. Kategoria itawashwa mara tu yatakapothibitishwa.",
-  "categoryActivationSeparateFromPlans": "Malipo haya ya mara moja ni tofauti na usajili wa Provider Plan na yanashughulikia kategoria hii kwenye akaunti yako yote.",
+  "categoryActivationSeparateFromPlans": "Malipo haya ya mara moja ni tofauti na usajili wa Provider Plan na Pro, na yanashughulikia kategoria hii kwenye akaunti yako yote.",
   "categoryActivationNotNow": "Si sasa",
   "categoryActivationPendingTitle": "Uthibitishaji unaendelea",
   "categoryActivationPendingSubtitle": "Taarifa zako zimehifadhiwa. Kuwasha kategoria na malipo vitafunguliwa mara tu uthibitishaji wako utakapoidhinishwa.",

@@ -2059,7 +2059,7 @@
   "categoryActivationRetry": "إعادة المحاولة",
   "categoryActivationProcessingStep": "جارٍ التحقق من حالة الدفع…",
   "categoryActivationSuccessMessage": "تم تسجيل الدفع لـ {category}. يكتمل التفعيل بمجرد التأكيد.",
-  "categoryActivationSeparateFromPlans": "هذه الدفعة الواحدة منفصلة عن اشتراكات Provider Plan وتغطي هذه الفئة عبر حسابك بالكامل.",
+  "categoryActivationSeparateFromPlans": "هذه الدفعة الواحدة منفصلة عن اشتراكات Provider Plan وPro وتغطي هذه الفئة عبر حسابك بالكامل.",
   "categoryActivationNotNow": "ليس الآن",
   "categoryActivationPendingTitle": "التحقق قيد المراجعة",
   "categoryActivationPendingSubtitle": "تم حفظ بياناتك. سيصبح تفعيل الفئة والدفع متاحين بعد الموافقة على التحقق.",

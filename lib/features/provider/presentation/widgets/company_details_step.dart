@@ -586,9 +586,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   }
 
   Widget _buildCategoryActivationView(BuildContext context) {
-    final isCompanyVerified = _verificationSubmissions.any(
-      (row) => row['status']?.toString() == 'approved',
-    );
     return CategoryActivationStep(
       categorySlug: widget.categorySlug,
       providerType: ProviderCategoryType.company,
@@ -596,7 +593,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       categoryName: widget.categoryName,
       serviceNames: widget.serviceNames,
       countryCode: widget.countryCode,
-      isVerified: isCompanyVerified,
       step: 4,
       totalSteps: _totalFlowSteps,
       onActivationCompleted: widget.previewMode

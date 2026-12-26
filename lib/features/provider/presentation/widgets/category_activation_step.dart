@@ -36,7 +36,6 @@ class CategoryActivationStep extends StatefulWidget {
     this.categoryName = '',
     this.serviceNames = const [],
     this.countryCode,
-    this.isVerified = false,
     this.step = 4,
     this.totalSteps = ProviderFlowProgress.defaultTotalSteps,
     this.scrollController,
@@ -53,7 +52,6 @@ class CategoryActivationStep extends StatefulWidget {
   final String categoryName;
   final List<String> serviceNames;
   final String? countryCode;
-  final bool isVerified;
   final int step;
   final int totalSteps;
   final ScrollController? scrollController;
@@ -186,9 +184,6 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     if (_accountAlreadyActivated) {
       return _LifecycleState.activated;
     }
-    if (widget.isVerified) {
-      return _LifecycleState.approved;
-    }
     return switch (_registration?.verificationStatus) {
       'approved' => _LifecycleState.approved,
       'under_review' || 'in_review' => _LifecycleState.underReview,
@@ -197,7 +192,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     };
   }
 
-  String _formatAmount(int amountMinorUnits, String currencyCode) {
+  String _formatAmount(
+    int amountMinorUnits,
+    String currencyCode, {
+    String? currencySymbol,
+  }) {
     final code = currencyCode.toUpperCase();
     final exponent = const {
       'BIF',
@@ -228,10 +227,18 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
           (_) => ',',
         );
-    return '$code $value$fraction';
+    final symbol = currencySymbol?.trim();
+    final symbolSuffix = symbol != null && symbol.isNotEmpty && symbol != code
+        ? ' ($symbol)'
+        : '';
+    return '$code $value$fraction$symbolSuffix';
   }
 
   CountryInfo _resolveCountryForCurrency(String? currencyCode) {
+    final marketCode = _registration?.countryCode ?? widget.countryCode;
+    if (marketCode != null && marketCode.isNotEmpty) {
+      return EastAfricaCountries.findByCode(marketCode);
+    }
     final code = currencyCode?.toUpperCase();
     if (code != null && code.isNotEmpty) {
       for (final c in EastAfricaCountries.all) {
@@ -270,7 +277,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     if (currencyCode == null || currencyCode.isEmpty) {
       return;
     }
-    final priceFormatted = _formatAmount(amountMinor, currencyCode);
+    final priceFormatted = _formatAmount(
+      amountMinor,
+      currencyCode,
+      currencySymbol: registration.currencySymbol,
+    );
     final categoryLabel = _displayCategoryName();
     final country = _resolveCountryForCurrency(currencyCode);
 
@@ -366,8 +377,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     final isActivated = state == _LifecycleState.activated;
     final isApproved = state == _LifecycleState.approved;
     final isRejected = state == _LifecycleState.rejected;
-    final isPending =
-        state == _LifecycleState.pending || state == _LifecycleState.underReview;
+    final isPending = state == _LifecycleState.pending ||
+        state == _LifecycleState.underReview;
 
     final amountMinor = registration?.activationPriceMinorUnits;
     final currencyCode = registration?.currencyCode?.trim().toUpperCase();
@@ -404,8 +415,13 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                 paymentAttemptFailed: _paymentAttemptFailed,
                 hasPrice: hasPrice,
                 hasPendingPayment: hasPendingPayment,
-                formattedPrice:
-                    hasPrice ? _formatAmount(amountMinor, currencyCode) : null,
+                formattedPrice: hasPrice
+                    ? _formatAmount(
+                        amountMinor,
+                        currencyCode,
+                        currencySymbol: registration?.currencySymbol,
+                      )
+                    : null,
                 categoryLabel: categoryLabel,
                 accentColor: accent,
                 rejectionReason: registration?.verificationReason,
@@ -716,8 +732,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     l10n.categoryActivationFeeTitle,
-                                    style:
-                                        theme.textTheme.titleSmall?.copyWith(
+                                    style: theme.textTheme.titleSmall?.copyWith(
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),
@@ -792,9 +807,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
                             onVerifyPendingPayment != null) ...[
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
-                            onPressed: checkingPayment
-                                ? null
-                                : onVerifyPendingPayment,
+                            onPressed:
+                                checkingPayment ? null : onVerifyPendingPayment,
                             icon: checkingPayment
                                 ? const SizedBox(
                                     width: 14,

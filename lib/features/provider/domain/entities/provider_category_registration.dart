@@ -12,6 +12,8 @@ class ProviderCategoryRegistration {
     this.verificationReason,
     this.activationPriceMinorUnits,
     this.currencyCode,
+    this.currencySymbol,
+    this.countryCode,
     this.paymentStatus,
     this.paymentReference,
     this.activationActive = false,
@@ -29,6 +31,8 @@ class ProviderCategoryRegistration {
   final String? verificationReason;
   final int? activationPriceMinorUnits;
   final String? currencyCode;
+  final String? currencySymbol;
+  final String? countryCode;
   final String? paymentStatus;
   final String? paymentReference;
   final bool activationActive;
@@ -52,6 +56,8 @@ class ProviderCategoryRegistration {
       activationPriceMinorUnits:
           (map['activation_price_minor_units'] as num?)?.toInt(),
       currencyCode: map['currency_code']?.toString(),
+      currencySymbol: map['currency_symbol']?.toString(),
+      countryCode: map['country_code']?.toString(),
       paymentStatus: map['payment_status']?.toString(),
       paymentReference: map['payment_reference']?.toString(),
       activationActive:

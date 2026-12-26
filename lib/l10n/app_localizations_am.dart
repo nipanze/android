@@ -4765,7 +4765,7 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'ይህ የአንድ ጊዜ ክፍያ ከProvider Plan ምዝገባዎች የተለየ ሲሆን ይህን ምድብ ለመላው መለያዎ ይሸፍናል።';
+      'ይህ የአንድ ጊዜ ክፍያ ከProvider Plan እና Pro ምዝገባዎች የተለየ ሲሆን ይህን ምድብ ለመላው መለያዎ ይሸፍናል።';
 
   @override
   String get categoryActivationNotNow => 'አሁን አይደለም';

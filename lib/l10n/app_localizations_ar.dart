@@ -4831,7 +4831,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'هذه الدفعة الواحدة منفصلة عن اشتراكات Provider Plan وتغطي هذه الفئة عبر حسابك بالكامل.';
+      'هذه الدفعة الواحدة منفصلة عن اشتراكات Provider Plan وPro وتغطي هذه الفئة عبر حسابك بالكامل.';
 
   @override
   String get categoryActivationNotNow => 'ليس الآن';

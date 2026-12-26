@@ -424,7 +424,8 @@ void main() {
     expect(find.text(l10n.providerFinalReturnToServices), findsOneWidget);
   });
 
-  testWidgets('category activation disables payment until verification approved',
+  testWidgets(
+      'category activation disables payment until verification approved',
       (tester) async {
     final repo = _TestProviderRepository(
       registrations: const [
@@ -472,6 +473,57 @@ void main() {
     expect(find.text('UGX 50,000'), findsNothing);
     expect(find.text(l10n.categoryActivationPayButton), findsNothing);
     expect(find.text(l10n.providerFinalReturnToServices), findsOneWidget);
+  });
+
+  testWidgets(
+      'approved activation without local pricing shows retry and no payment',
+      (tester) async {
+    final repo = _TestProviderRepository(
+      registrations: const [
+        ProviderCategoryRegistration(
+          id: 'reg-no-price',
+          categorySlug: 'business_services',
+          identityType: 'company',
+          serviceSlugs: ['accounting_tax'],
+          reference: 'REG-NO-PRICE',
+          status: 'verification_approved',
+          verificationStatus: 'approved',
+          activationStatus: 'not_purchased',
+          submittedAt: null,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: CategoryActivationStep(
+            categorySlug: 'business_services',
+            categoryName: 'Business & Professional Services',
+            countryCode: 'KE',
+            providerType: ProviderCategoryType.company,
+            providerRepository: repo,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(CategoryActivationStep)),
+    )!;
+    expect(find.text(l10n.categoryActivationPriceUnavailable), findsOneWidget);
+    expect(find.text(l10n.categoryActivationRetry), findsOneWidget);
+    expect(find.text(l10n.categoryActivationSeparateFromPlans), findsOneWidget);
+    expect(l10n.categoryActivationSeparateFromPlans, contains('Pro'));
+    final paymentButton = tester.widget<FilledButton>(find.widgetWithText(
+      FilledButton,
+      l10n.categoryActivationPayButton,
+    ));
+    expect(paymentButton.onPressed, isNull);
+    expect(find.text('UGX'), findsNothing);
   });
 
   testWidgets('category activation shows rejection reason and resubmit action',
@@ -523,11 +575,12 @@ void main() {
     expect(resubmitted, isTrue);
   });
 
-  test('ProviderIdentityTheme resolves blue for individual and purple for company', () {
+  test(
+      'ProviderIdentityTheme resolves blue for individual and purple for company',
+      () {
     final individual =
         ProviderIdentityTheme.resolve(ProviderCategoryType.individual);
-    final company =
-        ProviderIdentityTheme.resolve(ProviderCategoryType.company);
+    final company = ProviderIdentityTheme.resolve(ProviderCategoryType.company);
 
     expect(individual.accent, AppColors.accent);
     expect(company.accent, AppColors.proPurple);

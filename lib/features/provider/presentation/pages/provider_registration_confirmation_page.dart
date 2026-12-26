@@ -88,23 +88,27 @@ class _ProviderRegistrationConfirmationPageState
       return;
     }
     final country = EastAfricaCountries.findByCode(
-      EastAfricaCountries.all
-          .where((item) => item.currency.toUpperCase() == currencyCode)
-          .firstOrNull
-          ?.code,
+      registration.countryCode ??
+          EastAfricaCountries.all
+              .where((item) => item.currency.toUpperCase() == currencyCode)
+              .firstOrNull
+              ?.code,
     );
     final paid = await FlutterwaveCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.provider,
-      priceFormatted: _formatAmount(amountMinor, currencyCode),
+      priceFormatted: _formatAmount(
+        amountMinor,
+        currencyCode,
+        registration.currencySymbol,
+      ),
       priceMinorUnits: amountMinor,
       country: country,
       orderTitle: 'One-time category activation fee',
       orderSubtitle:
           '${_categoryLabel(registration)} · ${registration.identityType == 'company' ? 'Company' : 'Individual'}',
       processingFinalStepLabel: 'Confirming payment',
-      successMessage:
-          '${_categoryLabel(registration)} activated successfully.',
+      successMessage: '${_categoryLabel(registration)} activated successfully.',
       onExecutePayment: () async {
         setState(() {
           _working = true;
@@ -117,13 +121,11 @@ class _ProviderRegistrationConfirmationPageState
             identityType: registration.identityType,
           );
           final status = payment['status']?.toString();
-          if (status == 'already_activated' ||
-              status == 'payment_confirmed') {
+          if (status == 'already_activated' || status == 'payment_confirmed') {
             await _loadRegistration();
             return payment['provider_tx_ref']?.toString();
           }
-          final paymentReference =
-              payment['provider_tx_ref']?.toString();
+          final paymentReference = payment['provider_tx_ref']?.toString();
           if (paymentReference == null || paymentReference.isEmpty) {
             throw StateError('The payment reference was not returned.');
           }
@@ -193,7 +195,7 @@ class _ProviderRegistrationConfirmationPageState
         _ => 'Not activated',
       };
 
-  String _formatAmount(int amount, String currency) {
+  String _formatAmount(int amount, String currency, String? currencySymbol) {
     final exponent = const {
       'BIF',
       'CLP',
@@ -223,7 +225,12 @@ class _ProviderRegistrationConfirmationPageState
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
           (_) => ',',
         );
-    return '$currency $value$fraction';
+    final symbol = currencySymbol?.trim();
+    final symbolSuffix =
+        symbol != null && symbol.isNotEmpty && symbol != currency.toUpperCase()
+            ? ' ($symbol)'
+            : '';
+    return '$currency $value$fraction$symbolSuffix';
   }
 
   @override
@@ -453,6 +460,7 @@ class _ProviderRegistrationConfirmationPageState
                               price: _formatAmount(
                                 registration.activationPriceMinorUnits!,
                                 registration.currencyCode!,
+                                registration.currencySymbol,
                               ),
                               verificationStatus:
                                   registration.verificationStatus,

@@ -4868,7 +4868,7 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'Ubu bwishyu bumwe butandukanye na gahunda za Provider Plan kandi bufungura iki cyiciro kuri konti yawe yose.';
+      'Ubu bwishyu bumwe butandukanye na gahunda za Provider Plan na Pro kandi bufungura iki cyiciro kuri konti yawe yose.';
 
   @override
   String get categoryActivationNotNow => 'Si ubu';

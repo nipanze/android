@@ -21,6 +21,7 @@ ProviderCategoryRegistration _registration(
   String status, {
   int amountMinorUnits = 1250000,
   String currencyCode = 'UGX',
+  String? currencySymbol,
 }) =>
     ProviderCategoryRegistration(
       id: 'registration-1',
@@ -43,6 +44,7 @@ ProviderCategoryRegistration _registration(
           : null,
       activationPriceMinorUnits: amountMinorUnits,
       currencyCode: currencyCode,
+      currencySymbol: currencySymbol,
     );
 
 Widget _app(ProviderCategoryRegistration registration) => MaterialApp(
@@ -109,14 +111,15 @@ void main() {
       'verification_approved',
       amountMinorUnits: 1250000,
       currencyCode: 'KES',
+      currencySymbol: 'KSh',
     )));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
-      find.text('KES 12,500.00'),
+      find.text('KES 12,500.00 (KSh)'),
       240,
       scrollable: find.byType(Scrollable).first,
     );
-    expect(find.text('KES 12,500.00'), findsOneWidget);
+    expect(find.text('KES 12,500.00 (KSh)'), findsOneWidget);
   });
 }

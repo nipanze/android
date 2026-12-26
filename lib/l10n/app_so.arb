@@ -2152,7 +2152,7 @@
   "categoryActivationRetry": "Isku day mar kale",
   "categoryActivationProcessingStep": "Waa la hubinayaa xaaladda lacag-bixinta…",
   "categoryActivationSuccessMessage": "Lacag-bixinta {category} waa la diiwaangeliyay. Hawlgelintu waxay dhammaanaysaa marka la xaqiijiyo.",
-  "categoryActivationSeparateFromPlans": "Lacag-bixintan hal mar ah way ka gooni tahay rukunka Provider Plan waxayna dabooshaa qaybtan koontadaada oo dhan.",
+  "categoryActivationSeparateFromPlans": "Lacag-bixintan hal mar ah way ka gooni tahay rukunka Provider Plan iyo Pro waxayna dabooshaa qaybtan koontadaada oo dhan.",
   "categoryActivationNotNow": "Hadda maaha",
   "categoryActivationPendingTitle": "Xaqiijinta way socotaa",
   "categoryActivationPendingSubtitle": "Faahfaahintaada waa la kaydiyay. Hawlgelinta qaybta iyo lacag-bixintu waxay furmi doonaan marka xaqiijintaada la ansixiyo.",

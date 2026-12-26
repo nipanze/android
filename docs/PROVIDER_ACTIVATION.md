@@ -3,18 +3,31 @@
 ## Category activation purchase
 
 Providers select a category, complete its registration, attach the required
-documents, and confirm submission before seeing its configured activation
-price. A submitted registration may be paid while admin verification is
-pending; payment confirmation does not approve verification. Category
-activation is recorded only after both payment confirmation and independent
-verification approval.
+documents, and confirm submission. Payment is available only after
+verification approval. Payment confirmation does not approve verification;
+category activation is recorded only after both payment confirmation and
+independent verification approval.
 
 Each category is purchased separately. There is no point allowance, point
 deduction, or limit on the number of categories a provider may register.
-Activation prices are configurable per category and country through the admin
-price-setting RPC; prices are not hardcoded in Flutter. An existing activation
-is permanent and cannot be charged again. Administrators may suspend or restore
-access without deleting the activation or payment history.
+Activation is a one-time payment and is permanent for the account. Its default
+price comes from the category's A/B/C tier and the provider's selected country:
+Tier A is General Services, Tier B is Professional Services, and Tier C is
+Specialised & Financial Services. The seven configured markets are Uganda
+(UGX), Kenya (KES), Tanzania (TZS), Rwanda (RWF), Nigeria (NGN), South Africa
+(ZAR), and Egypt (EGP). Prices are explicit country configuration, not
+exchange-rate conversions. An administrator may configure a country-specific
+category override; removing it returns the category to its assigned tier
+price. If no active price exists for the selected market, payment remains
+unavailable and no other country's price is substituted.
+
+The provider client receives the amount, currency, and symbol from the
+server-side pricing resolver. Payment creation takes its amount from that
+resolver and snapshots the country and currency on the payment and transaction
+records. Subsequent pricing changes therefore do not alter historical payment
+amounts or currencies. An existing activation cannot be charged again.
+Administrators may suspend or restore access without deleting the activation
+or payment history.
 
 Rejected or correction-required applications show the review reason and can be
 corrected and resubmitted. Existing identity, company licensing, and
@@ -90,7 +103,8 @@ apply the provider activation and monetisation migrations in timestamp order,
 including `sql/20261224190000_provider_category_registration_activation.sql`
 and `sql/20261224200000_direct_category_activation_purchase.sql`, followed by
 `sql/20261226001000_provider_category_soft_hide.sql` and
-`sql/20261226002000_standardise_provider_category_activation.sql`.
+`sql/20261226002000_standardise_provider_category_activation.sql`, then
+`sql/20261227020000_marketplace_activation_tier_pricing.sql`.
 The category registration migrations create the owner-readable
 `provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from
@@ -105,14 +119,20 @@ suspended them, and existing activation and offer eligibility checks still
 apply.
 For a fresh database, follow the setup order documented in the repository
 README, then apply the same follow-up SQL.
+The pricing migration adds all seven activation-price markets but preserves
+each country's existing `countries.is_active` launch flag. Use the existing
+Countries administration control to launch any inactive markets providers
+should be able to select; that flag affects platform-wide market availability,
+not only category activation.
 
 ## Client policy
 
 The registration confirmation screen reads category pricing and lifecycle
-status from the server after submission. Checkout is permitted independently
-of review completion, but the category remains inactive until Flutterwave is
-verified server-side and admin verification is approved. Unit coverage for
-the registration/payment separation is in
+status from the server after submission. It shows the approval state and
+category activation fee, and disables payment when verification is not
+approved or pricing is unavailable. Checkout is enabled only after verification
+approval; the category remains inactive until Flutterwave is verified
+server-side. Unit coverage for registration and payment states is in
 `test/features/provider/provider_registration_confirmation_test.dart`.
 
 ## Security review

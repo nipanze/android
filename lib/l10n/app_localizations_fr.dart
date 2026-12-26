@@ -4906,7 +4906,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'Ce paiement unique est distinct des abonnements Provider Plan et couvre cette catégorie pour l\'ensemble de votre compte.';
+      'Ce paiement unique est distinct des abonnements Provider Plan et Pro et couvre cette catégorie pour l\'ensemble de votre compte.';
 
   @override
   String get categoryActivationNotNow => 'Pas maintenant';

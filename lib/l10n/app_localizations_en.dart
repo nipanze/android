@@ -4834,7 +4834,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.';
+      'This one-time payment is separate from Provider Plan and Pro subscriptions and covers this category across your account.';
 
   @override
   String get categoryActivationNotNow => 'Not now';

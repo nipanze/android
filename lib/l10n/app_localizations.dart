@@ -8609,7 +8609,7 @@ abstract class AppLocalizations {
   /// No description provided for @categoryActivationSeparateFromPlans.
   ///
   /// In en, this message translates to:
-  /// **'This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.'**
+  /// **'This one-time payment is separate from Provider Plan and Pro subscriptions and covers this category across your account.'**
   String get categoryActivationSeparateFromPlans;
 
   /// No description provided for @categoryActivationNotNow.

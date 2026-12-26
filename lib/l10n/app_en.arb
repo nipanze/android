@@ -2263,7 +2263,7 @@
   "categoryActivationRetry": "Retry",
   "categoryActivationProcessingStep": "Verifying payment status…",
   "categoryActivationSuccessMessage": "Payment recorded for {category}. Activation completes once confirmed.",
-  "categoryActivationSeparateFromPlans": "This one-time payment is separate from Provider Plan subscriptions and covers this category across your account.",
+  "categoryActivationSeparateFromPlans": "This one-time payment is separate from Provider Plan and Pro subscriptions and covers this category across your account.",
   "categoryActivationNotNow": "Not now",
   "categoryActivationPendingTitle": "Verification in progress",
   "categoryActivationPendingSubtitle": "Your details have been saved. Category activation and payment will unlock once your verification is approved.",

@@ -4863,7 +4863,7 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'Lacag-bixintan hal mar ah way ka gooni tahay rukunka Provider Plan waxayna dabooshaa qaybtan koontadaada oo dhan.';
+      'Lacag-bixintan hal mar ah way ka gooni tahay rukunka Provider Plan iyo Pro waxayna dabooshaa qaybtan koontadaada oo dhan.';
 
   @override
   String get categoryActivationNotNow => 'Hadda maaha';

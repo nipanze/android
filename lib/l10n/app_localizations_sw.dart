@@ -4864,7 +4864,7 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get categoryActivationSeparateFromPlans =>
-      'Malipo haya ya mara moja ni tofauti na usajili wa Provider Plan na yanashughulikia kategoria hii kwenye akaunti yako yote.';
+      'Malipo haya ya mara moja ni tofauti na usajili wa Provider Plan na Pro, na yanashughulikia kategoria hii kwenye akaunti yako yote.';
 
   @override
   String get categoryActivationNotNow => 'Si sasa';

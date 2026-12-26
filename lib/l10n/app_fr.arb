@@ -2066,7 +2066,7 @@
   "categoryActivationRetry": "Réessayer",
   "categoryActivationProcessingStep": "Vérification du statut du paiement…",
   "categoryActivationSuccessMessage": "Paiement enregistré pour {category}. L'activation sera terminée après confirmation.",
-  "categoryActivationSeparateFromPlans": "Ce paiement unique est distinct des abonnements Provider Plan et couvre cette catégorie pour l'ensemble de votre compte.",
+  "categoryActivationSeparateFromPlans": "Ce paiement unique est distinct des abonnements Provider Plan et Pro et couvre cette catégorie pour l'ensemble de votre compte.",
   "categoryActivationNotNow": "Pas maintenant",
   "categoryActivationPendingTitle": "Vérification en cours",
   "categoryActivationPendingSubtitle": "Vos informations ont été enregistrées. L'activation de la catégorie et le paiement seront débloqués une fois votre vérification approuvée.",

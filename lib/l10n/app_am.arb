@@ -2152,7 +2152,7 @@
   "categoryActivationRetry": "እንደገና ይሞክሩ",
   "categoryActivationProcessingStep": "የክፍያ ሁኔታን በማረጋገጥ ላይ…",
   "categoryActivationSuccessMessage": "ለ{category} ክፍያ ተመዝግቧል። ከተረጋገጠ በኋላ ማንቃቱ ይጠናቀቃል።",
-  "categoryActivationSeparateFromPlans": "ይህ የአንድ ጊዜ ክፍያ ከProvider Plan ምዝገባዎች የተለየ ሲሆን ይህን ምድብ ለመላው መለያዎ ይሸፍናል።",
+  "categoryActivationSeparateFromPlans": "ይህ የአንድ ጊዜ ክፍያ ከProvider Plan እና Pro ምዝገባዎች የተለየ ሲሆን ይህን ምድብ ለመላው መለያዎ ይሸፍናል።",
   "categoryActivationNotNow": "አሁን አይደለም",
   "categoryActivationPendingTitle": "ማረጋገጫ በሂደት ላይ ነው",
   "categoryActivationPendingSubtitle": "ዝርዝሮችዎ ተቀምጠዋል። ማረጋገጫዎ ሲጸድቅ የምድብ ማንቃት እና ክፍያ ይከፈታል።",

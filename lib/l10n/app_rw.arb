@@ -2059,7 +2059,7 @@
   "categoryActivationRetry": "Ongera ugerageze",
   "categoryActivationProcessingStep": "Birimo kugenzura uko ubwishyu buhagaze…",
   "categoryActivationSuccessMessage": "Ubwishyu bwanditswe kuri {category}. Gufungura bizarangira nyuma yo kwemezwa.",
-  "categoryActivationSeparateFromPlans": "Ubu bwishyu bumwe butandukanye na gahunda za Provider Plan kandi bufungura iki cyiciro kuri konti yawe yose.",
+  "categoryActivationSeparateFromPlans": "Ubu bwishyu bumwe butandukanye na gahunda za Provider Plan na Pro kandi bufungura iki cyiciro kuri konti yawe yose.",
   "categoryActivationNotNow": "Si ubu",
   "categoryActivationPendingTitle": "Igenzura ririmo gukorwa",
   "categoryActivationPendingSubtitle": "Amakuru yawe yabitswe. Gufungura icyiciro n'ubwishyu bizafunguka igihe igenzura ryawe ryemejwe.",
