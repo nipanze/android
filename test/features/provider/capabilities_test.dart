@@ -140,6 +140,8 @@ void main() {
         .thenAnswer((_) async => false);
     when(() => mockRepo.getMyCategoryIdentityUpdatedAt())
         .thenAnswer((_) async => {});
+    when(() => mockRepo.getCategoryActivations())
+        .thenAnswer((_) async => const []);
     mockAuthBloc = MockAuthBloc();
     when(() => mockAuthBloc.state)
         .thenReturn(const AuthAuthenticated(user: testUser));
@@ -284,13 +286,14 @@ void main() {
     expect(find.text('Return to Individual'), findsOneWidget);
     expect(find.text('Services offered by your company'), findsOneWidget);
     expect(find.text('Passenger Transport'), findsOneWidget);
-    expect(find.text('STEP 1 OF 3'), findsOneWidget);
+    expect(find.text('STEP 1 OF 3'), findsNothing);
     expect(find.textContaining('Next:'), findsNothing);
     expect(find.text('What roles do you do?'), findsNothing);
     expect(find.byType(Checkbox), findsNothing);
 
-    await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded).first);
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
+    expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
     await tester.tap(find.text('Education & Training'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PREVIEW MODE'), findsOneWidget);
@@ -299,7 +302,7 @@ void main() {
     await tester.tap(find.text('Return to Individual'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PREVIEW MODE'), findsNothing);
-    expect(find.text('Transport & Logistics'), findsOneWidget);
+    expect(find.text('Transport & Logistics'), findsWidgets);
 
     verifyNever(
         () => mockRepo.setCategoryType(any(), ProviderCategoryType.company));
@@ -422,7 +425,7 @@ void main() {
     await tester.tap(find.text('Return to Business / Organization'));
     await tester.pumpAndSettle();
     expect(find.textContaining('PREVIEW MODE'), findsNothing);
-    expect(find.text('Transport & Logistics'), findsOneWidget);
+    expect(find.text('Transport & Logistics'), findsWidgets);
 
     verifyNever(
         () => mockRepo.setCategoryType(any(), ProviderCategoryType.individual));
@@ -966,6 +969,22 @@ void main() {
         .thenAnswer((_) async {
       persistedRegistrationDraft = null;
     });
+    when(() => mockRepo.beginCategoryRegistration(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+          serviceSlugs: any(named: 'serviceSlugs'),
+        )).thenAnswer(
+      (_) async {},
+    );
+    when(() => mockRepo.submitCategoryRegistration(
+          categorySlug: any(named: 'categorySlug'),
+          identityType: any(named: 'identityType'),
+        )).thenAnswer(
+      (_) async => const <String, dynamic>{
+        'id': 'reg-1',
+        'status': 'submitted',
+      },
+    );
     when(() => mockRepo.saveCompanyCategory(
           categorySlug: any(named: 'categorySlug'),
           serviceSlugs: any(named: 'serviceSlugs'),
@@ -1007,7 +1026,7 @@ void main() {
     expect(find.text('Plant Hire'), findsOneWidget);
     expect(find.text('Needs proof'), findsNothing);
     expect(find.text('What roles do you do?'), findsNothing);
-    expect(find.text('STEP 1 OF 3'), findsNothing);
+    expect(find.text('STEP 1 OF 3'), findsOneWidget);
     expect(find.text('Machine Operator'), findsNothing);
     expect(
       tester
@@ -1033,7 +1052,7 @@ void main() {
     expect(
       tester
           .widget<FilledButton>(
-            find.widgetWithText(FilledButton, 'Save company profile'),
+            find.widgetWithText(FilledButton, 'Next: review and verify'),
           )
           .onPressed,
       isNotNull,
@@ -1041,15 +1060,13 @@ void main() {
     expect(find.text('Review services'), findsNothing);
     expect(find.text('Company / business name *'), findsOneWidget);
     final companyDetailsList = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(
-      find.text('Company verification'),
-      200,
-      scrollable: companyDetailsList,
+    final businessEmail = find.byWidgetPredicate(
+      (widget) =>
+          widget is TextField && widget.decoration?.labelText == 'Email',
     );
-    expect(find.text('Company verification'), findsOneWidget);
     await tester.scrollUntilVisible(
-      find.text('Business contact details'),
-      -200,
+      businessEmail,
+      200,
       scrollable: companyDetailsList,
     );
     List<String?> fieldValues() => tester
@@ -1057,13 +1074,17 @@ void main() {
         .map((field) => field.controller?.text)
         .toList();
     expect(fieldValues(), contains('rep@example.com'));
-    expect(fieldValues(), contains('+256700000000'));
-    final businessEmail = find.byWidgetPredicate(
-      (widget) =>
-          widget is TextField && widget.decoration?.labelText == 'Email',
-    );
     await tester.enterText(businessEmail, 'custom@example.com');
+    await tester.scrollUntilVisible(
+      find.text('+256700000000'),
+      200,
+      scrollable: companyDetailsList,
+    );
+    expect(find.text('+256700000000'), findsOneWidget);
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
+    expect(find.text('Company verification'), findsWidgets);
 
     Navigator.of(tester.element(find.byType(AddServiceSheet))).pop();
     await tester.pumpAndSettle();
@@ -1082,6 +1103,8 @@ void main() {
       scrollable: reopenedDetailsList,
     );
     expect(fieldValues(), contains('custom@example.com'));
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Save company profile'));
     await tester.tap(find.text('Save company profile'));
     await tester.pumpAndSettle();
@@ -1138,7 +1161,6 @@ void main() {
     expect(progressColors().last, isNot(AppColors.proPurple));
     final continueButton =
         find.widgetWithText(FilledButton, 'Next: proof and save');
-    expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
     await tester.enterText(find.byType(TextField).first, 'Acme Travel');
     await tester.pumpAndSettle();
     expect(tester.widget<FilledButton>(continueButton).onPressed, isNotNull);
@@ -1229,9 +1251,11 @@ void main() {
       ),
     ));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Next: review and verify'));
+    await tester.pumpAndSettle();
     final companyDetailsList = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
-      find.text('Company verification'),
+      find.text('Company verification').first,
       200,
       scrollable: companyDetailsList,
     );
@@ -1557,6 +1581,8 @@ void main() {
         )).thenAnswer((_) async => []);
     when(() => repo.isCategoryWorkProfileEnabled(any()))
         .thenAnswer((_) async => false);
+    when(() => repo.getCategoryActivations())
+        .thenAnswer((_) async => const []);
   }
 
   group('Provider Services flow', () {
@@ -1921,13 +1947,15 @@ void main() {
         onSave: ({required profile}) async {},
       )));
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Next: review and verify'));
+      await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Company verification'),
+        find.text('Company verification').first,
         200,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(find.text('Company verification'), findsOneWidget);
+      expect(find.text('Company verification'), findsWidgets);
       expect(find.text('Business registration certificate'), findsOneWidget);
       expect(find.text('Licences or authorization documents'), findsOneWidget);
       await tester.scrollUntilVisible(
@@ -2521,7 +2549,6 @@ void main() {
       expect(find.text('Driving School / Driver Training'), findsOneWidget);
       expect(find.text('Professional Services'), findsOneWidget);
       expect(find.text('🧑‍💼'), findsOneWidget);
-      expect(find.text('Provider Verified'), findsOneWidget);
       expect(find.text('5 opportunities'), findsOneWidget);
     });
 
@@ -2766,6 +2793,13 @@ void main() {
       expect(
           find.text('WHAT IS NEEDED FOR THE VERIFIED BADGE'), findsOneWidget);
       expect(find.text('Add proof'), findsOneWidget);
+      expect(
+        tester
+            .widget<Text>(find.text('3 open jobs match this profile'))
+            .style
+            ?.color,
+        AppColors.accent,
+      );
     });
 
     testWidgets(

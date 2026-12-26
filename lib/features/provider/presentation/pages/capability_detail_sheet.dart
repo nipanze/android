@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../loan_products/presentation/loan_product_strings.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
+import '../provider_identity_theme.dart';
 import '../widgets/provider_verification_chip.dart';
 
 class CapabilityDetailSheet extends StatelessWidget {
@@ -80,6 +81,11 @@ class CapabilityDetailSheet extends StatelessWidget {
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
 
     final isJob = capability.isWork;
+    final identityAccent = ProviderIdentityTheme.resolve(
+      isJob
+          ? ProviderCategoryType.individual
+          : providerType ?? ProviderCategoryType.individual,
+    ).accent;
     final noProofIndividualLoan =
         capability.categorySlug == 'financial_services' &&
             (capability.identityType == 'individual' ||
@@ -136,9 +142,7 @@ class CapabilityDetailSheet extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: isJob
-                            ? const Color(0xFFFEF3C7)
-                            : AppColors.accent.withValues(alpha: 0.12),
+                        color: identityAccent.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       alignment: Alignment.center,
@@ -252,12 +256,10 @@ class CapabilityDetailSheet extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                   decoration: BoxDecoration(
-                    color: (isJob ? AppColors.proPurple : AppColors.accent)
-                        .withValues(alpha: 0.08),
+                    color: identityAccent.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: (isJob ? AppColors.proPurple : AppColors.accent)
-                          .withValues(alpha: 0.25),
+                      color: identityAccent.withValues(alpha: 0.25),
                     ),
                   ),
                   child: Row(
@@ -269,14 +271,14 @@ class CapabilityDetailSheet extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: isJob ? AppColors.proPurple : AppColors.accent,
+                          color: identityAccent,
                         ),
                       ),
                       const Spacer(),
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 20,
-                        color: isJob ? AppColors.proPurple : AppColors.accent,
+                        color: identityAccent,
                       ),
                     ],
                   ),

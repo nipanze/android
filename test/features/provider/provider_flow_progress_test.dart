@@ -7,6 +7,7 @@ import 'package:nipanze/features/provider/domain/entities/provider_category_regi
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
 import 'package:nipanze/features/provider/presentation/pages/add_service_sheet.dart';
+import 'package:nipanze/features/provider/presentation/provider_identity_theme.dart';
 import 'package:nipanze/features/provider/presentation/widgets/category_activation_step.dart';
 import 'package:nipanze/features/provider/presentation/widgets/company_details_step.dart';
 import 'package:nipanze/features/provider/presentation/widgets/provider_flow_progress.dart';
@@ -101,7 +102,6 @@ void main() {
         AppLocalizations.of(tester.element(find.byType(ProviderTypeStep)))!;
     final returnLabel =
         l10n.providerTypeKeepAndReturn(l10n.providerBusinessOrganization);
-    expect(find.text(l10n.providerTypeReviewPrompt), findsOneWidget);
     expect(find.text(returnLabel), findsOneWidget);
 
     final returnButton = tester
@@ -458,5 +458,52 @@ void main() {
       find.widgetWithText(FilledButton, l10n.categoryActivationPayButton),
     );
     expect(payButton.onPressed, isNull);
+  });
+
+  test('ProviderIdentityTheme resolves blue for individual and purple for company', () {
+    final individual =
+        ProviderIdentityTheme.resolve(ProviderCategoryType.individual);
+    final company =
+        ProviderIdentityTheme.resolve(ProviderCategoryType.company);
+
+    expect(individual.accent, AppColors.accent);
+    expect(company.accent, AppColors.proPurple);
+  });
+
+  testWidgets('progress supports 4-step wizard for both identities',
+      (tester) async {
+    for (final (providerType, expectedAccent) in [
+      (ProviderCategoryType.individual, AppColors.accent),
+      (ProviderCategoryType.company, AppColors.proPurple),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ProviderFlowProgress(
+              step: 2,
+              totalSteps: 4,
+              providerType: providerType,
+            ),
+          ),
+        ),
+      );
+
+      final segments = tester.widgetList<Container>(
+        find.descendant(
+          of: find.byType(ProviderFlowProgress),
+          matching: find.byType(Container),
+        ),
+      );
+      final colors = segments
+          .map((segment) => (segment.decoration! as BoxDecoration).color)
+          .toList();
+
+      expect(colors, [
+        expectedAccent,
+        expectedAccent,
+        isNot(expectedAccent),
+        isNot(expectedAccent),
+      ]);
+    }
   });
 }

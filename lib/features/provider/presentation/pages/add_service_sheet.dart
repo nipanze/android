@@ -1146,6 +1146,23 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   ) =>
       '${widget.initialUserId ?? 'anonymous'}|$categorySlug|${identity.name}';
 
+  int _sanitizeStepForIdentity(
+    int step,
+    ProviderCategoryType? identity, {
+    required bool hasSelectedRoles,
+  }) {
+    if (identity == ProviderCategoryType.company) {
+      if (step == 2 || step == 3) return 1;
+      return step;
+    }
+    if (identity == ProviderCategoryType.individual) {
+      if (step == 5) return 1;
+      if ((step == 2 || step == 3) && !hasSelectedRoles) return 1;
+      return step;
+    }
+    return step;
+  }
+
   void _saveInMemoryWizardSnapshot({
     ProviderCategoryType? identity,
   }) {
@@ -1154,10 +1171,15 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _providerType ??
         (_isPreviewMode ? _previewIdentityType : _savedProviderType);
     if (categorySlug == null || snapshotIdentity == null) return;
+    final safeStep = _sanitizeStepForIdentity(
+      _step,
+      snapshotIdentity,
+      hasSelectedRoles: _selectedRoles.isNotEmpty,
+    );
     _identityWizardSnapshots[
             _identityWizardKey(categorySlug, snapshotIdentity)] =
         _IdentityWizardSnapshot(
-      step: _step,
+      step: safeStep,
       selected: Set<String>.of(_selected),
       selectedRoles: Set<String>.of(_selectedRoles),
       selectedServiceGroupSlug: _selectedServiceGroupSlug,
@@ -1781,7 +1803,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       if (providerType != null) {
         final snapshot = _restoreInMemoryWizardSnapshot(cat.slug, providerType);
         if (snapshot != null) {
-          _step = snapshot.step;
+          _step = _sanitizeStepForIdentity(
+            snapshot.step,
+            providerType,
+            hasSelectedRoles: _selectedRoles.isNotEmpty,
+          );
         }
       }
       final requestedRoleIndex = widget.initialProofRoleSlug == null
@@ -2511,6 +2537,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _goBack() {
+    if (_isPreviewMode && _step == 0) {
+      _returnToCurrentIdentity();
+      return;
+    }
     if (_isPreviewMode) _scheduleCompanyDraftSave();
     setState(() {
       if (_showFinancialServicesPreview) {
@@ -2521,9 +2551,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _selectedServiceGroupSlug = null;
         _selectedFinanceUiGroupSlug = null;
       } else if (_step == 10) {
-        _step = 3;
+        _step = _providerType == ProviderCategoryType.company
+            ? 5
+            : (_selectedRoles.isNotEmpty ? 3 : 1);
       } else if (_step == 3) {
-        _step = 2;
+        _step = _providerType == ProviderCategoryType.company ? 1 : 2;
       } else if (_step == 5) {
         _step = 1;
       } else if (_step == 7) {
@@ -2961,9 +2993,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                 .toList();
 
     return PopScope<Object?>(
-      canPop: _isPreviewMode || !_savingFinancialServices,
+      canPop: !_isPreviewMode && !_savingFinancialServices,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) _saveCompanyDraftForExit();
+        if (didPop) {
+          _saveCompanyDraftForExit();
+        } else if (!_savingFinancialServices) {
+          _goBack();
+        }
       },
       child: DraggableScrollableSheet(
         // Recreate the sheet for each category so an old scroll offset cannot
@@ -3060,10 +3096,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.fromLTRB(16, 10, 12, 10),
-                    color: Theme.of(context)
-                        .colorScheme
-                        .primary
-                        .withValues(alpha: 0.08),
+                    color: identityTheme.selectionBackground,
                     child: Row(
                       children: [
                         Expanded(
@@ -3072,11 +3105,17 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                             style: Theme.of(context)
                                 .textTheme
                                 .labelMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
+                                ?.copyWith(
+                                  color: identityAccent,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
                         TextButton(
                           onPressed: _returnToCurrentIdentity,
+                          style: TextButton.styleFrom(
+                            foregroundColor: identityAccent,
+                          ),
                           child: Text(
                             'Return to ${(_previewCurrentIdentityType ?? _savedProviderType) == ProviderCategoryType.company ? 'Business / Organization' : 'Individual'}',
                           ),
@@ -3435,13 +3474,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                         )
                                                       : _step == 2
                                                           ? _KindsStepView(
-                                                              accentColor: _providerType ==
+                                                              accentColor:
+                                                                  identityAccent,
+                                                              providerType:
+                                                                  _providerType ??
                                                                       ProviderCategoryType
-                                                                          .company
-                                                                  ? AppColors
-                                                                      .proPurple
-                                                                  : AppColors
-                                                                      .accent,
+                                                                          .individual,
                                                               roles: _categoryRoles
                                                                   .where((role) =>
                                                                       _selectedRoles
@@ -3488,13 +3526,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                             )
                                                           : _step == 3
                                                               ? _QualificationsStepView(
-                                                                  accentColor: _providerType ==
+                                                                  accentColor:
+                                                                      identityAccent,
+                                                                  providerType:
+                                                                      _providerType ??
                                                                           ProviderCategoryType
-                                                                              .company
-                                                                      ? AppColors
-                                                                          .proPurple
-                                                                      : AppColors
-                                                                          .accent,
+                                                                              .individual,
                                                                   roles: _categoryRoles
                                                                       .where((r) =>
                                                                           _selectedRoles.contains(r
@@ -3713,6 +3750,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                     )
                                                                   : _showAudience
                                                                       ? _AudienceEditorView(
+                                                                          accentColor:
+                                                                              identityAccent,
                                                                           audiencePlatforms:
                                                                               _audiencePlatforms,
                                                                           audienceCountController:
@@ -3812,7 +3851,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               _toggleRoleSelection,
                                                                           onChangeProviderType: _isPreviewMode
                                                                               ? null
-                                                                              : () => setState(() => _step = 4),
+                                                                              : () {
+                                                                                  _saveInMemoryWizardSnapshot(
+                                                                                    identity: _providerType ?? _savedProviderType,
+                                                                                  );
+                                                                                  setState(() => _step = 4);
+                                                                                },
                                                                           onSaveServices: _providerType == ProviderCategoryType.individual
                                                                               ? (_selectedCategory?.slug == _financialCategorySlug
                                                                                   ? _previewFinancialServices
@@ -5614,10 +5658,12 @@ class _RoleProgressIndicator extends StatelessWidget {
   const _RoleProgressIndicator({
     required this.step,
     this.totalSteps = 4,
+    this.providerType = ProviderCategoryType.individual,
   });
 
   final int step;
   final int totalSteps;
+  final ProviderCategoryType providerType;
 
   @override
   Widget build(BuildContext context) {
@@ -5626,7 +5672,7 @@ class _RoleProgressIndicator extends StatelessWidget {
       child: ProviderFlowProgress(
         step: step,
         totalSteps: totalSteps,
-        providerType: ProviderCategoryType.individual,
+        providerType: providerType,
       ),
     );
   }
@@ -5893,7 +5939,8 @@ class _SubcategoryList extends StatelessWidget {
                   ? onContinueCompany
                   : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.accent,
+                backgroundColor:
+                    ProviderIdentityTheme.resolve(providerType).accent,
                 foregroundColor: Colors.white,
                 minimumSize: const Size.fromHeight(48),
                 shape: RoundedRectangleBorder(
@@ -6016,8 +6063,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
     final financialServicePath = categorySlug == _financialCategorySlug;
     final individualInvestmentOpportunities =
         individualType && categorySlug == 'investment_opportunities';
-    final serviceAccent =
-        individualType ? AppColors.accent : AppColors.proPurple;
+    final serviceAccent = ProviderIdentityTheme.resolve(providerType).accent;
     final canSaveFinancialChanges = financeProviderCategory &&
         individualType &&
         (selected.isNotEmpty || existingSlugs.isNotEmpty);
@@ -6356,15 +6402,20 @@ class _CategoryCapabilitiesView extends StatelessWidget {
             // ── Jobs: role selection ───────────────────────────────
             if (showRoles) ...[
               const SizedBox(height: 0),
-              if (!previewMode) const _RoleProgressIndicator(step: 1),
+              if (!previewMode)
+                _RoleProgressIndicator(
+                  step: 1,
+                  providerType:
+                      providerType ?? ProviderCategoryType.individual,
+                ),
               if (individualType && !previewMode)
                 Text(
                   l10n.providerTypeStepOneOfThree,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
-                    color: AppColors.accent,
+                    color: serviceAccent,
                   ),
                 ),
               if (companyMode) const Divider(height: 24),
@@ -7225,7 +7276,7 @@ class _CapabilityRow extends StatelessWidget {
     );
     final selectedForDisplay = isSelected;
     final lockedExisting = alreadyOwned && !previewMode;
-    final checkColor = selectedForDisplay ? theme.colorScheme.primary : border;
+    final checkColor = selectedForDisplay ? accentColor : border;
 
     return Column(
       children: [
@@ -7597,6 +7648,7 @@ class _KindChip extends StatelessWidget {
 class _KindsStepView extends StatefulWidget {
   const _KindsStepView(
       {required this.accentColor,
+      this.providerType = ProviderCategoryType.individual,
       required this.roles,
       required this.selectedKindsByRole,
       required this.otherAnimalsByRole,
@@ -7606,6 +7658,7 @@ class _KindsStepView extends StatefulWidget {
       required this.scrollController,
       required this.onNext});
   final Color accentColor;
+  final ProviderCategoryType providerType;
   final List<ProviderServiceRole> roles;
   final Map<String, Set<String>> selectedKindsByRole;
   final Map<String, String> otherAnimalsByRole;
@@ -7690,6 +7743,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
             contentPadding: EdgeInsets.zero,
             title: Text(l10n.travelAlsoDriveGuests),
             value: kinds.contains('drive_guests'),
+            activeThumbColor: widget.accentColor,
             onChanged: (enabled) {
               setState(() {
                 if (enabled) {
@@ -7807,13 +7861,14 @@ class _KindsStepViewState extends State<_KindsStepView> {
             _RoleProgressIndicator(
               step: 2,
               totalSteps: widget.travelMode ? 3 : 4,
+              providerType: widget.providerType,
             ),
             Text(widget.travelMode ? l10n.travelStepTwoOfThree : 'STEP 2 OF 4',
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: .6,
-                    color: AppColors.accent)),
+                    color: widget.accentColor)),
             const SizedBox(height: 12),
             Text('Role details',
                 style: Theme.of(context)
@@ -7930,6 +7985,7 @@ class _KindsStepViewState extends State<_KindsStepView> {
 class _QualificationsStepView extends StatefulWidget {
   const _QualificationsStepView({
     required this.accentColor,
+    this.providerType = ProviderCategoryType.individual,
     required this.roles,
     required this.existingCapabilities,
     required this.providerRepository,
@@ -7956,6 +8012,7 @@ class _QualificationsStepView extends StatefulWidget {
   });
 
   final Color accentColor;
+  final ProviderCategoryType providerType;
   final List<ProviderServiceRole> roles;
   final List<ProviderCapability> existingCapabilities;
   final IProviderRepository providerRepository;
@@ -8201,14 +8258,15 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             _RoleProgressIndicator(
               step: 3,
               totalSteps: widget.travelMode ? 3 : 4,
+              providerType: widget.providerType,
             ),
             Text(
               widget.travelMode ? l10n.travelStepThreeOfThree : 'STEP 3 OF 4',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w700,
                 letterSpacing: 0.6,
-                color: AppColors.accent,
+                color: widget.accentColor,
               ),
             ),
             const SizedBox(height: 12),
@@ -8820,6 +8878,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
 // ---------------------------------------------------------------------------
 class _AudienceEditorView extends StatelessWidget {
   const _AudienceEditorView({
+    this.accentColor = AppColors.accent,
     required this.audiencePlatforms,
     required this.audienceCountController,
     required this.audienceLocationController,
@@ -8829,6 +8888,7 @@ class _AudienceEditorView extends StatelessWidget {
     required this.onDone,
   });
 
+  final Color accentColor;
   final Set<String> audiencePlatforms;
   final TextEditingController audienceCountController;
   final TextEditingController audienceLocationController;
@@ -8920,7 +8980,7 @@ class _AudienceEditorView extends StatelessWidget {
           child: ElevatedButton(
             onPressed: onDone,
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.accent,
+              backgroundColor: accentColor,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(vertical: 14),
               shape: RoundedRectangleBorder(
