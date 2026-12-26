@@ -1,7 +1,7 @@
 -- Run with `supabase test db` after applying the standalone provider patches.
 begin;
 create extension if not exists pgtap;
-select plan(45);
+select plan(47);
 
 select has_function('public','activate_provider_capability',array['uuid'],
   'activation is exposed through its authenticated server RPC');
@@ -66,6 +66,18 @@ select ok(position('expires_at' in pg_get_functiondef('private.require_eligible_
 select ok(position('provider_category_activations' in pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))>0
   and position('provider_unlocked_points' in pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))=0,
   'service activation requires a category purchase without point accounting');
+select ok(position('activation.identity_type = v_identity' in
+    pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))>0
+  and position('v_capability_type' in
+    pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))=0,
+  'capability activation requires the matching identity-scoped category for Services and Jobs');
+select ok(position('activation.identity_type = v_identity' in
+    pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0
+  and position('category_activation_required' in
+    pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0
+  and position('selected.capability_type = ''service''' in
+    pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))=0,
+  'server-side eligibility applies category activation to Services and Jobs alike');
 select ok(position('category_activation_required' in pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0
   and position('activation_allowance_exceeded' in pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))=0,
   'category purchase eligibility is independent of point allowances');
@@ -83,18 +95,19 @@ select ok(position('provider_activation_missing' in pg_get_functiondef('private.
 select ok(position('provider_activation_policy' in pg_get_functiondef('public.switch_provider_identity(text,text,jsonb,boolean)'::regprocedure))=0
   and position('company_plan' in pg_get_functiondef('public.switch_provider_identity(text,text,jsonb,boolean)'::regprocedure))=0,
   'identity switching does not require legacy plan tiers');
-select ok(position('provider_plan_is_active' in pg_get_functiondef('public.check_provider_need_offer_eligibility(uuid)'::regprocedure))>0
+select ok(position('provider_or_pro_plan_is_active' in pg_get_functiondef('public.check_provider_need_offer_eligibility(uuid)'::regprocedure))>0
   and position('active_provider_plan' in pg_get_functiondef('public.check_provider_need_offer_eligibility(uuid)'::regprocedure))=0,
-  'offer eligibility checks a Provider Plan independently of identity or Pro tiers');
-select ok(position('provider_plan_is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
+  'offer eligibility checks a Provider Plan or Pro membership independently of identity');
+select ok(position('provider_or_pro_plan_is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
   and position('provider_activation_policy' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))=0,
-  'offer submission accepts all identities with the separate Provider Plan');
-select ok(position('provider_plan_is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
+  'offer submission accepts all identities with the separate Provider Plan or Pro membership');
+select ok(position('provider_or_pro_plan_is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
   and position('check_verification_requirement' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0,
   'offer submission independently enforces plan and provider verification');
-select ok(position('kyc_verifications' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0,
+select ok(position('check_verification_requirement' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
+  and position('check_country_verification_requirements' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0,
   'unverified users are rejected by offer validation');
-select ok(position('pc.is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
+select ok(position('capability.is_active' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0
   and position('activation_status' in pg_get_functiondef('private.require_eligible_provider_need_offer()'::regprocedure))>0,
   'registered but inactive providers cannot make offers');
 select ok(position('status = ''active''' in pg_get_functiondef('private.active_provider_plan(uuid)'::regprocedure))>0
@@ -105,12 +118,12 @@ select ok(position('provider_unlocked_points' in
   and position('tier_costs' in
     pg_get_functiondef('public.activate_provider_capability(uuid)'::regprocedure))=0,
   'activation RPC does not charge category points');
-select ok(position('provider_plan_is_active' in
+select ok(position('provider_or_pro_plan_is_active' in
     pg_get_functiondef('private.require_active_provider_plan_for_offer()'::regprocedure))>0,
-  'offers require an active Provider Plan separately from category activation');
+  'offers require an active Provider Plan or Pro membership separately from category activation');
 select ok(position('category_activation_required' in
     pg_get_functiondef('private.provider_activation_missing(uuid)'::regprocedure))>0
-  and position('provider_plan_is_active' in
+  and position('provider_or_pro_plan_is_active' in
     pg_get_functiondef('private.require_active_provider_plan_for_offer()'::regprocedure))>0,
   'category activation and Provider Plan eligibility are separate');
 select ok(position('e.status=''approved''' in pg_get_functiondef('private.provider_capability_evidence_is_approved(uuid)'::regprocedure))>0,

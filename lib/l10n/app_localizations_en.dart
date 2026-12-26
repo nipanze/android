@@ -4496,7 +4496,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerStatusNotActivated => 'Not activated';
 
   @override
-  String get providerActionActivateCategory => 'Activate category';
+  String get providerActionActivateCategory => 'Activate Category';
 
   @override
   String get providerHideCategoryTitle => 'Hide this category?';

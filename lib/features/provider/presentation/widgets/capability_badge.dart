@@ -104,6 +104,7 @@ class CapabilityBadge extends StatelessWidget {
     this.hasExpiredSubscription = false,
     this.categoryActivated = false,
     this.requiresCategoryActivation = false,
+    this.categorySuspended = false,
     this.onCancelRemoval,
   });
 
@@ -127,6 +128,7 @@ class CapabilityBadge extends StatelessWidget {
   final bool hasExpiredSubscription;
   final bool categoryActivated;
   final bool requiresCategoryActivation;
+  final bool categorySuspended;
   final VoidCallback? onCancelRemoval;
 
   @override
@@ -328,12 +330,6 @@ class CapabilityBadge extends StatelessWidget {
                           if (opportunityCount != null && opportunityCount! > 0)
                             _OpportunityPill(
                                 count: opportunityCount!, l10n: l10n),
-                          if (!isJob && capability.categorySlug != null) ...[
-                            _CategoryActivationStatusPill(
-                              isActivated: categoryActivated,
-                              l10n: l10n,
-                            ),
-                          ],
                           if (capability.isScheduledForRemoval)
                             _ScheduledRemovalCountdownPill(
                               daysRemaining: capability.daysUntilDeletion ?? 0,
@@ -386,16 +382,22 @@ class CapabilityBadge extends StatelessWidget {
                           l10n: l10n,
                           onCancelRemoval: onCancelRemoval!,
                         )
-                      else if (capability.activationStatus != 'suspended')
+                      else if (!categorySuspended &&
+                          capability.activationStatus != 'suspended')
                         _CapabilityContextualAction(
-                          isJob: capability.isWork,
-                          actionState: resolveCapabilityActionState(
-                            capability: capability,
-                            displayStatus: displayStatus,
-                            pendingReviewOverride: pendingReviewOverride,
-                            subscriptionValid: subscriptionValid,
-                          ),
-                          isOperational: isOperational,
+                          actionState: categoryActivated
+                              ? ProviderCapabilityActionState.active
+                              : requiresCategoryActivation
+                                  ? ProviderCapabilityActionState.notActivated
+                                  : resolveCapabilityActionState(
+                                      capability: capability,
+                                      displayStatus: displayStatus,
+                                      pendingReviewOverride:
+                                          pendingReviewOverride,
+                                      subscriptionValid: subscriptionValid,
+                                    ),
+                          isOperational: categoryActivated ||
+                              (isOperational && !requiresCategoryActivation),
                           l10n: l10n,
                           hasExpiredSubscription: hasExpiredSubscription ||
                               capability.activationStatus == 'expired',
@@ -614,6 +616,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.hasExpiredSubscription = false,
     this.categoryActivated = false,
     this.requiresCategoryActivation = false,
+    this.categorySuspended = false,
     this.onCancelRemoval,
   });
 
@@ -635,6 +638,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final bool hasExpiredSubscription;
   final bool categoryActivated;
   final bool requiresCategoryActivation;
+  final bool categorySuspended;
   final ValueChanged<ProviderCapability>? onCancelRemoval;
 
   bool _hasApprovedProof(ProviderCapability capability) => capability.isWork
@@ -861,12 +865,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             if (opportunityCount > 0)
               _OpportunityPill(
                   count: opportunityCount, l10n: AppLocalizations.of(context)!),
-            if (!isWork) ...[
-              _CategoryActivationStatusPill(
-                isActivated: categoryActivated,
-                l10n: AppLocalizations.of(context)!,
-              ),
-            ],
             if (capabilities.any((c) => c.isScheduledForRemoval))
               _ScheduledRemovalCountdownPill(
                 daysRemaining: capabilities
@@ -889,21 +887,21 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 capabilities.firstWhere((c) => c.isScheduledForRemoval),
               ),
             )
-          else if (cardStatusCapability.activationStatus != 'suspended' &&
-              (!isWork ||
-                  cardStatusCapability.activationStatus == 'active' ||
-                  (cardStatusCapability.activationStatus == 'expired' &&
-                      cardStatusCapability.activatedAt != null) ||
-                  cardDisplayStatus == ProviderCapabilityStatus.active))
+          else if (!categorySuspended &&
+              cardStatusCapability.activationStatus != 'suspended')
             _CapabilityContextualAction(
-              isJob: isWork,
-              actionState: resolveCapabilityActionState(
-                capability: cardStatusCapability,
-                displayStatus: cardDisplayStatus,
-                pendingReviewOverride: pendingReviewOverride,
-                subscriptionValid: subscriptionValid,
-              ),
-              isOperational: isOperational,
+              actionState: categoryActivated
+                  ? ProviderCapabilityActionState.active
+                  : requiresCategoryActivation
+                      ? ProviderCapabilityActionState.notActivated
+                      : resolveCapabilityActionState(
+                          capability: cardStatusCapability,
+                          displayStatus: cardDisplayStatus,
+                          pendingReviewOverride: pendingReviewOverride,
+                          subscriptionValid: subscriptionValid,
+                        ),
+              isOperational: categoryActivated ||
+                  (isOperational && !requiresCategoryActivation),
               l10n: AppLocalizations.of(context)!,
               hasExpiredSubscription: hasExpiredSubscription ||
                   cardStatusCapability.activationStatus == 'expired',
@@ -1388,45 +1386,11 @@ class _CancelRemovalAction extends StatelessWidget {
   }
 }
 
-class _CategoryActivationStatusPill extends StatelessWidget {
-  const _CategoryActivationStatusPill({
-    required this.isActivated,
-    required this.l10n,
-  });
-
-  final bool isActivated;
-  final AppLocalizations l10n;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final color = isActivated ? AppColors.success : scheme.onSurfaceVariant;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Text(
-        isActivated
-            ? l10n.providerStatusActivated
-            : l10n.providerStatusNotActivated,
-        style: TextStyle(
-          fontSize: 11,
-          color: color,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
-
 class _CapabilityContextualAction extends StatelessWidget {
   const _CapabilityContextualAction({
     required this.actionState,
     required this.l10n,
     this.isOperational = false,
-    this.isJob = false,
     this.hasExpiredSubscription = false,
     this.requiresCategoryActivation = false,
     this.onActivate,
@@ -1439,7 +1403,6 @@ class _CapabilityContextualAction extends StatelessWidget {
   final ProviderCapabilityActionState actionState;
   final AppLocalizations l10n;
   final bool isOperational;
-  final bool isJob;
   final bool hasExpiredSubscription;
   final bool requiresCategoryActivation;
   final VoidCallback? onActivate;
@@ -1469,9 +1432,7 @@ class _CapabilityContextualAction extends StatelessWidget {
           onResubmitEvidence,
         ),
       ProviderCapabilityActionState.active => (
-          isJob
-              ? l10n.providerActionManageJobProfile
-              : l10n.providerActionManageServices,
+          l10n.providerActionManageServices,
           Icons.tune_rounded,
           onManageServices,
         ),

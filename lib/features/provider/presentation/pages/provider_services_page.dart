@@ -1703,9 +1703,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           .add(activation.categorySlug);
     }
     for (final cap in caps) {
-      if (!cap.isWork &&
-          (cap.activatedAt != null ||
-              (cap.isActive && cap.activationStatus == 'active')) &&
+      if (cap.activationStatus != 'suspended' &&
+          cap.suspendedAt == null &&
+          cap.activatedAt != null &&
           cap.categorySlug != null) {
         final id = identityFor(cap);
         activatedCategoriesByIdentity
@@ -1716,12 +1716,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     bool isCategoryUnlocked(String? categorySlug, String identityType) {
       if (categorySlug == null) return false;
       final registration = _registrations
-          .where((item) => item.categorySlug == categorySlug)
+          .where((item) =>
+              item.categorySlug == categorySlug &&
+              item.identityType == identityType)
           .firstOrNull;
       if (registration?.activationStatus == 'suspended') return false;
       return registration?.activationStatus == 'active' ||
-          activatedCategoriesByIdentity.values
-              .any((categories) => categories.contains(categorySlug));
+          activatedCategoriesByIdentity[identityType]!.contains(categorySlug);
     }
 
     return CustomScrollView(
@@ -1824,12 +1825,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 final idKey =
                     (providerType ?? ProviderCategoryType.individual).name;
                 final categoryCapabilityCount = group.length;
+                final registration = _registrations
+                    .where((item) =>
+                        item.categorySlug == cap.categorySlug &&
+                        item.identityType == idKey)
+                    .firstOrNull;
                 if (_filter == _CapFilter.hidden) {
-                  final registration = _registrations
-                      .where((item) =>
-                          item.categorySlug == cap.categorySlug &&
-                          item.identityType == idKey)
-                      .firstOrNull;
                   final isSuspended =
                       registration?.activationStatus == 'suspended' ||
                           group.any((item) =>
@@ -1849,7 +1850,11 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   );
                 }
                 final categoryActivated =
-                    !cap.isWork && isCategoryUnlocked(cap.categorySlug, idKey);
+                    isCategoryUnlocked(cap.categorySlug, idKey);
+                final categorySuspended =
+                    registration?.activationStatus == 'suspended';
+                final requiresCategoryActivation =
+                    cap.categorySlug != null && !categoryActivated;
                 // Category activation is permanent and independent of the
                 // Provider Plan or Pro membership.
                 const subValid = true;
@@ -1865,8 +1870,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     opportunityCount: oppCount,
                     categoryCapabilityCount: categoryCapabilityCount,
                     categoryActivated: categoryActivated,
-                    requiresCategoryActivation:
-                        !cap.isWork && !categoryActivated,
+                    requiresCategoryActivation: requiresCategoryActivation,
+                    categorySuspended: categorySuspended,
                     subscriptionValid: subValid,
                     hasExpiredSubscription: hasExpiredSubscription,
                     onTap: (item) => widget.onTapCapability(item),
@@ -1877,7 +1882,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                       item,
                       identityType: idKey,
                       requiresCategoryActivation:
-                          !item.isWork && !categoryActivated,
+                          item.categorySlug != null && !categoryActivated,
                     ),
                     onRenewSubscription: widget.onExplorePlans,
                     onTogglePause: (item, value) => context
@@ -1911,7 +1916,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                   categoryCapabilityCount: categoryCapabilityCount,
                   categoryActivated: categoryActivated,
-                  requiresCategoryActivation: !cap.isWork && !categoryActivated,
+                  requiresCategoryActivation: requiresCategoryActivation,
+                  categorySuspended: categorySuspended,
                   subscriptionValid: subValid,
                   hasExpiredSubscription: hasExpiredSubscription,
                   onEditCompanyDetails: (_providerIdentityForDisplay(
@@ -1943,8 +1949,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     context,
                     cap,
                     identityType: idKey,
-                    requiresCategoryActivation:
-                        !cap.isWork && !categoryActivated,
+                    requiresCategoryActivation: requiresCategoryActivation,
                   ),
                 );
               },
@@ -1963,7 +1968,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     required bool requiresCategoryActivation,
     required String identityType,
   }) async {
-    if (!cap.isWork) {
+    if (requiresCategoryActivation) {
       final registration = _registrations
           .where((item) =>
               item.categorySlug == cap.categorySlug &&

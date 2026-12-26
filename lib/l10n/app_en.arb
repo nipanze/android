@@ -2088,7 +2088,7 @@
   "providerStatusSubscriptionRequired": "Subscription expired",
   "providerStatusSuspended": "Suspended",
   "providerStatusNotActivated": "Not activated",
-  "providerActionActivateCategory": "Activate category",
+  "providerActionActivateCategory": "Activate Category",
   "providerHideCategoryTitle": "Hide this category?",
   "providerHideCategoryMessage": "Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.",
   "providerHideCategoryConfirm": "Hide Category",

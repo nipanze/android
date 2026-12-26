@@ -20,6 +20,20 @@ Rejected or correction-required applications show the review reason and can be
 corrected and resubmitted. Existing identity, company licensing, and
 category-specific evidence reviews remain independent of payment.
 
+### Verified categories on the existing database
+
+The standardisation migration grandfathers registrations whose verification is
+already approved, plus legacy categories with approved provider, company, or
+work-role evidence. It records those categories as active without creating or
+changing payment records. Pending, rejected, and administrator-suspended
+registrations remain unchanged. This is a one-time migration; categories
+registered afterward continue through the normal verification and payment
+flow.
+
+The same identity-scoped category activation applies to service and job
+capabilities. Individual and Company / Organization profiles each require
+their own category activation record.
+
 ### Subscription expiry behavior
 
 When a Provider Plan expires, the category activation and its verification
@@ -63,7 +77,11 @@ for audit purposes, but revokes application access to the legacy point policy
 and removes point calculations from active activation, payment, and offer
 eligibility paths. Existing activation ledger entries are mapped to active
 registration records with no repurchase. Registration, documents, payment
-history, and verification outcomes are not deleted.
+history, and verification outcomes are not deleted. The grandfathering
+migration inserts zero-cost activation records for eligible verified
+categories. It reactivates capability rows only when the existing provider
+market, country, and plan gates allow them; a closed market gate does not
+revoke the category's activation record.
 
 ## Applying the database SQL
 
@@ -71,7 +89,8 @@ For an existing database, apply `sql/patch.sql` after the base schema, then
 apply the provider activation and monetisation migrations in timestamp order,
 including `sql/20261224190000_provider_category_registration_activation.sql`
 and `sql/20261224200000_direct_category_activation_purchase.sql`, followed by
-`sql/20261226001000_provider_category_soft_hide.sql`.
+`sql/20261226001000_provider_category_soft_hide.sql` and
+`sql/20261226002000_standardise_provider_category_activation.sql`.
 The category registration migrations create the owner-readable
 `provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from

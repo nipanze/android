@@ -8039,7 +8039,7 @@ abstract class AppLocalizations {
   /// No description provided for @providerActionActivateCategory.
   ///
   /// In en, this message translates to:
-  /// **'Activate category'**
+  /// **'Activate Category'**
   String get providerActionActivateCategory;
 
   /// No description provided for @providerHideCategoryTitle.

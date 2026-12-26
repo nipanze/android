@@ -132,11 +132,15 @@ void main() {
       required ProviderCapability cap,
       bool subscriptionValid = true,
       bool hasExpiredSubscription = false,
+      bool categoryActivated = false,
+      bool requiresCategoryActivation = false,
     }) =>
         tester.pumpWidget(_wrap(CapabilityBadge(
           capability: cap,
           subscriptionValid: subscriptionValid,
           hasExpiredSubscription: hasExpiredSubscription,
+          categoryActivated: categoryActivated,
+          requiresCategoryActivation: requiresCategoryActivation,
           onActivate: () {},
           onTap: () {},
           onAddProof: () {},
@@ -150,7 +154,7 @@ void main() {
           activationStatus: 'inactive',
           status: ProviderCapabilityStatus.inactive),
     );
-    expect(find.text('Activate category'), findsOneWidget);
+    expect(find.text('Activate Category'), findsOneWidget);
     expect(find.textContaining('pts'), findsNothing);
 
     // 2. Verification pending
@@ -162,7 +166,7 @@ void main() {
       ),
     );
     expect(find.text('View Status'), findsOneWidget);
-    expect(find.text('Activate category'), findsNothing);
+    expect(find.text('Activate Category'), findsNothing);
 
     // 3. Evidence rejected
     await pumpBadge(
@@ -173,7 +177,7 @@ void main() {
       ),
     );
     expect(find.text('Resubmit Evidence'), findsOneWidget);
-    expect(find.text('Activate category'), findsNothing);
+    expect(find.text('Activate Category'), findsNothing);
 
     // 4. Ready to activate
     await pumpBadge(
@@ -183,7 +187,7 @@ void main() {
         verificationLevel: ProviderVerificationLevel.providerVerified,
       ),
     );
-    expect(find.text('Activate category'), findsOneWidget);
+    expect(find.text('Activate Category'), findsOneWidget);
 
     // 5. Active
     await pumpBadge(
@@ -194,7 +198,7 @@ void main() {
       ),
     );
     expect(find.text('Manage Services'), findsOneWidget);
-    expect(find.text('Activate category'), findsNothing);
+    expect(find.text('Activate Category'), findsNothing);
     expect(find.text('Renew Subscription'), findsNothing);
 
     // Active services stay active even if the account subscription check
@@ -222,7 +226,7 @@ void main() {
       hasExpiredSubscription: true,
     );
     expect(find.text('Renew Subscription'), findsOneWidget);
-    expect(find.text('Activate category'), findsNothing);
+    expect(find.text('Activate Category'), findsNothing);
 
     await pumpBadge(
       cap: _cap(
@@ -234,6 +238,67 @@ void main() {
       hasExpiredSubscription: false,
     );
     expect(find.text('Explore Plans'), findsOneWidget);
+  });
+
+  testWidgets('Jobs use category actions without activation status pills',
+      (tester) async {
+    var activationCalls = 0;
+    var manageCalls = 0;
+    Future<void> pumpJob({required bool categoryActivated}) =>
+        tester.pumpWidget(
+          _wrap(CapabilityBadge(
+            capability: _cap(
+              slug: 'work_it_technician',
+              capabilityName: 'IT Technician',
+              categorySlug: 'technology_digital',
+              categoryName: 'Technology & Digital',
+              activationStatus: 'inactive',
+              status: ProviderCapabilityStatus.inactive,
+              isWork: true,
+            ),
+            categoryActivated: categoryActivated,
+            requiresCategoryActivation: !categoryActivated,
+            onActivate: () => activationCalls++,
+            onTap: () {},
+            onEdit: () => manageCalls++,
+          )),
+        );
+
+    await pumpJob(categoryActivated: false);
+    expect(find.text('Activate Category'), findsOneWidget);
+    expect(find.text('Manage Job Profile'), findsNothing);
+    expect(find.text('Activated'), findsNothing);
+    expect(find.text('Not activated'), findsNothing);
+    await tester.tap(find.text('Activate Category'));
+    expect(activationCalls, 1);
+
+    await tester.pumpWidget(
+      _wrap(CapabilityBadge(
+        capability: _cap(
+          slug: 'work_it_technician',
+          capabilityName: 'IT Technician',
+          categorySlug: 'technology_digital',
+          categoryName: 'Technology & Digital',
+          isActive: true,
+          activationStatus: 'active',
+          status: ProviderCapabilityStatus.active,
+          isWork: true,
+        ),
+        requiresCategoryActivation: true,
+        onActivate: () {},
+        onTap: () {},
+        onEdit: () {},
+      )),
+    );
+    expect(find.text('Activate Category'), findsOneWidget);
+    expect(find.text('Manage Services'), findsNothing);
+
+    await pumpJob(categoryActivated: true);
+    expect(find.text('Manage Services'), findsOneWidget);
+    expect(find.text('Activate Category'), findsNothing);
+    expect(find.text('Activated'), findsNothing);
+    await tester.tap(find.text('Manage Services'));
+    expect(manageCalls, 1);
   });
 
   test(
@@ -257,6 +322,87 @@ void main() {
     );
     expect(cubit.state, isA<CapabilitiesLoaded>());
     await cubit.close();
+  });
+
+  testWidgets(
+      'Provider Services uses category actions for company services and individual jobs',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'home_services': ProviderCategoryType.company,
+          'events_celebrations': ProviderCategoryType.company,
+        });
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
+          ProviderCategoryActivation(
+            categorySlug: 'home_services',
+            identityType: 'company',
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+          ProviderCategoryActivation(
+            categorySlug: 'technology_digital',
+            identityType: 'individual',
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+          ProviderCategoryActivation(
+            categorySlug: 'events_celebrations',
+            identityType: 'individual',
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+        ]);
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'company-active',
+            categorySlug: 'home_services',
+            categoryName: 'Home Services',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+          _cap(
+            id: 'company-inactive',
+            slug: 'wedding_planning',
+            categorySlug: 'events_celebrations',
+            categoryName: 'Events & Celebrations',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+          ),
+          _cap(
+            id: 'job-active',
+            slug: 'work_it_technician',
+            capabilityName: 'IT Technician',
+            categorySlug: 'technology_digital',
+            categoryName: 'Technology & Digital',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+            isWork: true,
+          ),
+          _cap(
+            id: 'job-inactive',
+            slug: 'work_teacher',
+            capabilityName: 'Teacher',
+            categorySlug: 'education_training',
+            categoryName: 'Education & Training',
+            isActive: false,
+            activationStatus: 'inactive',
+            status: ProviderCapabilityStatus.inactive,
+            isWork: true,
+          ),
+        ]);
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: ProviderServicesPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Manage Services'), findsNWidgets(2));
+    expect(find.text('Activate Category'), findsNWidgets(2));
+    expect(find.text('Activated'), findsNothing);
+    expect(find.text('Not activated'), findsNothing);
   });
 
   test(
@@ -453,8 +599,8 @@ void main() {
 
     expect(find.textContaining('points'), findsNothing);
     expect(find.textContaining('pts'), findsNothing);
-    expect(find.text('Activated'), findsOneWidget);
-    expect(find.text('Not activated'), findsWidgets);
+    expect(find.text('Activated'), findsNothing);
+    expect(find.text('Not activated'), findsNothing);
   });
 
   testWidgets(
@@ -498,7 +644,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Accounting & Tax'), findsNothing);
-    expect(find.text('Activate category'), findsNothing);
+    expect(find.text('Activate Category'), findsNothing);
   });
 
   testWidgets(
@@ -700,7 +846,9 @@ void main() {
 
     expect(find.textContaining('points'), findsNothing);
     expect(find.textContaining('pts'), findsNothing);
-    expect(find.text('Activated'), findsWidgets);
+    expect(find.text('Activated'), findsNothing);
+    expect(find.text('Not activated'), findsNothing);
+    expect(find.text('Manage Services'), findsWidgets);
   });
 
   testWidgets(
