@@ -93,6 +93,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   String? _saveError;
   String? _companyLogoUrl;
   String? _logoPath;
+  bool _logoRemoved = false;
   Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
   int _companySubstep = 0;
@@ -194,6 +195,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         nextLogoPath.isNotEmpty &&
         nextLogoPath != _logoPath) {
       _logoPath = nextLogoPath;
+      _logoRemoved = false;
       _loadCompanyLogo(nextLogoPath);
     }
     if (profile == null ||
@@ -290,6 +292,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       if (mounted) {
         setState(() {
           _logoPath = path;
+          _logoRemoved = false;
           _companyLogoBytes = bytes;
           if (url != null) _companyLogoUrl = url;
         });
@@ -309,7 +312,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         categorySlug: widget.categorySlug,
         entitySubtype: widget.entitySubtype,
         companyName: _companyNameController.text,
-        logoPath: _logoPath ?? widget.initialProfile?.logoPath,
+        logoPath: _logoRemoved
+            ? null
+            : (_logoPath ?? widget.initialProfile?.logoPath),
         registrationNumber: _registrationController.text,
         organizationType: _organizationTypeController.text,
         description: _descriptionController.text,
@@ -1178,25 +1183,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final cardText = theme.colorScheme.onSurface;
     final cardMuted = theme.colorScheme.onSurfaceVariant;
     final nestedSurface = theme.colorScheme.surfaceContainerHighest;
-    final successSurface =
-        isDark ? const Color(0xFF173525) : const Color(0xFFDCF4E5);
-    final successText =
-        isDark ? const Color(0xFF9AD6A8) : const Color(0xFF168044);
-    final warningSurface =
-        isDark ? const Color(0xFF3A2B14) : const Color(0xFFFFF0D6);
-    final warningText =
-        isDark ? const Color(0xFFFFC66D) : const Color(0xFFAA6500);
     final text2 = theme.colorScheme.onSurfaceVariant;
     const accent = AppColors.proPurple;
     final allCount = widget.serviceCount + widget.roleCount;
     final representativeName = widget.representativeName.trim();
-    final representativePhoto = widget.representativeAvatarUrl?.trim();
-    final representativeInitials = representativeName
-        .split(RegExp(r'\s+'))
-        .where((part) => part.isNotEmpty)
-        .take(2)
-        .map((part) => part[0].toUpperCase())
-        .join();
     final entityName = widget.entitySubtype == ProviderEntitySubtype.company
         ? l10n.providerSubtypeCompany
         : l10n.providerSubtypeOrganization;
@@ -1224,118 +1214,236 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                       : l10n.companyDetailsSubtitle,
                   style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               const SizedBox(height: 16),
-              Text(l10n.providerIdentityDisplayHeading,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 10),
-              Material(
-                color: cardColor,
-                borderRadius: BorderRadius.circular(15),
-                child: InkWell(
-                  onTap: widget.previewMode || _uploadingLogo
-                      ? null
-                      : _pickCompanyLogo,
+              Container(
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  border: Border.all(color: cardBorder),
                   borderRadius: BorderRadius.circular(15),
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: cardBorder),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: Row(
-                      children: [
-                        Container(
-                          width: 62,
-                          height: 62,
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(
-                            color: nestedSurface,
-                            border: Border.all(color: accent),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: _uploadingLogo
-                              ? const Center(
-                                  child: SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
-                                )
-                              : _buildCompanyLogoImage(
-                                  const Icon(
-                                    Icons.upload_rounded,
-                                    color: accent,
-                                    size: 26,
-                                  ),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 9),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          InkWell(
+                            onTap: widget.previewMode || _uploadingLogo
+                                ? null
+                                : _pickCompanyLogo,
+                            borderRadius: BorderRadius.circular(10),
+                            child: CustomPaint(
+                              foregroundPainter: _hasCompanyLogo
+                                  ? null
+                                  : const _DashedRoundedRectPainter(
+                                      color: accent),
+                              child: Container(
+                                width: 52,
+                                height: 52,
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(
+                                  color: nestedSurface,
+                                  border: _hasCompanyLogo
+                                      ? Border.all(color: accent)
+                                      : null,
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _hasCompanyLogo
-                                    ? 'Change $entityName logo'
-                                    : '$entityName logo',
-                                style: TextStyle(
-                                  color: cardText,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                                child: _uploadingLogo
+                                    ? const Center(
+                                        child: SizedBox(
+                                          width: 18,
+                                          height: 18,
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2),
+                                        ),
+                                      )
+                                    : _buildCompanyLogoImage(
+                                        const Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Icon(
+                                                Icons
+                                                    .add_photo_alternate_outlined,
+                                                color: accent,
+                                                size: 17),
+                                            Text('Add logo',
+                                                style: TextStyle(
+                                                    color: accent,
+                                                    fontSize: 7)),
+                                          ],
+                                        ),
+                                      ),
                               ),
-                              const SizedBox(height: 3),
-                              Text(
-                                'Optional. JPG or PNG, up to 2 MB. A square image works best.',
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: cardMuted,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${isOrganization ? l10n.providerSubtypeOrganizationName : l10n.providerSubtypeCompanyName} *',
+                                  style: theme.textTheme.bodySmall
+                                      ?.copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 3),
+                                TextField(
+                                  controller: _companyNameController,
+                                  readOnly: _readOnly || _companyIdentityLocked,
+                                  textCapitalization: TextCapitalization.words,
+                                  style: theme.textTheme.bodyMedium,
+                                  decoration: InputDecoration(
+                                    border: const OutlineInputBorder(),
+                                    isDense: true,
+                                    contentPadding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 11),
+                                    suffixIcon: _companyIdentityLocked
+                                        ? const Icon(Icons.lock_outline_rounded,
+                                            size: 15)
+                                        : null,
+                                    suffixIconConstraints:
+                                        const BoxConstraints.tightFor(
+                                            width: 28, height: 36),
+                                  ),
+                                  onChanged: _readOnly || _companyIdentityLocked
+                                      ? null
+                                      : (value) {
+                                          setState(() {});
+                                          widget.onPresentationChanged?.call({
+                                            'display_name': value,
+                                          });
+                                        },
+                                ),
+                                if (widget.representativeAuthorized &&
+                                    representativeName.isNotEmpty) ...[
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.providerIdentityRepresentedBy(
+                                        representativeName),
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: accent,
+                                      fontSize: 9,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 9),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              _companyIdentityLocked
+                                  ? l10n.providerCompanyNameLocked
+                                  : 'Logo optional · JPG or PNG, up to 2 MB',
+                              style: theme.textTheme.bodySmall
+                                  ?.copyWith(color: cardMuted, fontSize: 9),
+                            ),
+                          ),
+                          if (_hasCompanyLogo && !_readOnly)
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _logoPath = null;
+                                  _logoRemoved = true;
+                                  _companyLogoBytes = null;
+                                  _companyLogoUrl = null;
+                                });
+                                _notifyDraftChanged();
+                              },
+                              style: TextButton.styleFrom(
+                                foregroundColor: theme.colorScheme.error,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 4, vertical: 0),
+                                minimumSize: const Size(0, 24),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              child: const Text('Remove',
+                                  style: TextStyle(fontSize: 9)),
+                            ),
+                        ],
+                      ),
+                    ),
+                    Divider(height: 1, color: cardBorder),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Also show me as representative',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                    color: cardText,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                Text(
+                                  l10n.providerIdentityRepresentativeHelper,
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: cardMuted,
+                                      height: 1.15,
+                                      fontSize: 9),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: 40,
+                            height: 30,
+                            child: Transform.scale(
+                              scale: 0.72,
+                              alignment: Alignment.centerRight,
+                              child: Switch(
+                                value: widget.representativeAuthorized,
+                                materialTapTargetSize:
+                                    MaterialTapTargetSize.shrinkWrap,
+                                thumbColor: WidgetStateProperty.resolveWith(
+                                    (states) => states
+                                            .contains(WidgetState.selected)
+                                        ? theme.colorScheme.onPrimary
+                                        : theme.colorScheme.onSurfaceVariant),
+                                trackColor: WidgetStateProperty.resolveWith(
+                                    (states) => states
+                                            .contains(WidgetState.selected)
+                                        ? accent
+                                        : isDark
+                                            ? theme.colorScheme
+                                                .surfaceContainerHighest
+                                            : theme.colorScheme.outlineVariant),
+                                trackOutlineColor:
+                                    WidgetStateProperty.resolveWith((states) =>
+                                        states.contains(WidgetState.selected)
+                                            ? accent
+                                            : theme.colorScheme.outlineVariant),
+                                onChanged: _readOnly
+                                    ? null
+                                    : (value) =>
+                                        widget.onPresentationChanged?.call({
+                                          'representative_authorized': value,
+                                          'display_mode': value
+                                              ? 'company_with_representative'
+                                              : 'company',
+                                        }),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 14),
-              Text(
-                  '${isOrganization ? l10n.providerSubtypeOrganizationName : l10n.providerSubtypeCompanyName} *',
-                  style: theme.textTheme.labelLarge
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 6),
-              TextField(
-                controller: _companyNameController,
-                readOnly: _readOnly || _companyIdentityLocked,
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  border: const OutlineInputBorder(),
-                  isDense: true,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-                  suffixIcon: _companyIdentityLocked
-                      ? const Icon(Icons.lock_outline_rounded, size: 18)
-                      : null,
-                ),
-                onChanged: _readOnly || _companyIdentityLocked
-                    ? null
-                    : (value) {
-                        setState(() {});
-                        widget.onPresentationChanged?.call({
-                          'display_name': value,
-                        });
-                      },
-              ),
-              const SizedBox(height: 5),
-              Text(
-                  _companyIdentityLocked
-                      ? l10n.providerCompanyNameLocked
-                      : isOrganization
-                          ? 'Enter the official organization name.'
-                          : l10n.providerCompanyNameRequired,
-                  style: theme.textTheme.bodySmall?.copyWith(color: text2)),
               if (isOrganization) ...[
                 const SizedBox(height: 14),
                 Text('Organization type',
@@ -1367,7 +1475,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 controller: _descriptionController,
                 readOnly: _readOnly,
                 maxLength: 2000,
-                maxLines: 3,
+                maxLines: 2,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: const InputDecoration(
                   border: OutlineInputBorder(),
@@ -1410,257 +1518,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 onChanged: (_) => _notifyDraftChanged(),
               ),
               const SizedBox(height: 14),
-              Visibility(
-                visible: !_isTravelCompany,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: cardColor,
-                    border: Border.all(color: cardBorder),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.providerIdentityAuthority,
-                                style: TextStyle(
-                                  color: cardText,
-                                  fontWeight: FontWeight.w700,
-                                )),
-                            const SizedBox(height: 3),
-                            Text(
-                              l10n.providerIdentityRepresentativeHelper,
-                              style: TextStyle(color: cardMuted, height: 1.3),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Switch(
-                        value: widget.representativeAuthorized,
-                        thumbColor: WidgetStateProperty.resolveWith((states) =>
-                            states.contains(WidgetState.selected)
-                                ? theme.colorScheme.onPrimary
-                                : theme.colorScheme.onSurfaceVariant),
-                        trackColor: WidgetStateProperty.resolveWith(
-                            (states) => states.contains(WidgetState.selected)
-                                ? accent
-                                : isDark
-                                    ? theme.colorScheme.surfaceContainerHighest
-                                    : theme.colorScheme.outlineVariant),
-                        trackOutlineColor: WidgetStateProperty.resolveWith(
-                            (states) => states.contains(WidgetState.selected)
-                                ? accent
-                                : theme.colorScheme.outlineVariant),
-                        onChanged: _readOnly
-                            ? null
-                            : (value) => widget.onPresentationChanged?.call({
-                                  'representative_authorized': value,
-                                  'display_mode': value
-                                      ? 'company_with_representative'
-                                      : 'company',
-                                }),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              if (widget.representativeAuthorized) ...[
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _representativePositionController,
-                  readOnly: _readOnly,
-                  maxLength: 100,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    border: OutlineInputBorder(),
-                    labelText: 'Representative position (optional)',
-                    counterText: '',
-                  ),
-                  onChanged: (_) => _notifyDraftChanged(),
-                ),
-                const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: nestedSurface,
-                    border: Border.all(color: cardBorder),
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          color: theme.colorScheme.surface,
-                          shape: BoxShape.circle,
-                        ),
-                        child: representativePhoto?.isNotEmpty == true
-                            ? Image.network(
-                                representativePhoto!,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Center(
-                                  child: Text(
-                                    representativeInitials.isEmpty
-                                        ? '•'
-                                        : representativeInitials,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w700),
-                                  ),
-                                ),
-                              )
-                            : Center(
-                                child: Text(
-                                  representativeInitials.isEmpty
-                                      ? '•'
-                                      : representativeInitials,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w700),
-                                ),
-                              ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(l10n.providerIdentityRepresentativeName,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: text2)),
-                            Text(
-                              representativeName.isEmpty
-                                  ? 'Profile name not set'
-                                  : representativeName,
-                              style: theme.textTheme.bodyMedium
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            Text('Name and photo from your Profile',
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: text2)),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: representativeName.isEmpty
-                              ? warningSurface
-                              : successSurface,
-                          borderRadius: BorderRadius.circular(15),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              representativeName.isEmpty
-                                  ? Icons.sync_problem_rounded
-                                  : Icons.check_rounded,
-                              size: 13,
-                              color: representativeName.isEmpty
-                                  ? warningText
-                                  : successText,
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              representativeName.isEmpty
-                                  ? 'Not synced'
-                                  : 'Synced',
-                              style: TextStyle(
-                                color: representativeName.isEmpty
-                                    ? warningText
-                                    : successText,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (widget.onChangeProfile != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed:
-                          widget.previewMode ? null : widget.onChangeProfile,
-                      style: TextButton.styleFrom(
-                        foregroundColor: accent,
-                        padding: const EdgeInsets.symmetric(horizontal: 2),
-                      ),
-                      child: Text(l10n.providerCompanyNameEdit),
-                    ),
-                  ),
-              ],
-              const SizedBox(height: 18),
-              Text(l10n.providerIdentityPublicPreview,
-                  style: theme.textTheme.labelSmall?.copyWith(
-                      fontFamily: AppFonts.heading,
-                      fontSize: 10,
-                      color: theme.colorScheme.onSurface,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.6)),
-              const SizedBox(height: 7),
-              Container(
-                padding: const EdgeInsets.all(11),
-                decoration: BoxDecoration(
-                  color: cardColor,
-                  border: Border.all(color: cardBorder),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      clipBehavior: Clip.antiAlias,
-                      decoration: BoxDecoration(
-                        color: nestedSurface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: _buildCompanyLogoImage(
-                        Icon(
-                          isOrganization
-                              ? Icons.account_balance_outlined
-                              : Icons.business_outlined,
-                          color: accent,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 11),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(widget.companyName,
-                              style: TextStyle(
-                                color: cardText,
-                                fontWeight: FontWeight.w700,
-                              )),
-                          if (widget.representativeAuthorized &&
-                              widget.representativeName.trim().isNotEmpty)
-                            Text(
-                                l10n.providerIdentityRepresentedBy(
-                                    widget.representativeName),
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: cardMuted)),
-                          if (widget.categoryName.isNotEmpty)
-                            Text(widget.categoryName,
-                                style: theme.textTheme.bodySmall
-                                    ?.copyWith(color: cardMuted)),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
               const SizedBox(height: 20),
               Text(
                   isOrganization
@@ -1823,6 +1680,39 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       ],
     );
   }
+}
+
+class _DashedRoundedRectPainter extends CustomPainter {
+  const _DashedRoundedRectPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..addRRect(
+        RRect.fromRectAndRadius(
+          Offset.zero & size,
+          const Radius.circular(10),
+        ),
+      );
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1
+      ..style = PaintingStyle.stroke;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final end = (distance + 3).clamp(0.0, metric.length);
+        canvas.drawPath(metric.extractPath(distance, end), paint);
+        distance += 5;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedRoundedRectPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _ChoiceChips extends StatelessWidget {
