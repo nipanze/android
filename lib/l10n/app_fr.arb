@@ -2085,5 +2085,11 @@
   "providerFinalRefreshStatus": "Actualiser le statut",
   "providerFinalPaymentPending": "Paiement en attente de confirmation",
   "providerFinalPaymentRequired": "Paiement requis",
-  "providerFinalPaymentFailed": "Le paiement a échoué ou a été annulé. Votre vérification reste approuvée — vous pouvez réessayer à tout moment."
+  "providerFinalPaymentFailed": "Le paiement a échoué ou a été annulé. Votre vérification reste approuvée — vous pouvez réessayer à tout moment.",
+  "providerFinalPendingTitle": "Vérification prestataire en attente",
+  "providerFinalPendingMessage": "Vos documents de prestataire ont été soumis et sont en cours d'examen. Vous pourrez payer les frais d'activation de catégorie une fois approuvés.",
+  "providerFinalNextStep1": "1. Nous examinons vos documents",
+  "providerFinalNextStep2": "2. Vous payez les frais d'activation",
+  "providerFinalNextStep3": "3. Vous commencez à proposer vos services",
+  "providerFinalBackToServices": "Retour aux Services prestataires"
 }

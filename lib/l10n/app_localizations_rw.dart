@@ -4935,4 +4935,25 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'Ubwishyu bwanze cyangwa bwahagaritswe. Igenzura ryawe riracyemejwe — ushobora kongera kugerageza kwishyura igihe icyo ari cyo cyose.';
+
+  @override
+  String get providerFinalPendingTitle =>
+      'Igenzura ry\'utanga serivisi rirategereje';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'Inyandiko zawe z\'utanga serivisi zoherejwe kandi ziri gusuzumwa. Ushobora kwishyura ikiguzi cyo kwemeza icyiciro zimaze kwemezwa.';
+
+  @override
+  String get providerFinalNextStep1 => '1. Dusuzuma inyandiko zawe';
+
+  @override
+  String get providerFinalNextStep2 => '2. Uwishyura ikiguzi cyo kwemeza';
+
+  @override
+  String get providerFinalNextStep3 => '3. Utangira gutanga serivisi';
+
+  @override
+  String get providerFinalBackToServices =>
+      'Subira kuri Serivisi z\'utanga serivisi';
 }

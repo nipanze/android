@@ -4828,4 +4828,23 @@ class AppLocalizationsAm extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'ክፍያ አልተሳካም ወይም ተሰርዟል። ማረጋገጫዎ እንደጸደቀ ይቆያል — በማንኛውም ጊዜ ክፍያ እንደገና መሞከር ይችላሉ።';
+
+  @override
+  String get providerFinalPendingTitle => 'የአገልግሎት አቅራቢ ማረጋገጫ በመጠባበቅ ላይ';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'የአገልግሎት አቅራቢ ሰነዶችዎ ገብተዋል እና በመገምገም ላይ ናቸው። አንዴ ከጸደቁ የምድብ ማስጀመሪያ ክፍያውን መክፈል ይችላሉ።';
+
+  @override
+  String get providerFinalNextStep1 => '1. ሰነዶችዎን እንገመግማለን';
+
+  @override
+  String get providerFinalNextStep2 => '2. የማስጀመሪያ ክፍያውን ይከፍላሉ';
+
+  @override
+  String get providerFinalNextStep3 => '3. አገልግሎቶችን መስጠት ይጀምራሉ';
+
+  @override
+  String get providerFinalBackToServices => 'ወደ አገልግሎት አቅራቢ አገልግሎቶች ተመለስ';
 }

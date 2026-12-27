@@ -2078,5 +2078,11 @@
   "providerFinalRefreshStatus": "تحديث الحالة",
   "providerFinalPaymentPending": "الدفع بانتظار التأكيد",
   "providerFinalPaymentRequired": "الدفع مطلوب",
-  "providerFinalPaymentFailed": "فشل الدفع أو تم إلغاؤه. لا يزال التحقق معتمداً — يمكنك إعادة محاولة الدفع في أي وقت."
+  "providerFinalPaymentFailed": "فشل الدفع أو تم إلغاؤه. لا يزال التحقق معتمداً — يمكنك إعادة محاولة الدفع في أي وقت.",
+  "providerFinalPendingTitle": "التحقق من مقدم الخدمة قيد الانتظار",
+  "providerFinalPendingMessage": "تم إرسال مستندات مقدم الخدمة الخاصة بك وهي قيد المراجعة. يمكنك دفع رسوم تفعيل الفئة بمجرد اعتمادها.",
+  "providerFinalNextStep1": "1. نراجع مستنداتك",
+  "providerFinalNextStep2": "2. تدفع رسوم التفعيل",
+  "providerFinalNextStep3": "3. تبدأ في تقديم الخدمات",
+  "providerFinalBackToServices": "العودة إلى خدمات مقدم الخدمة"
 }

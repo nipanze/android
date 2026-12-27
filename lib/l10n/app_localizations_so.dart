@@ -4931,4 +4931,25 @@ class AppLocalizationsSo extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'Lacag-bixintu way fashilantay ama waa la joojiyey. Xaqiijintaadu way ansaxsan tahay — waxaad mar kale isku dayi kartaa lacag-bixinta wakhti kasta.';
+
+  @override
+  String get providerFinalPendingTitle => 'Xaqiijinta Bixiyaha Waa La Sugayaa';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'Dukumentiyadaada bixiyaha waa la gudbiyey waana la dib u eegayaa. Waxaad bixin kartaa khidmadda hawlgelinta qaybta marka la ansixiyo.';
+
+  @override
+  String get providerFinalNextStep1 =>
+      '1. Waxaan dib u eegnaa dukumentiyadaada';
+
+  @override
+  String get providerFinalNextStep2 =>
+      '2. Waxaad bixisaa khidmadda hawlgelinta';
+
+  @override
+  String get providerFinalNextStep3 => '3. Waxaad bilowdaa bixinta adeegyada';
+
+  @override
+  String get providerFinalBackToServices => 'Ku noqo Adeegyada Bixiyaha';
 }

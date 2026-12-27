@@ -2171,5 +2171,11 @@
   "providerFinalRefreshStatus": "Cusboonaysii xaaladda",
   "providerFinalPaymentPending": "Lacag-bixin sugaysa xaqiijin",
   "providerFinalPaymentRequired": "Lacag-bixin ayaa loo baahan yahay",
-  "providerFinalPaymentFailed": "Lacag-bixintu way fashilantay ama waa la joojiyey. Xaqiijintaadu way ansaxsan tahay — waxaad mar kale isku dayi kartaa lacag-bixinta wakhti kasta."
+  "providerFinalPaymentFailed": "Lacag-bixintu way fashilantay ama waa la joojiyey. Xaqiijintaadu way ansaxsan tahay — waxaad mar kale isku dayi kartaa lacag-bixinta wakhti kasta.",
+  "providerFinalPendingTitle": "Xaqiijinta Bixiyaha Waa La Sugayaa",
+  "providerFinalPendingMessage": "Dukumentiyadaada bixiyaha waa la gudbiyey waana la dib u eegayaa. Waxaad bixin kartaa khidmadda hawlgelinta qaybta marka la ansixiyo.",
+  "providerFinalNextStep1": "1. Waxaan dib u eegnaa dukumentiyadaada",
+  "providerFinalNextStep2": "2. Waxaad bixisaa khidmadda hawlgelinta",
+  "providerFinalNextStep3": "3. Waxaad bilowdaa bixinta adeegyada",
+  "providerFinalBackToServices": "Ku noqo Adeegyada Bixiyaha"
 }

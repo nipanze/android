@@ -4974,4 +4974,24 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'Le paiement a échoué ou a été annulé. Votre vérification reste approuvée — vous pouvez réessayer à tout moment.';
+
+  @override
+  String get providerFinalPendingTitle => 'Vérification prestataire en attente';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'Vos documents de prestataire ont été soumis et sont en cours d\'examen. Vous pourrez payer les frais d\'activation de catégorie une fois approuvés.';
+
+  @override
+  String get providerFinalNextStep1 => '1. Nous examinons vos documents';
+
+  @override
+  String get providerFinalNextStep2 => '2. Vous payez les frais d\'activation';
+
+  @override
+  String get providerFinalNextStep3 =>
+      '3. Vous commencez à proposer vos services';
+
+  @override
+  String get providerFinalBackToServices => 'Retour aux Services prestataires';
 }

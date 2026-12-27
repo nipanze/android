@@ -4895,4 +4895,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'فشل الدفع أو تم إلغاؤه. لا يزال التحقق معتمداً — يمكنك إعادة محاولة الدفع في أي وقت.';
+
+  @override
+  String get providerFinalPendingTitle => 'التحقق من مقدم الخدمة قيد الانتظار';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'تم إرسال مستندات مقدم الخدمة الخاصة بك وهي قيد المراجعة. يمكنك دفع رسوم تفعيل الفئة بمجرد اعتمادها.';
+
+  @override
+  String get providerFinalNextStep1 => '1. نراجع مستنداتك';
+
+  @override
+  String get providerFinalNextStep2 => '2. تدفع رسوم التفعيل';
+
+  @override
+  String get providerFinalNextStep3 => '3. تبدأ في تقديم الخدمات';
+
+  @override
+  String get providerFinalBackToServices => 'العودة إلى خدمات مقدم الخدمة';
 }

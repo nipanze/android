@@ -182,4 +182,51 @@ void main() {
     );
     expect(manageBtn.style?.backgroundColor?.resolve({}), _teal);
   });
+
+  testWidgets('Step 4 pending verification matches mockup exactly',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          identityType: 'company',
+          verificationStatus: 'pending',
+          activationActive: false,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.company,
+          providerRepository: mockRepo,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text('Pending review'), findsOneWidget);
+    expect(find.text('Provider Verification Pending'), findsOneWidget);
+    expect(
+      find.text(
+        'Your provider documents have been submitted and are being reviewed. You can pay the category activation fee once they are approved.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('What happens next'), findsOneWidget);
+    expect(find.text('1. We review your documents'), findsOneWidget);
+    expect(find.text('2. You pay the activation fee'), findsOneWidget);
+    expect(find.text('3. You start offering services'), findsOneWidget);
+    expect(find.text('Refresh status'), findsNothing);
+    expect(find.text('Back to Provider Services'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Back to Provider Services'),
+      findsOneWidget,
+    );
+    expect(find.text('Continue to Payment'), findsNothing);
+  });
 }

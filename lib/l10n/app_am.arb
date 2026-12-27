@@ -2171,5 +2171,11 @@
   "providerFinalRefreshStatus": "ሁኔታን አድስ",
   "providerFinalPaymentPending": "ክፍያ ማረጋገጫ በመጠባበቅ ላይ",
   "providerFinalPaymentRequired": "ክፍያ ያስፈልጋል",
-  "providerFinalPaymentFailed": "ክፍያ አልተሳካም ወይም ተሰርዟል። ማረጋገጫዎ እንደጸደቀ ይቆያል — በማንኛውም ጊዜ ክፍያ እንደገና መሞከር ይችላሉ።"
+  "providerFinalPaymentFailed": "ክፍያ አልተሳካም ወይም ተሰርዟል። ማረጋገጫዎ እንደጸደቀ ይቆያል — በማንኛውም ጊዜ ክፍያ እንደገና መሞከር ይችላሉ።",
+  "providerFinalPendingTitle": "የአገልግሎት አቅራቢ ማረጋገጫ በመጠባበቅ ላይ",
+  "providerFinalPendingMessage": "የአገልግሎት አቅራቢ ሰነዶችዎ ገብተዋል እና በመገምገም ላይ ናቸው። አንዴ ከጸደቁ የምድብ ማስጀመሪያ ክፍያውን መክፈል ይችላሉ።",
+  "providerFinalNextStep1": "1. ሰነዶችዎን እንገመግማለን",
+  "providerFinalNextStep2": "2. የማስጀመሪያ ክፍያውን ይከፍላሉ",
+  "providerFinalNextStep3": "3. አገልግሎቶችን መስጠት ይጀምራሉ",
+  "providerFinalBackToServices": "ወደ አገልግሎት አቅራቢ አገልግሎቶች ተመለስ"
 }

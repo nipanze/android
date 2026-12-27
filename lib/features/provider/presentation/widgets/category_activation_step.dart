@@ -537,16 +537,19 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                   SizedBox(
                     width: double.infinity,
                     height: 50,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: activationAccent,
-                        foregroundColor: Colors.white,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: colorScheme.onSurface,
+                        side: BorderSide(color: cardBorder),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       onPressed: _handleNotNow,
-                      child: Text(l10n.providerFinalReturnToServices),
+                      child: Text(
+                        l10n.providerFinalBackToServices,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
                   ),
                 ],
@@ -622,11 +625,11 @@ class _DynamicLifecycleCard extends StatelessWidget {
         ),
       _LifecycleState.underReview => (
           AppColors.warning,
-          Icons.hourglass_top_rounded,
           Icons.schedule_rounded,
-          l10n.companyEvidenceUnderReview,
-          l10n.providerFinalSubmittedTitle,
-          l10n.providerFinalSubmittedMessage,
+          null,
+          l10n.providerCapabilityPendingReview,
+          l10n.providerFinalPendingTitle,
+          l10n.providerFinalPendingMessage,
         ),
       _LifecycleState.rejected => (
           AppColors.danger,
@@ -639,12 +642,12 @@ class _DynamicLifecycleCard extends StatelessWidget {
               : l10n.kycGateRejectedBody,
         ),
       _LifecycleState.pending => (
-          tealFg,
+          AppColors.warning,
           Icons.schedule_rounded,
-          Icons.schedule_rounded,
-          l10n.providerFinalPendingStatus,
-          l10n.providerFinalSubmittedTitle,
-          l10n.providerFinalSubmittedMessage,
+          null,
+          l10n.providerCapabilityPendingReview,
+          l10n.providerFinalPendingTitle,
+          l10n.providerFinalPendingMessage,
         ),
     };
 
@@ -688,8 +691,10 @@ class _DynamicLifecycleCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(badgeIcon, size: 13, color: statusColor),
-                            const SizedBox(width: 4),
+                            if (badgeIcon != null) ...[
+                              Icon(badgeIcon, size: 13, color: statusColor),
+                              const SizedBox(width: 4),
+                            ],
                             Flexible(
                               child: Text(
                                 badgeText,
@@ -731,14 +736,47 @@ class _DynamicLifecycleCard extends StatelessWidget {
                   ),
                 ),
 
-                // ── STATE A: Pending / Under review refresh action ─────────
+                // ── STATE A: Pending / Under review next steps ───────────
                 if (state == _LifecycleState.pending ||
                     state == _LifecycleState.underReview) ...[
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    onPressed: onRefreshStatus,
-                    icon: const Icon(Icons.refresh_rounded, size: 16),
-                    label: Text(l10n.providerFinalRefreshStatus),
+                  const SizedBox(height: 18),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest
+                          .withValues(alpha: 0.35),
+                      border: Border.all(color: cardBorder),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.whatHappensNext,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        for (final stepText in [
+                          l10n.providerFinalNextStep1,
+                          l10n.providerFinalNextStep2,
+                          l10n.providerFinalNextStep3,
+                        ]) ...[
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              stepText,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: text2,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
                 ],
 

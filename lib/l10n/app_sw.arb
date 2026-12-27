@@ -2078,5 +2078,11 @@
   "providerFinalRefreshStatus": "Sasisha hali",
   "providerFinalPaymentPending": "Malipo yanasubiri uthibitisho",
   "providerFinalPaymentRequired": "Malipo yanahitajika",
-  "providerFinalPaymentFailed": "Malipo yameshindikana au yameghairiwa. Uthibitishaji wako bado umeidhinishwa — unaweza kujaribu kulipa tena wakati wowote."
+  "providerFinalPaymentFailed": "Malipo yameshindikana au yameghairiwa. Uthibitishaji wako bado umeidhinishwa — unaweza kujaribu kulipa tena wakati wowote.",
+  "providerFinalPendingTitle": "Uthibitishaji wa Mtoa Huduma Unasubiri",
+  "providerFinalPendingMessage": "Nyaraka zako za mtoa huduma zimewasilishwa na zinakaguliwa. Unaweza kulipa ada ya kuwezesha kategoria zikishaidhinishwa.",
+  "providerFinalNextStep1": "1. Tunakagua nyaraka zako",
+  "providerFinalNextStep2": "2. Unalipa ada ya kuwezesha",
+  "providerFinalNextStep3": "3. Unaanza kutoa huduma",
+  "providerFinalBackToServices": "Rudi kwenye Huduma za Mtoa Huduma"
 }

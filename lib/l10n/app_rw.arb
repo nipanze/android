@@ -2078,5 +2078,11 @@
   "providerFinalRefreshStatus": "Vugurura uko bihagaze",
   "providerFinalPaymentPending": "Ubwishyu butegereje kwemezwa",
   "providerFinalPaymentRequired": "Ubwishyu burakenewe",
-  "providerFinalPaymentFailed": "Ubwishyu bwanze cyangwa bwahagaritswe. Igenzura ryawe riracyemejwe — ushobora kongera kugerageza kwishyura igihe icyo ari cyo cyose."
+  "providerFinalPaymentFailed": "Ubwishyu bwanze cyangwa bwahagaritswe. Igenzura ryawe riracyemejwe — ushobora kongera kugerageza kwishyura igihe icyo ari cyo cyose.",
+  "providerFinalPendingTitle": "Igenzura ry'utanga serivisi rirategereje",
+  "providerFinalPendingMessage": "Inyandiko zawe z'utanga serivisi zoherejwe kandi ziri gusuzumwa. Ushobora kwishyura ikiguzi cyo kwemeza icyiciro zimaze kwemezwa.",
+  "providerFinalNextStep1": "1. Dusuzuma inyandiko zawe",
+  "providerFinalNextStep2": "2. Uwishyura ikiguzi cyo kwemeza",
+  "providerFinalNextStep3": "3. Utangira gutanga serivisi",
+  "providerFinalBackToServices": "Subira kuri Serivisi z'utanga serivisi"
 }

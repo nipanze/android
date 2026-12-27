@@ -2282,5 +2282,11 @@
   "providerFinalRefreshStatus": "Refresh status",
   "providerFinalPaymentPending": "Payment pending confirmation",
   "providerFinalPaymentRequired": "Payment required",
-  "providerFinalPaymentFailed": "Payment failed or cancelled. Your verification remains approved — you can retry payment anytime."
+  "providerFinalPaymentFailed": "Payment failed or cancelled. Your verification remains approved — you can retry payment anytime.",
+  "providerFinalPendingTitle": "Provider Verification Pending",
+  "providerFinalPendingMessage": "Your provider documents have been submitted and are being reviewed. You can pay the category activation fee once they are approved.",
+  "providerFinalNextStep1": "1. We review your documents",
+  "providerFinalNextStep2": "2. You pay the activation fee",
+  "providerFinalNextStep3": "3. You start offering services",
+  "providerFinalBackToServices": "Back to Provider Services"
 }

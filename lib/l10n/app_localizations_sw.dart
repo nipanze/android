@@ -4931,4 +4931,24 @@ class AppLocalizationsSw extends AppLocalizations {
   @override
   String get providerFinalPaymentFailed =>
       'Malipo yameshindikana au yameghairiwa. Uthibitishaji wako bado umeidhinishwa — unaweza kujaribu kulipa tena wakati wowote.';
+
+  @override
+  String get providerFinalPendingTitle =>
+      'Uthibitishaji wa Mtoa Huduma Unasubiri';
+
+  @override
+  String get providerFinalPendingMessage =>
+      'Nyaraka zako za mtoa huduma zimewasilishwa na zinakaguliwa. Unaweza kulipa ada ya kuwezesha kategoria zikishaidhinishwa.';
+
+  @override
+  String get providerFinalNextStep1 => '1. Tunakagua nyaraka zako';
+
+  @override
+  String get providerFinalNextStep2 => '2. Unalipa ada ya kuwezesha';
+
+  @override
+  String get providerFinalNextStep3 => '3. Unaanza kutoa huduma';
+
+  @override
+  String get providerFinalBackToServices => 'Rudi kwenye Huduma za Mtoa Huduma';
 }

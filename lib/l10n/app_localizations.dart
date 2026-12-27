@@ -8725,6 +8725,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment failed or cancelled. Your verification remains approved — you can retry payment anytime.'**
   String get providerFinalPaymentFailed;
+
+  /// No description provided for @providerFinalPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider Verification Pending'**
+  String get providerFinalPendingTitle;
+
+  /// No description provided for @providerFinalPendingMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your provider documents have been submitted and are being reviewed. You can pay the category activation fee once they are approved.'**
+  String get providerFinalPendingMessage;
+
+  /// No description provided for @providerFinalNextStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'1. We review your documents'**
+  String get providerFinalNextStep1;
+
+  /// No description provided for @providerFinalNextStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'2. You pay the activation fee'**
+  String get providerFinalNextStep2;
+
+  /// No description provided for @providerFinalNextStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'3. You start offering services'**
+  String get providerFinalNextStep3;
+
+  /// No description provided for @providerFinalBackToServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Provider Services'**
+  String get providerFinalBackToServices;
 }
 
 class _AppLocalizationsDelegate

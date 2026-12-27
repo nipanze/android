@@ -465,14 +465,15 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.providerFinalSubmittedTitle), findsOneWidget);
-    expect(find.text(l10n.providerFinalSubmittedMessage), findsOneWidget);
-    expect(find.text(l10n.providerFinalPendingStatus), findsOneWidget);
+    expect(find.text(l10n.providerFinalPendingTitle), findsOneWidget);
+    expect(find.text(l10n.providerFinalPendingMessage), findsOneWidget);
+    expect(find.text(l10n.providerCapabilityPendingReview), findsOneWidget);
+    expect(find.text(l10n.whatHappensNext), findsOneWidget);
     expect(find.text('REG-PENDING'), findsNothing);
     expect(find.text(l10n.categoryActivationFeeTitle), findsNothing);
     expect(find.text('UGX 50,000'), findsNothing);
     expect(find.text(l10n.categoryActivationPayButton), findsNothing);
-    expect(find.text(l10n.providerFinalReturnToServices), findsOneWidget);
+    expect(find.text(l10n.providerFinalBackToServices), findsOneWidget);
   });
 
   testWidgets(
