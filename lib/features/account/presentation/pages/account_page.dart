@@ -18,6 +18,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../auth/presentation/widgets/language_selector_sheet.dart';
 import '../../../provider/domain/entities/provider_capability.dart';
 import '../../../provider/domain/entities/provider_category_type.dart';
+import '../../../provider/domain/loan_financing_service_groups.dart';
 import '../../../provider/presentation/cubit/capabilities_cubit.dart';
 import '../../../provider/presentation/cubit/capabilities_state.dart';
 import '../../domain/models/user_profile.dart';
@@ -1002,8 +1003,17 @@ class _YourServicesCard extends StatelessWidget {
                           Text(
                             capabilities
                                 .map((capability) =>
-                                    capability.capabilityName ??
-                                    capability.capabilitySlug)
+                                    capability.categorySlug ==
+                                            LoanFinancingServiceGroups
+                                                .categorySlug
+                                        ? LoanFinancingServiceGroups
+                                                .groupNameForCapability(
+                                                capability.capabilitySlug,
+                                              ) ??
+                                            'Loans and Financing'
+                                        : capability.capabilityName ??
+                                            capability.capabilitySlug)
+                                .toSet()
                                 .join(' · '),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,

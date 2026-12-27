@@ -716,13 +716,16 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     final isWork = first.isWork;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
-    final category = first.categorySlug == null
-        ? first.categoryName ?? ''
-        : NeedCategory(
-            slug: first.categorySlug!,
-            name: first.categoryName ?? first.categorySlug!,
-            icon: first.categoryIcon ?? '🔧',
-          ).localizedName(Localizations.localeOf(context).languageCode);
+    final category = first.categorySlug ==
+            LoanFinancingServiceGroups.categorySlug
+        ? 'Loans and Financing'
+        : first.categorySlug == null
+            ? first.categoryName ?? ''
+            : NeedCategory(
+                slug: first.categorySlug!,
+                name: first.categoryName ?? first.categorySlug!,
+                icon: first.categoryIcon ?? '🔧',
+              ).localizedName(Localizations.localeOf(context).languageCode);
     final providerLabel =
         !isWork && providerType == ProviderCategoryType.company
             ? providerEntitySubtype == ProviderEntitySubtype.organization

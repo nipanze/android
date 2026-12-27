@@ -25,6 +25,7 @@ import '../../domain/entities/provider_category_activation.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_opportunity.dart';
+import '../../domain/loan_financing_service_groups.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../cubit/capabilities_state.dart';
@@ -1858,7 +1859,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                               item.suspendedAt != null ||
                               item.metadata['is_suspended'] == true);
                   return _HiddenProviderCategoryCard(
-                    categoryName: cap.categoryName ?? cap.categorySlug ?? '',
+                    categoryName: cap.categorySlug ==
+                            LoanFinancingServiceGroups.categorySlug
+                        ? 'Loans and Financing'
+                        : cap.categoryName ?? cap.categorySlug ?? '',
                     identityLabel: providerType == ProviderCategoryType.company
                         ? widget.l10n.providerTypeCompany
                         : widget.l10n.providerTypeIndividual,
@@ -2328,11 +2332,14 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           : statuses.contains('rejected')
                               ? l10n.companyVerificationRejected
                               : l10n.companyVerificationVerified;
-                      final categoryName = capabilities
-                              .where((cap) => cap.categorySlug == slug)
-                              .map((cap) => cap.categoryName)
-                              .firstOrNull ??
-                          slug.replaceAll('_', ' ');
+                      final categoryName =
+                          slug == LoanFinancingServiceGroups.categorySlug
+                              ? 'Loans and Financing'
+                              : capabilities
+                                      .where((cap) => cap.categorySlug == slug)
+                                      .map((cap) => cap.categoryName)
+                                      .firstOrNull ??
+                                  slug.replaceAll('_', ' ');
                       final reason = docs
                           .where((row) => row['status'] == 'rejected')
                           .map((row) => row['reject_reason']?.toString())
