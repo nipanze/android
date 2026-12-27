@@ -1,7 +1,7 @@
 # Nipanze
 
 Nipanze is a **need-first marketplace**. Users publish Needs, and eligible providers
-make offers. Loans & Financing and Forex & Money Services are categories inside
+make offers. Loans and Financing and Forex & Money Services are categories inside
 the unified Needs marketplace, not separate marketplace modules.
 
 ```text
@@ -21,9 +21,21 @@ experience.
 The provider Services Catalog remains authoritative for category IDs,
 subcategories, services, country availability and verification tiers.
 
-Loans & Financing uses the existing `financial_services` category. Forex &
+Loans and Financing uses the existing `financial_services` category. Forex &
 Money Services uses `forex_money_services`. Other categories use their existing
 catalog slugs.
+
+Loans and Financing provider registration has exactly four independently
+selectable groups for both Individual and Company / Organization identities:
+
+1. Personal Financing
+2. Business Financing
+3. Asset Financing
+4. Property Financing
+
+These are the complete provider service-registration structure. Detailed legacy
+capability mappings remain internal to verification history and loan-product
+matching; they are not additional provider selections.
 
 Existing specialized structures are preserved:
 

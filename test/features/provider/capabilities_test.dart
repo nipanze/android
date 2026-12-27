@@ -1584,8 +1584,7 @@ void main() {
         )).thenAnswer((_) async => []);
     when(() => repo.isCategoryWorkProfileEnabled(any()))
         .thenAnswer((_) async => false);
-    when(() => repo.getCategoryActivations())
-        .thenAnswer((_) async => const []);
+    when(() => repo.getCategoryActivations()).thenAnswer((_) async => const []);
   }
 
   group('Provider Services flow', () {
@@ -2080,6 +2079,97 @@ void main() {
       expect(find.text('4 opportunities'), findsOneWidget);
     });
 
+    testWidgets(
+        'Loans and Financing service selection exposes the same four groups for both identities',
+        (tester) async {
+      await tester.binding.setSurfaceSize(const Size(390, 844));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final needsRepo = MockNeedsRepository();
+      setupMockNeedsRepo(needsRepo);
+      when(needsRepo.getCategories).thenAnswer((_) async => const [
+            NeedCategory(
+              slug: 'financial_services',
+              name: 'Loans and Financing',
+              icon: '💰',
+            ),
+          ]);
+      when(() => needsRepo.getCapabilities(
+            categorySlug: 'financial_services',
+            includeFinancialServices: true,
+          )).thenAnswer((_) async => const [
+            NeedCapability(
+              slug: 'personal_loan_services',
+              categorySlug: 'financial_services',
+              name: 'Personal Loan Services',
+              isActive: true,
+            ),
+            NeedCapability(
+              slug: 'working_capital_financing',
+              categorySlug: 'financial_services',
+              name: 'Working Capital Financing',
+              isActive: true,
+            ),
+            NeedCapability(
+              slug: 'boda_boda_financing',
+              categorySlug: 'financial_services',
+              name: 'Boda Boda Financing',
+              isActive: true,
+            ),
+            NeedCapability(
+              slug: 'mortgage_financing',
+              categorySlug: 'financial_services',
+              name: 'Mortgage Financing',
+              isActive: true,
+            ),
+          ]);
+
+      for (final identity in [
+        ProviderCategoryType.individual,
+        ProviderCategoryType.company,
+      ]) {
+        await tester.pumpWidget(withAuthenticatedUser(MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: AddServiceSheet(
+              existingSlugs: const {},
+              preselectedCategorySlug: 'financial_services',
+              key: ValueKey(identity),
+              initialProviderType: identity,
+              needsRepository: needsRepo,
+              providerRepository: mockRepo,
+            ),
+          ),
+        )));
+        await tester.pumpAndSettle();
+
+        if (identity == ProviderCategoryType.company) {
+          await tester.tap(find.byIcon(Icons.arrow_back_ios_new_rounded));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text('Personal Financing'), findsOneWidget);
+        expect(find.text('Business Financing'), findsOneWidget);
+        expect(find.text('Asset Financing'), findsOneWidget);
+        expect(find.text('Property Financing'), findsOneWidget);
+        expect(find.text('Working Capital Financing'), findsNothing);
+        expect(find.text('Boda Boda Financing'), findsNothing);
+        if (identity == ProviderCategoryType.individual) {
+          expect(find.text('Services you provide'), findsOneWidget);
+          expect(
+            find.text('Select the services you provide to clients.'),
+            findsOneWidget,
+          );
+        } else {
+          expect(find.text('Services offered by your company'), findsOneWidget);
+          expect(
+            find.text('Select the services your business offers to clients.'),
+            findsOneWidget,
+          );
+        }
+      }
+    });
+
     testWidgets('financial services card uses Loans settings labels',
         (tester) async {
       ProviderCapability capability({
@@ -2124,7 +2214,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Personal Financing'), findsOneWidget);
-      expect(find.text('Financial Advisory'), findsOneWidget);
+      expect(find.text('Financial Advisory'), findsNothing);
       expect(find.text('Personal Loans'), findsNothing);
 
       await tester.pumpWidget(createLocalizedWidget(
@@ -2147,8 +2237,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Loan Services'), findsOneWidget);
-      expect(find.text('Personal Financing'), findsNothing);
+      expect(find.text('Personal Financing'), findsOneWidget);
+      expect(find.text('Loan Services'), findsNothing);
       expect(find.text('Personal Loans'), findsNothing);
     });
 

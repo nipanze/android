@@ -130,3 +130,13 @@ When finished, report:
 - Any remaining warnings or limitations
 
 Never claim a task is complete if required verification has not actually been performed.
+
+---
+
+## 7. Admin Portal Repository
+
+* The Nipanze admin portal lives in a separate repository: <https://github.com/nipanze/newyork>
+* The Flutter app and the admin portal use the **same Supabase project**.
+* Keep Flutter, Supabase and Admin consistent. When a change affects data, statuses, categories, pricing or verification that administrators manage, inspect the admin repository too and report any admin changes it needs.
+* The rules in section 6 also apply to the admin repository: inspect first, make the smallest safe change, and never commit secrets.
+* Verify admin changes with `npm run build`. The Flutter checks in this file do not cover the admin portal.

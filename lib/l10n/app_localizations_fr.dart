@@ -2711,11 +2711,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dites aux gens en quoi vous pouvez les aider.';
 
   @override
-  String get financialServicesCategory => 'Services Financiers';
+  String get financialServicesCategory => 'Prêts et financement';
 
   @override
   String get financialServicesDesc =>
-      'Services de prêt, forex, agents bancaires, SACCO, microfinance et conseil financier.';
+      'Financement personnel, professionnel, d’actifs et immobilier.';
 
   @override
   String get bankLoanAgentCapability => 'Agent de Prêt Bancaire';

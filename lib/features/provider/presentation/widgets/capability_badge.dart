@@ -9,6 +9,7 @@ import '../../../needs/domain/models/need_capability.dart';
 import '../../../needs/domain/models/need_category.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
+import '../../domain/loan_financing_service_groups.dart';
 import 'provider_verification_chip.dart';
 
 enum ProviderCapabilityActionState {
@@ -174,18 +175,27 @@ class CapabilityBadge extends StatelessWidget {
       categorySlug: capability.categorySlug ?? '',
       name: capability.capabilityName ?? capability.capabilitySlug,
     ).localizedName(localeCode);
-    final name = _capabilityDisplayName(
-      capability.capabilitySlug,
-      capabilityFallback,
-      l10n,
-    );
-    final category = capability.categorySlug == null
-        ? capability.categoryName ?? ''
-        : NeedCategory(
-            slug: capability.categorySlug!,
-            name: capability.categoryName ?? capability.categorySlug!,
-            icon: icon,
-          ).localizedName(localeCode);
+    final name =
+        capability.categorySlug == LoanFinancingServiceGroups.categorySlug
+            ? LoanFinancingServiceGroups.groupNameForCapability(
+                  capability.capabilitySlug,
+                ) ??
+                'Loans and Financing'
+            : _capabilityDisplayName(
+                capability.capabilitySlug,
+                capabilityFallback,
+                l10n,
+              );
+    final category =
+        capability.categorySlug == LoanFinancingServiceGroups.categorySlug
+            ? 'Loans and Financing'
+            : capability.categorySlug == null
+                ? capability.categoryName ?? ''
+                : NeedCategory(
+                    slug: capability.categorySlug!,
+                    name: capability.categoryName ?? capability.categorySlug!,
+                    icon: icon,
+                  ).localizedName(localeCode);
     final categoryKind = isJob
         ? l10n.providerTypeIndividual
         : providerType == ProviderCategoryType.company
@@ -722,13 +732,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     final compactCompanyService =
         !isWork && providerType == ProviderCategoryType.company;
     final financeGroups = <String, List<ProviderCapability>>{};
-    final otherFinanceCapabilities = <ProviderCapability>[];
     if (showFinancialParents) {
       for (final capability in capabilities) {
-        final parent = _financeParent(capability.capabilitySlug);
-        if (parent == null) {
-          otherFinanceCapabilities.add(capability);
-        } else {
+        final parent = LoanFinancingServiceGroups.groupNameForCapability(
+          capability.capabilitySlug,
+        );
+        if (parent != null) {
           financeGroups
               .putIfAbsent(parent, () => <ProviderCapability>[])
               .add(capability);
@@ -783,30 +792,14 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                     style: TextStyle(color: text2))),
           ]),
           if (showFinancialParents)
-            for (final groupName in [
-              'Personal Financing',
-              'Business Financing',
-              'Asset Financing',
-              'Property Financing',
-            ])
-              if (financeGroups.containsKey(groupName)) ...[
+            for (final group in LoanFinancingServiceGroups.groups)
+              if (financeGroups.containsKey(group.name)) ...[
                 const SizedBox(height: 8),
-                Text(groupName,
+                Text(group.name,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         )),
-                const SizedBox(height: 3),
               ],
-          if (showFinancialParents)
-            for (final capability in otherFinanceCapabilities) ...[
-              const SizedBox(height: 8),
-              Text(
-                capability.capabilityName ?? capability.capabilitySlug,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-            ],
           if (!showFinancialParents)
             for (final item in capabilities) ...[
               SizedBox(height: compactCompanyService ? 5 : 8),
@@ -1219,42 +1212,6 @@ String _platformLabel(String slug, AppLocalizations l10n) => switch (slug) {
       'facebook' => l10n.audiencePlatformFacebook,
       'whatsapp' => l10n.audiencePlatformWhatsApp,
       _ => l10n.audiencePlatformOther,
-    };
-
-String? _financeParent(String slug) => switch (slug) {
-      'personal_loan_services' ||
-      'emergency_loan_services' ||
-      'salary_loan_services' ||
-      'medical_financing' ||
-      'agricultural_loan_services' ||
-      'livestock_financing' ||
-      'crop_financing' ||
-      'farm_equipment_financing' ||
-      'school_fees_financing' ||
-      'university_financing' ||
-      'education_loan_services' ||
-      'travel_financing' ||
-      'wedding_financing' =>
-        'Personal Financing',
-      'business_startup_financing' ||
-      'working_capital_financing' ||
-      'business_expansion_financing' ||
-      'sme_financing' =>
-        'Business Financing',
-      'boda_boda_financing' ||
-      'car_financing' ||
-      'tuk_tuk_financing' ||
-      'motorcycle_financing' ||
-      'smartphone_financing' ||
-      'laptop_financing' ||
-      'heavy_machinery_financing' ||
-      'equipment_financing' =>
-        'Asset Financing',
-      'mortgage_financing' ||
-      'land_financing' ||
-      'property_development_financing' =>
-        'Property Financing',
-      _ => null,
     };
 
 String _capabilityDisplayName(

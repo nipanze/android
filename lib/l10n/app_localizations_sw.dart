@@ -2689,11 +2689,11 @@ class AppLocalizationsSw extends AppLocalizations {
       'Waambie watu unachoweza kuwasaidia nacho.';
 
   @override
-  String get financialServicesCategory => 'Huduma za Kifedha';
+  String get financialServicesCategory => 'Mikopo na Ufadhili';
 
   @override
   String get financialServicesDesc =>
-      'Huduma za mkopo, forex, mawakala wa benki, SACCO, microfinance, na ushauri wa kifedha.';
+      'Ufadhili binafsi, wa biashara, mali na nyumba.';
 
   @override
   String get bankLoanAgentCapability => 'Wakala wa Mkopo wa Benki';

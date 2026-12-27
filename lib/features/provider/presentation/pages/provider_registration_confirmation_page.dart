@@ -8,6 +8,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
+import '../../domain/loan_financing_service_groups.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 
 class ProviderRegistrationConfirmationPage extends StatefulWidget {
@@ -163,6 +164,9 @@ class _ProviderRegistrationConfirmationPageState
   }
 
   String _categoryLabel(ProviderCategoryRegistration registration) {
+    if (registration.categorySlug == LoanFinancingServiceGroups.categorySlug) {
+      return 'Loans and Financing';
+    }
     final label = widget.categoryName?.trim();
     if (label != null && label.isNotEmpty) return label;
     return registration.categorySlug
@@ -177,6 +181,20 @@ class _ProviderRegistrationConfirmationPageState
       .where((word) => word.isNotEmpty)
       .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
       .join(' ');
+
+  List<String> _serviceLabels(ProviderCategoryRegistration registration) {
+    if (registration.categorySlug != LoanFinancingServiceGroups.categorySlug) {
+      return registration.serviceSlugs.map(_serviceLabel).toList();
+    }
+    final selectedGroups = registration.serviceSlugs
+        .map(LoanFinancingServiceGroups.groupSlugForCapability)
+        .whereType<String>()
+        .toSet();
+    return LoanFinancingServiceGroups.groups
+        .where((group) => selectedGroups.contains(group.slug))
+        .map((group) => group.name)
+        .toList();
+  }
 
   String _verificationStatusLabel(String status) => switch (status) {
         'approved' => 'Approved',
@@ -237,6 +255,8 @@ class _ProviderRegistrationConfirmationPageState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final registration = _registration;
+    final serviceLabels =
+        registration == null ? const <String>[] : _serviceLabels(registration);
     return Scaffold(
       appBar: AppBar(title: const Text('Category Activation')),
       body: _loading
@@ -388,10 +408,10 @@ class _ProviderRegistrationConfirmationPageState
                           const SizedBox(height: 12),
                           _RegistrationInformationCard(
                             title: 'Selected services',
-                            children: registration.serviceSlugs.isEmpty
+                            children: serviceLabels.isEmpty
                                 ? const [Text('No services were listed.')]
-                                : registration.serviceSlugs
-                                    .map((slug) => Padding(
+                                : serviceLabels
+                                    .map((name) => Padding(
                                           padding:
                                               const EdgeInsets.only(bottom: 6),
                                           child: Row(
@@ -403,8 +423,7 @@ class _ProviderRegistrationConfirmationPageState
                                               ),
                                               const SizedBox(width: 8),
                                               Expanded(
-                                                child:
-                                                    Text(_serviceLabel(slug)),
+                                                child: Text(name),
                                               ),
                                             ],
                                           ),

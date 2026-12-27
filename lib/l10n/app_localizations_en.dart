@@ -2672,11 +2672,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tell people what you can help them with.';
 
   @override
-  String get financialServicesCategory => 'Financial Services';
+  String get financialServicesCategory => 'Loans and Financing';
 
   @override
   String get financialServicesDesc =>
-      'Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.';
+      'Personal Financing, Business Financing, Asset Financing, and Property Financing.';
 
   @override
   String get bankLoanAgentCapability => 'Bank Loan Agent';

@@ -2687,11 +2687,11 @@ class AppLocalizationsSo extends AppLocalizations {
       'Dadka u sheeg waxa aad ka caawin karto.';
 
   @override
-  String get financialServicesCategory => 'Financial Services';
+  String get financialServicesCategory => 'Amaah iyo Maalgelin';
 
   @override
   String get financialServicesDesc =>
-      'Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.';
+      'Maalgelinta qofka, ganacsiga, hantida iyo guryaha.';
 
   @override
   String get bankLoanAgentCapability => 'Bank Loan Agent';

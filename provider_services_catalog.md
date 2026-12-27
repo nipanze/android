@@ -1,10 +1,10 @@
 # Nipanze Provider Services Catalog
 
-> Catalog source: [`provider_services_v2.json`](./provider_services_v2.json). Database updates are in [`sql/patch_provider_catalog_one_word_hierarchy.sql`](./sql/patch_provider_catalog_one_word_hierarchy.sql). Apply that migration after its prerequisite catalog and verification patches, then apply [`sql/patch_finance_provider_top_level_categories.sql`](./sql/patch_finance_provider_top_level_categories.sql) after `patch_financial_services_provider_capabilities.sql`.
+> Catalog source: [`provider_services_v2.json`](./provider_services_v2.json). Database updates are in [`sql/patch_provider_catalog_one_word_hierarchy.sql`](./sql/patch_provider_catalog_one_word_hierarchy.sql). Apply that migration after its prerequisite catalog and verification patches, then apply [`sql/patch_finance_provider_top_level_categories.sql`](./sql/patch_finance_provider_top_level_categories.sql) after `patch_financial_services_provider_capabilities.sql`. Loans and Financing group names are normalized by [`sql/20261227110000_loans_and_financing_four_groups.sql`](./sql/20261227110000_loans_and_financing_four_groups.sql).
 > The Tourism Services group is added by [`sql/patch_travel_tourism_services.sql`](./sql/patch_travel_tourism_services.sql), after `patch_provider_services_v2_catalog.sql`.
 > Full category names in the backend are set by [`sql/patch_provider_category_full_names.sql`](./sql/patch_provider_category_full_names.sql), after `patch_provider_services_v2_catalog.sql`. Pets & Animal Services is installed by [`sql/patch_pets_animal_services.sql`](./sql/patch_pets_animal_services.sql), after the provider work-profile catalogue.
 
-**Catalog size:** 23 categories · 211 services · 105 Individual roles.
+**Catalog size:** 23 categories · 187 services · 105 Individual roles.
 
 The picker flow is **Category → Subcategory → Individual or Company / Organization → Services**. Category and subcategory labels are display values; existing database slugs are preserved. Finance supports both identity types. Individual profiles select work roles; company profiles select services.
 
@@ -30,7 +30,7 @@ The picker flow is **Category → Subcategory → Individual or Company / Organi
 | 16 | Domestic | `domestic_household` | 2 | 7 | 5 |
 | 17 | Health | `health_medical` | 4 | 15 | 12 |
 | 18 | Cultural | `traditional_cultural` | 2 | 5 | 4 |
-| 19 | Loans & Financing | `financial_services` | 1 | 28 | 0 |
+| 19 | Loans and Financing | `financial_services` | 4 | 4 | 0 |
 | 20 | Investment Services | `investment_services` | 1 | 5 | 0 |
 | 21 | Investment Opportunities | `investment_opportunities` | 1 | 4 | 2 |
 | 22 | Forex & Money Services | `forex_money_services` | 1 | 4 | 4 |
@@ -1760,72 +1760,23 @@ Selections are multi-select per role. Selecting **Other animals** requires a pro
 | Registration with relevant association or local authority | Yes |
 | Referees | No |
 
-## 19. 💰 Loans & Financing
+## 19. 💰 Loans and Financing
 
 **Database slug:** `financial_services`
-**Description:** Personal, business, asset and other loan financing services.
+**Description:** Provider services organized into exactly four independently selectable groups.
 
+**Identity types:** Individual and Company / Organization
 
-### Loans
-
-| Service | Database slug | Status | Verification policy |
+| Selectable service group | Database slug | Status | Verification policy |
 |---|---|---|---|
+| Personal Financing | `personal_financing` | Available | `required_proof` |
+| Business Financing | `business_financing` | Available | `required_proof` |
+| Asset Financing | `asset_financing` | Available | `required_proof` |
+| Property Financing | `property_financing` | Available | `required_proof` |
 
-| Personal Loan Services | `personal_loan_services` | Available | `required_proof` |
-
-| Emergency Loan Services | `emergency_loan_services` | Available | `required_proof` |
-
-| Salary Loan Services | `salary_loan_services` | Available | `required_proof` |
-
-| Medical Financing | `medical_financing` | Available | `required_proof` |
-
-| Business Startup Financing | `business_startup_financing` | Available | `required_proof` |
-
-| Working Capital Financing | `working_capital_financing` | Available | `required_proof` |
-
-| Business Expansion Financing | `business_expansion_financing` | Available | `required_proof` |
-
-| SME Financing | `sme_financing` | Available | `required_proof` |
-
-| Boda Boda Financing | `boda_boda_financing` | Available | `required_proof` |
-
-| Car Financing | `car_financing` | Available | `required_proof` |
-
-| Tuk-tuk Financing | `tuk_tuk_financing` | Available | `required_proof` |
-
-| Motorcycle Financing | `motorcycle_financing` | Available | `required_proof` |
-
-| Smartphone Financing | `smartphone_financing` | Available | `required_proof` |
-
-| Laptop Financing | `laptop_financing` | Available | `required_proof` |
-
-| Heavy Machinery Financing | `heavy_machinery_financing` | Available | `required_proof` |
-
-| Equipment Financing | `equipment_financing` | Available | `required_proof` |
-
-| Agricultural Loans | `agricultural_loan_services` | Available | `required_proof` |
-
-| Livestock Financing | `livestock_financing` | Available | `required_proof` |
-
-| Crop Financing | `crop_financing` | Available | `required_proof` |
-
-| Farm Equipment Financing | `farm_equipment_financing` | Available | `required_proof` |
-
-| Mortgage Financing | `mortgage_financing` | Available | `required_proof` |
-
-| Land Financing | `land_financing` | Available | `required_proof` |
-
-| Property Development Financing | `property_development_financing` | Available | `required_proof` |
-
-| School Fees Financing | `school_fees_financing` | Available | `required_proof` |
-
-| University Financing | `university_financing` | Available | `required_proof` |
-
-| Education Loans | `education_loan_services` | Available | `required_proof` |
-
-| Travel Financing | `travel_financing` | Available | `required_proof` |
-
-| Wedding Financing | `wedding_financing` | Available | `required_proof` |
+These are the complete provider service-registration structure; no detailed
+financing services or additional groups are selectable. Existing internal
+capability mappings remain for verification history and loan-product matching.
 
 ## 20. 📈 Investment Services
 

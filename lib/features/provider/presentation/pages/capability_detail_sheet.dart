@@ -7,6 +7,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../loan_products/presentation/loan_product_strings.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_type.dart';
+import '../../domain/loan_financing_service_groups.dart';
 import '../provider_identity_theme.dart';
 import '../widgets/provider_verification_chip.dart';
 
@@ -93,8 +94,17 @@ class CapabilityDetailSheet extends StatelessWidget {
     final hasApprovedRoleProof = capability.roleQualificationClaims.any(
       (claim) => claim['status'] == 'verified' && claim['has_evidence'] == true,
     );
-    final title = capability.capabilityName ?? capability.capabilitySlug;
-    final category = capability.categoryName ?? '';
+    final isLoansAndFinancing =
+        capability.categorySlug == LoanFinancingServiceGroups.categorySlug;
+    final title = isLoansAndFinancing
+        ? LoanFinancingServiceGroups.groupNameForCapability(
+              capability.capabilitySlug,
+            ) ??
+            'Loans and Financing'
+        : capability.capabilityName ?? capability.capabilitySlug;
+    final category = isLoansAndFinancing
+        ? 'Loans and Financing'
+        : capability.categoryName ?? '';
     final icon = capability.categoryIcon ?? (isJob ? '💼' : '🔧');
 
     return Container(

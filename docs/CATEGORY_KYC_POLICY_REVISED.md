@@ -134,7 +134,7 @@ Require a verified phone number and approved identity KYC because of the potenti
 
 | Category / capabilities | Request posting | Provider capability declaration | Offers / acceptance | Additional provider evidence |
 |---|---|---|---|---|
-| Loans & Financing | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Capability/company evidence as configured. Identity KYC is not a lending licence. |
+| Loans and Financing | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Capability/company evidence as configured. Identity KYC is not a lending licence. |
 | Forex & Money Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable money-service authorization for the capability and market. |
 | Investment Services | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable professional or business authorization. |
 | Investment Opportunities | Phone + approved identity KYC | Phone + approved identity KYC | Phone + approved identity KYC | Review applicable issuer, product, and promotion requirements. |

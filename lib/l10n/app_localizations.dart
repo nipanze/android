@@ -4901,13 +4901,13 @@ abstract class AppLocalizations {
   /// No description provided for @financialServicesCategory.
   ///
   /// In en, this message translates to:
-  /// **'Financial Services'**
+  /// **'Loans and Financing'**
   String get financialServicesCategory;
 
   /// No description provided for @financialServicesDesc.
   ///
   /// In en, this message translates to:
-  /// **'Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.'**
+  /// **'Personal Financing, Business Financing, Asset Financing, and Property Financing.'**
   String get financialServicesDesc;
 
   /// No description provided for @bankLoanAgentCapability.

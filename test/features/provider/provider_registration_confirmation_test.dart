@@ -56,7 +56,51 @@ Widget _app(ProviderCategoryRegistration registration) => MaterialApp(
       ),
     );
 
+ProviderCategoryRegistration _financialRegistration() =>
+    ProviderCategoryRegistration(
+      id: 'financial-registration',
+      categorySlug: 'financial_services',
+      identityType: 'company',
+      serviceSlugs: const [
+        'personal_loan_services',
+        'working_capital_financing',
+        'boda_boda_financing',
+        'mortgage_financing',
+      ],
+      reference: 'NIPA-FINANCE',
+      status: 'registration_submitted',
+      submittedAt: DateTime(2026, 12, 24),
+      verificationStatus: 'pending',
+      activationStatus: 'not_purchased',
+    );
+
 void main() {
+  testWidgets(
+      'financial registration summary shows only the four canonical groups',
+      (tester) async {
+    final registration = _financialRegistration();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProviderRegistrationConfirmationPage(
+          repository: _RegistrationRepository(registration),
+          categorySlug: registration.categorySlug,
+          identityType: registration.identityType,
+          categoryName: 'Loans & Financing',
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Loans and Financing'), findsOneWidget);
+    expect(find.text('Personal Financing'), findsOneWidget);
+    expect(find.text('Business Financing'), findsOneWidget);
+    expect(find.text('Asset Financing'), findsOneWidget);
+    expect(find.text('Property Financing'), findsOneWidget);
+    expect(find.text('Working Capital Financing'), findsNothing);
+    expect(find.text('Boda Boda Financing'), findsNothing);
+    expect(find.text('Mortgage Financing'), findsNothing);
+  });
+
   testWidgets('pending verification hides category activation price',
       (tester) async {
     await tester.pumpWidget(_app(_registration('registration_submitted')));

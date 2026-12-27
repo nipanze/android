@@ -1,7 +1,7 @@
 # Prompt: Financial Service Providers + Loan Products (one combined build)
 
 Two linked pieces, built in this order:
-- PART A: Provider / Service system gets a "Financial Services" category (who offers what).
+- PART A: the existing Loans and Financing provider category shows four service groups (who offers what).
 - PART B: Loan posting system gets Loan Products (the actual offers and their terms).
 - PART C: the link between them (mapping, matching, display).
 
@@ -37,36 +37,26 @@ PART A: PROVIDER / SERVICE SYSTEM, FINANCIAL SERVICES
 =====================================================================
 Goal: Individuals (independent money lenders) and Companies (banks, SACCOs, microfinance, MOGO-type vehicle financiers, digital lenders) can declare which financial services they offer. This is separate from posting loans.
 
-A0. NEW TOP-LEVEL CATEGORY. Add "Financial Services" as a new category in the existing provider category catalogue, alongside the current categories (a new data row plus its capabilities, no code change per category).
-- It follows the same rules as every category: it stands alone, its roles, capabilities, proofs and details are saved per category, and nothing is copied from other categories.
-- It appears in both the Individual and the Company flows (Provider Services cards, category picker, profile).
-- Its default verification policy is required_proof (see A3). Other categories keep their current policies.
-- Use a clear icon and short description, e.g. "Loans and financing you offer".
-- Existing categories, their data and their screens do not change. Behind capability_profiles_enabled.
+A0. Use the existing top-level `Loans and Financing` category (`financial_services`). Do not create another financial category or provider identity.
 
-A1. Under the new "Financial Services" category, add these groups and capabilities:
-- Personal Financing: Personal Loan Services, Emergency Loan Services, Salary Loan Services, Medical Financing
-- Business Financing: Business Startup Financing, Working Capital Financing, Business Expansion Financing, SME Financing
-- Asset Financing: Boda Boda, Car, Tuk-tuk, Motorcycle, Smartphone, Laptop, Heavy Machinery, Equipment Financing
-- Agricultural Financing: Agricultural Loans, Livestock Financing, Crop Financing, Farm Equipment Financing
-- Property Financing: Mortgage Financing, Land Financing, Property Development Financing
-- Education Financing: School Fees Financing, University Financing, Education Loans
-- Lifestyle Financing: Travel Financing, Wedding Financing, Other Lifestyle Financing
+A1. Its complete provider service-selection structure is exactly four independently selectable groups:
+1. Personal Financing
+2. Business Financing
+3. Asset Financing
+4. Property Financing
+Do not expose detailed financing services, product types, nested groups or additional capability selections.
 
-A2. Both Individual and Company identities can select MULTIPLE capabilities. Selection is saved PER CATEGORY and per identity. Nothing is copied or prefilled between categories or identities.
+A2. Individual and Company / Organization identities use the same category and the same four groups. Multiple groups may be selected independently, and selections remain scoped to the existing identity and category.
 
-A3. Verification per capability (reuse the existing policy field: open / optional_proof / required_proof):
-- Financial capabilities default to required_proof. Individual proof: ID verification and supporting information. Company proof: business identity, registration documents, and a licence or regulatory document where applicable (for example bank, SACCO, microfinance, money lender licence).
-- A capability without approved proof can be saved as a draft but is not shown to borrowers, is not used for matching, and cannot be linked to a published loan product. Enforce on the server.
+A3. Preserve the existing verification policy and evidence workflow:
+- Keep provider identity verification and applicable company evidence separate from loan-product data.
+- Registration drafts remain unavailable to borrowers until the existing server-side verification and activation rules allow them.
 - If proof is rejected, show the reason and let the user upload again. Unticking follows the existing rule (confirm sheet if proof is pending or approved, one server action, never blocked).
 - Badges only come from the existing authorised verification process.
 
-A4. Profile display. The capabilities appear inside the existing provider profile.
-- Individual: profile name and photo from Profile, selected financial services, experience note, verification status, reputation.
-- Company: logo, company name, description, contact, selected financial services, registration and licence info with verification status, reviews. The company name is edited in one place only (company details step).
-A provider can declare a capability without publishing any loan product.
+A4. The existing provider profile and verification summaries show only the four selected groups. Individual and Company / Organization continue to use their existing profile and evidence flows.
 
-A5. Plans. Provider plans (Individual and Company) can include limits and benefits for financial capabilities and featured capabilities, read from config through the existing admin system. Verification is not a plan feature.
+A5. Provider plans, category activation and payments continue using the existing configuration and server-side flows. Verification is not a plan feature.
 
 DONE WHEN (Part A): both identity types can declare multiple financial capabilities; required proof is enforced on the server; existing non-financial services and Needs behave exactly as before. Show the diff, files changed, 390px screenshots of each new state, and the SQL patch file names (not run).
 
@@ -104,32 +94,8 @@ DONE WHEN (Part B): an Individual and a Company can each publish several product
 =====================================================================
 PART C: LINK BETWEEN PROVIDERS AND LOAN PRODUCTS
 =====================================================================
-C1. Capability to loan category and purpose mapping (a data table, editable by admin):
-- Personal Loan Services: Personal, General Personal Expenses, Family Support, Debt Consolidation, Other Personal Needs
-- Emergency Loan Services: Personal, General Personal Expenses, Medical Expenses
-- Salary Loan Services: Personal, Salary Advance
-- Medical Financing: Personal, Medical Expenses
-- Business Startup Financing: Business, Business Startup
-- Working Capital Financing: Business, Working Capital, Inventory / Stock Purchase
-- Business Expansion Financing: Business, Business Expansion
-- SME Financing: all Business purposes
-- Boda Boda / Car / Tuk-tuk / Motorcycle / Smartphone / Laptop Financing: Asset Financing, the matching purpose
-- Heavy Machinery Financing: Asset Financing, Heavy Machinery
-- Equipment Financing: Business, Equipment for Business; Asset Financing, Other Asset Financing
-- Agricultural Loans: all Agricultural purposes
-- Livestock Financing: Agricultural, Livestock, Poultry Farming
-- Crop Financing: Agricultural, Crop Production, Farm Inputs, Greenhouse Farming, Irrigation
-- Farm Equipment Financing: Agricultural, Tractor Financing, Agricultural Equipment; Asset Financing, Agricultural Equipment
-- Mortgage Financing: Property, Mortgage Financing, Home Construction, Home Improvement
-- Land Financing: Property, Land Purchase
-- Property Development Financing: Property, Property Development, Commercial Property
-- School Fees Financing: Education, School Fees
-- University Financing: Education, University Tuition
-- Education Loans: all Education purposes
-- Travel Financing: Lifestyle, Travel / Holiday
-- Wedding Financing: Lifestyle, Wedding Expenses
-- Other Lifestyle Financing: Lifestyle, Events and Celebrations, Family Events, Relocation Expenses, Other Lifestyle Needs
-A product can only be published for a (category, purpose) that its linked capability covers.
+C1. Keep the existing internal capability-to-loan-purpose coverage table unchanged for compatibility with published products, verification records, and matching. Its legacy detailed capability keys are internal only and are never rendered as provider service choices. Provider registration continues to display and select only the four groups defined in Part A.
+A product can only be published for a (category, purpose) covered by its linked provider capability.
 
 C2. Matching with the existing borrower loan requests. Match on category, purpose, requested amount within the product range, currency, repayment preference, eligibility, collateral preference and location. Only providers with approved capability and an Active product are matched. Provider type (Individual or Company) is never a ranking advantage. Example: a UGX 8,000,000 tuk-tuk request finds active tuk-tuk products from individual lenders, vehicle financiers and institutions alike.
 

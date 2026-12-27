@@ -252,7 +252,7 @@ Extended the existing Identity Verification (KYC) system in Account → Edit Pro
 - Collect and pre-fill these values only in Post → Loan. Saving loan-specific details (amount, purpose, repayment period, collateral, and request requirements) remains specific to each request.
 - Consolidated in `sql/patch.sql` and `sql/merged.sql`.
 
-**Acceptance checks:** Financial Services is absent from the Needs picker and rejected for new Needs requests; old rows remain intact; the private borrower row is inaccessible to anon/other users; first and subsequent Loan Requests can enter, reuse, edit, and update borrower information; public Loan/Forex/Needs listing payloads do not include these fields; Account, Forex, Loans marketplace, and existing Needs behavior otherwise remain intact.
+**Acceptance checks:** Loans and Financing is absent from the Needs picker and rejected for new Needs requests; old rows remain intact; the private borrower row is inaccessible to anon/other users; first and subsequent Loan Requests can enter, reuse, edit, and update borrower information; public Loan/Forex/Needs listing payloads do not include these fields; Account, Forex, Loans marketplace, and existing Needs behavior otherwise remain intact.
 
 ## 13. Stage 4.12 — Private Discovery Plans & Quick Questions
 
@@ -740,24 +740,29 @@ Implement the confirmed Individual ↔ Company switch for one provider category 
 | 2026-10-24 | Profile verification widgets, ProfileCubit, and company identity setup tests | Passed: 7, 18, and 2 tests respectively. |
 | 2026-10-24 | `git diff --check` | Passed. |
 
-## 18. Stage 4.18 — Financial Services Provider Capabilities (Part A)
+## 18. Stage 4.18 — Loans and Financing Provider Service Groups (Part A)
 
-### Loans & Financing provider service selection update
+### Loans and Financing provider service selection
 
-The company onboarding selector exposes exactly four loan service groups:
-Personal Loans, Business Financing, Asset Financing, and Property Financing.
-The legacy `personal_financing` group slug remains stable for compatibility,
-while its display label is Personal Loans. Agricultural, education, and
-lifestyle loan capabilities remain in the catalog and are grouped under
-Personal Loans; no provider capability rows are deleted. Other Financing is
-not offered as a selectable group. Apply
-`sql/patch_financial_provider_service_groups.sql` to align stored catalog group
-names without changing capability or provider record slugs.
+The Individual and Company / Organization registration flows use the same
+`financial_services` category, named **Loans and Financing**, with exactly four
+independently selectable provider service groups:
+
+1. Personal Financing
+2. Business Financing
+3. Asset Financing
+4. Property Financing
+
+No detailed financing services or additional groups are selectable. Legacy
+capability records and loan-purpose mappings remain intact for provider
+verification history and loan-product matching. Apply
+`sql/20261227110000_loans_and_financing_four_groups.sql` to normalize stored
+group labels without deleting capability or provider records.
 
 ### Scope
 
 - Reuse the existing `financial_services` catalogue category, provider identities, capability rows, evidence workflow, verification rules, and plan configuration. It remains excluded from Needs.
-- Add 29 capabilities in seven financing groups. Individual and Company selections are identity-scoped; profile switching continues through the existing server-side identity switch.
+- Keep the former detailed capability slugs only as internal compatibility keys for existing provider records, evidence, and loan-product matching. The registration UI exposes the same four canonical groups to Individual and Company / Organization identities.
 - Keep all new entry points behind `capability_profiles_enabled`. Financial capability drafts remain inactive until all required evidence is approved by the existing review process.
 - Preserve previous financial capability rows and their evidence. Capability pause/removal now targets the selected capability record so an identity-specific row cannot change another identity's record.
 
@@ -779,11 +784,11 @@ names without changing capability or provider record slugs.
 - Add provider-posted loan products as a separate catalogue and workflow. Borrower `loan_requests` and lender `loan_offers` remain unchanged.
 - Support the seven product categories, category-specific purposes, product drafts, active/paused/unavailable/archived states, plan quotas, featured limits, and a public active-products catalogue.
 - Keep products identity-scoped to the provider's selected Individual or Company financial capability. Publish checks the feature flag, active account, phone, KYC, plan limits, and approved capability proof for Companies. Individuals do not need capability proof.
-- Individual Financial Services selection continues to an in-drawer preview. Saving confirms the selected capabilities and returns to Provider Services. Loan posting is a separate follow-up form build and is not embedded in this selection flow.
+- Individual and Company / Organization select from the same four Loans and Financing groups. Saving confirms the selected groups and returns to Provider Services. Loan posting remains a separate flow.
 
 ### Files and SQL
 
-- New standalone patches: `sql/patch_loan_products.sql` and `sql/patch_loan_products_part_b_hardening.sql` (not run here; apply the first after the base schema and Part A Financial Services patch, then apply the hardening patch after the verification-policy, company-profile, and company-logo patches).
+- New standalone patches: `sql/patch_loan_products.sql` and `sql/patch_loan_products_part_b_hardening.sql` (not run here; apply the first after the base schema and Part A provider catalog patch, then apply the hardening patch after the verification-policy, company-profile, and company-logo patches).
 - UI/repository: `lib/features/loan_products/`.
 - Router and entry points: `lib/core/router/app_router.dart`, `lib/features/provider/presentation/pages/provider_services_page.dart`, and `lib/features/marketplace/presentation/pages/marketplace_page.dart`.
 

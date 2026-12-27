@@ -2648,11 +2648,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerServicesSubtitle => 'ሰዎች በምን እንደሚረዷቸው ይንገሯቸው።';
 
   @override
-  String get financialServicesCategory => 'Financial Services';
+  String get financialServicesCategory => 'ብድር እና ፋይናንስ';
 
   @override
-  String get financialServicesDesc =>
-      'Loan services, forex exchange, bank agents, SACCO, microfinance, and financial advisory.';
+  String get financialServicesDesc => 'የግል፣ የንግድ፣ የንብረት እና የንብረት ፋይናንስ።';
 
   @override
   String get bankLoanAgentCapability => 'Bank Loan Agent';

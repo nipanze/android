@@ -12,10 +12,10 @@ Each category is purchased separately. There is no point allowance, point
 deduction, or limit on the number of categories a provider may register.
 Activation is a one-time payment and is permanent for the account. Its default
 price comes from the category's A/B/C tier and the provider's selected country:
-Tier A is General Services, Tier B is Professional Services, and Tier C is
-Specialised & Financial Services. The seven configured markets are Uganda
-(UGX), Kenya (KES), Tanzania (TZS), Rwanda (RWF), Nigeria (NGN), South Africa
-(ZAR), and Egypt (EGP). Prices are explicit country configuration, not
+Tier A is General Services, Tier B is Professional Services, and Tier C covers
+Specialised Services and Loans and Financing. The seven configured markets are
+Uganda (UGX), Kenya (KES), Tanzania (TZS), Rwanda (RWF), Nigeria (NGN), South
+Africa (ZAR), and Egypt (EGP). Prices are explicit country configuration, not
 exchange-rate conversions. An administrator may configure a country-specific
 category override; removing it returns the category to its assigned tier
 price. If no active price exists for the selected market, payment remains

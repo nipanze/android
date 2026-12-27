@@ -289,32 +289,19 @@ Merge note: the old "Business & Investment" category is now folded into **Financ
 **Healing**
 - Herbal & Traditional Healing — `traditional_healing_herbal`
 
-## 18. Loans & Financing  `financial_services`
+## 18. Loans and Financing  `financial_services`
 
-### Loan services
-*Personal*
-- Personal Loan Services — `personal_loan_services`
-- Emergency Loan Services — `emergency_loan_services`
-- Salary Loan Services — `salary_loan_services`
-- Medical Financing — `medical_financing`
+Provider registration for Individual and Company / Organization identities
+offers exactly these four independently selectable groups:
 
-*Business*
-- Business Startup Financing — `business_startup_financing`
-- Working Capital Financing — `working_capital_financing`
-- Business Expansion Financing — `business_expansion_financing`
-- SME Financing — `sme_financing`
+1. Personal Financing — `personal_financing`
+2. Business Financing — `business_financing`
+3. Asset Financing — `asset_financing`
+4. Property Financing — `property_financing`
 
-*Asset*
-- Boda Boda Financing — `boda_boda_financing`
-- Car Financing — `car_financing`
-- Tuk-tuk Financing — `tuk_tuk_financing`
-- Motorcycle Financing — `motorcycle_financing`
-- Smartphone Financing — `smartphone_financing`
-- Laptop Financing — `laptop_financing`
-- Heavy Machinery Financing — `heavy_machinery_financing`
-- Equipment Financing — `equipment_financing`
-
-*Agricultural, property, education and lifestyle financing* remain under this category.
+These are the complete provider service-selection structure. Historical
+capability slugs remain internal to verification and loan-product matching;
+they are not provider-selectable services.
 
 ## 19. Investment Services  `investment_services`
 - Stocks & Shares — `investment_stocks_shares`

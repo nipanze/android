@@ -2688,11 +2688,11 @@ class AppLocalizationsRw extends AppLocalizations {
       'Bwira abantu icyo ushobora kubafashamo.';
 
   @override
-  String get financialServicesCategory => 'Serivisi z\'Imari';
+  String get financialServicesCategory => 'Inguzanyo n\'Imari';
 
   @override
   String get financialServicesDesc =>
-      'Serivisi z\'inguzanyo, forex, abaganga ba banki, SACCO, microfinance n\'inama z\'imari.';
+      'Imari y\'umuntu ku giti cye, iy\'ubucuruzi, iy\'ibikoresho n\'imitungo itimukanwa.';
 
   @override
   String get bankLoanAgentCapability => 'Umuganga w\'Inguzanyo ya Banki';

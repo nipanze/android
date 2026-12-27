@@ -2658,11 +2658,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerServicesSubtitle => 'أخبر الناس بما يمكنك مساعدتهم فيه.';
 
   @override
-  String get financialServicesCategory => 'الخدمات المالية';
+  String get financialServicesCategory => 'القروض والتمويل';
 
   @override
   String get financialServicesDesc =>
-      'خدمات القروض، الفوركس، وكلاء البنوك، SACCO، التمويل الأصغر، والاستشارات المالية.';
+      'التمويل الشخصي وتمويل الأعمال والأصول والعقارات.';
 
   @override
   String get bankLoanAgentCapability => 'وكيل قروض بنكية';

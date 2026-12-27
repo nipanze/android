@@ -337,8 +337,7 @@ class NeedCategory {
       slug: 'financial_services',
       name: 'Loans and Financing',
       icon: '💰',
-      description:
-          'Personal, business, asset, agricultural, property, education, and lifestyle loans and financing.',
+      description: 'Personal, business, asset, and property financing.',
       sortOrder: 18,
       isActive: true,
       providerVerificationRequired: true,

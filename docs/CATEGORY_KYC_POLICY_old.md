@@ -25,7 +25,7 @@ gate.
 
 | Marketplace category | Provider: approved identity KYC | Requester: approved identity KYC to post | Offer interactions: approved identity KYC | Additional provider evidence |
 |---|---:|---:|---:|---|
-| Loans & Financing | Yes | Yes | Yes | Capability/company proof as configured; identity KYC is not a lending licence. |
+| Loans and Financing | Yes | Yes | Yes | Capability/company proof as configured; identity KYC is not a lending licence. |
 | Forex & Money Services | Yes | Yes | Yes | Review applicable money-service authorization for the capability and market. |
 | Investment Services | Yes | Yes | Yes | Review applicable professional or business authorization. |
 | Investment Opportunities | Yes | Yes | Yes | Review applicable issuer, product, and promotion requirements. |

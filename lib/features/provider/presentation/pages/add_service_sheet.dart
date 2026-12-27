@@ -24,6 +24,7 @@ import '../../domain/entities/provider_category_type.dart';
 import '../../domain/entities/provider_company_profile.dart';
 import '../../domain/entities/provider_service_role.dart';
 import '../../domain/entities/travel_work_profile_policy.dart';
+import '../../domain/loan_financing_service_groups.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
 import '../cubit/capabilities_cubit.dart';
 import '../provider_identity_theme.dart';
@@ -87,6 +88,7 @@ const _redundantLoanCapabilitySlugs = <String>{
   'other_financial_services',
 };
 const _financialOrderedSlugs = [
+  'personal_financing',
   'personal_loan_services',
   'emergency_loan_services',
   'salary_loan_services',
@@ -115,42 +117,8 @@ const _financialOrderedSlugs = [
   'education_loan_services',
   'travel_financing',
   'wedding_financing',
+  'other_lifestyle_financing',
 ];
-
-const _financialLoanGroupSlugs = <String, String>{
-  'personal_loan_services': 'personal_financing',
-  'emergency_loan_services': 'personal_financing',
-  'salary_loan_services': 'personal_financing',
-  'medical_financing': 'personal_financing',
-  'business_startup_financing': 'business_financing',
-  'working_capital_financing': 'business_financing',
-  'business_expansion_financing': 'business_financing',
-  'sme_financing': 'business_financing',
-  'boda_boda_financing': 'asset_financing',
-  'car_financing': 'asset_financing',
-  'tuk_tuk_financing': 'asset_financing',
-  'motorcycle_financing': 'asset_financing',
-  'smartphone_financing': 'asset_financing',
-  'laptop_financing': 'asset_financing',
-  'heavy_machinery_financing': 'asset_financing',
-  'equipment_financing': 'asset_financing',
-  'agricultural_loan_services': 'agricultural_financing',
-  'livestock_financing': 'agricultural_financing',
-  'crop_financing': 'agricultural_financing',
-  'farm_equipment_financing': 'agricultural_financing',
-  'mortgage_financing': 'property_financing',
-  'land_financing': 'property_financing',
-  'property_development_financing': 'property_financing',
-  'school_fees_financing': 'education_financing',
-  'university_financing': 'education_financing',
-  'education_loan_services': 'education_financing',
-  'travel_financing': 'lifestyle_financing',
-  'wedding_financing': 'lifestyle_financing',
-  'loan_services': 'personal_financing',
-  'bank_loan_agent': 'personal_financing',
-  'money_lender_private_lender': 'personal_financing',
-  'other_financial_services': 'personal_financing',
-};
 
 const _financeUiGroupNames = <String, String>{
   'loans': 'Loans',
@@ -160,50 +128,20 @@ const _financeUiGroupNames = <String, String>{
   'investment_services': 'Investment Services',
 };
 
-const _loanFinancingGroupSlugs = <String>{
-  'personal_financing',
-  'business_financing',
-  'asset_financing',
-  'agricultural_financing',
-  'property_financing',
-  'education_financing',
-  'lifestyle_financing',
-};
-
-const _loanMainGroupNames = <String, String>{
-  'personal_financing': 'Personal Financing',
-  'business_financing': 'Business Financing',
-  'asset_financing': 'Asset Financing',
-  'property_financing': 'Property Financing',
-};
-
 List<(String?, String?, List<NeedCapability>)> _loanMainGroups(
-  List<(String?, String?, List<NeedCapability>)> groups,
+  List<NeedCapability> capabilities,
 ) {
-  final merged = <String, List<NeedCapability>>{};
-  for (final (slug, _, capabilities) in groups) {
-    final mainSlug = switch (slug) {
-      'agricultural_financing' ||
-      'education_financing' ||
-      'lifestyle_financing' =>
-        'personal_financing',
-      _ => slug ?? 'personal_financing',
-    };
-    merged.putIfAbsent(mainSlug, () => []).addAll(capabilities);
+  final grouped = <String, List<NeedCapability>>{
+    for (final group in LoanFinancingServiceGroups.groups)
+      group.slug: <NeedCapability>[],
+  };
+  for (final capability in capabilities) {
+    final groupSlug =
+        LoanFinancingServiceGroups.groupSlugForCapability(capability.slug);
+    if (groupSlug != null) grouped[groupSlug]?.add(capability);
   }
-  const order = [
-    'personal_financing',
-    'business_financing',
-    'asset_financing',
-    'property_financing',
-  ];
-  return order
-      .where(merged.containsKey)
-      .map((slug) => (
-            slug,
-            _loanMainGroupNames[slug] ?? 'Personal Loans',
-            merged[slug]!,
-          ))
+  return LoanFinancingServiceGroups.groups
+      .map((group) => (group.slug, group.name, grouped[group.slug]!))
       .toList();
 }
 
@@ -211,17 +149,19 @@ List<String> _selectedLoanMainGroupNames(
   List<NeedCapability> capabilities,
   Set<String> selected,
 ) {
-  final groups = <String, List<NeedCapability>>{};
+  final groups = <String>{};
   for (final capability in capabilities) {
     if (!selected.contains(capability.slug)) continue;
-    final group = _financialLoanGroupSlugs[capability.slug];
+    final group =
+        LoanFinancingServiceGroups.groupSlugForCapability(capability.slug);
     if (group != null) {
-      groups.putIfAbsent(group, () => []).add(capability);
+      groups.add(group);
     }
   }
-  return _loanMainGroups(
-    groups.entries.map((entry) => (entry.key, null, entry.value)).toList(),
-  ).map((group) => group.$2!).toList();
+  return LoanFinancingServiceGroups.groups
+      .where((group) => groups.contains(group.slug))
+      .map((group) => group.name)
+      .toList();
 }
 
 const _directIdentityGateCategorySlugs = <String>{
@@ -335,11 +275,13 @@ List<ProviderServiceRole> _dedupeServiceRoles(
 
 String _financeUiGroupSlug(NeedCapability capability) {
   final serviceGroup = capability.serviceGroupSlug?.trim();
-  if (_loanFinancingGroupSlugs.contains(serviceGroup)) return 'loans';
   if (_financeUiGroupNames.containsKey(serviceGroup)) return serviceGroup!;
   final configured = capability.uiGroupSlug?.trim();
   if (_financeUiGroupNames.containsKey(configured)) return configured!;
-  if (_financialLoanGroupSlugs.containsKey(capability.slug)) return 'loans';
+  if (LoanFinancingServiceGroups.groupSlugForCapability(capability.slug) !=
+      null) {
+    return 'loans';
+  }
   final slug = capability.slug;
   if (slug.contains('forex') || slug == 'money_transfer') return 'forex';
   if (slug.contains('sacco') ||
@@ -1631,7 +1573,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           return a.name.compareTo(b.name);
         });
       filteredCaps = filteredCaps.where((capability) {
-        return _financeUiGroupSlug(capability) != 'loans' ||
+        return LoanFinancingServiceGroups.groupSlugForCapability(
+                    capability.slug) !=
+                null &&
             !_redundantLoanCapabilitySlugs.contains(capability.slug);
       }).toList();
     } else {
@@ -1880,10 +1824,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   void _toggleLoanGroup(String groupSlug, List<NeedCapability> capabilities) {
     setState(() {
       final slugs = capabilities
-          .where((capability) => capability.serviceGroupSlug == groupSlug)
+          .where((capability) =>
+              LoanFinancingServiceGroups.groupSlugForCapability(
+                  capability.slug) ==
+              groupSlug)
           .map((capability) => capability.slug)
           .toSet();
-      if (slugs.isNotEmpty && slugs.every(_selected.contains)) {
+      if (slugs.any(_selected.contains)) {
         _selected.removeAll(slugs);
       } else {
         _selected.addAll(slugs);
@@ -3001,16 +2948,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         .toList();
     final companyServiceNames =
         _selectedCategory?.slug == _financialCategorySlug
-            ? [
-                ..._selectedLoanMainGroupNames(
-                  _categoryCapabilities,
-                  _selected,
-                ),
-                ...selectedServiceCapabilities
-                    .where((capability) =>
-                        !_financialLoanGroupSlugs.containsKey(capability.slug))
-                    .map((capability) => capability.localizedName(localeCode)),
-              ]
+            ? _selectedLoanMainGroupNames(_categoryCapabilities, _selected)
             : selectedServiceCapabilities
                 .map((capability) => capability.localizedName(localeCode))
                 .toList();
@@ -6249,12 +6187,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
 
             if (financialServicePath) ...[
               _FinancialLoanGroupsTile(
-                groups: _loanMainGroups(
-                  orderedGroups
-                      .where((group) =>
-                          _loanFinancingGroupSlugs.contains(group.$1))
-                      .toList(),
-                ),
+                groups: _loanMainGroups(capabilities),
                 localeCode: localeCode,
                 selected: selected,
                 companyMode: companyMode,
@@ -6264,20 +6197,6 @@ class _CategoryCapabilitiesView extends StatelessWidget {
                 onToggleCapability: onToggleCapability,
                 previewMode: previewMode,
               ),
-              for (final (_, groupName, groupCaps) in orderedGroups.where(
-                (group) => !_loanFinancingGroupSlugs.contains(group.$1),
-              ))
-                _FinancialCompanyGroupSection(
-                  title: groupName ?? 'Other Financial Services',
-                  capabilities: groupCaps,
-                  localeCode: localeCode,
-                  selected: selected,
-                  accentColor: serviceAccent,
-                  border: border,
-                  text2: text2,
-                  onToggleCapability: onToggleCapability,
-                  previewMode: previewMode,
-                ),
             ],
 
             if (!individualInvestmentOpportunities &&
@@ -6989,217 +6908,96 @@ class _FinancialLoanGroupsTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (groups.isEmpty) return const SizedBox.shrink();
-    final selectedCount = groups
-        .where((group) =>
-            group.$3.isNotEmpty &&
-            group.$3.every((service) => selected.contains(service.slug)))
-        .length;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final surface = isDark ? AppColors.bg2Dark : Colors.white;
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 14, 2, 4),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text('Loans',
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: accentColor,
-                            letterSpacing: 0.2,
-                          )),
-                ),
-                Text('$selectedCount of ${groups.length}',
-                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: text2,
-                          fontWeight: FontWeight.w600,
-                        )),
-              ],
-            ),
-          ),
-          Container(
-            decoration: BoxDecoration(
-              color: surface,
-              border: Border.all(color: border),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                for (var index = 0; index < groups.length; index++)
-                  Builder(builder: (context) {
-                    final (slug, name, capabilities) = groups[index];
-                    final allSelected = capabilities.isNotEmpty &&
-                        capabilities.every(
-                            (service) => selected.contains(service.slug));
-                    return Column(
-                      children: [
-                        if (index > 0) Divider(height: 1, color: border),
-                        Material(
-                          color: allSelected
-                              ? accentColor.withValues(
-                                  alpha: Theme.of(context).brightness ==
-                                          Brightness.dark
-                                      ? 0.22
-                                      : 0.09,
-                                )
-                              : Colors.transparent,
-                          child: InkWell(
-                            onTap: () {
-                              for (final service in capabilities) {
-                                if (allSelected) {
-                                  if (selected.contains(service.slug)) {
-                                    onToggleCapability(service.slug);
-                                  }
-                                } else if (!selected.contains(service.slug)) {
-                                  onToggleCapability(service.slug);
-                                }
+      child: Container(
+        decoration: BoxDecoration(
+          color: surface,
+          border: Border.all(color: border),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Column(
+          children: [
+            for (var index = 0; index < groups.length; index++)
+              Builder(builder: (context) {
+                final (slug, name, capabilities) = groups[index];
+                final groupSelected = capabilities
+                    .any((service) => selected.contains(service.slug));
+                return Column(
+                  children: [
+                    if (index > 0) Divider(height: 1, color: border),
+                    Material(
+                      color: groupSelected
+                          ? accentColor.withValues(
+                              alpha: Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? 0.22
+                                  : 0.09,
+                            )
+                          : Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          for (final service in capabilities) {
+                            if (groupSelected) {
+                              if (selected.contains(service.slug)) {
+                                onToggleCapability(service.slug);
                               }
-                            },
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 9),
-                              child: Row(
-                                children: [
-                                  AnimatedContainer(
-                                    duration: const Duration(milliseconds: 150),
-                                    width: 20,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(4),
-                                      color: allSelected
-                                          ? accentColor
-                                          : Colors.transparent,
-                                      border: Border.all(
-                                        color:
-                                            allSelected ? accentColor : border,
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    child: allSelected
-                                        ? const Icon(Icons.check_rounded,
-                                            size: 13, color: Colors.white)
-                                        : null,
+                            } else if (!selected.contains(service.slug)) {
+                              onToggleCapability(service.slug);
+                            }
+                          }
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 9),
+                          child: Row(
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                width: 20,
+                                height: 20,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(4),
+                                  color: groupSelected
+                                      ? accentColor
+                                      : Colors.transparent,
+                                  border: Border.all(
+                                    color: groupSelected ? accentColor : border,
+                                    width: 1.5,
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Text(
-                                      name ??
-                                          NeedCatalogLocalizations
-                                              .serviceGroupName(
-                                                  localeCode, slug ?? '') ??
-                                          'Financing',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: allSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                ],
+                                ),
+                                child: groupSelected
+                                    ? const Icon(Icons.check_rounded,
+                                        size: 13, color: Colors.white)
+                                    : null,
                               ),
-                            ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  name ??
+                                      NeedCatalogLocalizations.serviceGroupName(
+                                          localeCode, slug ?? '') ??
+                                      'Financing',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: groupSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    );
-                  }),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FinancialCompanyGroupSection extends StatelessWidget {
-  const _FinancialCompanyGroupSection({
-    required this.title,
-    required this.capabilities,
-    required this.localeCode,
-    required this.selected,
-    required this.accentColor,
-    required this.border,
-    required this.text2,
-    required this.onToggleCapability,
-    this.previewMode = false,
-  });
-
-  final String title;
-  final List<NeedCapability> capabilities;
-  final String localeCode;
-  final Set<String> selected;
-  final Color accentColor;
-  final Color border;
-  final Color text2;
-  final ValueChanged<String> onToggleCapability;
-  final bool previewMode;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedCount = capabilities
-        .where((capability) => selected.contains(capability.slug))
-        .length;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (!previewMode)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(2, 4, 2, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(title,
-                        style:
-                            Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: accentColor,
-                                  fontWeight: FontWeight.w700,
-                                )),
-                  ),
-                  Text('$selectedCount of ${capabilities.length}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: text2,
-                            fontWeight: FontWeight.w600,
-                          )),
-                ],
-              ),
-            ),
-          Container(
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.bg2Dark : Colors.white,
-              border: Border.all(color: border),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              children: [
-                for (var index = 0; index < capabilities.length; index++) ...[
-                  if (index > 0) Divider(height: 1, color: border),
-                  _CapabilityRow(
-                    cap: capabilities[index],
-                    localeCode: localeCode,
-                    isSelected: selected.contains(capabilities[index].slug),
-                    alreadyOwned: false,
-                    border: border,
-                    text2: text2,
-                    companyStyle: true,
-                    accentColor: accentColor,
-                    showDivider: false,
-                    previewMode: previewMode,
-                    onTap: () => onToggleCapability(capabilities[index].slug),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ],
+                      ),
+                    ),
+                  ],
+                );
+              }),
+          ],
+        ),
       ),
     );
   }
