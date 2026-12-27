@@ -11,7 +11,6 @@ import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
-import '../provider_identity_theme.dart';
 import 'provider_flow_progress.dart';
 
 /// Unified Step 4 (final step) screen shared by BOTH Business / Organization
@@ -71,6 +70,15 @@ enum _LifecycleState {
   approved,
   activated,
   rejected,
+}
+
+/// Shared semantic palette for the provider activation experience in Step 4.
+class _CategoryActivationColors {
+  static const teal = Color(0xFF0F766E);
+  static const approved = AppColors.success;
+  static const paid = AppColors.success;
+  static const activated = AppColors.success;
+  static const paymentRequired = AppColors.warning;
 }
 
 class _CategoryActivationStepState extends State<CategoryActivationStep> {
@@ -369,7 +377,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     final l10n = AppLocalizations.of(context)!;
     final cardColor = colorScheme.surface;
     final cardBorder = colorScheme.outlineVariant;
-    final accent = ProviderIdentityTheme.resolve(widget.providerType).accent;
+    const activationAccent = _CategoryActivationColors.teal;
 
     final categoryLabel = _displayCategoryName();
     final registration = _registration;
@@ -423,7 +431,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                       )
                     : null,
                 categoryLabel: categoryLabel,
-                accentColor: accent,
+                accentColor: activationAccent,
                 rejectionReason: registration?.verificationReason,
                 errorMessage: _error,
                 onRefreshStatus: _loadRegistration,
@@ -451,14 +459,14 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     height: 50,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: accent,
+                        backgroundColor: activationAccent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
                       ),
                       onPressed: _handleReturnToServices,
-                      child: Text(l10n.providerFinalReturnToServices),
+                      child: Text(l10n.providerActionManageServices),
                     ),
                   )
                 else if (isApproved) ...[
@@ -467,7 +475,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     height: 50,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: accent,
+                        backgroundColor: activationAccent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -491,6 +499,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     width: double.infinity,
                     child: TextButton(
                       onPressed: _handleNotNow,
+                      style: TextButton.styleFrom(
+                        foregroundColor: colorScheme.onSurfaceVariant,
+                      ),
                       child: Text(l10n.categoryActivationNotNow),
                     ),
                   ),
@@ -500,7 +511,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     height: 50,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: accent,
+                        backgroundColor: activationAccent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -524,7 +535,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     height: 50,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: accent,
+                        backgroundColor: activationAccent,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
@@ -588,14 +599,14 @@ class _DynamicLifecycleCard extends StatelessWidget {
 
     final (statusColor, icon, badgeText, title, message) = switch (state) {
       _LifecycleState.activated => (
-          AppColors.success,
+          _CategoryActivationColors.activated,
           Icons.verified_rounded,
           l10n.providerFinalPaidActivatedStatus,
           l10n.providerFinalActivatedTitle,
           l10n.providerFinalActivatedMessage,
         ),
       _LifecycleState.approved => (
-          accentColor,
+          _CategoryActivationColors.approved,
           Icons.verified_user_rounded,
           l10n.companyEvidenceApproved,
           l10n.providerFinalApprovedTitle,
@@ -706,7 +717,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
                 ],
 
                 // ── STATE B: Approved — embedded activation price card ─────
-                if (state == _LifecycleState.approved) ...[
+                if (state == _LifecycleState.approved ||
+                    state == _LifecycleState.activated) ...[
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     child: Divider(height: 1, color: cardBorder),
@@ -717,7 +729,10 @@ class _DynamicLifecycleCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: colorScheme.surfaceContainerHighest
                           .withValues(alpha: 0.5),
-                      border: Border.all(color: cardBorder),
+                      border: Border.all(
+                        color: _CategoryActivationColors.teal,
+                        width: 1.2,
+                      ),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Column(
@@ -730,11 +745,27 @@ class _DynamicLifecycleCard extends StatelessWidget {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(
-                                    l10n.categoryActivationFeeTitle,
-                                    style: theme.textTheme.titleSmall?.copyWith(
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      const Icon(
+                                        Icons.category_rounded,
+                                        size: 16,
+                                        color: _CategoryActivationColors.teal,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Flexible(
+                                        child: Text(
+                                          l10n.categoryActivationFeeTitle,
+                                          style: theme.textTheme.titleSmall
+                                              ?.copyWith(
+                                            color:
+                                                _CategoryActivationColors.teal,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -752,15 +783,24 @@ class _DynamicLifecycleCard extends StatelessWidget {
                                 vertical: 4,
                               ),
                               decoration: BoxDecoration(
-                                color: accentColor.withValues(alpha: 0.14),
+                                color: (state == _LifecycleState.activated
+                                        ? _CategoryActivationColors.paid
+                                        : _CategoryActivationColors
+                                            .paymentRequired)
+                                    .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text(
-                                hasPendingPayment
-                                    ? l10n.providerFinalPaymentPending
-                                    : l10n.providerFinalPaymentRequired,
+                                state == _LifecycleState.activated
+                                    ? l10n.providerFinalPaidLabel
+                                    : hasPendingPayment
+                                        ? l10n.providerFinalPaymentPending
+                                        : l10n.providerFinalPaymentRequired,
                                 style: theme.textTheme.labelSmall?.copyWith(
-                                  color: accentColor,
+                                  color: state == _LifecycleState.activated
+                                      ? _CategoryActivationColors.paid
+                                      : _CategoryActivationColors
+                                          .paymentRequired,
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -776,7 +816,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
                               letterSpacing: 0.3,
                             ),
                           )
-                        else ...[
+                        else if (state == _LifecycleState.approved) ...[
                           Text(
                             errorMessage ??
                                 l10n.categoryActivationPriceUnavailable,
@@ -793,7 +833,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
                             label: Text(l10n.categoryActivationRetry),
                           ),
                         ],
-                        if (paymentAttemptFailed) ...[
+                        if (state == _LifecycleState.approved &&
+                            paymentAttemptFailed) ...[
                           const SizedBox(height: 12),
                           Text(
                             l10n.providerFinalPaymentFailed,
@@ -803,7 +844,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                        if (hasPendingPayment &&
+                        if (state == _LifecycleState.approved &&
+                            hasPendingPayment &&
                             onVerifyPendingPayment != null) ...[
                           const SizedBox(height: 12),
                           OutlinedButton.icon(
@@ -823,14 +865,16 @@ class _DynamicLifecycleCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.categoryActivationSeparateFromPlans,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: text2,
-                            height: 1.35,
+                        if (state == _LifecycleState.approved) ...[
+                          const SizedBox(height: 12),
+                          Text(
+                            l10n.categoryActivationSeparateFromPlans,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: text2,
+                              height: 1.35,
+                            ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -838,38 +882,11 @@ class _DynamicLifecycleCard extends StatelessWidget {
 
                 // ── STATE C: Paid & Activated confirmation summary ─────────
                 if (state == _LifecycleState.activated) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Divider(height: 1, color: cardBorder),
-                  ),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          categoryLabel,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _StatusChip(
-                        icon: Icons.payments_outlined,
-                        label: l10n.providerFinalPaidLabel,
-                        color: AppColors.success,
-                      ),
-                      _StatusChip(
-                        icon: Icons.check_circle_outline_rounded,
-                        label: l10n.providerFinalActivatedLabel,
-                        color: AppColors.success,
-                      ),
-                    ],
+                  _StatusChip(
+                    icon: Icons.check_circle_outline_rounded,
+                    label: l10n.providerFinalActivatedLabel,
+                    color: _CategoryActivationColors.activated,
                   ),
                 ],
 
