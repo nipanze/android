@@ -2437,6 +2437,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _hydrateRoleDraft(slug, savedCapability.metadata);
       }
       if (mounted) setState(() => _selectedRoles.add(slug));
+      _scheduleCompanyDraftSave();
       return;
     }
     final proofStates = _activeProofStates(slug);
@@ -2496,6 +2497,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         content: Text(AppLocalizations.of(context)!.providerRoleRemoved),
       ),
     );
+    _scheduleCompanyDraftSave();
     if (savedCapability != null) {
       unawaited(context.read<CapabilitiesCubit>().loadWithOpportunities());
     }
@@ -2580,7 +2582,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   _CompanyRegistrationDraft? _currentCompanyRegistrationDraft() {
     final categorySlug = _selectedCategory?.slug;
-    if (!_canRestoreCompanyDraft ||
+    if (widget.initialUserId == null ||
         _savingCompanyDetails ||
         _companyRegistrationSaved ||
         categorySlug == null ||
@@ -2602,15 +2604,19 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
 
   Map<String, dynamic>? _currentDestinationDraft() {
     final categorySlug = _selectedCategory?.slug;
-    final identityType = _destinationDraftIdentity;
-    if (!_isPreviewMode ||
-        widget.initialUserId == null ||
+    final identityType = _isPreviewMode
+        ? _destinationDraftIdentity
+        : _providerType == ProviderCategoryType.individual
+            ? ProviderCategoryType.individual
+            : null;
+    if (widget.initialUserId == null ||
         widget.serviceOnlyForOffer ||
         widget.initialCompanyCertification ||
         widget.initialProofRoleSlug != null ||
         categorySlug == null ||
         identityType == null ||
-        identityType != _previewIdentityType) {
+        (_isPreviewMode && identityType != _previewIdentityType) ||
+        (!_isPreviewMode && identityType != ProviderCategoryType.individual)) {
       return null;
     }
 
@@ -2646,9 +2652,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _scheduleCompanyDraftSave() {
-    if (_isPreviewMode) {
+    if (_isPreviewMode || _providerType == ProviderCategoryType.individual) {
       final categorySlug = _selectedCategory?.slug;
-      final identityType = _destinationDraftIdentity;
+      final identityType = _isPreviewMode
+          ? _destinationDraftIdentity
+          : ProviderCategoryType.individual;
       final draft = _currentDestinationDraft();
       if (draft == null || categorySlug == null || identityType == null) return;
       _companyDraftSaveTimer?.cancel();
@@ -2764,7 +2772,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _saveCompanyDraftForExit() {
-    if (_isPreviewMode) {
+    if (_isPreviewMode || _providerType == ProviderCategoryType.individual) {
       _savePreviewDraftForExit();
       return;
     }
@@ -2780,7 +2788,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   void _savePreviewDraftForExit() {
     _companyDraftSaveTimer?.cancel();
     final categorySlug = _selectedCategory?.slug;
-    final identityType = _destinationDraftIdentity;
+    final identityType = _isPreviewMode
+        ? _destinationDraftIdentity
+        : _providerType == ProviderCategoryType.individual
+            ? ProviderCategoryType.individual
+            : null;
     final draft = _currentDestinationDraft();
     if (draft == null || categorySlug == null || identityType == null) return;
     _enqueueDestinationDraftSave(
@@ -3719,14 +3731,17 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               _audienceInterestController,
                                                                           scrollController:
                                                                               scrollController,
-                                                                          onPlatformToggle: (platform) =>
-                                                                              setState(() {
-                                                                            if (_audiencePlatforms.contains(platform)) {
-                                                                              _audiencePlatforms.remove(platform);
-                                                                            } else {
-                                                                              _audiencePlatforms.add(platform);
-                                                                            }
-                                                                          }),
+                                                                          onPlatformToggle:
+                                                                              (platform) {
+                                                                            setState(() {
+                                                                              if (_audiencePlatforms.contains(platform)) {
+                                                                                _audiencePlatforms.remove(platform);
+                                                                              } else {
+                                                                                _audiencePlatforms.add(platform);
+                                                                              }
+                                                                            });
+                                                                            _scheduleCompanyDraftSave();
+                                                                          },
                                                                           onDone: () =>
                                                                               setState(() {
                                                                             _showAudience =

@@ -1399,42 +1399,46 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             ),
                           ),
                           SizedBox(
-                            width: 40,
-                            height: 30,
-                            child: Transform.scale(
-                              scale: 0.72,
+                            width: 52,
+                            height: 32,
+                            child: Align(
                               alignment: Alignment.centerRight,
-                              child: Switch(
-                                value: widget.representativeAuthorized,
-                                materialTapTargetSize:
-                                    MaterialTapTargetSize.shrinkWrap,
-                                thumbColor: WidgetStateProperty.resolveWith(
-                                    (states) => states
-                                            .contains(WidgetState.selected)
-                                        ? theme.colorScheme.onPrimary
-                                        : theme.colorScheme.onSurfaceVariant),
-                                trackColor: WidgetStateProperty.resolveWith(
-                                    (states) => states
-                                            .contains(WidgetState.selected)
-                                        ? accent
-                                        : isDark
-                                            ? theme.colorScheme
-                                                .surfaceContainerHighest
-                                            : theme.colorScheme.outlineVariant),
-                                trackOutlineColor:
-                                    WidgetStateProperty.resolveWith((states) =>
-                                        states.contains(WidgetState.selected)
-                                            ? accent
-                                            : theme.colorScheme.outlineVariant),
-                                onChanged: _readOnly
-                                    ? null
-                                    : (value) =>
-                                        widget.onPresentationChanged?.call({
-                                          'representative_authorized': value,
-                                          'display_mode': value
-                                              ? 'company_with_representative'
-                                              : 'company',
-                                        }),
+                              child: Transform.scale(
+                                scale: 0.72,
+                                alignment: Alignment.centerRight,
+                                child: Switch(
+                                  value: widget.representativeAuthorized,
+                                  materialTapTargetSize:
+                                      MaterialTapTargetSize.shrinkWrap,
+                                  thumbColor: WidgetStateProperty.resolveWith(
+                                      (states) => states
+                                              .contains(WidgetState.selected)
+                                          ? theme.colorScheme.onPrimary
+                                          : theme.colorScheme.onSurfaceVariant),
+                                  trackColor: WidgetStateProperty.resolveWith(
+                                      (states) =>
+                                          states.contains(WidgetState.selected)
+                                              ? accent
+                                              : isDark
+                                                  ? theme.colorScheme
+                                                      .surfaceContainerHighest
+                                                  : theme.colorScheme
+                                                      .outlineVariant),
+                                  trackOutlineColor: WidgetStateProperty
+                                      .resolveWith((states) => states
+                                              .contains(WidgetState.selected)
+                                          ? accent
+                                          : theme.colorScheme.outlineVariant),
+                                  onChanged: _readOnly
+                                      ? null
+                                      : (value) =>
+                                          widget.onPresentationChanged?.call({
+                                            'representative_authorized': value,
+                                            'display_mode': value
+                                                ? 'company_with_representative'
+                                                : 'company',
+                                          }),
+                                ),
                               ),
                             ),
                           ),
@@ -1518,14 +1522,6 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                 onChanged: (_) => _notifyDraftChanged(),
               ),
               const SizedBox(height: 14),
-              const SizedBox(height: 20),
-              Text(
-                  isOrganization
-                      ? 'Organization information'
-                      : l10n.companyDetailsTitle,
-                  style: theme.textTheme.titleSmall
-                      ?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
               Text(
                   isOrganization
                       ? 'Registration information (where applicable)'
