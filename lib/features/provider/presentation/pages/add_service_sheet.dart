@@ -1790,8 +1790,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         preview: false,
       );
     }
+    final shouldLoadCompanyDetails = !_isPreviewMode &&
+        widget.initialProviderType != null &&
+        !widget.initialCategoryActivationStep &&
+        widget.preselectedCategorySlug == cat.slug &&
+        providerType == ProviderCategoryType.company;
     if (!_isPreviewMode &&
-        widget.initialCompanyCertification &&
+        (widget.initialCompanyCertification || shouldLoadCompanyDetails) &&
         !_initialProofDestinationOpened) {
       _initialProofDestinationOpened = true;
       await _openCompanyDetails();
