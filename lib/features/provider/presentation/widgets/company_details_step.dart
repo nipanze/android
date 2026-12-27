@@ -397,6 +397,46 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     }
   }
 
+  Future<void> _removeCompanyDocument(Map<String, dynamic> submission) async {
+    if (_readOnly) return;
+    final submissionId = submission['id']?.toString();
+    if (submissionId == null || submissionId.isEmpty) return;
+    final l10n = AppLocalizations.of(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.companyDocumentRemove),
+        content: Text(l10n.providerEvidenceRemoveConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: Text(l10n.companyDocumentRemove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    setState(() => _uploadingDocumentType = submissionId);
+    try {
+      await widget.providerRepository.removeCompanyDocument(submissionId);
+      final submissions = await widget.providerRepository
+          .getCompanyVerificationSubmissions(widget.categorySlug);
+      if (!mounted) return;
+      setState(() => _verificationSubmissions = submissions);
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_errorText(error))),
+      );
+    } finally {
+      if (mounted) setState(() => _uploadingDocumentType = null);
+    }
+  }
+
   Map<String, dynamic>? _submissionFor(String documentType) =>
       _orderedSubmissions.cast<Map<String, dynamic>?>().firstWhere(
             (row) => row?['document_type']?.toString() == documentType,
@@ -505,7 +545,12 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
             IconButton(
               tooltip: l10n.companyDocumentRemove,
               visualDensity: VisualDensity.compact,
-              onPressed: null,
+              onPressed: !_readOnly &&
+                      !approved &&
+                      _uploadingDocumentType == null &&
+                      submission['id'] != null
+                  ? () => _removeCompanyDocument(submission)
+                  : null,
               disabledColor: theme.disabledColor,
               icon: const Icon(Icons.delete_outline, size: 19),
             ),

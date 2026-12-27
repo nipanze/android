@@ -1910,6 +1910,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                       requiresCategoryActivation:
                           item.categorySlug != null && !categoryActivated,
                     ),
+                    onViewPendingStatus: (item) => _openCategoryActivationStep(
+                      item,
+                      identityType: idKey,
+                      jobsMode: _filter == _CapFilter.jobs ||
+                          (_filter != _CapFilter.services && item.isWork),
+                    ),
                     onRenewSubscription: widget.onExplorePlans,
                     onTogglePause: (item, value) => context
                         .read<CapabilitiesCubit>()
@@ -1979,6 +1985,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         (_filter != _CapFilter.services && cap.isWork),
                     requiresCategoryActivation: requiresCategoryActivation,
                   ),
+                  onViewPendingStatus: () => _openCategoryActivationStep(
+                    cap,
+                    identityType: idKey,
+                    jobsMode: _filter == _CapFilter.jobs ||
+                        (_filter != _CapFilter.services && cap.isWork),
+                  ),
                 );
               },
             ),
@@ -1988,6 +2000,33 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
       ],
     );
+  }
+
+  Future<void> _openCategoryActivationStep(
+    ProviderCapability cap, {
+    required String identityType,
+    required bool jobsMode,
+  }) async {
+    if (_openingCategoryWizard) return;
+    _openingCategoryWizard = true;
+    final effectiveProviderType = jobsMode
+        ? ProviderCategoryType.individual
+        : (ProviderCategoryType.fromValue(identityType) ??
+            ProviderCategoryType.individual);
+    try {
+      await widget.onOpenCategoryWizard(
+        cap.categorySlug,
+        effectiveProviderType,
+        jobsMode,
+        true,
+      );
+      await Future.wait([
+        _loadRegistrations(),
+        _loadPendingCompanyCategories(),
+      ]);
+    } finally {
+      _openingCategoryWizard = false;
+    }
   }
 
   Future<void> _handleActivateCapability(
@@ -2005,13 +2044,18 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
               item.categorySlug == cap.categorySlug &&
               item.identityType == identityType)
           .firstOrNull;
+      final effectiveProviderType = jobsMode
+          ? ProviderCategoryType.individual
+          : (ProviderCategoryType.fromValue(identityType) ??
+              ProviderCategoryType.individual);
+      final openActivation = registration?.verificationStatus == 'approved' ||
+          (jobsMode && effectiveProviderType == ProviderCategoryType.individual);
       try {
         await widget.onOpenCategoryWizard(
           cap.categorySlug,
-          ProviderCategoryType.fromValue(identityType) ??
-              ProviderCategoryType.individual,
+          effectiveProviderType,
           jobsMode,
-          registration?.verificationStatus == 'approved',
+          openActivation,
         );
         await _loadRegistrations();
       } finally {
@@ -2325,13 +2369,23 @@ class _CompanyVerificationSummary extends StatelessWidget {
                           .where((row) => row['category_slug'] == slug)
                           .toList();
                       final statuses = docs.map((row) => row['status']).toSet();
+                      final hasApprovedRegistration = docs.any((row) =>
+                          row['document_type'] == 'business_registration' &&
+                          row['status'] == 'approved');
+                      final hasApprovedLicence = docs.any((row) =>
+                          row['document_type'] == 'business_licence' &&
+                          row['status'] == 'approved');
                       final isVerified = !statuses.contains('pending') &&
-                          !statuses.contains('rejected');
+                          !statuses.contains('rejected') &&
+                          hasApprovedRegistration &&
+                          hasApprovedLicence;
                       final status = statuses.contains('pending')
                           ? l10n.companyVerificationPending
                           : statuses.contains('rejected')
                               ? l10n.companyVerificationRejected
-                              : l10n.companyVerificationVerified;
+                              : isVerified
+                                  ? l10n.companyVerificationVerified
+                                  : l10n.companyVerificationPending;
                       final categoryName =
                           slug == LoanFinancingServiceGroups.categorySlug
                               ? 'Loans and Financing'

@@ -41,6 +41,7 @@ class CategoryActivationStep extends StatefulWidget {
     this.onActivationCompleted,
     this.onNotNow,
     this.onResubmit,
+    this.allowActivationWithoutRoleApproval = false,
     this.previewMode = false,
     this.pollInterval = const Duration(seconds: 30),
   });
@@ -57,6 +58,7 @@ class CategoryActivationStep extends StatefulWidget {
   final VoidCallback? onActivationCompleted;
   final VoidCallback? onNotNow;
   final VoidCallback? onResubmit;
+  final bool allowActivationWithoutRoleApproval;
   final bool previewMode;
   final Duration pollInterval;
 
@@ -196,10 +198,18 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     if (_accountAlreadyActivated) {
       return _LifecycleState.activated;
     }
-    return switch (_registration?.verificationStatus) {
-      'approved' => _LifecycleState.approved,
+    final status = _registration?.verificationStatus;
+    if (status == 'approved') {
+      return _LifecycleState.approved;
+    }
+    if (status == 'rejected' || status == 'changes_required') {
+      return _LifecycleState.rejected;
+    }
+    if (widget.allowActivationWithoutRoleApproval) {
+      return _LifecycleState.approved;
+    }
+    return switch (status) {
       'under_review' || 'in_review' => _LifecycleState.underReview,
-      'rejected' || 'changes_required' => _LifecycleState.rejected,
       _ => _LifecycleState.pending,
     };
   }

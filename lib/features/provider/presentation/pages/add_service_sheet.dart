@@ -1400,7 +1400,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (resumeCategory != null) {
       final cat = resumeCategory;
       await _selectCategory(cat);
-      if (cachedDraft != null && cachedDraft.categorySlug == cat.slug) {
+      if (cachedDraft != null &&
+          cachedDraft.categorySlug == cat.slug &&
+          _providerType == ProviderCategoryType.company &&
+          !widget.initialJobsMode) {
         await _restoreCompanyDraft(cachedDraft);
       }
     }
@@ -1456,7 +1459,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     } catch (_) {
       // Continue to the category sheet if the preference lookup is unavailable.
     }
-    if (widget.initialProviderType != null) {
+    if (widget.initialJobsMode) {
+      savedProviderType = ProviderCategoryType.individual;
+    } else if (widget.initialProviderType != null) {
       savedProviderType = widget.initialProviderType;
     }
     Map<String, dynamic> identityInfo = const {};
@@ -1777,6 +1782,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           : _selectedRoles.toList().indexOf(widget.initialProofRoleSlug!);
       if (requestedRoleIndex >= 0) _currentRoleIndex = requestedRoleIndex;
     });
+    if (!_isPreviewMode && providerType != null) {
+      _saveInMemoryWizardSnapshot(identity: providerType);
+    }
     if (_isPreviewMode && _destinationDraftIdentity == providerType) {
       await _restoreDestinationDraft(cat.slug, providerType!);
     } else if (!_isPreviewMode &&
@@ -2583,6 +2591,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       widget.initialUserId != null &&
       !widget.serviceOnlyForOffer &&
       !widget.initialCompanyCertification &&
+      !widget.initialJobsMode &&
+      widget.initialProviderType != ProviderCategoryType.individual &&
       widget.initialProofRoleSlug == null;
 
   _CompanyRegistrationDraft? _currentCompanyRegistrationDraft() {
@@ -3695,6 +3705,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .map((r) =>
                                                                               r.name)
                                                                           .toList(),
+                                                                      allowActivationWithoutRoleApproval: _providerType ==
+                                                                              ProviderCategoryType
+                                                                                  .individual &&
+                                                                          _categoryRoles
+                                                                              .where((r) => _selectedRoles.contains(r.slug))
+                                                                              .any((r) => !r.requiresProof),
                                                                       scrollController:
                                                                           scrollController,
                                                                       onActivationCompleted:
@@ -8653,7 +8669,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
             onPressed: !widget.readOnly &&
                     (widget.draftMode ||
                         widget.travelMode ||
-                        (_hasAnyReadyRole && _hasChanges))
+                        _hasAnyReadyRole)
                 ? _handleSave
                 : null,
             child: Text(
