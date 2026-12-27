@@ -20,9 +20,10 @@ ProviderCategoryRegistration _reg({
   String verificationStatus = 'approved',
   bool activationActive = false,
   String? paymentStatus,
-  int activationPriceMinorUnits = 15000,
-  String currencyCode = 'UGX',
-  String currencySymbol = 'USh',
+  int? activationPriceMinorUnits = 15000,
+  String? currencyCode = 'UGX',
+  String? currencySymbol = 'USh',
+  String? countryCode,
 }) =>
     ProviderCategoryRegistration(
       id: 'reg-1',
@@ -37,6 +38,7 @@ ProviderCategoryRegistration _reg({
       activationPriceMinorUnits: activationPriceMinorUnits,
       currencyCode: currencyCode,
       currencySymbol: currencySymbol,
+      countryCode: countryCode,
       submittedAt: DateTime.utc(2026, 12, 12),
     );
 
@@ -137,7 +139,85 @@ void main() {
     expect(continueBtn.style?.backgroundColor?.resolve({}), _teal);
   });
 
-  testWidgets('Step 4 after payment shows Approved, Activated, Paid & Manage Services',
+  testWidgets(
+      'Step 4 displays the activation amount in the selected market currency',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          activationPriceMinorUnits: 45000,
+          currencyCode: 'KES',
+          currencySymbol: 'KSh',
+          countryCode: 'KE',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          countryCode: 'KE',
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('KES 450.00 (KSh)'), findsOneWidget);
+    final continueButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    );
+    expect(continueButton.onPressed, isNotNull);
+  });
+
+  testWidgets(
+      'Step 4 makes payment unavailable and retries when no market price exists',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          activationPriceMinorUnits: null,
+          currencyCode: null,
+          currencySymbol: null,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Activation pricing is not available for your market yet.'),
+      findsOneWidget,
+    );
+    final retryButton = find.widgetWithText(OutlinedButton, 'Retry');
+    expect(retryButton, findsOneWidget);
+    final continueButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    );
+    expect(continueButton.onPressed, isNull);
+
+    await tester.tap(retryButton);
+    await tester.pumpAndSettle();
+    verify(() => mockRepo.getMyCategoryRegistrations()).called(2);
+  });
+
+  testWidgets(
+      'Step 4 after payment shows Approved, Activated, Paid & Manage Services',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [

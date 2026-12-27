@@ -107,12 +107,14 @@ The category activation tier and pricing migration is:
 
 ```text
 sql/20261227020000_marketplace_activation_tier_pricing.sql
+sql/20261227120000_admin_category_table_permissions.sql
 ```
 
-Its pgTAP test is:
+The pgTAP tests are:
 
 ```text
 supabase/tests/database/marketplace_activation_tier_pricing.test.sql
+supabase/tests/database/admin_category_table_permissions.test.sql
 ```
 
 Apply the migration manually to the connected Supabase project through the

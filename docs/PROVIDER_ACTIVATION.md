@@ -104,7 +104,8 @@ including `sql/20261224190000_provider_category_registration_activation.sql`
 and `sql/20261224200000_direct_category_activation_purchase.sql`, followed by
 `sql/20261226001000_provider_category_soft_hide.sql` and
 `sql/20261226002000_standardise_provider_category_activation.sql`, then
-`sql/20261227020000_marketplace_activation_tier_pricing.sql`.
+`sql/20261227020000_marketplace_activation_tier_pricing.sql` and
+`sql/20261227120000_admin_category_table_permissions.sql`.
 The category registration migrations create the owner-readable
 `provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from
