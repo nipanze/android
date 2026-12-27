@@ -1678,6 +1678,13 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       _providerEntitySubtype = providerType == ProviderCategoryType.company
           ? ProviderEntitySubtype.fromValue(companyData['entity_subtype'])
           : null;
+      _companyProfile = companyData.isEmpty
+          ? null
+          : ProviderCompanyProfile.fromMap({
+              ...companyData,
+              'category_slug': cat.slug,
+              'entity_subtype': companyData['entity_subtype'],
+            });
       _identityPresentation = {
         'display_mode': providerType == ProviderCategoryType.individual
             ? 'personal'
@@ -3356,6 +3363,8 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                   .length,
                                                           initialProfile:
                                                               _companyProfile,
+                                                          initialLogoBytes:
+                                                              _companyLogoPreviewBytes,
                                                           companyName:
                                                               _identityPresentation[
                                                                           'display_name']
@@ -8667,9 +8676,7 @@ class _QualificationsStepViewState extends State<_QualificationsStepView> {
               ),
             ),
             onPressed: !widget.readOnly &&
-                    (widget.draftMode ||
-                        widget.travelMode ||
-                        _hasAnyReadyRole)
+                    (widget.draftMode || widget.travelMode || _hasAnyReadyRole)
                 ? _handleSave
                 : null,
             child: Text(

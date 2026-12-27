@@ -40,6 +40,7 @@ class CompanyDetailsStep extends StatefulWidget {
     this.enableCategoryActivationStep = false,
     this.onActivationCompleted,
     this.countryCode,
+    this.initialLogoBytes,
     this.previewMode = false,
     this.draftMode = false,
   });
@@ -69,6 +70,7 @@ class CompanyDetailsStep extends StatefulWidget {
   final bool enableCategoryActivationStep;
   final VoidCallback? onActivationCompleted;
   final String? countryCode;
+  final Uint8List? initialLogoBytes;
   final bool previewMode;
   final bool draftMode;
 
@@ -156,6 +158,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     super.initState();
     _companyNameController = TextEditingController(text: widget.companyName);
     final profile = widget.initialProfile;
+    _companyLogoBytes = widget.initialLogoBytes;
     _registrationController.text = profile?.registrationNumber ?? '';
     _areasController.text = profile?.serviceAreas.join(', ') ?? '';
     _organizationTypeController.text = profile?.organizationType ?? '';
@@ -190,6 +193,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       _companyNameController.text = widget.companyName;
     }
     final profile = widget.initialProfile;
+    if (oldWidget.initialLogoBytes != widget.initialLogoBytes &&
+        widget.initialLogoBytes != null) {
+      _companyLogoBytes = widget.initialLogoBytes;
+    }
     final nextLogoPath = profile?.logoPath;
     if (nextLogoPath != null &&
         nextLogoPath.isNotEmpty &&
