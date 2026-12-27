@@ -365,10 +365,18 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                   unawaited(_confirmRemove(context, cap, l10n)),
               onRestoreCategory: (cap) =>
                   unawaited(_restoreCategory(context, cap, l10n)),
-              onOpenCategoryWizard: (slug, openActivation) => _showAddSheet(
+              onOpenCategoryWizard: (
+                slug,
+                providerType,
+                jobsMode,
+                openActivation,
+              ) =>
+                  _showAddSheet(
                 context,
                 preselectedCategorySlug: slug,
                 openCategoryActivation: openActivation,
+                initialJobsMode: jobsMode,
+                initialProviderType: providerType,
               ),
             ),
           ),
@@ -389,6 +397,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
     String? initialProofRoleSlug,
     bool initialCompanyCertification = false,
     bool openCategoryActivation = false,
+    bool initialJobsMode = false,
+    ProviderCategoryType? initialProviderType,
   }) async {
     final cubit = context.read<CapabilitiesCubit>();
     final l10n = AppLocalizations.of(context)!;
@@ -469,6 +479,8 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           : true,
       preselectedCategorySlug: preselectedCategorySlug,
       initialCategoryActivationStep: openCategoryActivation,
+      initialJobsMode: initialJobsMode,
+      initialProviderType: initialProviderType,
       requiredCapabilitySlug: requiredCapabilitySlug,
       serviceOnlyForOffer: serviceOnlyForOffer,
       initialPersonalName: initialPersonalName,
@@ -758,6 +770,11 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           context,
           preselectedCategorySlug: selection.categorySlug,
           openCategoryActivation: true,
+          initialProviderType:
+              ProviderCategoryType.fromValue(selection.identityType) ??
+                  initialProviderType,
+          initialJobsMode: initialJobsMode ||
+              (selection.workRoles.isNotEmpty && selection.slugs.isEmpty),
         );
       } catch (error) {
         if (context.mounted) {
@@ -778,6 +795,11 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
         context,
         preselectedCategorySlug: selection!.categorySlug,
         openCategoryActivation: true,
+        initialProviderType:
+            ProviderCategoryType.fromValue(selection.identityType) ??
+                initialProviderType,
+        initialJobsMode: initialJobsMode ||
+            (selection.workRoles.isNotEmpty && selection.slugs.isEmpty),
       );
     }
   }
@@ -1449,8 +1471,12 @@ class _ScreenASummaryView extends StatefulWidget {
   final ValueChanged<ProviderCapability> onTapCapability;
   final ValueChanged<ProviderCapability> onEditCapability;
   final ValueChanged<ProviderCapability> onAddProof;
-  final Future<void> Function(String? categorySlug, bool openActivation)
-      onOpenCategoryWizard;
+  final Future<void> Function(
+    String? categorySlug,
+    ProviderCategoryType providerType,
+    bool jobsMode,
+    bool openActivation,
+  ) onOpenCategoryWizard;
   final ValueChanged<ProviderCapability>? onRemoveCapability;
   final ValueChanged<ProviderCapability> onRestoreCategory;
   final ValueChanged<ProviderCapability>? onEditCompanyDetails;
@@ -1465,6 +1491,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   List<ProviderCategoryRegistration> _registrations = const [];
   Object? _registrationLoadError;
   bool _loadingRegistrations = true;
+  bool _openingCategoryWizard = false;
   Map<String, ProviderEntitySubtype> _entitySubtypes = const {};
 
   @override
@@ -1714,7 +1741,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         return registration.activationActive &&
             registration.activationStatus == 'active';
       }
-      return activatedCategoriesByIdentity[identityType]!.contains(categorySlug);
+      return activatedCategoriesByIdentity[identityType]!
+          .contains(categorySlug);
     }
 
     return CustomScrollView(
@@ -1873,6 +1901,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                       context,
                       item,
                       identityType: idKey,
+                      jobsMode: _filter == _CapFilter.jobs ||
+                          (_filter != _CapFilter.services && item.isWork),
                       requiresCategoryActivation:
                           item.categorySlug != null && !categoryActivated,
                     ),
@@ -1941,6 +1971,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     context,
                     cap,
                     identityType: idKey,
+                    jobsMode: _filter == _CapFilter.jobs ||
+                        (_filter != _CapFilter.services && cap.isWork),
                     requiresCategoryActivation: requiresCategoryActivation,
                   ),
                 );
@@ -1959,19 +1991,28 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     ProviderCapability cap, {
     required bool requiresCategoryActivation,
     required String identityType,
+    required bool jobsMode,
   }) async {
     if (requiresCategoryActivation) {
+      if (_openingCategoryWizard) return;
+      _openingCategoryWizard = true;
       final registration = _registrations
           .where((item) =>
               item.categorySlug == cap.categorySlug &&
               item.identityType == identityType)
           .firstOrNull;
-      await widget.onOpenCategoryWizard(
-        cap.categorySlug,
-        requiresCategoryActivation &&
-            registration?.verificationStatus == 'approved',
-      );
-      await _loadRegistrations();
+      try {
+        await widget.onOpenCategoryWizard(
+          cap.categorySlug,
+          ProviderCategoryType.fromValue(identityType) ??
+              ProviderCategoryType.individual,
+          jobsMode,
+          registration?.verificationStatus == 'approved',
+        );
+        await _loadRegistrations();
+      } finally {
+        _openingCategoryWizard = false;
+      }
       return;
     }
 

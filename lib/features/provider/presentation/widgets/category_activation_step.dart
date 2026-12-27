@@ -75,10 +75,14 @@ enum _LifecycleState {
 /// Shared semantic palette for the provider activation experience in Step 4.
 class _CategoryActivationColors {
   static const teal = Color(0xFF0F766E);
+  static const tealOnDark = Color(0xFF2DD4BF);
   static const approved = AppColors.success;
   static const paid = AppColors.success;
   static const activated = AppColors.success;
   static const paymentRequired = AppColors.warning;
+
+  static Color tealForeground(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark ? tealOnDark : teal;
 }
 
 class _CategoryActivationStepState extends State<CategoryActivationStep> {
@@ -597,17 +601,21 @@ class _DynamicLifecycleCard extends StatelessWidget {
     final cardBorder = colorScheme.outlineVariant;
     final text2 = colorScheme.onSurfaceVariant;
 
-    final (statusColor, icon, badgeText, title, message) = switch (state) {
+    final tealFg = _CategoryActivationColors.tealForeground(context);
+    final (statusColor, icon, badgeIcon, badgeText, title, message) =
+        switch (state) {
       _LifecycleState.activated => (
-          _CategoryActivationColors.activated,
-          Icons.verified_rounded,
-          l10n.providerFinalPaidActivatedStatus,
-          l10n.providerFinalActivatedTitle,
+          _CategoryActivationColors.approved,
+          Icons.verified_user_rounded,
+          Icons.check_rounded,
+          l10n.companyEvidenceApproved,
+          l10n.providerFinalApprovedTitle,
           l10n.providerFinalActivatedMessage,
         ),
       _LifecycleState.approved => (
           _CategoryActivationColors.approved,
           Icons.verified_user_rounded,
+          Icons.check_rounded,
           l10n.companyEvidenceApproved,
           l10n.providerFinalApprovedTitle,
           l10n.providerFinalApprovedMessage,
@@ -615,6 +623,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
       _LifecycleState.underReview => (
           AppColors.warning,
           Icons.hourglass_top_rounded,
+          Icons.schedule_rounded,
           l10n.companyEvidenceUnderReview,
           l10n.providerFinalSubmittedTitle,
           l10n.providerFinalSubmittedMessage,
@@ -622,6 +631,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
       _LifecycleState.rejected => (
           AppColors.danger,
           Icons.cancel_rounded,
+          Icons.close_rounded,
           l10n.companyEvidenceRejected,
           l10n.kycGateRejectedTitle,
           rejectionReason != null && rejectionReason!.trim().isNotEmpty
@@ -629,7 +639,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
               : l10n.kycGateRejectedBody,
         ),
       _LifecycleState.pending => (
-          accentColor,
+          tealFg,
+          Icons.schedule_rounded,
           Icons.schedule_rounded,
           l10n.providerFinalPendingStatus,
           l10n.providerFinalSubmittedTitle,
@@ -641,9 +652,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: cardColor,
-        border: Border.all(
-          color: loading ? cardBorder : statusColor.withValues(alpha: 0.45),
-        ),
+        border: Border.all(color: cardBorder),
         borderRadius: BorderRadius.circular(18),
       ),
       child: loading
@@ -676,13 +685,22 @@ class _DynamicLifecycleCard extends StatelessWidget {
                           color: statusColor.withValues(alpha: 0.14),
                           borderRadius: BorderRadius.circular(20),
                         ),
-                        child: Text(
-                          badgeText,
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            color: statusColor,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.5,
-                          ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(badgeIcon, size: 13, color: statusColor),
+                            const SizedBox(width: 4),
+                            Flexible(
+                              child: Text(
+                                badgeText,
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: statusColor,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 0.5,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -696,7 +714,15 @@ class _DynamicLifecycleCard extends StatelessWidget {
                     letterSpacing: -0.2,
                   ),
                 ),
-                const SizedBox(height: 6),
+                if (state == _LifecycleState.activated) ...[
+                  const SizedBox(height: 10),
+                  _StatusChip(
+                    icon: Icons.check_rounded,
+                    label: l10n.providerFinalActivatedLabel,
+                    color: _CategoryActivationColors.activated,
+                  ),
+                ],
+                const SizedBox(height: 8),
                 Text(
                   message,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -716,19 +742,16 @@ class _DynamicLifecycleCard extends StatelessWidget {
                   ),
                 ],
 
-                // ── STATE B: Approved — embedded activation price card ─────
+                // ── STATE B & C: Approved / Activated fee card ─────────────
                 if (state == _LifecycleState.approved ||
                     state == _LifecycleState.activated) ...[
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Divider(height: 1, color: cardBorder),
-                  ),
+                  const SizedBox(height: 18),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: colorScheme.surfaceContainerHighest
-                          .withValues(alpha: 0.5),
+                      color:
+                          _CategoryActivationColors.teal.withValues(alpha: 0.06),
                       border: Border.all(
                         color: _CategoryActivationColors.teal,
                         width: 1.2,
@@ -739,33 +762,20 @@ class _DynamicLifecycleCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(
-                                        Icons.category_rounded,
-                                        size: 16,
-                                        color: _CategoryActivationColors.teal,
-                                      ),
-                                      const SizedBox(width: 6),
-                                      Flexible(
-                                        child: Text(
-                                          l10n.categoryActivationFeeTitle,
-                                          style: theme.textTheme.titleSmall
-                                              ?.copyWith(
-                                            color:
-                                                _CategoryActivationColors.teal,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
+                                  Text(
+                                    l10n.categoryActivationFeeTitle,
+                                    style:
+                                        theme.textTheme.titleSmall?.copyWith(
+                                      color: tealFg,
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                   ),
                                   const SizedBox(height: 2),
                                   Text(
@@ -777,6 +787,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            const SizedBox(width: 8),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                 horizontal: 10,
@@ -790,19 +801,37 @@ class _DynamicLifecycleCard extends StatelessWidget {
                                     .withValues(alpha: 0.14),
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: Text(
-                                state == _LifecycleState.activated
-                                    ? l10n.providerFinalPaidLabel
-                                    : hasPendingPayment
-                                        ? l10n.providerFinalPaymentPending
-                                        : l10n.providerFinalPaymentRequired,
-                                style: theme.textTheme.labelSmall?.copyWith(
-                                  color: state == _LifecycleState.activated
-                                      ? _CategoryActivationColors.paid
-                                      : _CategoryActivationColors
-                                          .paymentRequired,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    state == _LifecycleState.activated
+                                        ? Icons.check_rounded
+                                        : hasPendingPayment
+                                            ? Icons.schedule_rounded
+                                            : Icons.priority_high_rounded,
+                                    size: 13,
+                                    color: state == _LifecycleState.activated
+                                        ? _CategoryActivationColors.paid
+                                        : _CategoryActivationColors
+                                            .paymentRequired,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    state == _LifecycleState.activated
+                                        ? l10n.providerFinalPaidLabel
+                                        : hasPendingPayment
+                                            ? l10n.providerFinalPaymentPending
+                                            : l10n.providerFinalPaymentRequired,
+                                    style: theme.textTheme.labelSmall?.copyWith(
+                                      color: state == _LifecycleState.activated
+                                          ? _CategoryActivationColors.paid
+                                          : _CategoryActivationColors
+                                              .paymentRequired,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
@@ -865,28 +894,16 @@ class _DynamicLifecycleCard extends StatelessWidget {
                             ),
                           ),
                         ],
-                        if (state == _LifecycleState.approved) ...[
-                          const SizedBox(height: 12),
-                          Text(
-                            l10n.categoryActivationSeparateFromPlans,
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: text2,
-                              height: 1.35,
-                            ),
+                        const SizedBox(height: 12),
+                        Text(
+                          l10n.categoryActivationSeparateFromPlans,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: text2,
+                            height: 1.35,
                           ),
-                        ],
+                        ),
                       ],
                     ),
-                  ),
-                ],
-
-                // ── STATE C: Paid & Activated confirmation summary ─────────
-                if (state == _LifecycleState.activated) ...[
-                  const SizedBox(height: 12),
-                  _StatusChip(
-                    icon: Icons.check_circle_outline_rounded,
-                    label: l10n.providerFinalActivatedLabel,
-                    color: _CategoryActivationColors.activated,
                   ),
                 ],
 

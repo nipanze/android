@@ -519,6 +519,7 @@ class AddServiceSheet extends StatefulWidget {
     this.existingFinancialMetadata,
     this.preselectedCategorySlug,
     this.initialCategoryActivationStep = false,
+    this.initialProviderType,
     this.defaultCurrency = 'UGX',
     this.initialPersonalName,
     this.initialContactEmail,
@@ -545,6 +546,7 @@ class AddServiceSheet extends StatefulWidget {
   final Map<String, dynamic>? existingFinancialMetadata;
   final String? preselectedCategorySlug;
   final bool initialCategoryActivationStep;
+  final ProviderCategoryType? initialProviderType;
   final String defaultCurrency;
   final String? initialPersonalName;
   final String? initialContactEmail;
@@ -585,6 +587,7 @@ class AddServiceSheet extends StatefulWidget {
     bool previewMode = false,
     String? preselectedCategorySlug,
     bool initialCategoryActivationStep = false,
+    ProviderCategoryType? initialProviderType,
     String defaultCurrency = 'UGX',
     String? initialPersonalName,
     String? initialContactEmail,
@@ -620,6 +623,7 @@ class AddServiceSheet extends StatefulWidget {
               existingFinancialMetadata: existingFinancialMetadata,
               preselectedCategorySlug: preselectedCategorySlug,
               initialCategoryActivationStep: initialCategoryActivationStep,
+              initialProviderType: initialProviderType,
               defaultCurrency: defaultCurrency,
               initialPersonalName: initialPersonalName,
               initialContactEmail: initialContactEmail,
@@ -1510,6 +1514,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     } catch (_) {
       // Continue to the category sheet if the preference lookup is unavailable.
     }
+    if (widget.initialProviderType != null) {
+      savedProviderType = widget.initialProviderType;
+    }
     Map<String, dynamic> identityInfo = const {};
     if (needsProviderType && savedProviderType != null) {
       try {
@@ -1795,12 +1802,18 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                 }.contains(cat.slug)
                                   ? (providerType == null ? 4 : 1)
                                   : 8;
-      if (widget.initialCategoryActivationStep &&
-          widget.preselectedCategorySlug == cat.slug &&
-          providerType != null) {
-        _step = 10;
+      if (widget.initialProviderType != null &&
+          !widget.initialCategoryActivationStep &&
+          widget.preselectedCategorySlug == cat.slug) {
+        if (providerType == ProviderCategoryType.company) {
+          _step = 5;
+        } else if (providerType == ProviderCategoryType.individual) {
+          _step = widget.initialJobsMode && _selectedRoles.isNotEmpty ? 3 : 1;
+        }
       }
-      if (providerType != null) {
+      if (providerType != null &&
+          !widget.initialCategoryActivationStep &&
+          widget.initialProviderType == null) {
         final snapshot = _restoreInMemoryWizardSnapshot(cat.slug, providerType);
         if (snapshot != null) {
           _step = _sanitizeStepForIdentity(
@@ -1809,6 +1822,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
             hasSelectedRoles: _selectedRoles.isNotEmpty,
           );
         }
+      }
+      if (widget.initialCategoryActivationStep &&
+          widget.preselectedCategorySlug == cat.slug &&
+          providerType != null) {
+        _step = 10;
       }
       final requestedRoleIndex = widget.initialProofRoleSlug == null
           ? -1
@@ -2551,9 +2569,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _selectedServiceGroupSlug = null;
         _selectedFinanceUiGroupSlug = null;
       } else if (_step == 10) {
-        _step = _providerType == ProviderCategoryType.company
-            ? 5
-            : (_selectedRoles.isNotEmpty ? 3 : 1);
+        if (_providerType == ProviderCategoryType.company) {
+          _step = 5;
+        } else {
+          final useJobsPath = widget.initialProviderType != null
+              ? widget.initialJobsMode
+              : _selectedRoles.isNotEmpty;
+          _step = useJobsPath && _selectedRoles.isNotEmpty ? 3 : 1;
+        }
       } else if (_step == 3) {
         _step = _providerType == ProviderCategoryType.company ? 1 : 2;
       } else if (_step == 5) {
@@ -3818,8 +3841,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               _roleApprovedProofCounts,
                                                                           removingRoleSlugs:
                                                                               _removingRoleSlugs,
-                                                                          iWantJobs:
-                                                                              _categoryWorkProfilesEnabled && !widget.serviceOnlyForOffer,
+                                                                          iWantJobs: widget.initialProviderType != null && !widget.initialCategoryActivationStep
+                                                                              ? widget.initialJobsMode
+                                                                              : _categoryWorkProfilesEnabled && !widget.serviceOnlyForOffer,
                                                                           travelWorkProfile:
                                                                               _selectedCategory?.slug == TravelWorkProfilePolicy.categorySlug && widget.capabilityProfilesEnabled,
                                                                           companyType:
@@ -6184,7 +6208,10 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               ),
 
             // ── Service capability rows (grouped, flat list style) ──
-            if (showServices && !showRoles && !previewMode && (companyType || individualType)) ...[
+            if (showServices &&
+                !showRoles &&
+                !previewMode &&
+                (companyType || individualType)) ...[
               ProviderFlowProgress(
                 step: 1,
                 providerType: companyType
@@ -6388,8 +6415,7 @@ class _CategoryCapabilitiesView extends StatelessWidget {
               if (!previewMode)
                 _RoleProgressIndicator(
                   step: 1,
-                  providerType:
-                      providerType ?? ProviderCategoryType.individual,
+                  providerType: providerType ?? ProviderCategoryType.individual,
                 ),
               if (companyMode) const Divider(height: 24),
               if (companyMode)
