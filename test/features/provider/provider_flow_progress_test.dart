@@ -38,10 +38,10 @@ class _TestProviderRepository implements IProviderRepository {
 }
 
 void main() {
-  testWidgets('switch confirmation returns to current setup without switching',
+  testWidgets('switch confirmation invokes the switch and supports cancel',
       (tester) async {
-    var reviewCount = 0;
-    var keepCurrentCount = 0;
+    var confirmCount = 0;
+    var cancelCount = 0;
     await tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -52,9 +52,8 @@ void main() {
             from: ProviderCategoryType.company,
             to: ProviderCategoryType.individual,
             pendingOffers: 0,
-            onContinue: () => reviewCount++,
-            onCancel: () {},
-            onKeepCurrent: () => keepCurrentCount++,
+            onConfirm: () => confirmCount++,
+            onCancel: () => cancelCount++,
           ),
         ),
       ),
@@ -63,14 +62,14 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(IdentitySwitchConfirmStep)),
     )!;
-    final keepCurrentLabel =
-        l10n.providerTypeKeepAndReturn(l10n.providerBusinessOrganization);
-    expect(find.text(l10n.providerIdentityReviewTitle), findsOneWidget);
-    expect(find.text(keepCurrentLabel), findsOneWidget);
+    expect(find.text(l10n.providerIdentityConfirm), findsOneWidget);
+    expect(find.text('Cancel'), findsOneWidget);
 
-    await tester.tap(find.text(keepCurrentLabel));
-    expect(keepCurrentCount, 1);
-    expect(reviewCount, 0);
+    await tester.tap(find.text(l10n.providerIdentityConfirm));
+    expect(confirmCount, 1);
+
+    await tester.tap(find.text('Cancel'));
+    expect(cancelCount, 1);
   });
 
   testWidgets('existing identity has a clear no-switch return action',

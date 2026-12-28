@@ -711,8 +711,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   ProviderCategoryType? _savedProviderType;
   Map<String, dynamic> _identityPresentation = {};
   int _pendingIdentityOffers = 0;
-  int _activeIdentityCapabilities = 0;
-  Map<String, int> _identityActiveCounts = const {};
   bool _representativeAuthorized = false;
   bool _initialProofDestinationOpened = false;
   String _personalDisplayName = '';
@@ -1709,19 +1707,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           savedPresentation['representative_authorized'] == true;
       _pendingIdentityOffers =
           int.tryParse(identityInfo['pending_offers']?.toString() ?? '') ?? 0;
-      _activeIdentityCapabilities =
-          int.tryParse(identityInfo['active_capabilities']?.toString() ?? '') ??
-              0;
-      _identityActiveCounts = {
-        'individual': int.tryParse(
-                identityInfo['individual_active_capabilities']?.toString() ??
-                    '') ??
-            0,
-        'company': int.tryParse(
-                identityInfo['company_active_capabilities']?.toString() ??
-                    '') ??
-            0,
-      };
       _categoryWorkProfilesEnabled = categoryWorkEnabled;
       _providerTypeError = null;
       _loading = false;
@@ -2049,30 +2034,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _savingProviderType = false;
       });
     }
-  }
-
-  Future<void> _keepCurrentProviderTypeAndReturn() async {
-    final type = _savedProviderType;
-    if (type == null || _savingProviderType) return;
-
-    final isCompany = type == ProviderCategoryType.company;
-    setState(() {
-      _providerType = type;
-      _providerTypeError = null;
-      _identityPresentation = {
-        ..._identityPresentation,
-        'display_mode': !isCompany
-            ? 'personal'
-            : _representativeAuthorized &&
-                    _representativeProfileName.trim().isNotEmpty
-                ? 'company_with_representative'
-                : 'company',
-        'display_name': isCompany ? _companyDisplayName : _personalDisplayName,
-        'representative_name': _representativeProfileName,
-        'representative_authorized': isCompany && _representativeAuthorized,
-      };
-    });
-    await _continueProviderType();
   }
 
   Future<void> _openCompanyDetails() async {
@@ -2550,9 +2511,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _step = _providerType == ProviderCategoryType.company ? 1 : 2;
       } else if (_step == 5) {
         _step = 1;
-      } else if (_step == 7) {
-        _step = 6;
-        _providerTypeError = null;
       } else if (_step == 6) {
         _step = 4;
         _providerTypeError = null;
@@ -3190,9 +3148,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                       }),
                                       onSelect: (value) => setState(() {
                                         _providerType = value;
-                                        _activeIdentityCapabilities =
-                                            _identityActiveCounts[value.name] ??
-                                                0;
                                         _providerTypeError = null;
                                         _identityPresentation = {
                                           ..._identityPresentation,
@@ -3289,49 +3244,11 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                   to: _providerType!,
                                                   pendingOffers:
                                                       _pendingIdentityOffers,
-                                                  onContinue: () =>
-                                                      setState(() => _step = 7),
-                                                  onKeepCurrent:
-                                                      _keepCurrentProviderTypeAndReturn,
-                                                )
-                                              : _step == 7
-                                                  ? _IdentitySwitchReviewStep(
-                                                      categoryName: _selectedCategory ==
-                                                              null
-                                                          ? ''
-                                                          : _providerCategoryName(
-                                                              _selectedCategory!,
-                                                              localeCode),
-                                                      from: _savedProviderType!,
-                                                      to: _providerType!,
-                                                      presentation:
-                                                          _identityPresentation,
-                                                      pendingOffers:
-                                                          _pendingIdentityOffers,
-                                                      activeCapabilities:
-                                                          _activeIdentityCapabilities,
-                                                      inactiveCapabilities: widget
-                                                          .existingCapabilities
-                                                          .where((capability) =>
-                                                              capability
-                                                                      .categorySlug ==
-                                                                  _selectedCategory
-                                                                      ?.slug &&
-                                                              !capability
-                                                                  .isActive &&
-                                                              (capability.identityType ==
-                                                                      null ||
-                                                                  capability
-                                                                          .identityType ==
-                                                                      _providerType!
-                                                                          .name))
-                                                          .toList(),
                                                       error: _providerTypeError,
-                                                      saving:
-                                                          _savingProviderType,
-                                                      onBack: _goBack,
+                                                      saving: _savingProviderType,
                                                       onConfirm:
                                                           _confirmIdentitySwitch,
+                                                      onCancel: _goBack,
                                                     )
                                                   : _step == 5
                                                       ? CompanyDetailsStep(
@@ -4512,18 +4429,20 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
     required this.from,
     required this.to,
     required this.pendingOffers,
-    required this.onContinue,
-    this.onKeepCurrent,
-    this.onCancel,
+    required this.onConfirm,
+    required this.onCancel,
+    this.error,
+    this.saving = false,
   });
 
   final String categoryName;
   final ProviderCategoryType from;
   final ProviderCategoryType to;
   final int pendingOffers;
-  final VoidCallback onContinue;
-  final VoidCallback? onKeepCurrent;
-  final VoidCallback? onCancel;
+  final VoidCallback onConfirm;
+  final VoidCallback onCancel;
+  final String? error;
+  final bool saving;
 
   @override
   Widget build(BuildContext context) {
@@ -4542,6 +4461,8 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
     final toNameShort = to == ProviderCategoryType.company
         ? l10n.providerBusinessOrganization
         : l10n.providerTypeIndividual;
+    final switchLimitReached =
+        error?.toLowerCase().contains('identity switch limit') ?? false;
 
     return Column(
       children: [
@@ -4580,7 +4501,7 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                     ),
                   ),
                   child: const Text(
-                    'Your active identity stays unchanged while you review this switch. The change only happens after you confirm on the next step.',
+                    'Your active identity stays unchanged while you review this switch. The change only happens after you confirm below.',
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -4838,6 +4759,16 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(error!, style: TextStyle(color: colors.error)),
+                  if (!switchLimitReached)
+                    TextButton.icon(
+                      onPressed: saving ? null : onConfirm,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(l10n.retry),
+                    ),
+                ],
               ],
             ),
           ),
@@ -4859,20 +4790,34 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                   height: 48,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: colors.primary,
-                      foregroundColor: Colors.white,
+                      backgroundColor: switchLimitReached
+                          ? colors.surfaceContainerHighest
+                          : colors.primary,
+                      foregroundColor: switchLimitReached
+                          ? colors.onSurfaceVariant
+                          : colors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: onContinue,
-                    child: Text(
-                      l10n.providerIdentityReviewTitle,
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    onPressed:
+                        saving || switchLimitReached ? null : onConfirm,
+                    child: saving
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : Text(
+                            l10n.providerIdentityConfirm,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -4887,12 +4832,10 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed: onKeepCurrent ?? onCancel,
-                    child: Text(
-                      onKeepCurrent != null
-                          ? l10n.providerTypeKeepAndReturn(fromNameShort)
-                          : 'Cancel',
-                      style: const TextStyle(
+                    onPressed: saving ? null : onCancel,
+                    child: const Text(
+                      'Cancel',
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w600,
                       ),
@@ -4934,463 +4877,6 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
       ],
     );
   }
-}
-
-class _IdentitySwitchReviewStep extends StatelessWidget {
-  const _IdentitySwitchReviewStep({
-    required this.categoryName,
-    required this.from,
-    required this.to,
-    required this.presentation,
-    required this.pendingOffers,
-    required this.activeCapabilities,
-    required this.inactiveCapabilities,
-    required this.error,
-    required this.saving,
-    required this.onBack,
-    required this.onConfirm,
-  });
-
-  final String categoryName;
-  final ProviderCategoryType from;
-  final ProviderCategoryType to;
-  final Map<String, dynamic> presentation;
-  final int pendingOffers;
-  final int activeCapabilities;
-  final List<ProviderCapability> inactiveCapabilities;
-  final String? error;
-  final bool saving;
-  final VoidCallback onBack;
-  final VoidCallback onConfirm;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
-    final reviewCardColor = colors.surfaceContainerHighest;
-    final reviewBorderColor = colors.outlineVariant;
-    final fromName = from == ProviderCategoryType.company
-        ? l10n.providerBusinessOrganization
-        : l10n.providerTypeIndividual;
-    final toName = to == ProviderCategoryType.company
-        ? l10n.providerBusinessOrganization
-        : l10n.providerTypeIndividual;
-    final displayName = (presentation['display_name'] as String? ?? '').trim();
-    final rep = (presentation['representative_name'] as String? ?? '').trim();
-    final withRep = to == ProviderCategoryType.company &&
-        presentation['display_mode'] == 'company_with_representative' &&
-        rep.isNotEmpty;
-    final switchLimitReached =
-        error?.toLowerCase().contains('identity switch limit') ?? false;
-
-    return Column(
-      children: [
-        Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Expanded(
-                    child: Container(
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: colors.primary,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(
-                'STEP 2 OF 2',
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.7,
-                    ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.providerIdentityReviewTitle,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.4,
-                      color: colors.onSurface,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                decoration: BoxDecoration(
-                  color: reviewCardColor,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: reviewBorderColor),
-                ),
-                child: Column(
-                  children: [
-                    _IdentityReviewRow(
-                      label: l10n.providerIdentityCategory,
-                      value: categoryName,
-                    ),
-                    const Divider(height: 1, indent: 12, endIndent: 12),
-                    _IdentityReviewRow(
-                      label: 'Current identity',
-                      value: fromName,
-                    ),
-                    const Divider(height: 1, indent: 12, endIndent: 12),
-                    _IdentityReviewRow(
-                      label: 'Destination identity',
-                      value: toName,
-                    ),
-                    const Divider(height: 1, indent: 12, endIndent: 12),
-                    _IdentityReviewRow(
-                      label: l10n.providerIdentityPublicName,
-                      value: withRep
-                          ? '$displayName\n${l10n.providerIdentityRepresentedBy(rep)}'
-                          : (displayName.isNotEmpty ? displayName : '-'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                l10n.providerIdentityReused.toUpperCase(),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Container(
-                decoration: BoxDecoration(
-                  color: reviewCardColor,
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: reviewBorderColor),
-                ),
-                child: Column(
-                  children: [
-                    _ReviewCheckRow(text: l10n.providerIdentityDataKept),
-                    const Divider(height: 1, indent: 12, endIndent: 12),
-                    if (pendingOffers > 0)
-                      _ReviewCheckRow(
-                        text: l10n.providerIdentityPendingOffers(pendingOffers),
-                      )
-                    else
-                      const _ReviewCheckRow(
-                        text: 'Locations: Kampala, Wakiso',
-                      ),
-                    const Divider(height: 1, indent: 12, endIndent: 12),
-                    const _ReviewCheckRow(
-                      text: 'Images (2) and contact preferences',
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                l10n.providerIdentityNeedsAttention.toUpperCase(),
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: colors.tertiary,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.2,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              if (inactiveCapabilities.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: reviewCardColor,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: reviewBorderColor),
-                  ),
-                  child: Text(
-                    'No inactive services for this identity.',
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                  ),
-                )
-              else
-                Container(
-                  decoration: BoxDecoration(
-                    color: reviewCardColor,
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: reviewBorderColor),
-                  ),
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < inactiveCapabilities.length; i++) ...[
-                        if (i > 0)
-                          const Divider(height: 1, indent: 12, endIndent: 12),
-                        _ReviewAttentionRow(
-                          title: inactiveCapabilities[i].capabilityName ??
-                              inactiveCapabilities[i].capabilitySlug,
-                          subtitle: _inactiveCapabilityReason(
-                              inactiveCapabilities[i]),
-                          badge: _inactiveCapabilityStatus(
-                            inactiveCapabilities[i],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              if (error != null) ...[
-                const SizedBox(height: 12),
-                Text(error!, style: TextStyle(color: colors.error)),
-                if (!switchLimitReached)
-                  TextButton.icon(
-                    onPressed: saving ? null : onConfirm,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(l10n.retry),
-                  ),
-              ],
-            ],
-          ),
-        ),
-        SafeArea(
-          top: false,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-            child: Column(
-              children: [
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: switchLimitReached
-                          ? colors.surfaceContainerHighest
-                          : colors.primary,
-                      foregroundColor: switchLimitReached
-                          ? colors.onSurfaceVariant
-                          : colors.onPrimary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: saving || switchLimitReached ? null : onConfirm,
-                    child: saving
-                        ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Colors.white,
-                            ),
-                          )
-                        : Text(
-                            l10n.providerIdentityConfirm,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                            ),
-                          ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: TextButton(
-                    onPressed: saving ? null : onBack,
-                    style: TextButton.styleFrom(
-                      foregroundColor: colors.primary,
-                    ),
-                    child: Text(
-                      'Cancel',
-                      style: const TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _IdentityReviewRow extends StatelessWidget {
-  const _IdentityReviewRow({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontSize: 12.5,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w500,
-                    ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                value,
-                textAlign: TextAlign.right,
-                style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      fontSize: 14,
-                      color: Theme.of(context).colorScheme.onSurface,
-                      fontWeight: FontWeight.w500,
-                      height: 1.25,
-                    ),
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
-class _ReviewCheckRow extends StatelessWidget {
-  const _ReviewCheckRow({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.check_rounded,
-            color: isDark ? const Color(0xFF4ADE80) : const Color(0xFF168044),
-            size: 18,
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              text,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontSize: 13,
-                    color: Theme.of(context).colorScheme.onSurface,
-                    fontWeight: FontWeight.w500,
-                  ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReviewAttentionRow extends StatelessWidget {
-  const _ReviewAttentionRow({
-    required this.title,
-    required this.subtitle,
-    required this.badge,
-  });
-
-  final String title;
-  final String subtitle;
-  final String badge;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurface,
-                        fontWeight: FontWeight.w700,
-                      ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontSize: 12.5,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        height: 1.2,
-                      ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Align(
-            alignment: Alignment.center,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                badge,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-String _inactiveCapabilityStatus(ProviderCapability capability) =>
-    switch (capability.status) {
-      ProviderCapabilityStatus.pendingReview => 'Pending review',
-      ProviderCapabilityStatus.rejected => 'Rejected',
-      ProviderCapabilityStatus.expired => 'Expired',
-      _ => 'Inactive',
-    };
-
-String _inactiveCapabilityReason(ProviderCapability capability) {
-  if (capability.pendingEvidenceCount > 0) return 'Proof is awaiting review.';
-  if (capability.rejectedEvidenceCount > 0) {
-    return capability.latestRejectReason ?? 'Proof was not approved.';
-  }
-  if (capability.expiredEvidenceCount > 0) return 'Proof has expired.';
-  if (capability.verificationPolicy ==
-      ProviderVerificationPolicy.requiredProof) {
-    return 'Required proof has not been approved.';
-  }
-  return 'This service is currently inactive.';
 }
 
 // ---------------------------------------------------------------------------

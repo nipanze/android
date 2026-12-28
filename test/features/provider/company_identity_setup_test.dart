@@ -278,7 +278,7 @@ void main() {
   testWidgets(
       'IdentitySwitchConfirmStep matches redesigned layout with transition chips, Kept safe, and What changes',
       (tester) async {
-    var continued = false;
+    var confirmed = false;
     var cancelled = false;
 
     await tester.pumpWidget(_localizedApp(
@@ -287,7 +287,7 @@ void main() {
         from: ProviderCategoryType.individual,
         to: ProviderCategoryType.company,
         pendingOffers: 0,
-        onContinue: () => continued = true,
+        onConfirm: () => confirmed = true,
         onCancel: () => cancelled = true,
       ),
     ));
@@ -329,12 +329,11 @@ void main() {
     expect(find.byIcon(Icons.sync_rounded), findsOneWidget);
 
     // Action buttons
-    expect(find.widgetWithText(FilledButton, 'Review your switch'),
-        findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Confirm switch'), findsOneWidget);
     expect(find.widgetWithText(OutlinedButton, 'Cancel'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Review your switch'));
-    expect(continued, isTrue);
+    await tester.tap(find.widgetWithText(FilledButton, 'Confirm switch'));
+    expect(confirmed, isTrue);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Cancel'));
     expect(cancelled, isTrue);
@@ -358,7 +357,7 @@ void main() {
               from: ProviderCategoryType.individual,
               to: ProviderCategoryType.company,
               pendingOffers: 2,
-              onContinue: () {},
+              onConfirm: () {},
               onCancel: () {},
             ),
           ),
@@ -373,6 +372,46 @@ void main() {
         find.text(
             'You have 2 pending offers. They stay as sent; you can withdraw them yourself.'),
         findsOneWidget);
+  });
+
+  testWidgets(
+      'switch errors are shown and confirmation is disabled while saving',
+      (tester) async {
+    var confirmCount = 0;
+    const error = 'Identity switch failed: service unavailable';
+
+    await tester.pumpWidget(_localizedApp(
+      IdentitySwitchConfirmStep(
+        categoryName: 'Construction & Building',
+        from: ProviderCategoryType.company,
+        to: ProviderCategoryType.individual,
+        pendingOffers: 0,
+        error: error,
+        onConfirm: () => confirmCount++,
+        onCancel: () {},
+      ),
+    ));
+
+    expect(find.text(error), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNotNull);
+
+    await tester.pumpWidget(_localizedApp(
+      IdentitySwitchConfirmStep(
+        categoryName: 'Construction & Building',
+        from: ProviderCategoryType.company,
+        to: ProviderCategoryType.individual,
+        pendingOffers: 0,
+        saving: true,
+        onConfirm: () => confirmCount++,
+        onCancel: () {},
+      ),
+    ));
+
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull);
+    await tester.tap(find.byType(FilledButton));
+    expect(confirmCount, 0);
   });
 
   testWidgets('IdentitySwitchConfirmStep renders in Swahili and Arabic',
@@ -392,7 +431,7 @@ void main() {
                 from: ProviderCategoryType.individual,
                 to: ProviderCategoryType.company,
                 pendingOffers: 0,
-                onContinue: () {},
+                onConfirm: () {},
                 onCancel: () {},
               ),
             ),
