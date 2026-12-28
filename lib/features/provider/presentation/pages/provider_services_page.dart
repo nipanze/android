@@ -38,8 +38,8 @@ ProviderCategoryType? _providerIdentityForDisplay(
   Map<String, ProviderCategoryType> categoryTypes,
 ) {
   if (capability.isWork) return ProviderCategoryType.individual;
-  return categoryTypes[capability.categorySlug] ??
-      ProviderCategoryType.fromValue(capability.identityType);
+  return ProviderCategoryType.fromValue(capability.identityType) ??
+      categoryTypes[capability.categorySlug];
 }
 
 class ProviderServicesPage extends StatelessWidget {
@@ -1695,15 +1695,23 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       final slug = entry.key;
       final items = entry.value;
       final identities = items.map(identityFor).toSet();
-      if (identities.length <= 1) {
-        result.addAll(items);
-        continue;
-      }
       final preferredIdentity = widget.categoryTypes[slug]?.name;
-      final chosenIdentity = (preferredIdentity != null &&
-              identities.contains(preferredIdentity))
-          ? preferredIdentity
-          : identityFor(items.first);
+      final activeIdentityRegistration = preferredIdentity == null
+          ? null
+          : _registrations
+              .where((registration) =>
+                  registration.categorySlug == slug &&
+                  registration.identityType == preferredIdentity)
+              .firstOrNull;
+      final chosenIdentity = preferredIdentity == null
+          ? identityFor(items.first)
+          : identities.contains(preferredIdentity)
+              ? preferredIdentity
+              : activeIdentityRegistration != null &&
+                      _isRegistrationDraft(activeIdentityRegistration)
+                  ? identityFor(items.first)
+                  : null;
+      if (chosenIdentity == null) continue;
       result.addAll(
         items.where((capability) => identityFor(capability) == chosenIdentity),
       );
@@ -1719,7 +1727,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         .toList();
   }
 
-  // Filtering follows the saved capability identity; card rendering follows the active category identity.
   String identityFor(ProviderCapability capability) =>
       (capability.isWork
               ? ProviderCategoryType.individual

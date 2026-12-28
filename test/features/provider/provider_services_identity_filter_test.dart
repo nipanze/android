@@ -387,7 +387,7 @@ void main() {
   });
 
   testWidgets(
-      'Service card reflects the active category identity after a switch',
+      'Preserved Business services stay hidden while Individual is active',
       (tester) async {
     when(() => mockRepo.getMyCategoryTypes()).thenAnswer(
       (_) async => const {
@@ -418,7 +418,7 @@ void main() {
     await tester.pumpWidget(_wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('Individual · Technology & Digital'), findsOneWidget);
-    expect(find.text('Cloud Services'), findsOneWidget);
+    expect(find.text('All 0'), findsOneWidget);
+    expect(find.text('Cloud Services'), findsNothing);
   });
 }
