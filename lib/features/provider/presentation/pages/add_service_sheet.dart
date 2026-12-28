@@ -3650,6 +3650,9 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         !isTravel &&
                                                                         _providerType ==
                                                                             ProviderCategoryType.individual) {
+                                                                      final messenger =
+                                                                          ScaffoldMessenger.of(
+                                                                              context);
                                                                       try {
                                                                         await widget
                                                                             .providerRepository
@@ -3660,7 +3663,7 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                               .individual
                                                                               .name,
                                                                           serviceSlugs:
-                                                                              _selected.toList(),
+                                                                              _selection().slugs,
                                                                         );
                                                                         await widget
                                                                             .providerRepository
@@ -3673,8 +3676,19 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         );
                                                                         _individualRegistrationSubmitted =
                                                                             true;
-                                                                      } catch (_) {
-                                                                        // Still advance so Step 4 shows status/retry cleanly.
+                                                                      } catch (error) {
+                                                                        OfflineService()
+                                                                            .reportRequestFailure(error);
+                                                                        if (mounted &&
+                                                                            messenger.mounted) {
+                                                                          messenger
+                                                                              .showSnackBar(
+                                                                            SnackBar(
+                                                                              content: Text(userFacingErrorMessage(error)),
+                                                                            ),
+                                                                          );
+                                                                        }
+                                                                        return;
                                                                       }
                                                                       if (mounted) {
                                                                         setState(() =>
@@ -3714,12 +3728,6 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .map((r) =>
                                                                               r.name)
                                                                           .toList(),
-                                                                      allowActivationWithoutRoleApproval: _providerType ==
-                                                                              ProviderCategoryType
-                                                                                  .individual &&
-                                                                          _categoryRoles
-                                                                              .where((r) => _selectedRoles.contains(r.slug))
-                                                                              .any((r) => !r.requiresProof),
                                                                       scrollController:
                                                                           scrollController,
                                                                       onActivationCompleted:

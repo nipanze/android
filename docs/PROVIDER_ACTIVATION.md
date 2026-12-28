@@ -105,7 +105,8 @@ and `sql/20261224200000_direct_category_activation_purchase.sql`, followed by
 `sql/20261226001000_provider_category_soft_hide.sql` and
 `sql/20261226002000_standardise_provider_category_activation.sql`, then
 `sql/20261227020000_marketplace_activation_tier_pricing.sql` and
-`sql/20261227120000_admin_category_table_permissions.sql`.
+`sql/20261227120000_admin_category_table_permissions.sql`, followed by
+`sql/20261228010000_auto_approve_no_proof_provider_categories.sql`.
 The category registration migrations create the owner-readable
 `provider_category_registrations` lifecycle and reuse the dedicated
 `public.provider_category_activations` table (separate from
@@ -125,15 +126,20 @@ each country's existing `countries.is_active` launch flag. Use the existing
 Countries administration control to launch any inactive markets providers
 should be able to select; that flag affects platform-wide market availability,
 not only category activation.
+The final registration migration auto-approves individual registrations only
+when their submitted selections include work roles and none of the selected
+services or roles require proof. Registrations requiring proof and company
+registrations continue through admin review.
 
 ## Client policy
 
 The registration confirmation screen reads category pricing and lifecycle
 status from the server after submission. It shows the approval state and
 category activation fee, and disables payment when verification is not
-approved or pricing is unavailable. Checkout is enabled only after verification
-approval; the category remains inactive until Flutterwave is verified
-server-side. Unit coverage for registration and payment states is in
+approved or pricing is unavailable. Eligible no-proof individual registrations
+are approved server-side when submitted; all other checkout is enabled only
+after admin approval. The category remains inactive until Flutterwave is
+verified server-side. Unit coverage for registration and payment states is in
 `test/features/provider/provider_registration_confirmation_test.dart`.
 
 ## Security review

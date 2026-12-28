@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap;
-select plan(23);
+select plan(26);
 
 select has_table('public', 'provider_category_registrations',
   'category registrations have their own lifecycle records');
@@ -31,6 +31,21 @@ select has_column('public', 'provider_category_registrations', 'activation_statu
 select has_function('public', 'begin_provider_category_registration',
   array['text', 'text', 'text[]'],
   'the owner may save a private in-progress registration before submission');
+select has_function('private',
+  'auto_approve_no_proof_provider_category_registration',
+  array[]::text[],
+  'no-proof individual registrations are approved by a database-side policy');
+select ok(exists (
+  select 1 from pg_trigger
+  where tgname = 'provider_category_registration_auto_approve_no_proof'
+    and tgrelid = 'public.provider_category_registrations'::regclass
+    and not tgisinternal
+), 'the no-proof approval policy runs when registrations are submitted');
+select ok(position('capability_type = ''work''' in pg_get_functiondef(
+  'private.auto_approve_no_proof_provider_category_registration()'::regprocedure
+)) > 0 and position('is_required_proof' in pg_get_functiondef(
+  'private.auto_approve_no_proof_provider_category_registration()'::regprocedure
+)) > 0, 'automatic approval is limited to selected roles without required proof');
 select has_function('public', 'admin_review_provider_category_registration',
   array['uuid', 'text', 'text'],
   'registration verification transitions are administered through a guarded RPC');
@@ -44,9 +59,9 @@ select ok(has_function_privilege(
   'public.confirm_category_activation_payment(text,text)',
   'EXECUTE'
 ), 'only the payment server role can confirm category payments');
-select ok(position('verification_approved' in pg_get_functiondef(
+select ok(position('verification_status <> ''approved''' in pg_get_functiondef(
   'public.create_category_activation_payment(text,text,text)'::regprocedure
-)) = 0, 'submitted registrations can pay while verification remains pending');
+)) > 0, 'payment creation requires server-approved verification');
 select ok(position('service_role' in pg_get_functiondef(
   'public.confirm_category_activation_payment(text,text)'::regprocedure
 )) > 0 and position('registration_id' in pg_get_functiondef(

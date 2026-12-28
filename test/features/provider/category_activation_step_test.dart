@@ -175,7 +175,7 @@ void main() {
   });
 
   testWidgets(
-      'Step 4 uses configured fallback pricing when the registration omits it',
+      'Step 4 does not invent a price when the registration omits it',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
@@ -201,15 +201,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('UGX 15,000 (USh)'), findsOneWidget);
+    expect(
+      find.text('Activation pricing is not available for your market yet.'),
+      findsOneWidget,
+    );
     final retryButton = find.widgetWithText(OutlinedButton, 'Retry');
-    expect(retryButton, findsNothing);
+    expect(retryButton, findsOneWidget);
     final continueButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Continue to Payment'),
     );
-    expect(continueButton.onPressed, isNotNull);
+    expect(continueButton.onPressed, isNull);
 
-    verify(() => mockRepo.getMyCategoryRegistrations()).called(1);
+    await tester.tap(retryButton);
+    await tester.pumpAndSettle();
+    verify(() => mockRepo.getMyCategoryRegistrations()).called(2);
   });
 
   testWidgets(

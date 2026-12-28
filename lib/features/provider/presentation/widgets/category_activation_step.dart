@@ -41,7 +41,6 @@ class CategoryActivationStep extends StatefulWidget {
     this.onActivationCompleted,
     this.onNotNow,
     this.onResubmit,
-    this.allowActivationWithoutRoleApproval = false,
     this.previewMode = false,
     this.pollInterval = const Duration(seconds: 30),
   });
@@ -58,7 +57,6 @@ class CategoryActivationStep extends StatefulWidget {
   final VoidCallback? onActivationCompleted;
   final VoidCallback? onNotNow;
   final VoidCallback? onResubmit;
-  final bool allowActivationWithoutRoleApproval;
   final bool previewMode;
   final Duration pollInterval;
 
@@ -150,16 +148,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               .where((item) => item.identityType == widget.providerType.name)
               .firstOrNull ??
           categoryRegistrations.firstOrNull;
-      final registration = match == null
-          ? null
-          : ProviderCategoryRegistration.withFallbackActivationPrice(
-              match,
-              marketCountryCode: widget.countryCode,
-            );
 
       if (!mounted) return;
       setState(() {
-        _registration = registration;
+        _registration = match;
         _accountAlreadyActivated = activatedOnAccount;
         _loading = false;
         _error = null;
@@ -210,9 +202,6 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     }
     if (status == 'rejected' || status == 'changes_required') {
       return _LifecycleState.rejected;
-    }
-    if (widget.allowActivationWithoutRoleApproval) {
-      return _LifecycleState.approved;
     }
     return switch (status) {
       'under_review' || 'in_review' => _LifecycleState.underReview,
@@ -804,8 +793,8 @@ class _DynamicLifecycleCard extends StatelessWidget {
                     width: double.infinity,
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color:
-                          _CategoryActivationColors.teal.withValues(alpha: 0.06),
+                      color: _CategoryActivationColors.teal
+                          .withValues(alpha: 0.06),
                       border: Border.all(
                         color: _CategoryActivationColors.teal,
                         width: 1.2,
@@ -825,8 +814,7 @@ class _DynamicLifecycleCard extends StatelessWidget {
                                 children: [
                                   Text(
                                     l10n.categoryActivationFeeTitle,
-                                    style:
-                                        theme.textTheme.titleSmall?.copyWith(
+                                    style: theme.textTheme.titleSmall?.copyWith(
                                       color: tealFg,
                                       fontWeight: FontWeight.w700,
                                     ),
