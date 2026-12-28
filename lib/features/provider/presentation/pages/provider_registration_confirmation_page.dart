@@ -101,7 +101,6 @@ class _ProviderRegistrationConfirmationPageState
       priceFormatted: _formatAmount(
         amountMinor,
         currencyCode,
-        registration.currencySymbol,
       ),
       priceMinorUnits: amountMinor,
       country: country,
@@ -213,7 +212,7 @@ class _ProviderRegistrationConfirmationPageState
         _ => 'Not activated',
       };
 
-  String _formatAmount(int amount, String currency, String? currencySymbol) {
+  String _formatAmount(int amount, String currency) {
     final exponent = const {
       'BIF',
       'CLP',
@@ -243,12 +242,7 @@ class _ProviderRegistrationConfirmationPageState
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
           (_) => ',',
         );
-    final symbol = currencySymbol?.trim();
-    final symbolSuffix =
-        symbol != null && symbol.isNotEmpty && symbol != currency.toUpperCase()
-            ? ' ($symbol)'
-            : '';
-    return '$currency $value$fraction$symbolSuffix';
+    return '$currency $value$fraction';
   }
 
   @override
@@ -479,7 +473,6 @@ class _ProviderRegistrationConfirmationPageState
                               price: _formatAmount(
                                 registration.activationPriceMinorUnits!,
                                 registration.currencyCode!,
-                                registration.currencySymbol,
                               ),
                               verificationStatus:
                                   registration.verificationStatus,

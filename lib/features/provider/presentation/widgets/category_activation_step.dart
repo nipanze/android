@@ -325,11 +325,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     };
   }
 
-  String _formatAmount(
-    int amountMinorUnits,
-    String currencyCode, {
-    String? currencySymbol,
-  }) {
+  String _formatAmount(int amountMinorUnits, String currencyCode) {
     final code = currencyCode.toUpperCase();
     final exponent = const {
       'BIF',
@@ -360,11 +356,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
           (_) => ',',
         );
-    final symbol = currencySymbol?.trim();
-    final symbolSuffix = symbol != null && symbol.isNotEmpty && symbol != code
-        ? ' ($symbol)'
-        : '';
-    return '$code $value$fraction$symbolSuffix';
+    return '$code $value$fraction';
   }
 
   CountryInfo _resolveCountryForCurrency(String? currencyCode) {
@@ -413,7 +405,6 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     final priceFormatted = _formatAmount(
       amountMinor,
       currencyCode,
-      currencySymbol: registration.currencySymbol,
     );
     final categoryLabel = _displayCategoryName();
     final country = _resolveCountryForCurrency(currencyCode);
@@ -521,7 +512,6 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         ? _formatAmount(
             amountMinor,
             currencyCode,
-            currencySymbol: registration?.currencySymbol,
           )
         : null;
     final hasPendingPayment = !isActivated &&
