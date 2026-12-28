@@ -1240,6 +1240,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
   }
 
   void _beginIdentitySwitch() {
+    if (_providerType == ProviderCategoryType.company &&
+        _providerEntitySubtype == null) {
+      setState(() {
+        _providerTypeError =
+            AppLocalizations.of(context)!.providerTypeChooseOne;
+      });
+      return;
+    }
     _saveInMemoryWizardSnapshot(
       identity: _savedProviderType ?? _providerType,
     );
@@ -1982,6 +1990,14 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     final category = _selectedCategory;
     final type = _providerType;
     if (category == null || type == null || _savingProviderType) return;
+    if (type == ProviderCategoryType.company &&
+        _providerEntitySubtype == null) {
+      setState(() {
+        _providerTypeError =
+            AppLocalizations.of(context)!.providerTypeChooseOne;
+      });
+      return;
+    }
     setState(() {
       _savingProviderType = true;
       _providerTypeError = null;
@@ -4463,6 +4479,8 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
         : l10n.providerTypeIndividual;
     final switchLimitReached =
         error?.toLowerCase().contains('identity switch limit') ?? false;
+    final identityAlreadySelected =
+        error?.toLowerCase().contains('already using that identity') ?? false;
 
     return Column(
       children: [
@@ -4762,7 +4780,7 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                 if (error != null) ...[
                   const SizedBox(height: 12),
                   Text(error!, style: TextStyle(color: colors.error)),
-                  if (!switchLimitReached)
+                  if (!switchLimitReached && !identityAlreadySelected)
                     TextButton.icon(
                       onPressed: saving ? null : onConfirm,
                       icon: const Icon(Icons.refresh),
@@ -4790,18 +4808,23 @@ class IdentitySwitchConfirmStep extends StatelessWidget {
                   height: 48,
                   child: FilledButton(
                     style: FilledButton.styleFrom(
-                      backgroundColor: switchLimitReached
+                      backgroundColor:
+                          switchLimitReached || identityAlreadySelected
                           ? colors.surfaceContainerHighest
                           : colors.primary,
-                      foregroundColor: switchLimitReached
+                      foregroundColor:
+                          switchLimitReached || identityAlreadySelected
                           ? colors.onSurfaceVariant
                           : colors.onPrimary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    onPressed:
-                        saving || switchLimitReached ? null : onConfirm,
+                    onPressed: saving ||
+                            switchLimitReached ||
+                            identityAlreadySelected
+                        ? null
+                        : onConfirm,
                     child: saving
                         ? const SizedBox(
                             width: 20,

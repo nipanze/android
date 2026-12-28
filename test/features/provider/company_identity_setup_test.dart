@@ -414,6 +414,29 @@ void main() {
     expect(confirmCount, 0);
   });
 
+  testWidgets('already-active identity error cannot be retried as a switch',
+      (tester) async {
+    const error =
+        'This category is already using that identity. Refresh your services and try again.';
+
+    await tester.pumpWidget(_localizedApp(
+      IdentitySwitchConfirmStep(
+        categoryName: 'Construction & Building',
+        from: ProviderCategoryType.individual,
+        to: ProviderCategoryType.company,
+        pendingOffers: 0,
+        error: error,
+        onConfirm: () {},
+        onCancel: () {},
+      ),
+    ));
+
+    expect(find.text(error), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull);
+    expect(find.text('Retry'), findsNothing);
+  });
+
   testWidgets('IdentitySwitchConfirmStep renders in Swahili and Arabic',
       (tester) async {
     for (final locale in [const Locale('sw'), const Locale('ar')]) {

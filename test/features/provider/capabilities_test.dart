@@ -81,6 +81,7 @@ void main() {
   setUpAll(() {
     registerFallbackValue(Uint8List(0));
     registerFallbackValue(ProviderCategoryType.individual);
+    registerFallbackValue(ProviderEntitySubtype.company);
   });
 
   test('Foreman trade test certificate is proof-enabled', () {
@@ -174,6 +175,76 @@ void main() {
           includeFinancialServices: any(named: 'includeFinancialServices'),
         )).thenAnswer((_) async => const []);
   }
+
+  testWidgets('company identity switch requires a subtype before review',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(800, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final needsRepo = MockNeedsRepository();
+    setupMockNeedsRepo(needsRepo);
+    when(needsRepo.getCategories).thenAnswer((_) async => const [
+          NeedCategory(
+            slug: 'transport_logistics',
+            name: 'Transport & Logistics',
+            icon: '🚚',
+          ),
+        ]);
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer((_) async => {
+          'transport_logistics': ProviderCategoryType.individual,
+        });
+    when(() => mockRepo.getMyProviderIdentity(any()))
+        .thenAnswer((_) async => const {});
+    when(() => needsRepo.getCapabilities(
+          categorySlug: any(named: 'categorySlug'),
+          includeFinancialServices: any(named: 'includeFinancialServices'),
+        )).thenAnswer((_) async => const []);
+    when(() => mockRepo.getServiceRoles(
+          categorySlug: any(named: 'categorySlug'),
+          capabilitySlug: any(named: 'capabilitySlug'),
+        )).thenAnswer((_) async => const []);
+    when(() => mockRepo.isCategoryWorkProfileEnabled(any()))
+        .thenAnswer((_) async => true);
+
+    await tester.pumpWidget(MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(
+        body: AddServiceSheet(
+          existingSlugs: const {},
+          needsRepository: needsRepo,
+          providerRepository: mockRepo,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Transport & Logistics'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Business / Organization').first);
+    await tester.tap(find.text('Business / Organization').first);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, 'Switch to Business / Organization'),
+    );
+    await tester.pumpAndSettle();
+
+    final l10n = AppLocalizations.of(
+      tester.element(find.byType(AddServiceSheet)),
+    )!;
+    expect(find.text(l10n.providerTypeChooseOne), findsOneWidget);
+    expect(find.text(l10n.providerIdentitySwitchingCategoryBadge),
+        findsNothing);
+    verifyNever(() => mockRepo.switchProviderIdentity(
+          categorySlug: any(named: 'categorySlug'),
+          type: ProviderCategoryType.company,
+          presentation: any(named: 'presentation'),
+        ));
+    verifyNever(() => mockRepo.setProviderEntitySubtype(
+          any(),
+          any(),
+        ));
+  });
 
   testWidgets(
       'provider type card announces its selected state and responds to tap',

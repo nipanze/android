@@ -174,7 +174,7 @@ class ProviderRepository implements IProviderRepository {
         'p_to_identity': type.name,
         'p_presentation': presentation,
         'p_confirm': true,
-        if (setupDraft != null) 'p_setup_draft': setupDraft,
+        'p_setup_draft': setupDraft ?? <String, dynamic>{},
       });
       _clearCache();
       return result is Map ? result.cast<String, dynamic>() : const {};

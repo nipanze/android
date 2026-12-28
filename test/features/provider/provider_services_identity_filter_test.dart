@@ -385,4 +385,40 @@ void main() {
     expect(find.text('Cloud Services'), findsOneWidget);
     expect(find.text('IT Technician'), findsNothing);
   });
+
+  testWidgets(
+      'Service card reflects the active category identity after a switch',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryTypes()).thenAnswer(
+      (_) async => const {
+        'technology_digital': ProviderCategoryType.individual,
+      },
+    );
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
+          _cap(
+            id: 'co-service',
+            slug: 'cloud',
+            name: 'Cloud Services',
+            categorySlug: 'technology_digital',
+            categoryName: 'Technology & Digital',
+            identityType: 'company',
+          ),
+        ]);
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => []);
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer((_) async => [
+          _reg(
+            id: 'r-co',
+            categorySlug: 'technology_digital',
+            identityType: 'company',
+            status: 'verification_approved',
+            verificationStatus: 'approved',
+          ),
+        ]);
+
+    await tester.pumpWidget(_wrap());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Individual · Technology & Digital'), findsOneWidget);
+    expect(find.text('Cloud Services'), findsOneWidget);
+  });
 }

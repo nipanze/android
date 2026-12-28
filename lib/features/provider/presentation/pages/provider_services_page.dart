@@ -38,8 +38,8 @@ ProviderCategoryType? _providerIdentityForDisplay(
   Map<String, ProviderCategoryType> categoryTypes,
 ) {
   if (capability.isWork) return ProviderCategoryType.individual;
-  return ProviderCategoryType.fromValue(capability.identityType) ??
-      categoryTypes[capability.categorySlug];
+  return categoryTypes[capability.categorySlug] ??
+      ProviderCategoryType.fromValue(capability.identityType);
 }
 
 class ProviderServicesPage extends StatelessWidget {
@@ -1719,9 +1719,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         .toList();
   }
 
+  // Filtering follows the saved capability identity; card rendering follows the active category identity.
   String identityFor(ProviderCapability capability) =>
-      (_providerIdentityForDisplay(capability, widget.categoryTypes) ??
-              ProviderCategoryType.individual)
+      (capability.isWork
+              ? ProviderCategoryType.individual
+              : ProviderCategoryType.fromValue(capability.identityType) ??
+                  widget.categoryTypes[capability.categorySlug] ??
+                  ProviderCategoryType.individual)
           .name;
 
   bool _isCategoryActivated(String? categorySlug, String identityType) {

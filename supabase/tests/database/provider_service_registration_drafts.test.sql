@@ -1,7 +1,7 @@
 -- Run with `supabase test db` after applying the identity-scoped draft migration.
 begin;
 create extension if not exists pgtap;
-select plan(11);
+select plan(13);
 
 select has_table('public', 'provider_service_registration_drafts',
   'provider registration drafts have a dedicated table');
@@ -51,6 +51,14 @@ select has_function('private', 'expire_provider_service_registration_drafts',
 select has_function('public', 'switch_provider_identity',
   array['text','text','jsonb','boolean','jsonb'],
   'confirmed identity switching accepts an optional setup draft');
+select has_function('public', 'switch_provider_identity',
+  array['text','text','jsonb','boolean'],
+  'the confirmed four-argument identity switch RPC remains available');
+select ok((select pronargdefaults = 0
+  from pg_proc
+  where oid =
+    'public.switch_provider_identity(text,text,jsonb,boolean,jsonb)'::regprocedure),
+  'the draft overload has no default that makes the four-argument RPC ambiguous');
 
 select * from finish();
 rollback;
