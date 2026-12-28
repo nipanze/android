@@ -1273,6 +1273,7 @@ class ProviderRepository implements IProviderRepository {
           .map((row) => ProviderCategoryRegistration.fromMap(
                 row.cast<String, dynamic>(),
               ))
+          .map(ProviderCategoryRegistration.withFallbackActivationPrice)
           .where((registration) =>
               registration.id.isNotEmpty &&
               registration.categorySlug.isNotEmpty)

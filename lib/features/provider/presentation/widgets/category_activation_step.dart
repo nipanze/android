@@ -150,10 +150,16 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               .where((item) => item.identityType == widget.providerType.name)
               .firstOrNull ??
           categoryRegistrations.firstOrNull;
+      final registration = match == null
+          ? null
+          : ProviderCategoryRegistration.withFallbackActivationPrice(
+              match,
+              marketCountryCode: widget.countryCode,
+            );
 
       if (!mounted) return;
       setState(() {
-        _registration = match;
+        _registration = registration;
         _accountAlreadyActivated = activatedOnAccount;
         _loading = false;
         _error = null;

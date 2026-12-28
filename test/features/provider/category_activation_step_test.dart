@@ -175,11 +175,12 @@ void main() {
   });
 
   testWidgets(
-      'Step 4 makes payment unavailable and retries when no market price exists',
+      'Step 4 uses configured fallback pricing when the registration omits it',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
         _reg(
+          categorySlug: 'technology_digital',
           activationPriceMinorUnits: null,
           currencyCode: null,
           currencySymbol: null,
@@ -190,8 +191,46 @@ void main() {
     await tester.pumpWidget(
       _wrap(
         CategoryActivationStep(
-          categorySlug: 'construction_building',
-          categoryName: 'Construction & Building',
+          categorySlug: 'technology_digital',
+          categoryName: 'Technology & Digital',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('UGX 15,000 (USh)'), findsOneWidget);
+    final retryButton = find.widgetWithText(OutlinedButton, 'Retry');
+    expect(retryButton, findsNothing);
+    final continueButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    );
+    expect(continueButton.onPressed, isNotNull);
+
+    verify(() => mockRepo.getMyCategoryRegistrations()).called(1);
+  });
+
+  testWidgets(
+      'Step 4 keeps payment unavailable for categories without configured pricing',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          categorySlug: 'uncatalogued_category',
+          activationPriceMinorUnits: null,
+          currencyCode: null,
+          currencySymbol: null,
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'uncatalogued_category',
+          categoryName: 'Uncatalogued Category',
           providerType: ProviderCategoryType.individual,
           providerRepository: mockRepo,
           pollInterval: const Duration(hours: 1),
@@ -210,10 +249,6 @@ void main() {
       find.widgetWithText(FilledButton, 'Continue to Payment'),
     );
     expect(continueButton.onPressed, isNull);
-
-    await tester.tap(retryButton);
-    await tester.pumpAndSettle();
-    verify(() => mockRepo.getMyCategoryRegistrations()).called(2);
   });
 
   testWidgets(
