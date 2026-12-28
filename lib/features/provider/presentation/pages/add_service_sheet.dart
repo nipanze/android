@@ -3728,6 +3728,12 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           .map((r) =>
                                                                               r.name)
                                                                           .toList(),
+                                                                      allowActivationWithoutRoleApproval: _providerType ==
+                                                                              ProviderCategoryType
+                                                                                  .individual &&
+                                                                          _categoryRoles
+                                                                              .where((r) => _selectedRoles.contains(r.slug))
+                                                                              .any((r) => !r.requiresProof),
                                                                       scrollController:
                                                                           scrollController,
                                                                       onActivationCompleted:
