@@ -4956,4 +4956,77 @@ class AppLocalizationsRw extends AppLocalizations {
   @override
   String get providerFinalBackToServices =>
       'Subira kuri Serivisi z\'utanga serivisi';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'Turi gusuzuma inyandiko zawe';
+
+  @override
+  String get providerStep4UnderReviewSubtitle => 'Nta cyo gukora ubu.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'Hasigaye intambwe imwe';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'Ishyura rimwe kugira ngo wemeze iki cyiciro.';
+
+  @override
+  String get providerStep4RejectedTitle => 'Inyandiko zawe zikeneye guhindurwa';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'Impamvu: $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'Icyiciro cyemejwe';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'Ubu ushobora gutanga serivisi muri $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'Igenzura';
+
+  @override
+  String get providerStep4PaymentLabel => 'Ubwishyu';
+
+  @override
+  String get providerStep4ActivationLabel => 'Iyemezwa';
+
+  @override
+  String get providerStep4NotApproved => 'Ntiyemejwe';
+
+  @override
+  String get providerStep4PriceAfterApproval =>
+      'Igiciro kigaragara nyuma yo kwemezwa';
+
+  @override
+  String get providerStep4AvailableAfterApproval =>
+      'Biboneka nyuma yo kwemezwa';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'Bitangira nyuma yo kwishyura';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'Ubwishyu bumwe gusa, butandukanye n\'ifatabuguzi rya Gahunda y\'Utanga Serivisi na Pro.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'BYISHYUWE · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'BYISHYUWE';
+
+  @override
+  String get providerStep4Activated => 'BYEMEJWE';
+
+  @override
+  String get providerStep4PayToActivate => 'Ishyura wemeze';
+
+  @override
+  String get providerStep4UpdateDocuments => 'Vugurura inyandiko';
 }

@@ -4951,4 +4951,78 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'Rudi kwenye Huduma za Mtoa Huduma';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'Tunakagua nyaraka zako';
+
+  @override
+  String get providerStep4UnderReviewSubtitle =>
+      'Hakuna cha kufanya sasa hivi.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'Hatua moja imebaki';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'Lipa mara moja ili kuwezesha kategoria hii.';
+
+  @override
+  String get providerStep4RejectedTitle => 'Nyaraka zako zinahitaji mabadiliko';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'Sababu: $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'Kategoria imewezeshwa';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'Sasa unaweza kutoa huduma katika $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'Uthibitishaji';
+
+  @override
+  String get providerStep4PaymentLabel => 'Malipo';
+
+  @override
+  String get providerStep4ActivationLabel => 'Uwezeshaji';
+
+  @override
+  String get providerStep4NotApproved => 'Haijaidhinishwa';
+
+  @override
+  String get providerStep4PriceAfterApproval =>
+      'Bei itaonyeshwa baada ya kuidhinishwa';
+
+  @override
+  String get providerStep4AvailableAfterApproval =>
+      'Inapatikana baada ya kuidhinishwa';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'Inaanza baada ya malipo';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'Malipo ya mara moja, tofauti na usajili wa Mpango wa Mtoa Huduma na Pro.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'IMELIPWA · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'IMELIPWA';
+
+  @override
+  String get providerStep4Activated => 'IMEWEZESHWA';
+
+  @override
+  String get providerStep4PayToActivate => 'Lipa ili Kuwezesha';
+
+  @override
+  String get providerStep4UpdateDocuments => 'Sasisha Nyaraka';
 }

@@ -48,6 +48,7 @@ class ProviderFlowProgress extends StatelessWidget {
     required this.providerType,
     this.totalSteps = defaultTotalSteps,
     this.showLabel = true,
+    this.activeSegmentColor,
   }) : assert(step >= 1 && step <= totalSteps);
 
   /// Standard step count across all provider-service wizard drawers.
@@ -59,11 +60,15 @@ class ProviderFlowProgress extends StatelessWidget {
   /// Active offering identity used to resolve the visual theme.
   final ProviderCategoryType providerType;
 
-  /// Total number of progress segments (defaults to 5).
+  /// Total number of progress segments (defaults to 4).
   final int totalSteps;
 
   /// Whether to render the localized `STEP X OF Y` counter underneath.
   final bool showLabel;
+
+  /// Optional override color for the current active segment (index == [step]).
+  /// Previous segments remain in the wizard identity accent color.
+  final Color? activeSegmentColor;
 
   /// Resolved visual variant derived from [providerType].
   ProviderFlowTheme get themeVariant =>
@@ -73,6 +78,7 @@ class ProviderFlowProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final accent = themeVariant.accentColor;
+    final currentAccent = activeSegmentColor ?? accent;
     final inactive = theme.colorScheme.outlineVariant;
     final l10n = AppLocalizations.of(context);
     final label = l10n != null
@@ -95,7 +101,11 @@ class ProviderFlowProgress extends StatelessWidget {
                     curve: Curves.easeInOut,
                     height: 3,
                     decoration: BoxDecoration(
-                      color: index <= step ? accent : inactive,
+                      color: index < step
+                          ? accent
+                          : index == step
+                              ? currentAccent
+                              : inactive,
                       borderRadius: BorderRadius.circular(3),
                     ),
                   ),

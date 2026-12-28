@@ -658,6 +658,9 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       onNotNow: widget.previewMode
           ? _returnFromActivationPreview
           : widget.onActivationCompleted,
+      onResubmit: () {
+        if (mounted) setState(() => _companySubstep = 1);
+      },
       previewMode: widget.previewMode,
     );
   }

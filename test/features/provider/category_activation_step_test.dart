@@ -12,7 +12,6 @@ import 'package:nipanze/l10n/app_localizations.dart';
 class _MockProviderRepository extends Mock implements IProviderRepository {}
 
 const _teal = Color(0xFF0F766E);
-const _tealOnDark = Color(0xFF2DD4BF);
 
 ProviderCategoryRegistration _reg({
   String categorySlug = 'construction_building',
@@ -83,24 +82,30 @@ void main() {
     );
     expect(progress.providerType, ProviderCategoryType.individual);
     expect(progress.themeVariant.accentColor, AppColors.accent);
+    expect(progress.activeSegmentColor, _teal);
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text('One step left'), findsOneWidget);
+    expect(find.text('Pay once to activate this category.'), findsOneWidget);
+    expect(find.text('Verification'), findsOneWidget);
     expect(find.text('Approved'), findsOneWidget);
-    expect(find.text('Provider Verification Approved'), findsOneWidget);
-    expect(find.text('Category activation fee'), findsOneWidget);
-    expect(find.text('Construction & Building'), findsOneWidget);
+    expect(find.text('Payment'), findsOneWidget);
     expect(find.text('Payment required'), findsOneWidget);
     expect(find.text('UGX 15,000 (USh)'), findsOneWidget);
-    expect(find.text('Continue to Payment'), findsOneWidget);
-    expect(find.text('Not now'), findsOneWidget);
-    expect(find.text('Activated'), findsNothing);
-
-    final feeTitle = tester.widget<Text>(find.text('Category activation fee'));
-    expect(feeTitle.style?.color, _tealOnDark);
-
-    final continueBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    expect(
+      find.text(
+        'One-time payment, separate from Provider Plan and Pro subscriptions.',
+      ),
+      findsOneWidget,
     );
-    expect(continueBtn.style?.backgroundColor?.resolve({}), _teal);
+    expect(find.text('Activation'), findsOneWidget);
+    expect(find.text('Starts after payment'), findsOneWidget);
+    expect(find.text('Pay to Activate'), findsOneWidget);
+
+    final payBtn = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Pay to Activate'),
+    );
+    expect(payBtn.style?.backgroundColor?.resolve({}), _teal);
+    expect(payBtn.onPressed, isNotNull);
   });
 
   testWidgets('Company Step 4 approved uses purple progress and teal card',
@@ -127,16 +132,15 @@ void main() {
     );
     expect(progress.providerType, ProviderCategoryType.company);
     expect(progress.themeVariant.accentColor, AppColors.proPurple);
+    expect(progress.activeSegmentColor, _teal);
+    expect(find.text('One step left'), findsOneWidget);
     expect(find.text('Approved'), findsOneWidget);
     expect(find.text('Payment required'), findsOneWidget);
 
-    final feeTitle = tester.widget<Text>(find.text('Category activation fee'));
-    expect(feeTitle.style?.color, _tealOnDark);
-
-    final continueBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    final payBtn = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
-    expect(continueBtn.style?.backgroundColor?.resolve({}), _teal);
+    expect(payBtn.style?.backgroundColor?.resolve({}), _teal);
   });
 
   testWidgets(
@@ -168,10 +172,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('KES 450.00 (KSh)'), findsOneWidget);
-    final continueButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    final payButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
-    expect(continueButton.onPressed, isNotNull);
+    expect(payButton.onPressed, isNotNull);
   });
 
   testWidgets(
@@ -207,10 +211,10 @@ void main() {
     );
     final retryButton = find.widgetWithText(OutlinedButton, 'Retry');
     expect(retryButton, findsOneWidget);
-    final continueButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    final payButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
-    expect(continueButton.onPressed, isNull);
+    expect(payButton.onPressed, isNull);
 
     await tester.tap(retryButton);
     await tester.pumpAndSettle();
@@ -250,14 +254,14 @@ void main() {
     );
     final retryButton = find.widgetWithText(OutlinedButton, 'Retry');
     expect(retryButton, findsOneWidget);
-    final continueButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Continue to Payment'),
+    final payButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
-    expect(continueButton.onPressed, isNull);
+    expect(payButton.onPressed, isNull);
   });
 
   testWidgets(
-      'Step 4 after payment shows Approved, Activated, Paid & Manage Services',
+      'Step 4 after payment shows Approved, Paid, Activated & Manage Services',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
@@ -282,20 +286,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Approved'), findsOneWidget);
-    expect(find.text('Provider Verification Approved'), findsOneWidget);
-    expect(find.text('Activated'), findsOneWidget);
-    expect(find.text('Paid'), findsOneWidget);
-    expect(find.text('Payment required'), findsNothing);
-    expect(find.text('Continue to Payment'), findsNothing);
-    expect(find.text('Not now'), findsNothing);
-    expect(find.text('Manage Services'), findsOneWidget);
+    final progress = tester.widget<ProviderFlowProgress>(
+      find.byType(ProviderFlowProgress),
+    );
+    expect(progress.activeSegmentColor, isNull);
+    expect(find.text('Category activated'), findsOneWidget);
     expect(
-      find.text(
-        'This one-time payment is separate from Provider Plan and Pro subscriptions and covers this category across your account.',
-      ),
+      find.text('You can now offer services in Construction & Building.'),
       findsOneWidget,
     );
+    expect(find.text('Approved'), findsOneWidget);
+    expect(find.text('PAID · UGX 15,000 (USh)'), findsOneWidget);
+    expect(find.text('ACTIVATED'), findsOneWidget);
+    expect(find.text('Payment required'), findsNothing);
+    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Manage Services'), findsOneWidget);
 
     final manageBtn = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Manage Services'),
@@ -328,25 +333,70 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text('Pending review'), findsOneWidget);
-    expect(find.text('Provider Verification Pending'), findsOneWidget);
-    expect(
-      find.text(
-        'Your provider documents have been submitted and are being reviewed. You can pay the category activation fee once they are approved.',
-      ),
-      findsOneWidget,
+    final progress = tester.widget<ProviderFlowProgress>(
+      find.byType(ProviderFlowProgress),
     );
-    expect(find.text('What happens next'), findsOneWidget);
-    expect(find.text('1. We review your documents'), findsOneWidget);
-    expect(find.text('2. You pay the activation fee'), findsOneWidget);
-    expect(find.text('3. You start offering services'), findsOneWidget);
-    expect(find.text('Refresh status'), findsNothing);
+    expect(progress.activeSegmentColor, AppColors.warning);
+    expect(find.text('STEP 4 OF 4'), findsOneWidget);
+    expect(find.text('We are reviewing your documents'), findsOneWidget);
+    expect(find.text('Nothing to do right now.'), findsOneWidget);
+    expect(find.text('Pending review'), findsOneWidget);
+    expect(find.text('Price shown after approval'), findsOneWidget);
+    expect(find.text('Construction & Building'), findsOneWidget);
     expect(find.text('Back to Provider Services'), findsOneWidget);
     expect(
       find.widgetWithText(OutlinedButton, 'Back to Provider Services'),
       findsOneWidget,
     );
-    expect(find.text('Continue to Payment'), findsNothing);
+    expect(find.text('Pay to Activate'), findsNothing);
+  });
+
+  testWidgets('Step 4 rejected documents shows reason and Update Documents',
+      (tester) async {
+    var updated = false;
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        ProviderCategoryRegistration(
+          id: 'reg-rej',
+          categorySlug: 'construction_building',
+          identityType: 'company',
+          serviceSlugs: const ['plumbing'],
+          reference: 'REG-REJ',
+          status: 'verification_rejected',
+          verificationStatus: 'rejected',
+          verificationReason: 'Blurry business certificate',
+          activationActive: false,
+          submittedAt: DateTime.utc(2026, 12, 12),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.company,
+          providerRepository: mockRepo,
+          onResubmit: () => updated = true,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final progress = tester.widget<ProviderFlowProgress>(
+      find.byType(ProviderFlowProgress),
+    );
+    expect(progress.activeSegmentColor, AppColors.danger);
+    expect(find.text('Your documents need changes'), findsOneWidget);
+    expect(find.text('Reason: Blurry business certificate'), findsOneWidget);
+    expect(find.text('Not approved'), findsOneWidget);
+    expect(find.text('Available after approval'), findsOneWidget);
+    expect(find.text('Construction & Building'), findsOneWidget);
+    expect(find.text('Pay to Activate'), findsNothing);
+
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Update Documents'));
+    expect(updated, isTrue);
   });
 }

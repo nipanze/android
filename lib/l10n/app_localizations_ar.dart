@@ -4914,4 +4914,75 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'العودة إلى خدمات مقدم الخدمة';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'نحن نراجع مستنداتك';
+
+  @override
+  String get providerStep4UnderReviewSubtitle => 'لا يوجد ما يلزم فعله الآن.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'خطوة واحدة متبقية';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'ادفع مرة واحدة لتفعيل هذه الفئة.';
+
+  @override
+  String get providerStep4RejectedTitle => 'تحتاج مستنداتك إلى تعديلات';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'السبب: $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'تم تفعيل الفئة';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'يمكنك الآن تقديم الخدمات في $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'التحقق';
+
+  @override
+  String get providerStep4PaymentLabel => 'الدفع';
+
+  @override
+  String get providerStep4ActivationLabel => 'التفعيل';
+
+  @override
+  String get providerStep4NotApproved => 'غير معتمد';
+
+  @override
+  String get providerStep4PriceAfterApproval => 'يظهر السعر بعد الاعتماد';
+
+  @override
+  String get providerStep4AvailableAfterApproval => 'متاح بعد الاعتماد';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'يبدأ بعد الدفع';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'دفعة لمرة واحدة، منفصلة عن اشتراكات خطة مقدم الخدمة وPro.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'مدفوع · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'مدفوع';
+
+  @override
+  String get providerStep4Activated => 'مفعّل';
+
+  @override
+  String get providerStep4PayToActivate => 'ادفع للتفعيل';
+
+  @override
+  String get providerStep4UpdateDocuments => 'تحديث المستندات';
 }

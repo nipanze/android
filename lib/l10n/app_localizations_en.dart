@@ -4916,4 +4916,75 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'Back to Provider Services';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'We are reviewing your documents';
+
+  @override
+  String get providerStep4UnderReviewSubtitle => 'Nothing to do right now.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'One step left';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'Pay once to activate this category.';
+
+  @override
+  String get providerStep4RejectedTitle => 'Your documents need changes';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'Reason: $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'Category activated';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'You can now offer services in $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'Verification';
+
+  @override
+  String get providerStep4PaymentLabel => 'Payment';
+
+  @override
+  String get providerStep4ActivationLabel => 'Activation';
+
+  @override
+  String get providerStep4NotApproved => 'Not approved';
+
+  @override
+  String get providerStep4PriceAfterApproval => 'Price shown after approval';
+
+  @override
+  String get providerStep4AvailableAfterApproval => 'Available after approval';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'Starts after payment';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'One-time payment, separate from Provider Plan and Pro subscriptions.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'PAID · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'PAID';
+
+  @override
+  String get providerStep4Activated => 'ACTIVATED';
+
+  @override
+  String get providerStep4PayToActivate => 'Pay to Activate';
+
+  @override
+  String get providerStep4UpdateDocuments => 'Update Documents';
 }

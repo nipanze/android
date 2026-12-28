@@ -2288,5 +2288,47 @@
   "providerFinalNextStep1": "1. We review your documents",
   "providerFinalNextStep2": "2. You pay the activation fee",
   "providerFinalNextStep3": "3. You start offering services",
-  "providerFinalBackToServices": "Back to Provider Services"
+  "providerFinalBackToServices": "Back to Provider Services",
+  "providerStep4UnderReviewTitle": "We are reviewing your documents",
+  "providerStep4UnderReviewSubtitle": "Nothing to do right now.",
+  "providerStep4ApprovedTitle": "One step left",
+  "providerStep4ApprovedSubtitle": "Pay once to activate this category.",
+  "providerStep4RejectedTitle": "Your documents need changes",
+  "providerStep4RejectedSubtitle": "Reason: {reason}",
+  "@providerStep4RejectedSubtitle": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "providerStep4ActivatedTitle": "Category activated",
+  "providerStep4ActivatedSubtitle": "You can now offer services in {category}.",
+  "@providerStep4ActivatedSubtitle": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "providerStep4VerificationLabel": "Verification",
+  "providerStep4PaymentLabel": "Payment",
+  "providerStep4ActivationLabel": "Activation",
+  "providerStep4NotApproved": "Not approved",
+  "providerStep4PriceAfterApproval": "Price shown after approval",
+  "providerStep4AvailableAfterApproval": "Available after approval",
+  "providerStep4StartsAfterPayment": "Starts after payment",
+  "providerStep4OneTimeSeparate": "One-time payment, separate from Provider Plan and Pro subscriptions.",
+  "providerStep4PaidAmount": "PAID · {amount}",
+  "@providerStep4PaidAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "providerStep4Paid": "PAID",
+  "providerStep4Activated": "ACTIVATED",
+  "providerStep4PayToActivate": "Pay to Activate",
+  "providerStep4UpdateDocuments": "Update Documents"
 }

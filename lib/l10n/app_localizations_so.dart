@@ -4952,4 +4952,81 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'Ku noqo Adeegyada Bixiyaha';
+
+  @override
+  String get providerStep4UnderReviewTitle =>
+      'Waxaan dib u eegaynaa dukumentiyadaada';
+
+  @override
+  String get providerStep4UnderReviewSubtitle =>
+      'Wax la qabto ma jiraan hadda.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'Hal tallaabo ayaa hartay';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'Hal mar bixi si aad u hawlgeliso qaybtan.';
+
+  @override
+  String get providerStep4RejectedTitle =>
+      'Dukumentiyadaadu waxay u baahan yihiin isbeddel';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'Sababta: $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'Qaybta waa la hawlgeliyay';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'Hadda waxaad adeegyo ku bixin kartaa $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'Xaqiijinta';
+
+  @override
+  String get providerStep4PaymentLabel => 'Lacag-bixinta';
+
+  @override
+  String get providerStep4ActivationLabel => 'Hawlgelinta';
+
+  @override
+  String get providerStep4NotApproved => 'Lama ansixin';
+
+  @override
+  String get providerStep4PriceAfterApproval =>
+      'Qiimaha waxaa la muujinayaa ansixinta ka dib';
+
+  @override
+  String get providerStep4AvailableAfterApproval =>
+      'Waxaa la heli karaa ansixinta ka dib';
+
+  @override
+  String get providerStep4StartsAfterPayment =>
+      'Waxay bilaabataa lacag-bixinta ka dib';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'Lacag-bixin hal mar ah, oo ka gooni ah qorshaha Bixiyaha iyo rukummada Pro.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'LA BIXIYAY · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'LA BIXIYAY';
+
+  @override
+  String get providerStep4Activated => 'LA HAWLGELIYAY';
+
+  @override
+  String get providerStep4PayToActivate => 'Bixi si aad u Hawlgeliso';
+
+  @override
+  String get providerStep4UpdateDocuments => 'Cusboonaysii Dukumentiyada';
 }

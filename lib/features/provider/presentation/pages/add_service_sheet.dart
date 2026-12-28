@@ -3758,6 +3758,25 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                           );
                                                                         }
                                                                       },
+                                                                      onResubmit:
+                                                                          () {
+                                                                        if (!mounted) {
+                                                                          return;
+                                                                        }
+                                                                        setState(() {
+                                                                          if (_providerType ==
+                                                                              ProviderCategoryType.company) {
+                                                                            _step = 5;
+                                                                          } else {
+                                                                            final useJobsPath = widget.initialProviderType != null
+                                                                                ? widget.initialJobsMode
+                                                                                : _selectedRoles.isNotEmpty;
+                                                                            _step = useJobsPath && _selectedRoles.isNotEmpty
+                                                                                ? 3
+                                                                                : 1;
+                                                                          }
+                                                                        });
+                                                                      },
                                                                       previewMode:
                                                                           _isPreviewMode,
                                                                     )

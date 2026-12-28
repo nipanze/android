@@ -4994,4 +4994,78 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'Retour aux Services prestataires';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'Nous examinons vos documents';
+
+  @override
+  String get providerStep4UnderReviewSubtitle => 'Rien à faire pour le moment.';
+
+  @override
+  String get providerStep4ApprovedTitle => 'Une dernière étape';
+
+  @override
+  String get providerStep4ApprovedSubtitle =>
+      'Payez une fois pour activer cette catégorie.';
+
+  @override
+  String get providerStep4RejectedTitle =>
+      'Vos documents nécessitent des modifications';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'Raison : $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'Catégorie activée';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'Vous pouvez désormais proposer des services dans $category.';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'Vérification';
+
+  @override
+  String get providerStep4PaymentLabel => 'Paiement';
+
+  @override
+  String get providerStep4ActivationLabel => 'Activation';
+
+  @override
+  String get providerStep4NotApproved => 'Non approuvé';
+
+  @override
+  String get providerStep4PriceAfterApproval =>
+      'Prix affiché après approbation';
+
+  @override
+  String get providerStep4AvailableAfterApproval =>
+      'Disponible après approbation';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'Commence après le paiement';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'Paiement unique, distinct des abonnements Plan Prestataire et Pro.';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'PAYÉ · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'PAYÉ';
+
+  @override
+  String get providerStep4Activated => 'ACTIVÉ';
+
+  @override
+  String get providerStep4PayToActivate => 'Payer pour activer';
+
+  @override
+  String get providerStep4UpdateDocuments => 'Mettre à jour les documents';
 }

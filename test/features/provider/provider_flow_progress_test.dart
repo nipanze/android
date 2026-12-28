@@ -282,7 +282,7 @@ void main() {
     expect(saveCount, 1);
 
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text(l10n.providerFinalApprovedTitle), findsOneWidget);
+    expect(find.text(l10n.providerStep4ApprovedTitle), findsOneWidget);
     expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
     expect(find.text('UGX 50,000'), findsOneWidget);
     expect(find.text(l10n.providerFinalPaymentRequired), findsOneWidget);
@@ -292,7 +292,7 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(find.text(l10n.categoryActivationPayButton));
+    await tester.tap(find.text(l10n.providerStep4PayToActivate));
     await tester.pumpAndSettle();
     expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
     expect(find.text(l10n.categoryActivationFeeTitle), findsWidgets);
@@ -340,14 +340,13 @@ void main() {
       tester.element(find.byType(CategoryActivationStep)),
     )!;
     expect(find.text('STEP 4 OF 4'), findsOneWidget);
-    expect(find.text(l10n.providerFinalApprovedTitle), findsOneWidget);
-    expect(find.text(l10n.providerFinalApprovedMessage), findsOneWidget);
+    expect(find.text(l10n.providerStep4ApprovedTitle), findsOneWidget);
+    expect(find.text(l10n.providerStep4ApprovedSubtitle), findsOneWidget);
     expect(find.text(l10n.providerFinalPaymentRequired), findsOneWidget);
     expect(
-      find.text(l10n.categoryActivationSeparateFromPlans),
+      find.text(l10n.providerStep4OneTimeSeparate),
       findsOneWidget,
     );
-    expect(find.text(l10n.categoryActivationNotNow), findsOneWidget);
     expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
     expect(find.text('UGX 25,000'), findsOneWidget);
     expect(find.text('REG-IND-001'), findsNothing);
@@ -356,7 +355,7 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(find.text(l10n.categoryActivationPayButton));
+    await tester.tap(find.text(l10n.providerStep4PayToActivate));
     await tester.pumpAndSettle();
     expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
   });
@@ -416,11 +415,11 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.providerFinalApprovedTitle), findsOneWidget);
+    expect(find.text(l10n.providerStep4ActivatedTitle), findsOneWidget);
     expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
-    expect(find.text(l10n.providerFinalPaidLabel), findsOneWidget);
-    expect(find.text(l10n.providerFinalActivatedLabel), findsOneWidget);
-    expect(find.text(l10n.categoryActivationPayButton), findsNothing);
+    expect(find.text(l10n.providerStep4PaidAmount('UGX 50,000')), findsOneWidget);
+    expect(find.text(l10n.providerStep4Activated), findsOneWidget);
+    expect(find.text(l10n.providerStep4PayToActivate), findsNothing);
     expect(find.text(l10n.providerActionManageServices), findsOneWidget);
   });
 
@@ -465,14 +464,13 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.providerFinalPendingTitle), findsOneWidget);
-    expect(find.text(l10n.providerFinalPendingMessage), findsOneWidget);
+    expect(find.text(l10n.providerStep4UnderReviewTitle), findsOneWidget);
+    expect(find.text(l10n.providerStep4UnderReviewSubtitle), findsOneWidget);
     expect(find.text(l10n.providerCapabilityPendingReview), findsOneWidget);
-    expect(find.text(l10n.whatHappensNext), findsOneWidget);
+    expect(find.text(l10n.providerStep4PriceAfterApproval), findsOneWidget);
     expect(find.text('REG-PENDING'), findsNothing);
-    expect(find.text(l10n.categoryActivationFeeTitle), findsNothing);
     expect(find.text('UGX 50,000'), findsNothing);
-    expect(find.text(l10n.categoryActivationPayButton), findsNothing);
+    expect(find.text(l10n.providerStep4PayToActivate), findsNothing);
     expect(find.text(l10n.providerFinalBackToServices), findsOneWidget);
   });
 
@@ -517,11 +515,9 @@ void main() {
     )!;
     expect(find.text(l10n.categoryActivationPriceUnavailable), findsOneWidget);
     expect(find.text(l10n.categoryActivationRetry), findsOneWidget);
-    expect(find.text(l10n.categoryActivationSeparateFromPlans), findsOneWidget);
-    expect(l10n.categoryActivationSeparateFromPlans, contains('Pro'));
     final paymentButton = tester.widget<FilledButton>(find.widgetWithText(
       FilledButton,
-      l10n.categoryActivationPayButton,
+      l10n.providerStep4PayToActivate,
     ));
     expect(paymentButton.onPressed, isNull);
     expect(find.text('UGX'), findsNothing);
@@ -569,10 +565,14 @@ void main() {
     final l10n = AppLocalizations.of(
       tester.element(find.byType(CategoryActivationStep)),
     )!;
-    expect(find.text(l10n.companyEvidenceRejected), findsOneWidget);
-    expect(find.text('Blurry business certificate'), findsOneWidget);
-    expect(find.text(l10n.categoryActivationFeeTitle), findsNothing);
-    await tester.tap(find.text(l10n.kycGateResubmitCta).first);
+    expect(find.text(l10n.providerStep4RejectedTitle), findsOneWidget);
+    expect(
+      find.text(l10n.providerStep4RejectedSubtitle('Blurry business certificate')),
+      findsOneWidget,
+    );
+    expect(find.text(l10n.providerStep4NotApproved), findsOneWidget);
+    expect(find.text(l10n.providerStep4AvailableAfterApproval), findsOneWidget);
+    await tester.tap(find.text(l10n.providerStep4UpdateDocuments));
     expect(resubmitted, isTrue);
   });
 

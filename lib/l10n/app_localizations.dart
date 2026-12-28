@@ -8761,6 +8761,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to Provider Services'**
   String get providerFinalBackToServices;
+
+  /// No description provided for @providerStep4UnderReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'We are reviewing your documents'**
+  String get providerStep4UnderReviewTitle;
+
+  /// No description provided for @providerStep4UnderReviewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to do right now.'**
+  String get providerStep4UnderReviewSubtitle;
+
+  /// No description provided for @providerStep4ApprovedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One step left'**
+  String get providerStep4ApprovedTitle;
+
+  /// No description provided for @providerStep4ApprovedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay once to activate this category.'**
+  String get providerStep4ApprovedSubtitle;
+
+  /// No description provided for @providerStep4RejectedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your documents need changes'**
+  String get providerStep4RejectedTitle;
+
+  /// No description provided for @providerStep4RejectedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String providerStep4RejectedSubtitle(String reason);
+
+  /// No description provided for @providerStep4ActivatedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category activated'**
+  String get providerStep4ActivatedTitle;
+
+  /// No description provided for @providerStep4ActivatedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now offer services in {category}.'**
+  String providerStep4ActivatedSubtitle(String category);
+
+  /// No description provided for @providerStep4VerificationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification'**
+  String get providerStep4VerificationLabel;
+
+  /// No description provided for @providerStep4PaymentLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment'**
+  String get providerStep4PaymentLabel;
+
+  /// No description provided for @providerStep4ActivationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Activation'**
+  String get providerStep4ActivationLabel;
+
+  /// No description provided for @providerStep4NotApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Not approved'**
+  String get providerStep4NotApproved;
+
+  /// No description provided for @providerStep4PriceAfterApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Price shown after approval'**
+  String get providerStep4PriceAfterApproval;
+
+  /// No description provided for @providerStep4AvailableAfterApproval.
+  ///
+  /// In en, this message translates to:
+  /// **'Available after approval'**
+  String get providerStep4AvailableAfterApproval;
+
+  /// No description provided for @providerStep4StartsAfterPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts after payment'**
+  String get providerStep4StartsAfterPayment;
+
+  /// No description provided for @providerStep4OneTimeSeparate.
+  ///
+  /// In en, this message translates to:
+  /// **'One-time payment, separate from Provider Plan and Pro subscriptions.'**
+  String get providerStep4OneTimeSeparate;
+
+  /// No description provided for @providerStep4PaidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID · {amount}'**
+  String providerStep4PaidAmount(String amount);
+
+  /// No description provided for @providerStep4Paid.
+  ///
+  /// In en, this message translates to:
+  /// **'PAID'**
+  String get providerStep4Paid;
+
+  /// No description provided for @providerStep4Activated.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVATED'**
+  String get providerStep4Activated;
+
+  /// No description provided for @providerStep4PayToActivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay to Activate'**
+  String get providerStep4PayToActivate;
+
+  /// No description provided for @providerStep4UpdateDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Documents'**
+  String get providerStep4UpdateDocuments;
 }
 
 class _AppLocalizationsDelegate

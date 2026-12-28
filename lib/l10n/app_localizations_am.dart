@@ -4846,4 +4846,74 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerFinalBackToServices => 'ወደ አገልግሎት አቅራቢ አገልግሎቶች ተመለስ';
+
+  @override
+  String get providerStep4UnderReviewTitle => 'ሰነዶችዎን እየገመገምን ነው';
+
+  @override
+  String get providerStep4UnderReviewSubtitle => 'አሁን የሚያደርጉት ነገር የለም።';
+
+  @override
+  String get providerStep4ApprovedTitle => 'አንድ እርምጃ ቀርቷል';
+
+  @override
+  String get providerStep4ApprovedSubtitle => 'ይህን ምድብ ለማስጀመር አንድ ጊዜ ይክፈሉ።';
+
+  @override
+  String get providerStep4RejectedTitle => 'ሰነዶችዎ ማስተካከያ ያስፈልጋቸዋል';
+
+  @override
+  String providerStep4RejectedSubtitle(String reason) {
+    return 'ምክንያት፡ $reason';
+  }
+
+  @override
+  String get providerStep4ActivatedTitle => 'ምድቡ ተጀምሯል';
+
+  @override
+  String providerStep4ActivatedSubtitle(String category) {
+    return 'አሁን በ$category ውስጥ አገልግሎቶችን መስጠት ይችላሉ።';
+  }
+
+  @override
+  String get providerStep4VerificationLabel => 'ማረጋገጫ';
+
+  @override
+  String get providerStep4PaymentLabel => 'ክፍያ';
+
+  @override
+  String get providerStep4ActivationLabel => 'ማስጀመር';
+
+  @override
+  String get providerStep4NotApproved => 'አልጸደቀም';
+
+  @override
+  String get providerStep4PriceAfterApproval => 'ዋጋው ከጸደቀ በኋላ ይታያል';
+
+  @override
+  String get providerStep4AvailableAfterApproval => 'ከጸደቀ በኋላ ይገኛል';
+
+  @override
+  String get providerStep4StartsAfterPayment => 'ከክፍያ በኋላ ይጀምራል';
+
+  @override
+  String get providerStep4OneTimeSeparate =>
+      'አንድ ጊዜ የሚከፈል ክፍያ፣ ከአቅራቢ ዕቅድ እና ከPro ምዝገባዎች የተለየ።';
+
+  @override
+  String providerStep4PaidAmount(String amount) {
+    return 'ተከፍሏል · $amount';
+  }
+
+  @override
+  String get providerStep4Paid => 'ተከፍሏል';
+
+  @override
+  String get providerStep4Activated => 'ተጀምሯል';
+
+  @override
+  String get providerStep4PayToActivate => 'ለማስጀመር ይክፈሉ';
+
+  @override
+  String get providerStep4UpdateDocuments => 'ሰነዶችን ያዘምኑ';
 }
