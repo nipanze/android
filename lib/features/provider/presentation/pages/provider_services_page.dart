@@ -1642,30 +1642,81 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     }
   }
 
+  bool _isRegistrationDraft(ProviderCategoryRegistration registration) {
+    final normalized = registration.status.trim().toLowerCase();
+    return normalized == 'draft' ||
+        normalized == 'incomplete' ||
+        normalized == 'abandoned';
+  }
+
   List<ProviderCapability> get _visibleCapabilities {
-    // Keep saved profiles visible after a category's current identity changes.
-    final capabilities = widget.capabilities.where((capability) {
+    // Wizard completion determines card visibility; payment/activation status
+    // determines which action button appears on the card.
+    // Hide draft, incomplete, and abandoned registrations (without deleting).
+    final eligible = widget.capabilities.where((capability) {
       if (capability.isUserHidden ||
           (capability.isWork &&
               capability.metadata['is_role_active'] == false)) {
         return false;
       }
-      if (!capability.isWork && capability.categorySlug != null) {
+      if (capability.categorySlug != null &&
+          capability.categorySlug!.isNotEmpty) {
         final identityType = identityFor(capability);
         final registration = _registrations
             .where((item) =>
                 item.categorySlug == capability.categorySlug &&
                 item.identityType == identityType)
             .firstOrNull;
-        if (registration != null &&
-            registration.verificationStatus != 'approved') {
+        if (registration != null && _isRegistrationDraft(registration)) {
           return false;
         }
       }
       return true;
-    }).toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return capabilities;
+    }).toList();
+
+    // Display only ONE card per category. A draft is already excluded above,
+    // so it never suppresses a completed registration. If both identities are
+    // completed, use the currently selected wizard identity for that category.
+    final byCategory = <String, List<ProviderCapability>>{};
+    final uncategorized = <ProviderCapability>[];
+    for (final capability in eligible) {
+      final slug = capability.categorySlug;
+      if (slug == null || slug.isEmpty) {
+        uncategorized.add(capability);
+      } else {
+        byCategory
+            .putIfAbsent(slug, () => <ProviderCapability>[])
+            .add(capability);
+      }
+    }
+
+    final result = <ProviderCapability>[...uncategorized];
+    for (final entry in byCategory.entries) {
+      final slug = entry.key;
+      final items = entry.value;
+      final identities = items.map(identityFor).toSet();
+      if (identities.length <= 1) {
+        result.addAll(items);
+        continue;
+      }
+      final preferredIdentity = widget.categoryTypes[slug]?.name;
+      final chosenIdentity = (preferredIdentity != null &&
+              identities.contains(preferredIdentity))
+          ? preferredIdentity
+          : identityFor(items.first);
+      result.addAll(
+        items.where((capability) => identityFor(capability) == chosenIdentity),
+      );
+    }
+
+    result.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return result;
+  }
+
+  List<ProviderCapability> get _hiddenCapabilities {
+    return widget.capabilities
+        .where((capability) => capability.isUserHidden)
+        .toList();
   }
 
   String identityFor(ProviderCapability capability) =>
@@ -1698,9 +1749,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       case _CapFilter.jobs:
         return activeCapabilities.where((c) => c.isWork).toList();
       case _CapFilter.hidden:
-        return widget.capabilities
-            .where((capability) => capability.isUserHidden)
-            .toList();
+        return _hiddenCapabilities;
       case _CapFilter.all:
         return activeCapabilities;
     }
@@ -1752,9 +1801,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
 
     final servicesCount = cardCount(caps.where((c) => !c.isWork));
     final jobsCount = cardCount(caps.where((c) => c.isWork));
-    final hiddenCount = cardCount(
-      widget.capabilities.where((c) => c.isUserHidden),
-    );
+    final hiddenCount = cardCount(_hiddenCapabilities);
     final allCount = servicesCount + jobsCount;
     final displayItems = <List<ProviderCapability>>[];
     final workGroups = <String, List<ProviderCapability>>{};
@@ -1787,10 +1834,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     final isSubscriptionActive = subStatus == 'active';
     final hasExpiredSubscription = subStatus == 'expired' ||
         (activePlan != 'free' && !isSubscriptionActive);
-    String identityFor(ProviderCapability cap) =>
-        (_providerIdentityForDisplay(cap, widget.categoryTypes) ??
-                ProviderCategoryType.individual)
-            .name;
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -1925,8 +1968,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         !hasCompanyDocsPending) ||
                     isRegRejected;
                 final companyVerified = !isCompany ||
-                    (hasCompanyDocsVerified &&
-                        (registration == null || isRegApproved));
+                    (!hasCompanyDocsPending &&
+                        !hasCompanyDocsRejected &&
+                        (hasCompanyDocsVerified || isRegApproved));
                 if (_filter == _CapFilter.hidden) {
                   final isSuspended =
                       registration?.activationStatus == 'suspended' ||
@@ -2120,9 +2164,10 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
             item.identityType == identityType)
         .firstOrNull;
     final companyVerified = !isCompany ||
-        (_verifiedCompanyCategories.contains(cap.categorySlug) &&
-            (latestRegistration == null ||
-                latestRegistration.verificationStatus == 'approved'));
+        (!_pendingCompanyCategories.contains(cap.categorySlug) &&
+            !_rejectedCompanyCategories.contains(cap.categorySlug) &&
+            (_verifiedCompanyCategories.contains(cap.categorySlug) ||
+                latestRegistration?.verificationStatus == 'approved'));
     final requiresCategoryActivation =
         !_isCategoryActivated(cap.categorySlug, identityType);
     if (isCompany && !companyVerified) {

@@ -305,6 +305,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       if (_companyDocsPending || !_companyDocsVerified) {
         return _LifecycleState.pending;
       }
+      if (_companyDocsVerified) {
+        return _LifecycleState.approved;
+      }
     }
     final status = _registration?.verificationStatus;
     if (status == 'approved') {
