@@ -105,6 +105,7 @@ class _ProviderServicesView extends StatefulWidget {
 class _ProviderServicesViewState extends State<_ProviderServicesView> {
   StreamSubscription<List<Map<String, dynamic>>>? _capSub;
   StreamSubscription<List<Map<String, dynamic>>>? _companyDocSub;
+  StreamSubscription<List<Map<String, dynamic>>>? _registrationSub;
   StreamSubscription<List<Map<String, dynamic>>>? _notifSub;
   String? _lastNotifId;
   bool _notifBaselineLoaded = false;
@@ -142,6 +143,18 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           .listen((_) {
             if (mounted) {
               setState(() {});
+              unawaited(
+                  context.read<CapabilitiesCubit>().loadWithOpportunities());
+            }
+          }, onError: (_) {});
+
+      _registrationSub = client
+          .from('provider_category_registrations')
+          .stream(primaryKey: ['id'])
+          .eq('user_id', uid)
+          .skip(1)
+          .listen((_) {
+            if (mounted) {
               unawaited(
                   context.read<CapabilitiesCubit>().loadWithOpportunities());
             }
@@ -225,6 +238,7 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
   void dispose() {
     _capSub?.cancel();
     _companyDocSub?.cancel();
+    _registrationSub?.cancel();
     _notifSub?.cancel();
     super.dispose();
   }
@@ -1489,17 +1503,19 @@ class _ScreenASummaryView extends StatefulWidget {
 class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   _CapFilter _filter = _CapFilter.all;
   Set<String> _pendingCompanyCategories = const {};
+  Set<String> _rejectedCompanyCategories = const {};
+  Set<String> _verifiedCompanyCategories = const {};
+  List<Map<String, dynamic>> _companyVerificationRows = const [];
   List<ProviderCategoryRegistration> _registrations = const [];
-  Object? _registrationLoadError;
-  bool _loadingRegistrations = true;
+  bool _loadingActivationStatuses = true;
+  bool _hasLoadedActivationStatuses = false;
   bool _openingCategoryWizard = false;
   Map<String, ProviderEntitySubtype> _entitySubtypes = const {};
 
   @override
   void initState() {
     super.initState();
-    _loadPendingCompanyCategories();
-    _loadRegistrations();
+    _refreshActivationStatuses();
     _loadEntitySubtypes();
   }
 
@@ -1508,14 +1524,30 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.categoryTypes != widget.categoryTypes ||
         oldWidget.capabilities != widget.capabilities) {
-      _loadPendingCompanyCategories();
+      _refreshActivationStatuses(silent: _hasLoadedActivationStatuses);
     }
     if (oldWidget.categoryTypes != widget.categoryTypes ||
         oldWidget.capabilities != widget.capabilities) {
       _loadEntitySubtypes();
     }
-    if (oldWidget.capabilities != widget.capabilities) {
-      _loadRegistrations();
+  }
+
+  Future<void> _refreshActivationStatuses({bool silent = false}) async {
+    if (!silent && mounted) {
+      setState(() => _loadingActivationStatuses = true);
+    }
+    try {
+      await Future.wait([
+        _loadRegistrations(),
+        _loadPendingCompanyCategories(),
+      ]);
+    } finally {
+      if (mounted) {
+        setState(() {
+          _loadingActivationStatuses = false;
+          _hasLoadedActivationStatuses = true;
+        });
+      }
     }
   }
 
@@ -1526,15 +1558,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       if (!mounted) return;
       setState(() {
         _registrations = registrations;
-        _registrationLoadError = null;
-        _loadingRegistrations = false;
       });
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _registrationLoadError = error;
-        _loadingRegistrations = false;
-      });
+    } catch (_) {
+      // Keep existing capability activation data if the refresh fails.
     }
   }
 
@@ -1568,17 +1594,48 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       if (userId == null) return;
       final rows = await supabase.Supabase.instance.client
           .from(TableNames.providerCompanyVerificationSubmissions)
-          .select('category_slug, status')
+          .select('category_slug, document_type, status, reject_reason')
           .eq('user_id', userId);
       if (!mounted) return;
+      final submissions = (rows as List)
+          .whereType<Map>()
+          .map(Map<String, dynamic>.from)
+          .toList();
+      final companyCategories = widget.categoryTypes.entries
+          .where((entry) => entry.value == ProviderCategoryType.company)
+          .map((entry) => entry.key)
+          .toSet();
+      final verifiedCategories = <String>{};
+      final pendingCategories = <String>{};
+      final rejectedCategories = <String>{};
+      for (final slug in companyCategories) {
+        final docs =
+            submissions.where((row) => row['category_slug'] == slug).toList();
+        final statuses = docs.map((row) => row['status']).toSet();
+        final hasApprovedRegistration = docs.any((row) =>
+            row['document_type'] == 'business_registration' &&
+            row['status'] == 'approved');
+        final hasApprovedLicence = docs.any((row) =>
+            row['document_type'] == 'business_licence' &&
+            row['status'] == 'approved');
+        if (statuses.contains('pending')) {
+          pendingCategories.add(slug);
+        }
+        if (statuses.contains('rejected')) {
+          rejectedCategories.add(slug);
+        }
+        if (!statuses.contains('pending') &&
+            !statuses.contains('rejected') &&
+            hasApprovedRegistration &&
+            hasApprovedLicence) {
+          verifiedCategories.add(slug);
+        }
+      }
       setState(() {
-        _pendingCompanyCategories = (rows as List)
-            .whereType<Map>()
-            .where((row) => row['status'] == 'pending')
-            .map((row) => row['category_slug'].toString())
-            .where((slug) =>
-                widget.categoryTypes[slug] == ProviderCategoryType.company)
-            .toSet();
+        _companyVerificationRows = submissions;
+        _pendingCompanyCategories = pendingCategories;
+        _rejectedCompanyCategories = rejectedCategories;
+        _verifiedCompanyCategories = verifiedCategories;
       });
     } catch (_) {
       // Capability status still falls back to the repository-provided value.
@@ -1615,6 +1672,23 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       (_providerIdentityForDisplay(capability, widget.categoryTypes) ??
               ProviderCategoryType.individual)
           .name;
+
+  bool _isCategoryActivated(String? categorySlug, String identityType) {
+    if (categorySlug == null) return false;
+    final registration = _registrations
+        .where((item) =>
+            item.categorySlug == categorySlug &&
+            item.identityType == identityType)
+        .firstOrNull;
+    if (registration?.activationStatus == 'suspended') return false;
+    if (registration != null) {
+      return registration.activationActive &&
+          registration.activationStatus == 'active';
+    }
+    return widget.categoryActivations.any((activation) =>
+        activation.categorySlug == categorySlug &&
+        activation.identityType == identityType);
+  }
 
   List<ProviderCapability> get _filtered {
     final activeCapabilities = _visibleCapabilities;
@@ -1718,34 +1792,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 ProviderCategoryType.individual)
             .name;
 
-    final activatedCategoriesByIdentity = <String, Set<String>>{
-      'individual': <String>{},
-      'company': <String>{},
-    };
-    for (final activation in widget.categoryActivations) {
-      activatedCategoriesByIdentity
-          .putIfAbsent(
-            activation.identityType,
-            () => <String>{},
-          )
-          .add(activation.categorySlug);
-    }
-    bool isCategoryUnlocked(String? categorySlug, String identityType) {
-      if (categorySlug == null) return false;
-      final registration = _registrations
-          .where((item) =>
-              item.categorySlug == categorySlug &&
-              item.identityType == identityType)
-          .firstOrNull;
-      if (registration?.activationStatus == 'suspended') return false;
-      if (registration != null) {
-        return registration.activationActive &&
-            registration.activationStatus == 'active';
-      }
-      return activatedCategoriesByIdentity[identityType]!
-          .contains(categorySlug);
-    }
-
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
@@ -1800,18 +1846,25 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
           ),
         ),
 
-        if (widget.categoryTypes.values.contains(ProviderCategoryType.company))
+        if (!_loadingActivationStatuses &&
+            widget.categoryTypes.values.contains(ProviderCategoryType.company))
           SliverToBoxAdapter(
             child: _CompanyVerificationSummary(
               categoryTypes: widget.categoryTypes,
               entitySubtypes: _entitySubtypes,
               capabilities: caps,
+              submissionRows: _companyVerificationRows,
               l10n: widget.l10n,
             ),
           ),
 
         // ── Capability cards ──
-        if (displayItems.isEmpty)
+        if (_loadingActivationStatuses)
+          const SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (displayItems.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
@@ -1851,6 +1904,29 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         item.categorySlug == cap.categorySlug &&
                         item.identityType == idKey)
                     .firstOrNull;
+                final isCompany = providerType == ProviderCategoryType.company;
+                final regStatus = registration?.verificationStatus;
+                final isRegApproved = regStatus == 'approved';
+                final isRegPending = regStatus == 'pending' ||
+                    regStatus == 'under_review' ||
+                    regStatus == 'in_review';
+                final isRegRejected = regStatus == 'rejected' ||
+                    regStatus == 'changes_required';
+                final hasCompanyDocsVerified =
+                    _verifiedCompanyCategories.contains(cap.categorySlug);
+                final hasCompanyDocsPending =
+                    _pendingCompanyCategories.contains(cap.categorySlug);
+                final hasCompanyDocsRejected =
+                    _rejectedCompanyCategories.contains(cap.categorySlug);
+                final pendingReviewOverride =
+                    (isCompany && hasCompanyDocsPending) || isRegPending;
+                final rejectedReviewOverride = (isCompany &&
+                        hasCompanyDocsRejected &&
+                        !hasCompanyDocsPending) ||
+                    isRegRejected;
+                final companyVerified = !isCompany ||
+                    (hasCompanyDocsVerified &&
+                        (registration == null || isRegApproved));
                 if (_filter == _CapFilter.hidden) {
                   final isSuspended =
                       registration?.activationStatus == 'suspended' ||
@@ -1874,7 +1950,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   );
                 }
                 final categoryActivated =
-                    isCategoryUnlocked(cap.categorySlug, idKey);
+                    _isCategoryActivated(cap.categorySlug, idKey);
                 final categorySuspended =
                     registration?.activationStatus == 'suspended';
                 final requiresCategoryActivation =
@@ -1887,8 +1963,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     capabilities: group,
                     providerType: providerType,
                     providerEntitySubtype: _entitySubtypes[cap.categorySlug],
-                    pendingReviewOverride:
-                        _pendingCompanyCategories.contains(cap.categorySlug),
+                    pendingReviewOverride: pendingReviewOverride,
+                    rejectedReviewOverride: rejectedReviewOverride,
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
@@ -1901,15 +1977,16 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     onTap: (item) => widget.onTapCapability(item),
                     onEdit: (item) => widget.onEditCapability(item),
                     onAddProof: (item) => widget.onAddProof(item),
-                    onActivate: (item) => _handleActivateCapability(
-                      context,
-                      item,
-                      identityType: idKey,
-                      jobsMode: _filter == _CapFilter.jobs ||
-                          (_filter != _CapFilter.services && item.isWork),
-                      requiresCategoryActivation:
-                          item.categorySlug != null && !categoryActivated,
-                    ),
+                    onActivate: companyVerified
+                        ? (item) => _handleActivateCapability(
+                              context,
+                              item,
+                              identityType: idKey,
+                              jobsMode: _filter == _CapFilter.jobs ||
+                                  (_filter != _CapFilter.services &&
+                                      item.isWork),
+                            )
+                        : null,
                     onViewPendingStatus: (item) => _openCategoryActivationStep(
                       item,
                       identityType: idKey,
@@ -1934,8 +2011,8 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                 }
                 return CapabilityBadge(
                   capability: cap,
-                  pendingReviewOverride:
-                      _pendingCompanyCategories.contains(cap.categorySlug),
+                  pendingReviewOverride: pendingReviewOverride,
+                  rejectedReviewOverride: rejectedReviewOverride,
                   hiddenForCompanyOnly: !cap.isWork &&
                       cap.identityType == null &&
                       widget.categoryTypes[cap.categorySlug] ==
@@ -1977,14 +2054,15 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onCancelRemoval: () => context
                       .read<CapabilitiesCubit>()
                       .cancelCapabilityRemoval(cap.id),
-                  onActivate: () => _handleActivateCapability(
-                    context,
-                    cap,
-                    identityType: idKey,
-                    jobsMode: _filter == _CapFilter.jobs ||
-                        (_filter != _CapFilter.services && cap.isWork),
-                    requiresCategoryActivation: requiresCategoryActivation,
-                  ),
+                  onActivate: companyVerified
+                      ? () => _handleActivateCapability(
+                            context,
+                            cap,
+                            identityType: idKey,
+                            jobsMode: _filter == _CapFilter.jobs ||
+                                (_filter != _CapFilter.services && cap.isWork),
+                          )
+                      : null,
                   onViewPendingStatus: () => _openCategoryActivationStep(
                     cap,
                     identityType: idKey,
@@ -2014,16 +2092,14 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         : (ProviderCategoryType.fromValue(identityType) ??
             ProviderCategoryType.individual);
     try {
+      await _refreshActivationStatuses(silent: true);
       await widget.onOpenCategoryWizard(
         cap.categorySlug,
         effectiveProviderType,
         jobsMode,
         true,
       );
-      await Future.wait([
-        _loadRegistrations(),
-        _loadPendingCompanyCategories(),
-      ]);
+      await _refreshActivationStatuses(silent: true);
     } finally {
       _openingCategoryWizard = false;
     }
@@ -2032,32 +2108,49 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
   Future<void> _handleActivateCapability(
     BuildContext context,
     ProviderCapability cap, {
-    required bool requiresCategoryActivation,
     required String identityType,
     required bool jobsMode,
   }) async {
+    await _refreshActivationStatuses(silent: true);
+    if (!context.mounted) return;
+    final isCompany = identityType == ProviderCategoryType.company.name;
+    final latestRegistration = _registrations
+        .where((item) =>
+            item.categorySlug == cap.categorySlug &&
+            item.identityType == identityType)
+        .firstOrNull;
+    final companyVerified = !isCompany ||
+        (_verifiedCompanyCategories.contains(cap.categorySlug) &&
+            (latestRegistration == null ||
+                latestRegistration.verificationStatus == 'approved'));
+    final requiresCategoryActivation =
+        !_isCategoryActivated(cap.categorySlug, identityType);
+    if (isCompany && !companyVerified) {
+      await _openCategoryActivationStep(
+        cap,
+        identityType: identityType,
+        jobsMode: jobsMode,
+      );
+      return;
+    }
     if (requiresCategoryActivation) {
       if (_openingCategoryWizard) return;
       _openingCategoryWizard = true;
-      final registration = _registrations
-          .where((item) =>
-              item.categorySlug == cap.categorySlug &&
-              item.identityType == identityType)
-          .firstOrNull;
       final effectiveProviderType = jobsMode
           ? ProviderCategoryType.individual
           : (ProviderCategoryType.fromValue(identityType) ??
               ProviderCategoryType.individual);
-      final openActivation = registration?.verificationStatus == 'approved' ||
-          (jobsMode && effectiveProviderType == ProviderCategoryType.individual);
+      // The explicit Activate Category action always opens the activation
+      // screen (Step 4). Registration status controls what that screen shows,
+      // not whether the user can reach it from this action.
       try {
         await widget.onOpenCategoryWizard(
           cap.categorySlug,
           effectiveProviderType,
           jobsMode,
-          openActivation,
+          true,
         );
-        await _loadRegistrations();
+        await _refreshActivationStatuses(silent: true);
       } finally {
         _openingCategoryWizard = false;
       }
@@ -2316,12 +2409,14 @@ class _CompanyVerificationSummary extends StatelessWidget {
     required this.categoryTypes,
     required this.entitySubtypes,
     required this.capabilities,
+    required this.submissionRows,
     required this.l10n,
   });
 
   final Map<String, ProviderCategoryType> categoryTypes;
   final Map<String, ProviderEntitySubtype> entitySubtypes;
   final List<ProviderCapability> capabilities;
+  final List<Map<String, dynamic>> submissionRows;
   final AppLocalizations l10n;
 
   @override
@@ -2330,124 +2425,112 @@ class _CompanyVerificationSummary extends StatelessWidget {
         .where((entry) => entry.value == ProviderCategoryType.company)
         .map((entry) => entry.key)
         .toList();
-    String? userId;
-    try {
-      userId = supabase.Supabase.instance.client.auth.currentUser?.id;
-    } catch (_) {
-      userId = null;
+    if (categories.isEmpty || submissionRows.isEmpty) {
+      return const SizedBox.shrink();
     }
-    if (userId == null || categories.isEmpty) return const SizedBox.shrink();
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: supabase.Supabase.instance.client
-          .from(TableNames.providerCompanyVerificationSubmissions)
-          .select('category_slug, document_type, status, reject_reason')
-          .eq('user_id', userId)
-          .inFilter('category_slug', categories),
-      builder: (context, snapshot) {
-        final rows = (snapshot.data ?? const <Map<String, dynamic>>[]);
-        final submittedCategories = categories
-            .where((slug) => rows.any((row) => row['category_slug'] == slug))
-            .toList();
-        if (submittedCategories.isEmpty) return const SizedBox.shrink();
-        final theme = Theme.of(context);
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Card(
-            margin: EdgeInsets.zero,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(l10n.companyVerificationTitle,
-                      style: theme.textTheme.titleSmall
-                          ?.copyWith(fontWeight: FontWeight.w700)),
-                  for (final slug in submittedCategories) ...[
-                    const SizedBox(height: 4),
-                    Builder(builder: (context) {
-                      final docs = rows
-                          .where((row) => row['category_slug'] == slug)
-                          .toList();
-                      final statuses = docs.map((row) => row['status']).toSet();
-                      final hasApprovedRegistration = docs.any((row) =>
-                          row['document_type'] == 'business_registration' &&
-                          row['status'] == 'approved');
-                      final hasApprovedLicence = docs.any((row) =>
-                          row['document_type'] == 'business_licence' &&
-                          row['status'] == 'approved');
-                      final isVerified = !statuses.contains('pending') &&
-                          !statuses.contains('rejected') &&
-                          hasApprovedRegistration &&
-                          hasApprovedLicence;
-                      final status = statuses.contains('pending')
-                          ? l10n.companyVerificationPending
-                          : statuses.contains('rejected')
-                              ? l10n.companyVerificationRejected
-                              : isVerified
-                                  ? l10n.companyVerificationVerified
-                                  : l10n.companyVerificationPending;
-                      final categoryName =
-                          slug == LoanFinancingServiceGroups.categorySlug
-                              ? 'Loans and Financing'
-                              : capabilities
-                                      .where((cap) => cap.categorySlug == slug)
-                                      .map((cap) => cap.categoryName)
-                                      .firstOrNull ??
-                                  slug.replaceAll('_', ' ');
-                      final reason = docs
-                          .where((row) => row['status'] == 'rejected')
-                          .map((row) => row['reject_reason']?.toString())
-                          .whereType<String>()
-                          .firstOrNull;
-                      final entityLabel = entitySubtypes[slug] ==
-                              ProviderEntitySubtype.organization
+    final rows = submissionRows
+        .where((row) => categories.contains(row['category_slug']))
+        .toList();
+    final submittedCategories = categories
+        .where((slug) => rows.any((row) => row['category_slug'] == slug))
+        .toList();
+    if (submittedCategories.isEmpty) return const SizedBox.shrink();
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Card(
+        margin: EdgeInsets.zero,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(l10n.companyVerificationTitle,
+                  style: theme.textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              for (final slug in submittedCategories) ...[
+                const SizedBox(height: 4),
+                Builder(builder: (context) {
+                  final docs =
+                      rows.where((row) => row['category_slug'] == slug).toList();
+                  final statuses = docs.map((row) => row['status']).toSet();
+                  final hasApprovedRegistration = docs.any((row) =>
+                      row['document_type'] == 'business_registration' &&
+                      row['status'] == 'approved');
+                  final hasApprovedLicence = docs.any((row) =>
+                      row['document_type'] == 'business_licence' &&
+                      row['status'] == 'approved');
+                  final isVerified = !statuses.contains('pending') &&
+                      !statuses.contains('rejected') &&
+                      hasApprovedRegistration &&
+                      hasApprovedLicence;
+                  final status = statuses.contains('pending')
+                      ? l10n.companyVerificationPending
+                      : statuses.contains('rejected')
+                          ? l10n.companyVerificationRejected
+                          : isVerified
+                              ? l10n.companyVerificationVerified
+                              : l10n.companyVerificationPending;
+                  final categoryName =
+                      slug == LoanFinancingServiceGroups.categorySlug
+                          ? 'Loans and Financing'
+                          : capabilities
+                                  .where((cap) => cap.categorySlug == slug)
+                                  .map((cap) => cap.categoryName)
+                                  .firstOrNull ??
+                              slug.replaceAll('_', ' ');
+                  final reason = docs
+                      .where((row) => row['status'] == 'rejected')
+                      .map((row) => row['reject_reason']?.toString())
+                      .whereType<String>()
+                      .firstOrNull;
+                  final entityLabel =
+                      entitySubtypes[slug] == ProviderEntitySubtype.organization
                           ? l10n.providerSubtypeOrganization
                           : l10n.providerSubtypeCompany;
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Icon(Icons.business_outlined, size: 16),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('$entityLabel · $categoryName',
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      fontWeight: FontWeight.w500,
-                                    )),
-                                const SizedBox(height: 1),
-                                Text.rich(
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(Icons.business_outlined, size: 16),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('$entityLabel · $categoryName',
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  fontWeight: FontWeight.w500,
+                                )),
+                            const SizedBox(height: 1),
+                            Text.rich(
+                              TextSpan(
+                                children: [
                                   TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: isVerified ? '✓ $status' : status,
-                                        style: TextStyle(
-                                          color: isVerified
-                                              ? AppColors.success
-                                              : theme.colorScheme.error,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      if (reason != null)
-                                        TextSpan(text: ' · $reason'),
-                                    ],
+                                    text: isVerified ? '✓ $status' : status,
+                                    style: TextStyle(
+                                      color: isVerified
+                                          ? AppColors.success
+                                          : theme.colorScheme.error,
+                                      fontWeight: FontWeight.w600,
+                                    ),
                                   ),
-                                  style: theme.textTheme.labelSmall,
-                                ),
-                              ],
+                                  if (reason != null)
+                                    TextSpan(text: ' · $reason'),
+                                ],
+                              ),
+                              style: theme.textTheme.labelSmall,
                             ),
-                          ),
-                        ],
-                      );
-                    }),
-                  ],
-                ],
-              ),
-            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  );
+                }),
+              ],
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
+import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -90,22 +92,73 @@ class _CategoryActivationColors {
 class _CategoryActivationStepState extends State<CategoryActivationStep> {
   ProviderCategoryRegistration? _registration;
   bool _accountAlreadyActivated = false;
+  bool _companyVerificationChecked = false;
+  bool _companyDocsVerified = false;
+  bool _companyDocsPending = false;
+  bool _companyDocsRejected = false;
+  String? _companyRejectReason;
   bool _loading = true;
   bool _checkingPayment = false;
   bool _paymentAttemptFailed = false;
   String? _error;
   Timer? _statusPollTimer;
+  supabase.RealtimeChannel? _statusChannel;
 
   @override
   void initState() {
     super.initState();
     _loadRegistration();
+    _subscribeToStatusChanges();
   }
 
   @override
   void dispose() {
     _statusPollTimer?.cancel();
+    final channel = _statusChannel;
+    if (channel != null) {
+      unawaited(
+        supabase.Supabase.instance.client
+            .removeChannel(channel)
+            .then<void>((_) {}),
+      );
+    }
     super.dispose();
+  }
+
+  void _subscribeToStatusChanges() {
+    if (widget.previewMode) return;
+    try {
+      final client = supabase.Supabase.instance.client;
+      final userId = client.auth.currentUser?.id;
+      if (userId == null) return;
+      _statusChannel = client
+          .channel('category-activation:${widget.categorySlug}:$userId')
+          .onPostgresChanges(
+            event: supabase.PostgresChangeEvent.all,
+            schema: 'public',
+            table: 'provider_category_registrations',
+            filter: supabase.PostgresChangeFilter(
+              type: supabase.PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) => unawaited(_loadRegistration(silent: true)),
+          )
+          .onPostgresChanges(
+            event: supabase.PostgresChangeEvent.all,
+            schema: 'public',
+            table: TableNames.providerCompanyVerificationSubmissions,
+            filter: supabase.PostgresChangeFilter(
+              type: supabase.PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) => unawaited(_loadRegistration(silent: true)),
+          )
+          .subscribe();
+    } catch (_) {
+      // Ignore when Supabase is not initialized (e.g. unit/widget tests).
+    }
   }
 
   void _syncPolling(_LifecycleState state) {
@@ -151,10 +204,57 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               .firstOrNull ??
           categoryRegistrations.firstOrNull;
 
+      var companyVerificationChecked = false;
+      var companyDocsVerified = false;
+      var companyDocsPending = false;
+      var companyDocsRejected = false;
+      String? companyRejectReason;
+      if (widget.providerType == ProviderCategoryType.company &&
+          !widget.previewMode) {
+        try {
+          final client = supabase.Supabase.instance.client;
+          final userId = client.auth.currentUser?.id;
+          if (userId != null) {
+            final rows = await client
+                .from(TableNames.providerCompanyVerificationSubmissions)
+                .select('document_type, status, reject_reason')
+                .eq('user_id', userId)
+                .eq('category_slug', widget.categorySlug);
+            final docs = (rows as List).whereType<Map>().toList();
+            final statuses = docs.map((row) => row['status']).toSet();
+            final hasApprovedRegistration = docs.any((row) =>
+                row['document_type'] == 'business_registration' &&
+                row['status'] == 'approved');
+            final hasApprovedLicence = docs.any((row) =>
+                row['document_type'] == 'business_licence' &&
+                row['status'] == 'approved');
+            companyVerificationChecked = true;
+            companyDocsPending = statuses.contains('pending');
+            companyDocsRejected = statuses.contains('rejected');
+            companyDocsVerified = !companyDocsPending &&
+                !companyDocsRejected &&
+                hasApprovedRegistration &&
+                hasApprovedLicence;
+            companyRejectReason = docs
+                .where((row) => row['status'] == 'rejected')
+                .map((row) => row['reject_reason']?.toString())
+                .whereType<String>()
+                .firstOrNull;
+          }
+        } catch (_) {
+          // Ignore when Supabase is unavailable (e.g. widget tests).
+        }
+      }
+
       if (!mounted) return;
       setState(() {
         _registration = match;
         _accountAlreadyActivated = activatedOnAccount;
+        _companyVerificationChecked = companyVerificationChecked;
+        _companyDocsVerified = companyDocsVerified;
+        _companyDocsPending = companyDocsPending;
+        _companyDocsRejected = companyDocsRejected;
+        _companyRejectReason = companyRejectReason;
         _loading = false;
         _error = null;
         if (activatedOnAccount) {
@@ -197,6 +297,15 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   _LifecycleState _resolveLifecycleState() {
     if (_accountAlreadyActivated) {
       return _LifecycleState.activated;
+    }
+    if (widget.providerType == ProviderCategoryType.company &&
+        _companyVerificationChecked) {
+      if (_companyDocsRejected) {
+        return _LifecycleState.rejected;
+      }
+      if (_companyDocsPending || !_companyDocsVerified) {
+        return _LifecycleState.pending;
+      }
     }
     final status = _registration?.verificationStatus;
     if (status == 'approved') {
@@ -446,7 +555,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                     : null,
                 categoryLabel: categoryLabel,
                 accentColor: activationAccent,
-                rejectionReason: registration?.verificationReason,
+                rejectionReason: _companyDocsRejected &&
+                        (_companyRejectReason?.trim().isNotEmpty ?? false)
+                    ? _companyRejectReason
+                    : registration?.verificationReason,
                 errorMessage: _error,
                 onRefreshStatus: _loadRegistration,
                 onVerifyPendingPayment:

@@ -101,6 +101,7 @@ class CapabilityBadge extends StatelessWidget {
     this.providerEntitySubtype,
     this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
+    this.rejectedReviewOverride = false,
     this.categoryCapabilityCount = 1,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
@@ -126,6 +127,7 @@ class CapabilityBadge extends StatelessWidget {
   final ProviderEntitySubtype? providerEntitySubtype;
   final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
+  final bool rejectedReviewOverride;
   final int categoryCapabilityCount;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
@@ -399,19 +401,23 @@ class CapabilityBadge extends StatelessWidget {
                         _CapabilityContextualAction(
                           actionState: categoryActivated
                               ? ProviderCapabilityActionState.active
-                              : pendingReviewOverride
+                              : rejectedReviewOverride
                                   ? ProviderCapabilityActionState
-                                      .verificationPending
-                                  : requiresCategoryActivation
+                                      .evidenceRejected
+                                  : pendingReviewOverride
                                       ? ProviderCapabilityActionState
-                                          .notActivated
-                                      : resolveCapabilityActionState(
-                                          capability: capability,
-                                          displayStatus: displayStatus,
-                                          pendingReviewOverride:
-                                              pendingReviewOverride,
-                                          subscriptionValid: subscriptionValid,
-                                        ),
+                                          .verificationPending
+                                      : requiresCategoryActivation
+                                          ? ProviderCapabilityActionState
+                                              .notActivated
+                                          : resolveCapabilityActionState(
+                                              capability: capability,
+                                              displayStatus: displayStatus,
+                                              pendingReviewOverride:
+                                                  pendingReviewOverride,
+                                              subscriptionValid:
+                                                  subscriptionValid,
+                                            ),
                           isOperational: categoryActivated ||
                               (isOperational && !requiresCategoryActivation),
                           l10n: l10n,
@@ -421,7 +427,12 @@ class CapabilityBadge extends StatelessWidget {
                               requiresCategoryActivation,
                           onActivate: onActivate,
                           onViewStatus: onViewPendingStatus ?? onTap,
-                          onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
+                          onResubmitEvidence: rejectedReviewOverride
+                              ? (onViewPendingStatus ??
+                                  onAddProof ??
+                                  onEdit ??
+                                  onTap)
+                              : (onAddProof ?? onEdit ?? onTap),
                           onManageServices: onEdit ?? onTap,
                           onRenewSubscription: onRenewSubscription,
                         ),
@@ -618,6 +629,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     required this.providerType,
     this.providerEntitySubtype,
     this.pendingReviewOverride = false,
+    this.rejectedReviewOverride = false,
     this.showFinancialParents = false,
     required this.opportunityCount,
     required this.onTap,
@@ -641,6 +653,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final ProviderCategoryType providerType;
   final ProviderEntitySubtype? providerEntitySubtype;
   final bool pendingReviewOverride;
+  final bool rejectedReviewOverride;
   final bool showFinancialParents;
   final int opportunityCount;
   final ValueChanged<ProviderCapability> onTap;
@@ -898,16 +911,18 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             _CapabilityContextualAction(
               actionState: categoryActivated
                   ? ProviderCapabilityActionState.active
-                  : pendingReviewOverride
-                      ? ProviderCapabilityActionState.verificationPending
-                      : requiresCategoryActivation
-                          ? ProviderCapabilityActionState.notActivated
-                          : resolveCapabilityActionState(
-                              capability: cardStatusCapability,
-                              displayStatus: cardDisplayStatus,
-                              pendingReviewOverride: pendingReviewOverride,
-                              subscriptionValid: subscriptionValid,
-                            ),
+                  : rejectedReviewOverride
+                      ? ProviderCapabilityActionState.evidenceRejected
+                      : pendingReviewOverride
+                          ? ProviderCapabilityActionState.verificationPending
+                          : requiresCategoryActivation
+                              ? ProviderCapabilityActionState.notActivated
+                              : resolveCapabilityActionState(
+                                  capability: cardStatusCapability,
+                                  displayStatus: cardDisplayStatus,
+                                  pendingReviewOverride: pendingReviewOverride,
+                                  subscriptionValid: subscriptionValid,
+                                ),
               isOperational: categoryActivated ||
                   (isOperational && !requiresCategoryActivation),
               l10n: AppLocalizations.of(context)!,
@@ -920,9 +935,12 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onViewStatus: onViewPendingStatus != null
                   ? () => onViewPendingStatus!(cardStatusCapability)
                   : () => onTap(cardStatusCapability),
-              onResubmitEvidence: onAddProof != null
-                  ? () => onAddProof!(cardStatusCapability)
-                  : () => onEdit(cardStatusCapability),
+              onResubmitEvidence: rejectedReviewOverride &&
+                      onViewPendingStatus != null
+                  ? () => onViewPendingStatus!(cardStatusCapability)
+                  : onAddProof != null
+                      ? () => onAddProof!(cardStatusCapability)
+                      : () => onEdit(cardStatusCapability),
               onManageServices: () => onEdit(cardStatusCapability),
               onRenewSubscription: onRenewSubscription,
             ),
