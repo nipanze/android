@@ -93,7 +93,7 @@ void main() {
     expect(find.text('Approved'), findsOneWidget);
     expect(find.text('Payment'), findsOneWidget);
     expect(find.text('Payment required'), findsOneWidget);
-    expect(find.text('UGX 15,000 (USh)'), findsOneWidget);
+    expect(find.text('UGX 15,000'), findsOneWidget);
     expect(
       find.text(
         'One-time payment, separate from Provider Plan and Pro subscriptions.',
@@ -174,7 +174,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('KES 450.00 (KSh)'), findsOneWidget);
+    expect(find.text('KES 450.00'), findsOneWidget);
     final payButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
@@ -298,7 +298,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Approved'), findsOneWidget);
-    expect(find.text('PAID · UGX 15,000 (USh)'), findsOneWidget);
+    expect(find.text('PAID · UGX 15,000'), findsOneWidget);
     expect(find.text('ACTIVATED'), findsOneWidget);
     expect(find.text('Payment required'), findsNothing);
     expect(find.text('Pay to Activate'), findsNothing);
