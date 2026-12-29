@@ -513,6 +513,13 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
     });
     String? reference;
     try {
+      final simulationEnabled =
+          await widget.providerRepository.isCategoryPaymentSimulationEnabled();
+      if (!simulationEnabled) {
+        throw const DatabaseException(
+          'Payment simulation is disabled for this database. Use a development Supabase project to test payment outcomes.',
+        );
+      }
       final payment =
           await widget.providerRepository.createCategoryActivationPayment(
         categorySlug: widget.categorySlug,

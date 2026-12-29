@@ -174,6 +174,7 @@ abstract class IProviderRepository {
     required String paymentReference,
     required String outcome,
   });
+  Future<bool> isCategoryPaymentSimulationEnabled();
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   });

@@ -92,6 +92,13 @@ class _ProviderRegistrationConfirmationPageState
     });
     String? paymentReference;
     try {
+      final simulationEnabled =
+          await widget.repository.isCategoryPaymentSimulationEnabled();
+      if (!simulationEnabled) {
+        throw const DatabaseException(
+          'Payment simulation is disabled for this database. Use a development Supabase project to test payment outcomes.',
+        );
+      }
       final payment = await widget.repository.createCategoryActivationPayment(
         categorySlug: registration.categorySlug,
         identityType: registration.identityType,

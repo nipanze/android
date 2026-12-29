@@ -1422,6 +1422,19 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<bool> isCategoryPaymentSimulationEnabled() async {
+    if (!kDebugMode) return false;
+    try {
+      final result = await _client.rpc(
+        'is_category_payment_simulation_enabled',
+      );
+      return result == true;
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   }) async {
