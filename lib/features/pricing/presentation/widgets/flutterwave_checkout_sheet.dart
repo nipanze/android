@@ -35,6 +35,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
     this.processingFinalStepLabel,
     this.successMessage,
     this.onExecutePayment,
+    this.redirectMode = false,
   });
 
   final SubscriptionPlan plan;
@@ -51,6 +52,11 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
   final String? successMessage;
   final Future<String?> Function()? onExecutePayment;
 
+  /// When true, tapping Pay calls [onExecutePayment] immediately to launch an
+  /// external hosted checkout without waiting on a simulated timer or showing
+  /// a client-side "Payment Successful!" confirmation.
+  final bool redirectMode;
+
   static Future<bool?> show(
     BuildContext context, {
     required SubscriptionPlan plan,
@@ -63,6 +69,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
     String? processingFinalStepLabel,
     String? successMessage,
     Future<String?> Function()? onExecutePayment,
+    bool redirectMode = false,
   }) {
     AuthBloc? authBloc;
     try {
@@ -87,6 +94,7 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
           processingFinalStepLabel: processingFinalStepLabel,
           successMessage: successMessage,
           onExecutePayment: onExecutePayment,
+          redirectMode: redirectMode,
         );
         if (authBloc != null) {
           return BlocProvider.value(value: authBloc, child: sheet);
@@ -204,9 +212,13 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   // ─── Payment logic ──────────────────────────────────────────────────────────
 
   Future<void> _processPayment() async {
-    if (!await ensureOnlineForAction(context) || !mounted) return;
+    if (!widget.redirectMode &&
+        (!await ensureOnlineForAction(context) || !mounted)) {
+      return;
+    }
     final providerName = _getProviderName(AppLocalizations.of(context));
-    if (_selectedMethod == PaymentMethod.mobileMoney &&
+    if (!widget.redirectMode &&
+        _selectedMethod == PaymentMethod.mobileMoney &&
         _phoneController.text.trim().isEmpty) {
       setState(() =>
           _errorMessage = 'Please enter your $providerName phone number.');
@@ -219,6 +231,25 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
       _processingStep = 0;
       _errorMessage = null;
     });
+
+    if (widget.redirectMode) {
+      try {
+        if (widget.onExecutePayment != null) {
+          final returnedRef = await widget.onExecutePayment!();
+          if (returnedRef != null && returnedRef.isNotEmpty) {
+            _txRef = returnedRef;
+          }
+        }
+        if (mounted) Navigator.of(context).pop(true);
+      } catch (e) {
+        if (!mounted) return;
+        setState(() {
+          _step = _PayStep.error;
+          _errorMessage = userFacingErrorMessage(e);
+        });
+      }
+      return;
+    }
 
     // Animate 3 processing sub-steps, one per second
     _processingTimer = Timer.periodic(const Duration(seconds: 1), (t) {
@@ -300,9 +331,10 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
         top: 20,
         bottom: MediaQuery.of(context).viewInsets.bottom + 24,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
           // Handle bar
           Center(
             child: Container(
@@ -422,6 +454,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
             ),
           ],
         ],
+        ),
       ),
     );
   }

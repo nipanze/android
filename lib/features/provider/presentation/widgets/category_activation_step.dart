@@ -4,10 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../../core/constants/app_constants.dart';
+import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/platform/hosted_checkout_launcher.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/domain/models/nipanze_user.dart';
+import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
@@ -502,60 +505,83 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
       return;
     }
 
-    setState(() {
-      _checkingPayment = true;
-      _paymentAttemptFailed = false;
-      _error = null;
-    });
+    final country = EastAfricaCountries.findByCode(
+      registration.countryCode ??
+          widget.countryCode ??
+          EastAfricaCountries.all
+              .where((item) => item.currency.toUpperCase() == currencyCode)
+              .firstOrNull
+              ?.code,
+    );
+    final l10n = AppLocalizations.of(context)!;
+    final categoryLabel = _displayCategoryName();
 
-    try {
-      final payment =
-          await widget.providerRepository.createCategoryActivationPayment(
-        categorySlug: widget.categorySlug,
-        identityType: widget.providerType.name,
-      );
-      final status = payment['status']?.toString();
-      final reference = payment['provider_tx_ref']?.toString();
+    final launchedCheckout = await FlutterwaveCheckoutSheet.show(
+      context,
+      plan: SubscriptionPlan.provider,
+      priceFormatted: _formatAmount(amountMinor, currencyCode),
+      priceMinorUnits: amountMinor,
+      country: country,
+      orderTitle: l10n.providerStep4OneTimeSeparate,
+      orderSubtitle: categoryLabel,
+      processingFinalStepLabel: l10n.categoryActivationProcessingStep,
+      redirectMode: true,
+      onExecutePayment: () async {
+        if (!mounted) return null;
+        setState(() {
+          _checkingPayment = true;
+          _paymentAttemptFailed = false;
+          _error = null;
+        });
+        try {
+          final payment =
+              await widget.providerRepository.createCategoryActivationPayment(
+            categorySlug: widget.categorySlug,
+            identityType: widget.providerType.name,
+          );
+          final status = payment['status']?.toString();
+          final reference = payment['provider_tx_ref']?.toString();
 
-      if (status == 'already_activated' || status == 'payment_confirmed') {
-        if (reference != null && reference.isNotEmpty) {
-          await widget.providerRepository.verifyCategoryActivationPayment(
+          if (status == 'already_activated' || status == 'payment_confirmed') {
+            if (reference != null && reference.isNotEmpty) {
+              await widget.providerRepository.verifyCategoryActivationPayment(
+                paymentReference: reference,
+              );
+            }
+            return reference;
+          }
+          if (status != 'pending' || reference == null || reference.isEmpty) {
+            throw StateError('Could not create the category activation payment.');
+          }
+
+          final checkout = await widget.providerRepository
+              .initializeCategoryActivationCheckout(
             paymentReference: reference,
           );
+          final checkoutUrl = checkout['payment_link']?.toString();
+          final uri = checkoutUrl == null ? null : Uri.tryParse(checkoutUrl);
+          if (uri == null ||
+              uri.scheme != 'https' ||
+              !(uri.host == 'flutterwave.com' ||
+                  uri.host.endsWith('.flutterwave.com'))) {
+            throw StateError('Flutterwave returned an invalid checkout link.');
+          }
+          final launched = widget.launchCheckout != null
+              ? await widget.launchCheckout!(uri)
+              : await launchHostedCheckout(uri);
+          if (!launched) {
+            throw StateError('Could not open Flutterwave checkout.');
+          }
+          return reference;
+        } finally {
+          if (mounted) setState(() => _checkingPayment = false);
         }
-        await _loadRegistration(silent: true);
-        return;
-      }
-      if (status != 'pending' || reference == null || reference.isEmpty) {
-        throw StateError('Could not create the category activation payment.');
-      }
+      },
+    );
 
-      final checkout = await widget.providerRepository
-          .initializeCategoryActivationCheckout(paymentReference: reference);
-      final checkoutUrl = checkout['payment_link']?.toString();
-      final uri = checkoutUrl == null ? null : Uri.tryParse(checkoutUrl);
-      if (uri == null ||
-          uri.scheme != 'https' ||
-          !(uri.host == 'flutterwave.com' ||
-              uri.host.endsWith('.flutterwave.com'))) {
-        throw StateError('Flutterwave returned an invalid checkout link.');
-      }
-      final launched = widget.launchCheckout != null
-          ? await widget.launchCheckout!(uri)
-          : await launchHostedCheckout(uri);
-      if (!launched) {
-        throw StateError('Could not open Flutterwave checkout.');
-      }
+    if (!mounted) return;
+    if (launchedCheckout == true) {
       await _loadRegistration(silent: true);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _error = userFacingErrorMessage(error);
-        _paymentAttemptFailed = true;
-      });
-      await _loadRegistration(silent: true);
-    } finally {
-      if (mounted) setState(() => _checkingPayment = false);
     }
   }
 

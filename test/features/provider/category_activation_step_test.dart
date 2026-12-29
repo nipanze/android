@@ -252,6 +252,11 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await tester.pumpAndSettle();
 
+    // Opens the Flutterwave checkout drawer first.
+    expect(find.text('Flutterwave Checkout'), findsOneWidget);
+    await tester.tap(find.text('Pay with Flutterwave'));
+    await tester.pumpAndSettle();
+
     verify(
       () => mockRepo.initializeCategoryActivationCheckout(
         paymentReference: 'FLW-TX-PENDING-456',
