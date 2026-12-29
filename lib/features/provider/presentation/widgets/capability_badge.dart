@@ -1517,7 +1517,7 @@ class _CapabilityContextualAction extends StatelessWidget {
         ),
     };
 
-    if (callback == null) return const SizedBox(width: 160, height: 40);
+    if (callback == null) return const SizedBox(width: 132, height: 32);
 
     final scheme = Theme.of(context).colorScheme;
     final isWarningAction =
@@ -1527,9 +1527,9 @@ class _CapabilityContextualAction extends StatelessWidget {
 
     final actionColor = isOperational ? AppColors.success : scheme.primary;
     final buttonStyle = OutlinedButton.styleFrom(
-      minimumSize: const Size(160, 40),
-      fixedSize: const Size(160, 40),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      minimumSize: const Size(132, 32),
+      fixedSize: const Size(132, 32),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       foregroundColor: isWarningAction ? AppColors.warning : actionColor,
       side: BorderSide(
@@ -1537,7 +1537,7 @@ class _CapabilityContextualAction extends StatelessWidget {
             .withValues(alpha: 0.45),
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-      textStyle: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
+      textStyle: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
     );
 
     return Padding(
@@ -1545,7 +1545,7 @@ class _CapabilityContextualAction extends StatelessWidget {
       child: OutlinedButton.icon(
         onPressed: callback,
         style: buttonStyle,
-        icon: Icon(icon, size: 15),
+        icon: Icon(icon, size: 12),
         label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );

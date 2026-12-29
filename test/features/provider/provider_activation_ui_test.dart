@@ -355,7 +355,7 @@ void main() {
     );
     await tester.tap(find.widgetWithText(OutlinedButton, 'Manage Services'));
     expect(manageCalls, 1);
-    expect(inactiveSize, const Size(160, 40));
+    expect(inactiveSize, const Size(132, 32));
     expect(pendingSize, inactiveSize);
     expect(activeSize, inactiveSize);
   });
