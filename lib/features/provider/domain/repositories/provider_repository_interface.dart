@@ -170,6 +170,10 @@ abstract class IProviderRepository {
     required String categorySlug,
     required String identityType,
   });
+  Future<Map<String, dynamic>> simulateCategoryActivationPayment({
+    required String paymentReference,
+    required String outcome,
+  });
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   });

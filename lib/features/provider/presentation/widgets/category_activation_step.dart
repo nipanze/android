@@ -4,13 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/platform/hosted_checkout_launcher.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../../pricing/presentation/widgets/payment_simulation_sheet.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
@@ -29,7 +26,7 @@ import 'provider_flow_progress.dart';
 ///   once backend confirms `activationActive == true`.
 /// - `rejected`: Rejection status with reason and resubmission action.
 ///
-/// Reuses existing configured pricing and Flutterwave checkout verification.
+/// Category activation checkout uses the local, explicitly marked demo flow.
 class CategoryActivationStep extends StatefulWidget {
   const CategoryActivationStep({
     super.key,
@@ -347,8 +344,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
     });
     try {
       final result =
-          await widget.providerRepository.verifyCategoryActivationPayment(
+          await widget.providerRepository.simulateCategoryActivationPayment(
         paymentReference: reference,
+        outcome: 'pending',
       );
       final paymentStatus = result['status']?.toString();
       if (result['verified'] != true &&
@@ -508,83 +506,75 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
     final categoryLabel = _displayCategoryName();
     final formattedAmount = _formatAmount(amountMinor, currencyCode);
 
-    final country = EastAfricaCountries.findByCode(
-      registration.countryCode ??
-          widget.countryCode ??
-          EastAfricaCountries.all
-              .where((item) => item.currency.toUpperCase() == currencyCode)
-              .firstOrNull
-              ?.code,
-    );
-    final l10n = AppLocalizations.of(context)!;
-
-    final launchedCheckout = await FlutterwaveCheckoutSheet.show(
+    setState(() {
+      _checkingPayment = true;
+      _paymentAttemptFailed = false;
+      _error = null;
+    });
+    String? reference;
+    try {
+      final payment =
+          await widget.providerRepository.createCategoryActivationPayment(
+        categorySlug: widget.categorySlug,
+        identityType: widget.providerType.name,
+      );
+      reference = payment['provider_tx_ref']?.toString();
+      if (reference == null || reference.isEmpty) {
+        throw StateError('Could not create the simulated payment.');
+      }
+      await widget.providerRepository.simulateCategoryActivationPayment(
+        paymentReference: reference,
+        outcome: 'pending',
+      );
+    } catch (error) {
+      if (mounted) setState(() => _error = userFacingErrorMessage(error));
+      return;
+    } finally {
+      if (mounted) setState(() => _checkingPayment = false);
+    }
+    if (!mounted) return;
+    final referenceForSheet = reference;
+    final outcome = await PaymentSimulationSheet.show(
       context,
-      plan: SubscriptionPlan.provider,
-      priceFormatted: formattedAmount,
-      priceMinorUnits: amountMinor,
-      country: country,
-      orderTitle: l10n.providerStep4OneTimeSeparate,
-      orderSubtitle: categoryLabel,
-      processingFinalStepLabel: l10n.categoryActivationProcessingStep,
-      redirectMode: true,
-      onExecutePayment: () async {
-        if (!mounted) return null;
-        setState(() {
-          _checkingPayment = true;
-          _paymentAttemptFailed = false;
-          _error = null;
-        });
-        try {
-          final payment =
-              await widget.providerRepository.createCategoryActivationPayment(
-            categorySlug: widget.categorySlug,
-            identityType: widget.providerType.name,
-          );
-          final status = payment['status']?.toString();
-          final reference = payment['provider_tx_ref']?.toString();
-
-          if (status == 'already_activated' || status == 'payment_confirmed') {
-            if (reference != null && reference.isNotEmpty) {
-              await widget.providerRepository.verifyCategoryActivationPayment(
-                paymentReference: reference,
-              );
-            }
-            return reference;
-          }
-          if (status != 'pending' || reference == null || reference.isEmpty) {
-            throw StateError(
-                'Could not create the category activation payment.');
-          }
-
-          final checkout = await widget.providerRepository
-              .initializeCategoryActivationCheckout(
-            paymentReference: reference,
-          );
-          final checkoutUrl = checkout['payment_link']?.toString();
-          final uri = checkoutUrl == null ? null : Uri.tryParse(checkoutUrl);
-          if (uri == null ||
-              uri.scheme != 'https' ||
-              !(uri.host == 'flutterwave.com' ||
-                  uri.host.endsWith('.flutterwave.com'))) {
-            throw StateError('Flutterwave returned an invalid checkout link.');
-          }
-          final launched = widget.launchCheckout != null
-              ? await widget.launchCheckout!(uri)
-              : await launchHostedCheckout(uri);
-          if (!launched) {
-            throw StateError('Could not open Flutterwave checkout.');
-          }
-          return reference;
-        } finally {
-          if (mounted) setState(() => _checkingPayment = false);
+      category: categoryLabel,
+      amount: formattedAmount,
+      currency: currencyCode,
+      reference: referenceForSheet,
+      status: 'Pending simulation',
+      onChooseOutcome: (chosen) async {
+        final result =
+            await widget.providerRepository.simulateCategoryActivationPayment(
+          paymentReference: referenceForSheet,
+          outcome: switch (chosen) {
+            PaymentSimulationOutcome.successful => 'successful',
+            PaymentSimulationOutcome.failed => 'failed',
+            PaymentSimulationOutcome.pending => 'pending',
+            PaymentSimulationOutcome.cancelled => 'cancelled',
+          },
+        );
+        if (chosen == PaymentSimulationOutcome.successful &&
+            (result['verified'] != true || result['activated'] != true)) {
+          throw StateError('The simulated payment was not confirmed.');
         }
+      },
+      onCheckStatus: () async {
+        await widget.providerRepository.simulateCategoryActivationPayment(
+          paymentReference: referenceForSheet,
+          outcome: 'pending',
+        );
       },
     );
 
     if (!mounted) return;
-    if (launchedCheckout == true) {
+    if (outcome == PaymentSimulationOutcome.successful) {
       await _loadRegistration(silent: true);
+      _handleReturnToServices();
+    } else if (outcome == PaymentSimulationOutcome.failed) {
+      setState(() {
+        _paymentAttemptFailed = true;
+        _error =
+            'Payment failed. The category remains inactive. You can try again.';
+      });
     }
   }
 

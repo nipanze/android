@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
-import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../../pricing/presentation/widgets/payment_simulation_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/loan_financing_service_groups.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -88,58 +86,68 @@ class _ProviderRegistrationConfirmationPageState
         registration.verificationStatus != 'approved') {
       return;
     }
-    final country = EastAfricaCountries.findByCode(
-      registration.countryCode ??
-          EastAfricaCountries.all
-              .where((item) => item.currency.toUpperCase() == currencyCode)
-              .firstOrNull
-              ?.code,
-    );
-    final paid = await FlutterwaveCheckoutSheet.show(
+    setState(() {
+      _working = true;
+      _actionError = null;
+    });
+    String? paymentReference;
+    try {
+      final payment = await widget.repository.createCategoryActivationPayment(
+        categorySlug: registration.categorySlug,
+        identityType: registration.identityType,
+      );
+      paymentReference = payment['provider_tx_ref']?.toString();
+      if (paymentReference == null || paymentReference.isEmpty) {
+        throw StateError('The simulated payment reference was not returned.');
+      }
+      await widget.repository.simulateCategoryActivationPayment(
+        paymentReference: paymentReference,
+        outcome: 'pending',
+      );
+    } catch (error) {
+      if (mounted) setState(() => _actionError = userFacingErrorMessage(error));
+      return;
+    } finally {
+      if (mounted) setState(() => _working = false);
+    }
+    if (!mounted) return;
+    final reference = paymentReference;
+    final outcome = await PaymentSimulationSheet.show(
       context,
-      plan: SubscriptionPlan.provider,
-      priceFormatted: _formatAmount(
-        amountMinor,
-        currencyCode,
-      ),
-      priceMinorUnits: amountMinor,
-      country: country,
-      orderTitle: 'One-time category activation fee',
-      orderSubtitle:
-          '${_categoryLabel(registration)} · ${registration.identityType == 'company' ? 'Company' : 'Individual'}',
-      processingFinalStepLabel: 'Confirming payment',
-      successMessage: '${_categoryLabel(registration)} activated successfully.',
-      onExecutePayment: () async {
-        setState(() {
-          _working = true;
-          _actionError = null;
-        });
-        try {
-          final payment =
-              await widget.repository.createCategoryActivationPayment(
-            categorySlug: registration.categorySlug,
-            identityType: registration.identityType,
-          );
-          final status = payment['status']?.toString();
-          if (status == 'already_activated' || status == 'payment_confirmed') {
-            await _loadRegistration();
-            return payment['provider_tx_ref']?.toString();
-          }
-          final paymentReference = payment['provider_tx_ref']?.toString();
-          if (paymentReference == null || paymentReference.isEmpty) {
-            throw StateError('The payment reference was not returned.');
-          }
-          await widget.repository.verifyCategoryActivationPayment(
-            paymentReference: paymentReference,
-          );
-          await _loadRegistration();
-          return paymentReference;
-        } finally {
-          if (mounted) setState(() => _working = false);
+      category: _categoryLabel(registration),
+      amount: _formatAmount(amountMinor, currencyCode),
+      currency: currencyCode,
+      reference: reference,
+      status: 'Pending simulation',
+      onChooseOutcome: (chosen) async {
+        final result =
+            await widget.repository.simulateCategoryActivationPayment(
+          paymentReference: reference,
+          outcome: switch (chosen) {
+            PaymentSimulationOutcome.successful => 'successful',
+            PaymentSimulationOutcome.failed => 'failed',
+            PaymentSimulationOutcome.cancelled => 'cancelled',
+            PaymentSimulationOutcome.pending => 'pending',
+          },
+        );
+        if (chosen == PaymentSimulationOutcome.successful &&
+            (result['verified'] != true || result['activated'] != true)) {
+          throw StateError('The simulated payment was not confirmed.');
         }
       },
+      onCheckStatus: () async {
+        await widget.repository.simulateCategoryActivationPayment(
+          paymentReference: reference,
+          outcome: 'pending',
+        );
+      },
     );
-    if (paid == true) await _loadRegistration();
+    if (outcome == PaymentSimulationOutcome.successful) {
+      await _loadRegistration();
+    } else if (outcome == PaymentSimulationOutcome.failed && mounted) {
+      setState(() => _actionError =
+          'Payment failed. The category remains inactive. You can try again.');
+    }
   }
 
   Future<void> _checkPayment() async {
@@ -150,8 +158,9 @@ class _ProviderRegistrationConfirmationPageState
       _actionError = null;
     });
     try {
-      await widget.repository.verifyCategoryActivationPayment(
+      await widget.repository.simulateCategoryActivationPayment(
         paymentReference: reference,
+        outcome: 'pending',
       );
       await _loadRegistration();
     } catch (error) {

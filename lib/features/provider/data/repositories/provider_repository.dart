@@ -1393,6 +1393,35 @@ class ProviderRepository implements IProviderRepository {
   }
 
   @override
+  Future<Map<String, dynamic>> simulateCategoryActivationPayment({
+    required String paymentReference,
+    required String outcome,
+  }) async {
+    if (!kDebugMode) {
+      throw StateError('Payment simulation is available only in debug builds.');
+    }
+    if (!const {'successful', 'failed', 'cancelled', 'pending'}
+        .contains(outcome)) {
+      throw ArgumentError.value(outcome, 'outcome');
+    }
+    try {
+      final result = await _client.rpc(
+        'simulate_category_activation_payment',
+        params: {
+          'p_tx_ref': paymentReference,
+          'p_outcome': outcome,
+        },
+      );
+      _clearCache();
+      return result is Map
+          ? result.cast<String, dynamic>()
+          : <String, dynamic>{'status': outcome};
+    } catch (e) {
+      throw parseSupabaseError(e);
+    }
+  }
+
+  @override
   Future<Map<String, dynamic>> checkNeedOfferEligibility({
     required String requestId,
   }) async {
