@@ -2105,5 +2105,6 @@
   "providerStep4Paid": "IMELIPWA",
   "providerStep4Activated": "IMEWEZESHWA",
   "providerStep4PayToActivate": "Lipa ili Kuwezesha",
+  "providerStep4PayAmount": "Lipa {amount}",
   "providerStep4UpdateDocuments": "Sasisha Nyaraka"
 }

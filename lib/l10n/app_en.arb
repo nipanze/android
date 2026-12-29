@@ -2330,5 +2330,14 @@
   "providerStep4Paid": "PAID",
   "providerStep4Activated": "ACTIVATED",
   "providerStep4PayToActivate": "Pay to Activate",
+  "providerStep4PayAmount": "Pay {amount}",
+  "@providerStep4PayAmount": {
+    "description": "Button label for paying the category activation fee.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "providerStep4UpdateDocuments": "Update Documents"
 }

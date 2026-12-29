@@ -2105,5 +2105,6 @@
   "providerStep4Paid": "BYISHYUWE",
   "providerStep4Activated": "BYEMEJWE",
   "providerStep4PayToActivate": "Ishyura wemeze",
+  "providerStep4PayAmount": "Ishyura {amount}",
   "providerStep4UpdateDocuments": "Vugurura inyandiko"
 }

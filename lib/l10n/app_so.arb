@@ -2198,5 +2198,6 @@
   "providerStep4Paid": "LA BIXIYAY",
   "providerStep4Activated": "LA HAWLGELIYAY",
   "providerStep4PayToActivate": "Bixi si aad u Hawlgeliso",
+  "providerStep4PayAmount": "Bixi {amount}",
   "providerStep4UpdateDocuments": "Cusboonaysii Dukumentiyada"
 }

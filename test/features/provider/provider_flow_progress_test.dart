@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:nipanze/core/theme/app_theme.dart';
-import 'package:nipanze/features/pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_registration.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
@@ -18,6 +17,7 @@ class _TestProviderRepository implements IProviderRepository {
   _TestProviderRepository({this.registrations = const []});
 
   final List<ProviderCategoryRegistration> registrations;
+  final List<String> initializedPaymentReferences = [];
 
   @override
   Future<List<ProviderCategoryRegistration>>
@@ -32,6 +32,17 @@ class _TestProviderRepository implements IProviderRepository {
         'status': 'pending',
         'provider_tx_ref': 'NIPA-CAT-TEST-0001',
       };
+
+  @override
+  Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
+    required String paymentReference,
+  }) async {
+    initializedPaymentReferences.add(paymentReference);
+    return {
+      'status': 'success',
+      'payment_link': 'https://checkout.flutterwave.com/test-checkout',
+    };
+  }
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -223,8 +234,7 @@ void main() {
     expect(saveCount, 1);
   });
 
-  testWidgets(
-      'company categories advance to step 4 and open Flutterwave checkout drawer on pay',
+  testWidgets('company categories advance to step 4 and show payment details',
       (tester) async {
     var saveCount = 0;
     final repo = _TestProviderRepository(
@@ -290,16 +300,12 @@ void main() {
       find.text(l10n.categoryActivationCheckServices('Accounting & Tax')),
       findsNothing,
     );
-
-    await tester.tap(find.text(l10n.providerStep4PayToActivate));
-    await tester.pumpAndSettle();
-    expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
-    expect(find.text(l10n.categoryActivationFeeTitle), findsWidgets);
   });
 
   testWidgets(
-      'individual category activation step shows unified neutral copy and opens Flutterwave checkout drawer on pay',
+      'individual activation opens hosted Flutterwave checkout after initialization',
       (tester) async {
+    Uri? launchedCheckout;
     final repo = _TestProviderRepository(
       registrations: const [
         ProviderCategoryRegistration(
@@ -329,6 +335,10 @@ void main() {
             serviceNames: const ['Plumbing'],
             providerType: ProviderCategoryType.individual,
             providerRepository: repo,
+            launchCheckout: (uri) async {
+              launchedCheckout = uri;
+              return true;
+            },
           ),
         ),
       ),
@@ -354,9 +364,14 @@ void main() {
       findsNothing,
     );
 
-    await tester.tap(find.text(l10n.providerStep4PayToActivate));
+    await tester.tap(find.text(l10n.providerStep4PayAmount('UGX 25,000')));
     await tester.pumpAndSettle();
-    expect(find.byType(FlutterwaveCheckoutSheet), findsOneWidget);
+    expect(launchedCheckout?.host, 'checkout.flutterwave.com');
+    expect(launchedCheckout?.path, '/test-checkout');
+    expect(
+      repo.initializedPaymentReferences,
+      ['NIPA-CAT-TEST-0001'],
+    );
   });
 
   testWidgets(
@@ -416,7 +431,8 @@ void main() {
     )!;
     expect(find.text(l10n.providerStep4ActivatedTitle), findsOneWidget);
     expect(find.text(l10n.companyEvidenceApproved), findsOneWidget);
-    expect(find.text(l10n.providerStep4PaidAmount('UGX 50,000')), findsOneWidget);
+    expect(
+        find.text(l10n.providerStep4PaidAmount('UGX 50,000')), findsOneWidget);
     expect(find.text(l10n.providerStep4Activated), findsOneWidget);
     expect(find.text(l10n.providerStep4PayToActivate), findsNothing);
     expect(find.text(l10n.providerActionManageServices), findsOneWidget);
@@ -566,7 +582,8 @@ void main() {
     )!;
     expect(find.text(l10n.providerStep4RejectedTitle), findsOneWidget);
     expect(
-      find.text(l10n.providerStep4RejectedSubtitle('Blurry business certificate')),
+      find.text(
+          l10n.providerStep4RejectedSubtitle('Blurry business certificate')),
       findsOneWidget,
     );
     expect(find.text(l10n.providerStep4NotApproved), findsOneWidget);

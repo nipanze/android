@@ -2112,5 +2112,6 @@
   "providerStep4Paid": "PAYÉ",
   "providerStep4Activated": "ACTIVÉ",
   "providerStep4PayToActivate": "Payer pour activer",
+  "providerStep4PayAmount": "Payer {amount}",
   "providerStep4UpdateDocuments": "Mettre à jour les documents"
 }

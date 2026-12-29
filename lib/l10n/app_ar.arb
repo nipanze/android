@@ -2105,5 +2105,6 @@
   "providerStep4Paid": "مدفوع",
   "providerStep4Activated": "مفعّل",
   "providerStep4PayToActivate": "ادفع للتفعيل",
+  "providerStep4PayAmount": "ادفع {amount}",
   "providerStep4UpdateDocuments": "تحديث المستندات"
 }

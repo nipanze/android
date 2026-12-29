@@ -104,10 +104,10 @@ void main() {
     );
     expect(find.text('Activation'), findsOneWidget);
     expect(find.text('Starts after payment'), findsOneWidget);
-    expect(find.text('Pay to Activate'), findsOneWidget);
+    expect(find.text('Pay UGX 15,000'), findsOneWidget);
 
     final payBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Pay to Activate'),
+      find.widgetWithText(FilledButton, 'Pay UGX 15,000'),
     );
     expect(payBtn.style?.backgroundColor?.resolve({}), _teal);
     expect(payBtn.onPressed, isNotNull);
@@ -143,7 +143,7 @@ void main() {
     expect(find.text('Payment required'), findsOneWidget);
 
     final payBtn = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Pay to Activate'),
+      find.widgetWithText(FilledButton, 'Pay UGX 15,000'),
     );
     expect(payBtn.style?.backgroundColor?.resolve({}), _teal);
   });
@@ -175,12 +175,26 @@ void main() {
 
     expect(find.text('Payment pending confirmation'), findsOneWidget);
     expect(find.text('Check payment status'), findsWidgets);
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
+
+    when(
+      () => mockRepo.verifyCategoryActivationPayment(
+        paymentReference: 'FLW-TX-TEST-123',
+      ),
+    ).thenAnswer((_) async => {'verified': false, 'status': 'pending'});
 
     final statusButton = tester.widget<FilledButton>(
       find.widgetWithText(FilledButton, 'Check payment status'),
     );
     expect(statusButton.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(FilledButton, 'Check payment status'));
+    await tester.pumpAndSettle();
+    verify(
+      () => mockRepo.verifyCategoryActivationPayment(
+        paymentReference: 'FLW-TX-TEST-123',
+      ),
+    ).called(1);
+    expect(find.text('Payment pending confirmation'), findsOneWidget);
   });
 
   testWidgets(
@@ -213,7 +227,7 @@ void main() {
 
     expect(find.text('KES 450.00'), findsOneWidget);
     final payButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Pay to Activate'),
+      find.widgetWithText(FilledButton, 'Pay KES 450.00'),
     );
     expect(payButton.onPressed, isNotNull);
   });
@@ -338,7 +352,7 @@ void main() {
     expect(find.text('PAID · UGX 15,000'), findsOneWidget);
     expect(find.text('ACTIVATED'), findsOneWidget);
     expect(find.text('Payment required'), findsNothing);
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
     expect(find.text('Manage Services'), findsOneWidget);
 
     final manageBtn = tester.widget<FilledButton>(
@@ -387,7 +401,7 @@ void main() {
       find.widgetWithText(OutlinedButton, 'Back to Provider Services'),
       findsOneWidget,
     );
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
   });
 
   testWidgets('Step 4 shows actual required proof review states',
@@ -459,7 +473,7 @@ void main() {
     expect(find.text('Approved'), findsWidgets);
     expect(find.text('Rejected'), findsWidgets);
     expect(find.text('Certificate is unreadable'), findsOneWidget);
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
   });
 
   testWidgets('Step 4 rejected documents shows reason and Update Documents',
@@ -505,7 +519,7 @@ void main() {
     expect(find.text('Not approved'), findsOneWidget);
     expect(find.text('Available after approval'), findsOneWidget);
     expect(find.text('Construction & Building'), findsOneWidget);
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
 
     await tester.tap(find.widgetWithText(OutlinedButton, 'Update Documents'));
     expect(updated, isTrue);
@@ -582,7 +596,7 @@ void main() {
     );
     expect(find.text('Approved'), findsWidgets);
     expect(find.text('Not uploaded'), findsOneWidget);
-    expect(find.text('Pay to Activate'), findsOneWidget);
+    expect(find.text('Pay UGX 15,000'), findsOneWidget);
   });
 
   testWidgets(
@@ -641,6 +655,6 @@ void main() {
     expect(find.text('We are reviewing your documents'), findsOneWidget);
     expect(find.text('Nurse · Medical Licence'), findsOneWidget);
     expect(find.text('Under review'), findsOneWidget);
-    expect(find.text('Pay to Activate'), findsNothing);
+    expect(find.text('Pay UGX 15,000'), findsNothing);
   });
 }

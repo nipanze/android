@@ -5028,5 +5028,10 @@ class AppLocalizationsSo extends AppLocalizations {
   String get providerStep4PayToActivate => 'Bixi si aad u Hawlgeliso';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'Bixi $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'Cusboonaysii Dukumentiyada';
 }

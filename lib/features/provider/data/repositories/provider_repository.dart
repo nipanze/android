@@ -1,12 +1,12 @@
 // lib/features/provider/data/repositories/provider_repository.dart
 
 import 'dart:developer' as dev;
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
+import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -1334,7 +1334,9 @@ class ProviderRepository implements IProviderRepository {
       if (response.status < 200 ||
           response.status >= 300 ||
           data is! Map ||
-          data['verified'] != true) {
+          (data['verified'] != true &&
+              !['pending', 'failed', 'cancelled']
+                  .contains(data['status']?.toString()))) {
         throw StateError(
           data is Map
               ? data['error']?.toString() ??
@@ -1353,9 +1355,7 @@ class ProviderRepository implements IProviderRepository {
     required String categorySlug,
     required String identityType,
   }) async {
-    final timestamp = DateTime.now().millisecondsSinceEpoch;
-    final random = Random().nextInt(9999).toString().padLeft(4, '0');
-    final txRef = 'NIPA-CAT-$timestamp-$random';
+    final txRef = 'NIPA-CAT-${const Uuid().v4()}';
     try {
       final result = await _client.rpc(
         'create_category_activation_payment',

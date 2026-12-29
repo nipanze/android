@@ -10,11 +10,15 @@ const corsHeaders = {
 const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
 const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const flutterwaveSecretKey = Deno.env.get('FLW_SECRET_KEY') ?? '';
-const flutterwaveSecretHash = Deno.env.get('FLW_SECRET_HASH') ?? '';
-const redirectUrl = Deno.env.get('FLW_REDIRECT_URL') ?? '';
-const allowPaymentSimulation =
-  (Deno.env.get('ALLOW_PAYMENT_SIMULATION') ?? '').toLowerCase() === 'true';
+const nipanzeEnvironment = Deno.env.get('NIPANZE_ENV') ?? '';
+const flutterwaveMode = Deno.env.get('FLW_MODE') ?? '';
+
+type FlutterwaveConfig = {
+  mode: 'test' | 'live';
+  secretKey: string;
+  secretHash: string;
+  redirectUrl: string;
+};
 
 type ActivationPayment = {
   user_id: string;
@@ -72,16 +76,82 @@ function toMajorAmount(minorUnits: number, currency: string): number {
   return minorUnits / 10 ** currencyExponent(currency);
 }
 
-function requiredEnvironment(requireFlutterwave = true): void {
+function requiredEnvironment(): void {
   if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
     throw new Error('Payment checkout is not configured on the server.');
   }
-  if (
-    requireFlutterwave &&
-    (!flutterwaveSecretKey || !flutterwaveSecretHash || !redirectUrl)
-  ) {
-    throw new Error('Payment checkout is not configured on the server.');
+  if (!['development', 'staging', 'production'].includes(nipanzeEnvironment)) {
+    throw new Error('Set NIPANZE_ENV to development, staging, or production.');
   }
+  if (
+    (nipanzeEnvironment === 'production' && flutterwaveMode !== 'live') ||
+    (nipanzeEnvironment !== 'production' && flutterwaveMode !== 'test')
+  ) {
+    throw new Error('Flutterwave mode does not match the Nipanze environment.');
+  }
+  getFlutterwaveConfig();
+}
+
+function getFlutterwaveConfig(): FlutterwaveConfig {
+  const isTest = flutterwaveMode === 'test';
+  if (isTest && nipanzeEnvironment === 'production') {
+    throw new Error('Test payments are not permitted in production.');
+  }
+  if (!isTest && flutterwaveMode !== 'live') {
+    throw new Error('Set FLW_MODE to test or live.');
+  }
+
+  const config = isTest
+    ? {
+        mode: 'test' as const,
+        secretKey: Deno.env.get('FLW_TEST_SECRET_KEY') ?? '',
+        secretHash: Deno.env.get('FLW_TEST_SECRET_HASH') ?? '',
+        redirectUrl: Deno.env.get('FLW_TEST_REDIRECT_URL') ?? '',
+      }
+    : {
+        mode: 'live' as const,
+        secretKey: Deno.env.get('FLW_LIVE_SECRET_KEY') ?? '',
+        secretHash: Deno.env.get('FLW_LIVE_SECRET_HASH') ?? '',
+        redirectUrl: Deno.env.get('FLW_LIVE_REDIRECT_URL') ?? '',
+      };
+  if (!config.secretKey || !config.secretHash || !config.redirectUrl) {
+    throw new Error(
+      `Flutterwave ${config.mode} checkout is not fully configured.`,
+    );
+  }
+  if (
+    (isTest && !config.secretKey.startsWith('FLWSECK_TEST-')) ||
+    (!isTest &&
+      (!config.secretKey.startsWith('FLWSECK-') ||
+        config.secretKey.startsWith('FLWSECK_TEST-')))
+  ) {
+    throw new Error(`The configured Flutterwave key is not a ${config.mode} key.`);
+  }
+  if (isTest) {
+    const allowedSupabaseUrl =
+      Deno.env.get('FLW_TEST_ALLOWED_SUPABASE_URL') ?? '';
+    if (
+      !allowedSupabaseUrl ||
+      new URL(allowedSupabaseUrl).origin !== new URL(supabaseUrl).origin
+    ) {
+      throw new Error(
+        'Flutterwave test mode is not enabled for this Supabase project.',
+      );
+    }
+  }
+
+  const callback = new URL(config.redirectUrl);
+  if (
+    callback.protocol !== 'https:' &&
+    !(
+      nipanzeEnvironment !== 'production' &&
+      callback.protocol === 'http:' &&
+      ['localhost', '127.0.0.1'].includes(callback.hostname)
+    )
+  ) {
+    throw new Error('Flutterwave callback URL must use HTTPS.');
+  }
+  return config;
 }
 
 async function getAuthenticatedUser(req: Request) {
@@ -139,9 +209,7 @@ async function getEligibleRegistration(payment: ActivationPayment) {
     error ||
     !data ||
     data.status === 'draft' ||
-    ['not_submitted', 'changes_required', 'rejected'].includes(
-      data.verification_status,
-    )
+    data.verification_status !== 'approved'
   ) {
     throw new Error('Submit or correct the registration before payment.');
   }
@@ -154,11 +222,15 @@ async function getEligibleRegistration(payment: ActivationPayment) {
   }
 }
 
-async function verifyFlutterwavePayment(txRef: string, payment: ActivationPayment) {
+async function verifyFlutterwavePayment(
+  txRef: string,
+  payment: ActivationPayment,
+) {
+  const { secretKey } = getFlutterwaveConfig();
   const response = await fetch(
     `https://api.flutterwave.com/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(txRef)}`,
     {
-      headers: { Authorization: `Bearer ${flutterwaveSecretKey}` },
+      headers: { Authorization: `Bearer ${secretKey}` },
     },
   );
   if (!response.ok) {
@@ -184,23 +256,35 @@ async function verifyFlutterwavePayment(txRef: string, payment: ActivationPaymen
       const { error } = await serviceClient().rpc(
         'mark_category_activation_payment_closed',
         {
-        p_tx_ref: payment.provider_tx_ref,
-        p_status: data.status === 'cancelled' ? 'cancelled' : 'failed',
-        p_provider_tx_id: data.id?.toString() ?? null,
+          p_tx_ref: payment.provider_tx_ref,
+          p_status: data.status === 'cancelled' ? 'cancelled' : 'failed',
+          p_provider_tx_id: data.id?.toString() ?? null,
         },
       );
       if (error) throw new Error('Could not update the failed payment status.');
+      return {
+        successful: false,
+        status: data.status,
+        providerTxId: data.id?.toString() ?? null,
+      };
     }
-    return { successful: false, providerTxId: data.id?.toString() ?? null };
+    return {
+      successful: false,
+      status: 'pending',
+      providerTxId: data.id?.toString() ?? null,
+    };
   }
-  return { successful: true, providerTxId: data.id?.toString() ?? null };
+  if (!data.id) {
+    throw new Error('Flutterwave did not return a transaction identifier.');
+  }
+  return {
+    successful: true,
+    status: 'successful',
+    providerTxId: data.id.toString(),
+  };
 }
 
-async function confirmPayment(
-  txRef: string,
-  userId?: string,
-  allowSimulation = false,
-) {
+async function confirmPayment(txRef: string, userId?: string) {
   const payment = await getPayment(txRef, userId);
   if (payment.status === 'successful') {
     return { verified: true, status: 'already_confirmed' };
@@ -209,11 +293,9 @@ async function confirmPayment(
     throw new Error('This payment is no longer pending.');
   }
   await getEligibleRegistration(payment);
-  const verification = allowSimulation
-    ? { successful: true, providerTxId: `SIM-${payment.provider_tx_ref}` }
-    : await verifyFlutterwavePayment(txRef, payment);
+  const verification = await verifyFlutterwavePayment(txRef, payment);
   if (!verification.successful || !verification.providerTxId) {
-    return { verified: false, status: 'pending' };
+    return { verified: false, status: verification.status };
   }
   const { data, error } = await serviceClient().rpc(
     'confirm_category_activation_payment',
@@ -226,7 +308,6 @@ async function confirmPayment(
   return {
     verified: true,
     status: data?.status ?? 'confirmed',
-    ...(allowSimulation ? { simulated: true } : {}),
   };
 }
 
@@ -235,6 +316,7 @@ async function initializeCheckout(
   userId: string,
   userEmail: string | undefined,
 ) {
+  const { secretKey, redirectUrl } = getFlutterwaveConfig();
   const payment = await getPayment(txRef, userId);
   await getEligibleRegistration(payment);
   if (payment.status !== 'pending') {
@@ -245,15 +327,18 @@ async function initializeCheckout(
   }
   const { data: profile, error: profileError } = await serviceClient()
     .from('profiles')
-    .select('phone')
+    .select('full_name, phone')
     .eq('id', userId)
     .single();
   if (profileError || !profile) throw new Error('Could not load your payment details.');
+  if (!profile.full_name?.trim()) {
+    throw new Error('Add your name to your Nipanze profile before paying.');
+  }
 
   const checkout = await fetch('https://api.flutterwave.com/v3/payments', {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${flutterwaveSecretKey}`,
+      Authorization: `Bearer ${secretKey}`,
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
@@ -263,6 +348,7 @@ async function initializeCheckout(
       redirect_url: redirectUrl,
       customer: {
         email: userEmail,
+        name: profile.full_name ?? undefined,
         phonenumber: profile.phone ?? undefined,
       },
       customizations: {
@@ -288,9 +374,10 @@ Deno.serve(async (req: Request) => {
 
   try {
     if (req.headers.has('verif-hash')) {
-      requiredEnvironment(true);
+      requiredEnvironment();
       const signature = req.headers.get('verif-hash') ?? '';
-      if (!constantTimeEquals(signature, flutterwaveSecretHash)) {
+      const { secretHash } = getFlutterwaveConfig();
+      if (!constantTimeEquals(signature, secretHash)) {
         return jsonResponse({ error: 'Invalid webhook signature.' }, 401);
       }
       const payload = await req.json();
@@ -300,7 +387,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ received: true, ...result });
     }
 
-    requiredEnvironment(!allowPaymentSimulation);
+    requiredEnvironment();
     const user = await getAuthenticatedUser(req);
     const body = await req.json();
     if (body?.product !== 'category_activation') {
@@ -310,13 +397,11 @@ Deno.serve(async (req: Request) => {
     if (!txRef) return jsonResponse({ error: 'Missing payment reference.' }, 400);
 
     if (body.action === 'initialize') {
-      requiredEnvironment(true);
+      requiredEnvironment();
       return jsonResponse(await initializeCheckout(txRef, user.id, user.email));
     }
     if (body.action === 'verify') {
-      return jsonResponse(
-        await confirmPayment(txRef, user.id, allowPaymentSimulation),
-      );
+      return jsonResponse(await confirmPayment(txRef, user.id));
     }
     return jsonResponse({ error: 'Invalid action.' }, 400);
   } catch (error) {

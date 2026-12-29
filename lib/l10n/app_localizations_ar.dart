@@ -4984,5 +4984,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get providerStep4PayToActivate => 'ادفع للتفعيل';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'تحديث المستندات';
 }

@@ -5067,5 +5067,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get providerStep4PayToActivate => 'Payer pour activer';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'Payer $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'Mettre à jour les documents';
 }

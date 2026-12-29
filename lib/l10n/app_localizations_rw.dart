@@ -5028,5 +5028,10 @@ class AppLocalizationsRw extends AppLocalizations {
   String get providerStep4PayToActivate => 'Ishyura wemeze';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'Ishyura $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'Vugurura inyandiko';
 }

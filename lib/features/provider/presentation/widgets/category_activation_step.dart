@@ -2,14 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
-import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
@@ -47,6 +46,7 @@ class CategoryActivationStep extends StatefulWidget {
     this.allowActivationWithoutRoleApproval = false,
     this.previewMode = false,
     this.pollInterval = const Duration(seconds: 30),
+    this.launchCheckout,
   });
 
   final String categorySlug;
@@ -64,6 +64,7 @@ class CategoryActivationStep extends StatefulWidget {
   final bool allowActivationWithoutRoleApproval;
   final bool previewMode;
   final Duration pollInterval;
+  final Future<bool> Function(Uri uri)? launchCheckout;
 
   @override
   State<CategoryActivationStep> createState() => _CategoryActivationStepState();
@@ -89,7 +90,8 @@ class _CategoryActivationColors {
       Theme.of(context).brightness == Brightness.dark ? tealOnDark : teal;
 }
 
-class _CategoryActivationStepState extends State<CategoryActivationStep> {
+class _CategoryActivationStepState extends State<CategoryActivationStep>
+    with WidgetsBindingObserver {
   ProviderCategoryRegistration? _registration;
   bool _accountAlreadyActivated = false;
   bool _companyVerificationChecked = false;
@@ -109,12 +111,14 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _loadRegistration();
     _subscribeToStatusChanges();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _statusPollTimer?.cancel();
     final channel = _statusChannel;
     if (channel != null) {
@@ -125,6 +129,14 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       );
     }
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        _registration?.paymentStatus == 'pending') {
+      unawaited(_verifyPendingPayment());
+    }
   }
 
   void _subscribeToStatusChanges() {
@@ -183,7 +195,12 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     if (shouldPoll && _statusPollTimer == null) {
       _statusPollTimer = Timer.periodic(widget.pollInterval, (_) {
         if (mounted && !_loading && !_checkingPayment) {
-          unawaited(_loadRegistration(silent: true));
+          if (_registration?.paymentStatus == 'pending' &&
+              (_registration?.paymentReference?.isNotEmpty ?? false)) {
+            unawaited(_verifyPendingPayment());
+          } else {
+            unawaited(_loadRegistration(silent: true));
+          }
         }
       });
     } else if (!shouldPoll && _statusPollTimer != null) {
@@ -327,10 +344,16 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       _error = null;
     });
     try {
-      await widget.providerRepository.verifyCategoryActivationPayment(
+      final result =
+          await widget.providerRepository.verifyCategoryActivationPayment(
         paymentReference: reference,
       );
-      await _loadRegistration();
+      final paymentStatus = result['status']?.toString();
+      if (result['verified'] != true &&
+          (paymentStatus == 'failed' || paymentStatus == 'cancelled')) {
+        _paymentAttemptFailed = true;
+      }
+      await _loadRegistration(silent: true);
     } catch (error) {
       if (!mounted) return;
       setState(() => _error = userFacingErrorMessage(error));
@@ -451,20 +474,6 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     return '$code $value$fraction';
   }
 
-  CountryInfo _resolveCountryForCurrency(String? currencyCode) {
-    final marketCode = _registration?.countryCode ?? widget.countryCode;
-    if (marketCode != null && marketCode.isNotEmpty) {
-      return EastAfricaCountries.findByCode(marketCode);
-    }
-    final code = currencyCode?.toUpperCase();
-    if (code != null && code.isNotEmpty) {
-      for (final c in EastAfricaCountries.all) {
-        if (c.currency.toUpperCase() == code) return c;
-      }
-    }
-    return EastAfricaCountries.findByCode(widget.countryCode);
-  }
-
   String _displayCategoryName() {
     final label = widget.categoryName.trim();
     if (label.isNotEmpty) return label;
@@ -475,7 +484,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         .join(' ');
   }
 
-  Future<void> _openFlutterwavePaymentDrawer() async {
+  Future<void> _startCategoryActivationCheckout() async {
     if (widget.previewMode) return;
     final registration = _registration;
     final amountMinor = registration?.activationPriceMinorUnits;
@@ -489,71 +498,65 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       return;
     }
 
-    final l10n = AppLocalizations.of(context)!;
     final currencyCode = registration.currencyCode?.trim().toUpperCase();
     if (currencyCode == null || currencyCode.isEmpty) {
       return;
     }
-    final priceFormatted = _formatAmount(
-      amountMinor,
-      currencyCode,
-    );
-    final categoryLabel = _displayCategoryName();
-    final country = _resolveCountryForCurrency(currencyCode);
 
     setState(() {
+      _checkingPayment = true;
       _paymentAttemptFailed = false;
       _error = null;
     });
 
-    String? createdTxRef;
-    final paid = await FlutterwaveCheckoutSheet.show(
-      context,
-      plan: SubscriptionPlan.provider,
-      priceFormatted: priceFormatted,
-      priceMinorUnits: amountMinor,
-      country: country,
-      orderTitle: l10n.categoryActivationFeeTitle,
-      orderSubtitle: categoryLabel,
-      processingFinalStepLabel: l10n.categoryActivationProcessingStep,
-      successMessage: l10n.categoryActivationSuccessMessage(categoryLabel),
-      onExecutePayment: () async {
-        final payment =
-            await widget.providerRepository.createCategoryActivationPayment(
-          categorySlug: widget.categorySlug,
-          identityType: widget.providerType.name,
-        );
-        final status = payment['status']?.toString();
-        final txRef = payment['provider_tx_ref']?.toString();
-        if (txRef != null && txRef.isNotEmpty) {
-          createdTxRef = txRef;
-        }
-        if (status == 'already_activated' || status == 'payment_confirmed') {
-          return txRef ?? 'ACTIVATED';
-        }
-        return txRef;
-      },
-    );
+    try {
+      final payment =
+          await widget.providerRepository.createCategoryActivationPayment(
+        categorySlug: widget.categorySlug,
+        identityType: widget.providerType.name,
+      );
+      final status = payment['status']?.toString();
+      final reference = payment['provider_tx_ref']?.toString();
 
-    if (!mounted) return;
-    if (paid == true) {
-      final reference = createdTxRef ?? _registration?.paymentReference;
-      if (reference != null &&
-          reference.isNotEmpty &&
-          reference != 'ACTIVATED') {
-        try {
+      if (status == 'already_activated' || status == 'payment_confirmed') {
+        if (reference != null && reference.isNotEmpty) {
           await widget.providerRepository.verifyCategoryActivationPayment(
             paymentReference: reference,
           );
-        } catch (_) {
-          // Reload below reflects authoritative backend status.
         }
+        await _loadRegistration(silent: true);
+        return;
       }
-      await _loadRegistration();
-    } else {
-      // Payment failed or was cancelled: keep approved state and allow retry.
-      setState(() => _paymentAttemptFailed = true);
+      if (status != 'pending' || reference == null || reference.isEmpty) {
+        throw StateError('Could not create the category activation payment.');
+      }
+
+      final checkout = await widget.providerRepository
+          .initializeCategoryActivationCheckout(paymentReference: reference);
+      final checkoutUrl = checkout['payment_link']?.toString();
+      final uri = checkoutUrl == null ? null : Uri.tryParse(checkoutUrl);
+      if (uri == null ||
+          uri.scheme != 'https' ||
+          !(uri.host == 'flutterwave.com' ||
+              uri.host.endsWith('.flutterwave.com'))) {
+        throw StateError('Flutterwave returned an invalid checkout link.');
+      }
+      final launched = widget.launchCheckout != null
+          ? await widget.launchCheckout!(uri)
+          : await launchUrl(uri, mode: LaunchMode.externalApplication);
+      if (!launched) {
+        throw StateError('Could not open Flutterwave checkout.');
+      }
       await _loadRegistration(silent: true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _error = userFacingErrorMessage(error);
+        _paymentAttemptFailed = true;
+      });
+      await _loadRegistration(silent: true);
+    } finally {
+      if (mounted) setState(() => _checkingPayment = false);
     }
   }
 
@@ -719,7 +722,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                               ? (widget.previewMode
                                   ? null
                                   : () => unawaited(_verifyPendingPayment()))
-                              : (canPay ? _openFlutterwavePaymentDrawer : null),
+                              : (canPay
+                                  ? _startCategoryActivationCheckout
+                                  : null),
                           child: _loading || _checkingPayment
                               ? const SizedBox(
                                   width: 20,
@@ -733,7 +738,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                                   hasPendingPayment
                                       ? l10n
                                           .categoryActivationCheckPaymentStatus
-                                      : l10n.providerStep4PayToActivate,
+                                      : formattedPrice == null
+                                          ? l10n.providerStep4PayToActivate
+                                          : l10n.providerStep4PayAmount(
+                                              formattedPrice,
+                                            ),
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),

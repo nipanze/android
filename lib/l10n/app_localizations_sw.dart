@@ -5024,5 +5024,10 @@ class AppLocalizationsSw extends AppLocalizations {
   String get providerStep4PayToActivate => 'Lipa ili Kuwezesha';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'Lipa $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'Sasisha Nyaraka';
 }

@@ -4915,5 +4915,10 @@ class AppLocalizationsAm extends AppLocalizations {
   String get providerStep4PayToActivate => 'ለማስጀመር ይክፈሉ';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'ይክፈሉ $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'ሰነዶችን ያዘምኑ';
 }

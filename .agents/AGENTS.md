@@ -143,12 +143,10 @@ Never claim a task is complete if required verification has not actually been pe
 
 ---
 
-## 8. Payment Simulation (Temporary / Pre-Launch)
+## 8. Flutterwave Test and Live Modes
 
-* Category activation payments currently support a temporary server-side simulation mode in `supabase/functions/flutterwave-checkout/index.ts` controlled by the Supabase Edge Function secret `ALLOW_PAYMENT_SIMULATION` (`true` to enable; off by default).
-* When `ALLOW_PAYMENT_SIMULATION=true`:
-  * Authenticated `action: 'verify'` still checks payment ownership and eligible registration, then calls `confirm_category_activation_payment` with `service_role` using `provider_tx_id = 'SIM-' || tx_ref`.
-  * Webhook verification (`verif-hash`) and `action: 'initialize'` still require live Flutterwave secrets (`FLW_SECRET_KEY`, `FLW_SECRET_HASH`, `FLW_REDIRECT_URL`).
+* Provider category activation uses Flutterwave's hosted checkout, with server-only API keys and server-side transaction verification. Do not report a redirect or client-supplied success flag as payment confirmation.
+* Development/staging must use `NIPANZE_ENV=development|staging`, `FLW_MODE=test`, `FLW_TEST_SECRET_KEY`, `FLW_TEST_SECRET_HASH`, `FLW_TEST_REDIRECT_URL`, and an exact `FLW_TEST_ALLOWED_SUPABASE_URL` allowlist.
+* Production must use a separate Supabase project, `NIPANZE_ENV=production`, `FLW_MODE=live`, and only the `FLW_LIVE_*` credentials/redirect URL. The Edge Function rejects test credentials in production and rejects test mode when the current Supabase URL does not match the allowlisted non-production project.
+* `ALLOW_PAYMENT_SIMULATION` must not be enabled or used for category activation.
 * **Do NOT** grant `authenticated` execute access on `confirm_category_activation_payment`.
-* **Before launch / bringing in real staff**: unset `ALLOW_PAYMENT_SIMULATION` (or set it to `false`), configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL`, and redeploy `flutterwave-checkout`.
-* Simulated transactions are identifiable in `category_activation_payments` and `transactions` by the `SIM-` prefix on `provider_tx_id`.

@@ -4986,5 +4986,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get providerStep4PayToActivate => 'Pay to Activate';
 
   @override
+  String providerStep4PayAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
   String get providerStep4UpdateDocuments => 'Update Documents';
 }

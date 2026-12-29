@@ -148,15 +148,44 @@ The final migration adds a first-running `need_offers` trigger that validates th
 
 Subscription rows can be read by their owner, while insert/update/delete requires an administrator or trusted service path. A pre-update per-user lock serializes subscription changes with offers and activations. Owners can still submit KYC documents, but review status, approval flags, reviewer, expiry, and review notes are trigger-protected. Profile admin status, account status, and phone verification are protected as well. Provider activation, identity, and suspension fields are trigger-protected; new declarations are forced inactive and bound to the saved category identity. The identity-switch RPC requires `p_confirm=true` and restores previously activated services through the category-activation RPC; switching identity does not require a separate subscription tier.
 
-Category activation checkout uses the `flutterwave-checkout` Edge Function.
-Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL` as Edge
-Function secrets; keep the service-role key server-only and configure the
-Flutterwave webhook URL to the same function. The function authenticates
-initialization and status checks, fetches the payment record and amount from the
-database, verifies the transaction with Flutterwave, and only then calls the
-service-role confirmation RPC. No client-supplied amount or payment-success
-flag can activate a category. Provider Plan subscription checkout remains a
-separate entitlement and must not be used to confirm category activation.
+Category activation checkout uses Flutterwave's hosted checkout through the
+`flutterwave-checkout` Edge Function. The client creates a server-priced
+payment record, asks the function to initialize Flutterwave checkout, opens
+the returned HTTPS payment link, and verifies the transaction on return. The
+return route treats Flutterwave query parameters as untrusted and asks the
+function to verify the transaction by reference before showing success. The
+function also verifies webhook signatures, transaction reference, amount, and
+currency before invoking the service-role confirmation RPC. Provider Plan
+subscription checkout remains separate and is not used to confirm category
+activation.
+
+### Local Flutterwave test checkout
+
+Use a separate development Supabase project (or local Supabase) and Flutterwave
+test API credentials. Copy `supabase/functions/.env.example` to the ignored
+`supabase/functions/.env.local`, fill in the Flutterwave test secret key and
+webhook secret hash, and set `FLW_TEST_ALLOWED_SUPABASE_URL` to exactly the
+Supabase URL used by the local Edge Function. Run
+`supabase functions serve flutterwave-checkout --env-file supabase/functions/.env.local`
+alongside local Supabase and `./run_local.sh`. The web server uses port 7357 so
+the configured local callback URL remains stable. Configure the Flutterwave
+test webhook to the local function tunnel when testing delayed webhook
+delivery; redirect verification works without a public webhook.
+
+For a hosted development/staging project, set `NIPANZE_ENV=staging`,
+`FLW_MODE=test`, `FLW_TEST_SECRET_KEY`, `FLW_TEST_SECRET_HASH`,
+`FLW_TEST_REDIRECT_URL`, and `FLW_TEST_ALLOWED_SUPABASE_URL` as Edge Function
+secrets. Set the test redirect URL to the deployed app's
+`/provider-activation-payment-return` route.
+
+Production must use a separate Supabase project and only
+`NIPANZE_ENV=production`, `FLW_MODE=live`, `FLW_LIVE_SECRET_KEY`,
+`FLW_LIVE_SECRET_HASH`, and `FLW_LIVE_REDIRECT_URL`. The function rejects
+test mode in production and rejects test credentials unless the current
+Supabase URL exactly matches the explicitly allowed test project. Never copy
+test secrets or the test-project allowlist into production. No Flutterwave
+secret is stored in Flutter code. `ALLOW_PAYMENT_SIMULATION` is not used for
+category activation.
 
 ## Request offer precheck
 

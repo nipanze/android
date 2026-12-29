@@ -2198,5 +2198,6 @@
   "providerStep4Paid": "ተከፍሏል",
   "providerStep4Activated": "ተጀምሯል",
   "providerStep4PayToActivate": "ለማስጀመር ይክፈሉ",
+  "providerStep4PayAmount": "ይክፈሉ {amount}",
   "providerStep4UpdateDocuments": "ሰነዶችን ያዘምኑ"
 }

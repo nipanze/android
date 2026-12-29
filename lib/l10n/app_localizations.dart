@@ -8882,6 +8882,12 @@ abstract class AppLocalizations {
   /// **'Pay to Activate'**
   String get providerStep4PayToActivate;
 
+  /// Button label for paying the category activation fee.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String providerStep4PayAmount(String amount);
+
   /// No description provided for @providerStep4UpdateDocuments.
   ///
   /// In en, this message translates to:
