@@ -48,12 +48,21 @@ class _AdditionalVerificationSectionState
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
+    final seenKeys = <(String, bool)>{};
     final servicesRequiringProof = _capabilities
         .where((capability) =>
             capability.isActive &&
             capability.isService &&
             capability.verificationPolicy ==
                 ProviderVerificationPolicy.requiredProof)
+        .where((capability) {
+          final label = (capability.capabilityName ?? capability.capabilitySlug)
+              .trim()
+              .toLowerCase();
+          final isVerified = capability.verificationLevel ==
+              ProviderVerificationLevel.providerVerified;
+          return seenKeys.add((label, isVerified));
+        })
         .toList();
 
     return Container(

@@ -892,7 +892,16 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         )),
               ],
           if (!showFinancialParents)
-            for (final item in capabilities) ...[
+            for (final item in () {
+              final seen = <(String, ProviderCapabilityStatus)>{};
+              return capabilities.where((candidate) {
+                final label =
+                    (candidate.capabilityName ?? candidate.capabilitySlug)
+                        .trim()
+                        .toLowerCase();
+                return seen.add((label, _displayStatusFor(candidate)));
+              });
+            }()) ...[
               const SizedBox(height: 8),
               Builder(builder: (context) {
                 final itemDisplayStatus = _displayStatusFor(item);
