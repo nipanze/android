@@ -622,6 +622,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         !_checkingPayment &&
         !isActivated &&
         isApproved &&
+        !hasPendingPayment &&
         hasPrice;
 
     final segmentColor = isActivated
@@ -714,8 +715,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          onPressed:
-                              canPay ? _openFlutterwavePaymentDrawer : null,
+                          onPressed: hasPendingPayment
+                              ? (widget.previewMode
+                                  ? null
+                                  : () => unawaited(_verifyPendingPayment()))
+                              : (canPay ? _openFlutterwavePaymentDrawer : null),
                           child: _loading || _checkingPayment
                               ? const SizedBox(
                                   width: 20,
@@ -726,7 +730,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                                   ),
                                 )
                               : Text(
-                                  l10n.providerStep4PayToActivate,
+                                  hasPendingPayment
+                                      ? l10n
+                                          .categoryActivationCheckPaymentStatus
+                                      : l10n.providerStep4PayToActivate,
                                   style: const TextStyle(
                                     fontWeight: FontWeight.w700,
                                   ),

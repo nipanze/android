@@ -20,6 +20,7 @@ ProviderCategoryRegistration _reg({
   String verificationStatus = 'approved',
   bool activationActive = false,
   String? paymentStatus,
+  String? paymentReference,
   int? activationPriceMinorUnits = 15000,
   String? currencyCode = 'UGX',
   String? currencySymbol = 'USh',
@@ -35,6 +36,7 @@ ProviderCategoryRegistration _reg({
       verificationStatus: verificationStatus,
       activationActive: activationActive,
       paymentStatus: paymentStatus,
+      paymentReference: paymentReference,
       activationPriceMinorUnits: activationPriceMinorUnits,
       currencyCode: currencyCode,
       currencySymbol: currencySymbol,
@@ -144,6 +146,41 @@ void main() {
       find.widgetWithText(FilledButton, 'Pay to Activate'),
     );
     expect(payBtn.style?.backgroundColor?.resolve({}), _teal);
+  });
+
+  testWidgets('Step 4 pending payment replaces Pay with status check',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          identityType: 'individual',
+          paymentStatus: 'pending',
+          paymentReference: 'FLW-TX-TEST-123',
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment pending confirmation'), findsOneWidget);
+    expect(find.text('Check payment status'), findsWidgets);
+    expect(find.text('Pay to Activate'), findsNothing);
+
+    final statusButton = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'Check payment status'),
+    );
+    expect(statusButton.onPressed, isNotNull);
   });
 
   testWidgets(
