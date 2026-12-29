@@ -225,10 +225,19 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         proofCapabilities = capabilities.where((capability) {
           if (capability.categorySlug != widget.categorySlug) return false;
           if (capability.isWork) {
-            return widget.providerType == ProviderCategoryType.individual;
+            if (widget.providerType != ProviderCategoryType.individual) {
+              return false;
+            }
+            return capability.verificationPolicy ==
+                    ProviderVerificationPolicy.requiredProof ||
+                capability.roleQualificationClaims.any(
+                  (claim) => claim['is_required_proof'] == true,
+                );
           }
-          return capability.identityType == null ||
-              capability.identityType == widget.providerType.name;
+          return capability.verificationPolicy ==
+                  ProviderVerificationPolicy.requiredProof &&
+              (capability.identityType == null ||
+                  capability.identityType == widget.providerType.name);
         }).toList();
       } catch (error) {
         proofLoadError = userFacingErrorMessage(error);
@@ -1025,11 +1034,15 @@ class _ProofReviewDetails extends StatelessWidget {
 
     for (final capability in capabilities) {
       if (capability.isWork) {
+        final workRequiresProof = capability.verificationPolicy ==
+                ProviderVerificationPolicy.requiredProof ||
+            capability.roleQualificationClaims
+                .any((claim) => claim['is_required_proof'] == true);
+        if (!workRequiresProof) continue;
+
         final proofClaims = capability.roleQualificationClaims
             .where(
-              (claim) =>
-                  claim['is_required_proof'] == true ||
-                  claim['is_evidence'] == true,
+              (claim) => claim['is_required_proof'] == true,
             )
             .toList();
         if (proofClaims.isNotEmpty) {

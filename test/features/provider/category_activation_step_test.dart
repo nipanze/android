@@ -474,8 +474,7 @@ void main() {
     expect(updated, isTrue);
   });
 
-  testWidgets(
-      'Job Step 4 shows approved non-proof roles alongside proof progress',
+  testWidgets('Job Step 4 hides non-proof roles and shows proof progress',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
@@ -539,7 +538,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('One step left'), findsOneWidget);
-    expect(find.text('IT Technician'), findsOneWidget);
+    expect(find.text('IT Technician'), findsNothing);
     expect(
       find.text('Security Specialist · Security Certification'),
       findsOneWidget,
