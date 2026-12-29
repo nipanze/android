@@ -1025,30 +1025,68 @@ class _ProofReviewDetails extends StatelessWidget {
 
     for (final capability in capabilities) {
       if (capability.isWork) {
-        final proofClaims = capability.roleQualificationClaims.where(
-          (claim) =>
-              claim['is_required_proof'] == true ||
-              claim['is_evidence'] == true,
-        );
-        for (final claim in proofClaims) {
-          final qualificationName = claim['qualification_name']?.toString() ??
-              claim['qualification_slug']?.toString() ??
-              l10n.providerPolicyProofRequired;
-          final hasEvidence = claim['has_evidence'] == true ||
-              claim['evidence_url']?.toString().isNotEmpty == true;
-          addItem(
-            _ProofReviewItem(
-              title:
-                  '${capability.capabilityName ?? capability.capabilitySlug} · '
-                  '$qualificationName',
-              status: _proofStatus(
-                claim['status']?.toString(),
-                submitted: hasEvidence,
+        final proofClaims = capability.roleQualificationClaims
+            .where(
+              (claim) =>
+                  claim['is_required_proof'] == true ||
+                  claim['is_evidence'] == true,
+            )
+            .toList();
+        if (proofClaims.isNotEmpty) {
+          for (final claim in proofClaims) {
+            final qualificationName = claim['qualification_name']?.toString() ??
+                claim['qualification_slug']?.toString() ??
+                l10n.providerPolicyProofRequired;
+            final hasEvidence = claim['has_evidence'] == true ||
+                claim['evidence_url']?.toString().isNotEmpty == true;
+            addItem(
+              _ProofReviewItem(
+                title:
+                    '${capability.capabilityName ?? capability.capabilitySlug} · '
+                    '$qualificationName',
+                status: _proofStatus(
+                  claim['status']?.toString(),
+                  submitted: hasEvidence,
+                ),
+                reason: claim['reject_reason']?.toString(),
               ),
-              reason: claim['reject_reason']?.toString(),
-            ),
-          );
+            );
+          }
+          continue;
         }
+        final hasRequiredProof = capability.verificationPolicy ==
+            ProviderVerificationPolicy.requiredProof;
+        final evidenceCount = capability.pendingEvidenceCount +
+            capability.approvedEvidenceCount +
+            capability.rejectedEvidenceCount +
+            capability.expiredEvidenceCount;
+        final submitted = evidenceCount > 0 ||
+            (capability.evidenceUrl?.isNotEmpty ?? false) ||
+            capability.status == ProviderCapabilityStatus.pendingReview ||
+            capability.status == ProviderCapabilityStatus.rejected ||
+            capability.isVerified;
+        final status = capability.pendingEvidenceCount > 0 ||
+                capability.status == ProviderCapabilityStatus.pendingReview
+            ? _ProofReviewStatus.pending
+            : capability.rejectedEvidenceCount > 0 ||
+                    capability.status == ProviderCapabilityStatus.rejected
+                ? _ProofReviewStatus.rejected
+                : capability.approvedEvidenceCount > 0 ||
+                        capability.isVerified ||
+                        (!hasRequiredProof && !submitted)
+                    ? _ProofReviewStatus.approved
+                    : capability.expiredEvidenceCount > 0
+                        ? _ProofReviewStatus.expired
+                        : submitted
+                            ? _ProofReviewStatus.uploaded
+                            : _ProofReviewStatus.notSubmitted;
+        addItem(
+          _ProofReviewItem(
+            title: capability.capabilityName ?? capability.capabilitySlug,
+            status: status,
+            reason: capability.latestRejectReason,
+          ),
+        );
         continue;
       }
 

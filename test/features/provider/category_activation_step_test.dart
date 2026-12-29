@@ -473,4 +473,138 @@ void main() {
     await tester.tap(find.widgetWithText(OutlinedButton, 'Update Documents'));
     expect(updated, isTrue);
   });
+
+  testWidgets(
+      'Job Step 4 shows approved non-proof roles alongside proof progress',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          categorySlug: 'technology_digital',
+          identityType: 'individual',
+          verificationStatus: 'approved',
+        ),
+      ],
+    );
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer(
+      (_) async => [
+        ProviderCapability(
+          id: 'role-open',
+          userId: 'user-1',
+          capabilitySlug: 'work_it_technician',
+          capabilityType: 'work',
+          capabilityName: 'IT Technician',
+          categorySlug: 'technology_digital',
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          verificationPolicy: ProviderVerificationPolicy.open,
+          status: ProviderCapabilityStatus.active,
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+        ProviderCapability(
+          id: 'role-proof',
+          userId: 'user-1',
+          capabilitySlug: 'work_security_specialist',
+          capabilityType: 'work',
+          capabilityName: 'Security Specialist',
+          categorySlug: 'technology_digital',
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          verificationPolicy: ProviderVerificationPolicy.requiredProof,
+          status: ProviderCapabilityStatus.inactive,
+          roleQualificationClaims: const [
+            {
+              'qualification_slug': 'security_certification',
+              'qualification_name': 'Security Certification',
+              'is_required_proof': true,
+              'has_evidence': false,
+              'status': 'not_submitted',
+            },
+          ],
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'technology_digital',
+          categoryName: 'Technology & Digital',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          allowActivationWithoutRoleApproval: true,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('One step left'), findsOneWidget);
+    expect(find.text('IT Technician'), findsOneWidget);
+    expect(
+      find.text('Security Specialist · Security Certification'),
+      findsOneWidget,
+    );
+    expect(find.text('Approved'), findsWidgets);
+    expect(find.text('Not uploaded'), findsOneWidget);
+    expect(find.text('Pay to Activate'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Health Job Step 4 requires proof approval before allowing payment',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          categorySlug: 'health_medical',
+          identityType: 'individual',
+          verificationStatus: 'under_review',
+        ),
+      ],
+    );
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer(
+      (_) async => [
+        ProviderCapability(
+          id: 'role-health',
+          userId: 'user-1',
+          capabilitySlug: 'work_nurse',
+          capabilityType: 'work',
+          capabilityName: 'Nurse',
+          categorySlug: 'health_medical',
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          verificationPolicy: ProviderVerificationPolicy.requiredProof,
+          status: ProviderCapabilityStatus.pendingReview,
+          pendingEvidenceCount: 1,
+          roleQualificationClaims: const [
+            {
+              'qualification_slug': 'medical_licence',
+              'qualification_name': 'Medical Licence',
+              'is_required_proof': true,
+              'has_evidence': true,
+              'status': 'pending_review',
+            },
+          ],
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'health_medical',
+          categoryName: 'Health & Medical',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          allowActivationWithoutRoleApproval: false,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('We are reviewing your documents'), findsOneWidget);
+    expect(find.text('Nurse · Medical Licence'), findsOneWidget);
+    expect(find.text('Under review'), findsOneWidget);
+    expect(find.text('Pay to Activate'), findsNothing);
+  });
 }
