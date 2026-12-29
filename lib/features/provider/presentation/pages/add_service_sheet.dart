@@ -2506,6 +2506,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
       return;
     }
     if (_isPreviewMode) _scheduleCompanyDraftSave();
+    if (_step == 10 && _providerType == ProviderCategoryType.company) {
+      unawaited(_openCompanyDetails());
+      return;
+    }
     setState(() {
       if (_showFinancialServicesPreview) {
         _showFinancialServicesPreview = false;
@@ -2515,14 +2519,10 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         _selectedServiceGroupSlug = null;
         _selectedFinanceUiGroupSlug = null;
       } else if (_step == 10) {
-        if (_providerType == ProviderCategoryType.company) {
-          _step = 5;
-        } else {
-          final useJobsPath = widget.initialProviderType != null
-              ? widget.initialJobsMode
-              : _selectedRoles.isNotEmpty;
-          _step = useJobsPath && _selectedRoles.isNotEmpty ? 3 : 1;
-        }
+        final useJobsPath = widget.initialProviderType != null
+            ? widget.initialJobsMode
+            : _selectedRoles.isNotEmpty;
+        _step = useJobsPath && _selectedRoles.isNotEmpty ? 3 : 1;
       } else if (_step == 3) {
         _step = _providerType == ProviderCategoryType.company ? 1 : 2;
       } else if (_step == 5) {
@@ -3696,18 +3696,20 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
                                                                         if (!mounted) {
                                                                           return;
                                                                         }
+                                                                        if (_providerType ==
+                                                                            ProviderCategoryType.company) {
+                                                                          unawaited(
+                                                                            _openCompanyDetails(),
+                                                                          );
+                                                                          return;
+                                                                        }
                                                                         setState(() {
-                                                                          if (_providerType ==
-                                                                              ProviderCategoryType.company) {
-                                                                            _step = 5;
-                                                                          } else {
-                                                                            final useJobsPath = widget.initialProviderType != null
-                                                                                ? widget.initialJobsMode
-                                                                                : _selectedRoles.isNotEmpty;
-                                                                            _step = useJobsPath && _selectedRoles.isNotEmpty
-                                                                                ? 3
-                                                                                : 1;
-                                                                          }
+                                                                          final useJobsPath = widget.initialProviderType != null
+                                                                              ? widget.initialJobsMode
+                                                                              : _selectedRoles.isNotEmpty;
+                                                                          _step = useJobsPath && _selectedRoles.isNotEmpty
+                                                                              ? 3
+                                                                              : 1;
                                                                         });
                                                                       },
                                                                       previewMode:

@@ -992,11 +992,23 @@ class _ProofReviewDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final items = <_ProofReviewItem>[];
+    final seenKeys = <(String, _ProofReviewStatus, String)>{};
+
+    void addItem(_ProofReviewItem item) {
+      final key = (
+        item.title.trim().toLowerCase(),
+        item.status,
+        (item.reason ?? '').trim().toLowerCase(),
+      );
+      if (seenKeys.add(key)) {
+        items.add(item);
+      }
+    }
 
     for (final row in companyRows) {
       final documentType = row['document_type']?.toString();
       if (documentType == null || documentType.isEmpty) continue;
-      items.add(
+      addItem(
         _ProofReviewItem(
           title: [
             _humanizeProofName(documentType),
@@ -1024,7 +1036,7 @@ class _ProofReviewDetails extends StatelessWidget {
               l10n.providerPolicyProofRequired;
           final hasEvidence = claim['has_evidence'] == true ||
               claim['evidence_url']?.toString().isNotEmpty == true;
-          items.add(
+          addItem(
             _ProofReviewItem(
               title:
                   '${capability.capabilityName ?? capability.capabilitySlug} · '
@@ -1069,7 +1081,7 @@ class _ProofReviewDetails extends StatelessWidget {
                       : submitted
                           ? _ProofReviewStatus.uploaded
                           : _ProofReviewStatus.notSubmitted;
-      items.add(
+      addItem(
         _ProofReviewItem(
           title: capability.capabilityName ?? capability.capabilitySlug,
           status: status,

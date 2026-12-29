@@ -380,10 +380,13 @@ class ProviderRepository implements IProviderRepository {
   Future<List<Map<String, dynamic>>> getCompanyVerificationSubmissions(
       String categorySlug) async {
     try {
+      final uid = _uid;
+      if (uid == null) throw const AuthException('Not authenticated');
       final rows = await _client
           .from(TableNames.providerCompanyVerificationSubmissions)
           .select(
               'id, document_type, file_name, file_path, status, reject_reason, reviewed_at, created_at')
+          .eq('user_id', uid)
           .eq('category_slug', categorySlug);
       return (rows as List)
           .whereType<Map>()
