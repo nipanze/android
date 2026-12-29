@@ -248,7 +248,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
           if (userId != null) {
             final rows = await client
                 .from(TableNames.providerCompanyVerificationSubmissions)
-                .select('document_type, status, reject_reason')
+                .select('document_type, file_name, status, reject_reason')
                 .eq('user_id', userId)
                 .eq('category_slug', widget.categorySlug);
             final docs = (rows as List).whereType<Map>().toList();
@@ -998,7 +998,13 @@ class _ProofReviewDetails extends StatelessWidget {
       if (documentType == null || documentType.isEmpty) continue;
       items.add(
         _ProofReviewItem(
-          title: _humanizeProofName(documentType),
+          title: [
+            _humanizeProofName(documentType),
+            row['file_name']?.toString(),
+          ]
+              .whereType<String>()
+              .where((value) => value.trim().isNotEmpty)
+              .join(' · '),
           status: _proofStatus(row['status']?.toString(), submitted: true),
           reason: row['reject_reason']?.toString(),
         ),

@@ -525,6 +525,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                   minimumSize: const Size(0, 40),
                 ),
                 onPressed: !widget.previewMode &&
+                        !approved &&
                         _uploadingDocumentType == null &&
                         !pending
                     ? () => _pickCompanyDocument(
