@@ -678,6 +678,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
                 onRefreshStatus: _loadRegistration,
                 onVerifyPendingPayment:
                     widget.previewMode ? null : _verifyPendingPayment,
+                onResumePendingPayment:
+                    widget.previewMode ? null : _startCategoryActivationCheckout,
               ),
             ],
           ),
@@ -806,6 +808,7 @@ class _Step4TimelineBody extends StatelessWidget {
     required this.onRefreshStatus,
     this.errorMessage,
     this.onVerifyPendingPayment,
+    this.onResumePendingPayment,
   });
 
   final _LifecycleState state;
@@ -822,6 +825,7 @@ class _Step4TimelineBody extends StatelessWidget {
   final String? errorMessage;
   final VoidCallback onRefreshStatus;
   final VoidCallback? onVerifyPendingPayment;
+  final VoidCallback? onResumePendingPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -980,6 +984,7 @@ class _Step4TimelineBody extends StatelessWidget {
                   paymentAttemptFailed: paymentAttemptFailed,
                   onRefreshStatus: onRefreshStatus,
                   onVerifyPendingPayment: onVerifyPendingPayment,
+                  onResumePendingPayment: onResumePendingPayment,
                 )
               : null,
         ),
@@ -1399,6 +1404,7 @@ class _PaymentPriceCard extends StatelessWidget {
     required this.paymentAttemptFailed,
     required this.onRefreshStatus,
     this.onVerifyPendingPayment,
+    this.onResumePendingPayment,
   });
 
   final bool hasPrice;
@@ -1408,6 +1414,7 @@ class _PaymentPriceCard extends StatelessWidget {
   final bool paymentAttemptFailed;
   final VoidCallback onRefreshStatus;
   final VoidCallback? onVerifyPendingPayment;
+  final VoidCallback? onResumePendingPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -1460,21 +1467,38 @@ class _PaymentPriceCard extends StatelessWidget {
           ],
           if (hasPendingPayment && onVerifyPendingPayment != null) ...[
             const SizedBox(height: 10),
-            TextButton.icon(
-              onPressed: checkingPayment ? null : onVerifyPendingPayment,
-              style: TextButton.styleFrom(
-                padding: EdgeInsets.zero,
-                foregroundColor:
-                    _CategoryActivationColors.tealForeground(context),
-              ),
-              icon: checkingPayment
-                  ? const SizedBox(
-                      width: 14,
-                      height: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.sync_rounded, size: 16),
-              label: Text(l10n.categoryActivationCheckPaymentStatus),
+            Wrap(
+              spacing: 16,
+              runSpacing: 4,
+              children: [
+                TextButton.icon(
+                  onPressed: checkingPayment ? null : onVerifyPendingPayment,
+                  style: TextButton.styleFrom(
+                    padding: EdgeInsets.zero,
+                    foregroundColor:
+                        _CategoryActivationColors.tealForeground(context),
+                  ),
+                  icon: checkingPayment
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.sync_rounded, size: 16),
+                  label: Text(l10n.categoryActivationCheckPaymentStatus),
+                ),
+                if (hasPrice && onResumePendingPayment != null)
+                  TextButton.icon(
+                    onPressed: checkingPayment ? null : onResumePendingPayment,
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      foregroundColor:
+                          _CategoryActivationColors.tealForeground(context),
+                    ),
+                    icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                    label: Text(l10n.categoryActivationRetry),
+                  ),
+              ],
             ),
           ],
           if (paymentAttemptFailed) ...[

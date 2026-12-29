@@ -364,7 +364,8 @@ class AppRouter {
         pageBuilder: (_, state) => _fade(
           state,
           ProviderActivationPaymentReturnPage(
-            paymentReference: state.uri.queryParameters['tx_ref'],
+            paymentReference: state.uri.queryParameters['tx_ref'] ??
+                Uri.base.queryParameters['tx_ref'],
             providerRepository: getIt<IProviderRepository>(),
           ),
         ),

@@ -234,11 +234,18 @@ async function verifyFlutterwavePayment(
     },
   );
   if (!response.ok) {
+    if (response.status === 404) {
+      return { successful: false, status: 'pending', providerTxId: null };
+    }
     throw new Error('Flutterwave could not verify this payment.');
   }
   const result = await response.json();
   const data = result?.data;
   if (result?.status !== 'success' || !data) {
+    const message = String(result?.message ?? '').toLowerCase();
+    if (message.includes('no transaction')) {
+      return { successful: false, status: 'pending', providerTxId: null };
+    }
     throw new Error('Flutterwave has not confirmed this payment.');
   }
   const verifiedAmount = Number(data.amount);

@@ -197,6 +197,72 @@ void main() {
     expect(find.text('Payment pending confirmation'), findsOneWidget);
   });
 
+  testWidgets('Step 4 pending payment can reopen Flutterwave checkout via Retry',
+      (tester) async {
+    Uri? launchedUri;
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [
+        _reg(
+          identityType: 'individual',
+          paymentStatus: 'pending',
+          paymentReference: 'FLW-TX-PENDING-456',
+        ),
+      ],
+    );
+    when(
+      () => mockRepo.createCategoryActivationPayment(
+        categorySlug: 'construction_building',
+        identityType: 'individual',
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'status': 'pending',
+        'provider_tx_ref': 'FLW-TX-PENDING-456',
+      },
+    );
+    when(
+      () => mockRepo.initializeCategoryActivationCheckout(
+        paymentReference: 'FLW-TX-PENDING-456',
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'status': 'success',
+        'payment_link': 'https://checkout.flutterwave.com/v3/hosted/pay/test123',
+      },
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          pollInterval: const Duration(hours: 1),
+          launchCheckout: (uri) async {
+            launchedUri = uri;
+            return true;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Payment pending confirmation'), findsOneWidget);
+    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+    await tester.pumpAndSettle();
+
+    verify(
+      () => mockRepo.initializeCategoryActivationCheckout(
+        paymentReference: 'FLW-TX-PENDING-456',
+      ),
+    ).called(1);
+    expect(
+      launchedUri.toString(),
+      'https://checkout.flutterwave.com/v3/hosted/pay/test123',
+    );
+  });
+
   testWidgets(
       'Step 4 displays the activation amount in the selected market currency',
       (tester) async {

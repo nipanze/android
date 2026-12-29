@@ -103,6 +103,21 @@ AppException parseSupabaseError(Object error) {
   if (error is sb.AuthException) {
     return _parseAuthError(error.message);
   }
+  if (error is FunctionException) {
+    final details = error.details;
+    if (details is Map && details['error'] != null) {
+      final msg = details['error'].toString().trim();
+      if (msg.isNotEmpty) {
+        return error.status == 401
+            ? AuthException(msg)
+            : DatabaseException(msg);
+      }
+    }
+    final reason = error.reasonPhrase?.trim();
+    if (reason != null && reason.isNotEmpty) {
+      return DatabaseException(reason);
+    }
+  }
   if (error is PostgrestException) {
     return _parsePostgrestError(error.code ?? '', error.message);
   }
