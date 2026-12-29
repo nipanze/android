@@ -13,6 +13,8 @@ const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const flutterwaveSecretKey = Deno.env.get('FLW_SECRET_KEY') ?? '';
 const flutterwaveSecretHash = Deno.env.get('FLW_SECRET_HASH') ?? '';
 const redirectUrl = Deno.env.get('FLW_REDIRECT_URL') ?? '';
+const allowPaymentSimulation =
+  (Deno.env.get('ALLOW_PAYMENT_SIMULATION') ?? '').toLowerCase() === 'true';
 
 type ActivationPayment = {
   user_id: string;
@@ -70,14 +72,13 @@ function toMajorAmount(minorUnits: number, currency: string): number {
   return minorUnits / 10 ** currencyExponent(currency);
 }
 
-function requiredEnvironment(): void {
+function requiredEnvironment(requireFlutterwave = true): void {
+  if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
+    throw new Error('Payment checkout is not configured on the server.');
+  }
   if (
-    !supabaseUrl ||
-    !supabaseAnonKey ||
-    !supabaseServiceRoleKey ||
-    !flutterwaveSecretKey ||
-    !flutterwaveSecretHash ||
-    !redirectUrl
+    requireFlutterwave &&
+    (!flutterwaveSecretKey || !flutterwaveSecretHash || !redirectUrl)
   ) {
     throw new Error('Payment checkout is not configured on the server.');
   }
@@ -195,7 +196,11 @@ async function verifyFlutterwavePayment(txRef: string, payment: ActivationPaymen
   return { successful: true, providerTxId: data.id?.toString() ?? null };
 }
 
-async function confirmPayment(txRef: string, userId?: string) {
+async function confirmPayment(
+  txRef: string,
+  userId?: string,
+  allowSimulation = false,
+) {
   const payment = await getPayment(txRef, userId);
   if (payment.status === 'successful') {
     return { verified: true, status: 'already_confirmed' };
@@ -204,7 +209,9 @@ async function confirmPayment(txRef: string, userId?: string) {
     throw new Error('This payment is no longer pending.');
   }
   await getEligibleRegistration(payment);
-  const verification = await verifyFlutterwavePayment(txRef, payment);
+  const verification = allowSimulation
+    ? { successful: true, providerTxId: `SIM-${payment.provider_tx_ref}` }
+    : await verifyFlutterwavePayment(txRef, payment);
   if (!verification.successful || !verification.providerTxId) {
     return { verified: false, status: 'pending' };
   }
@@ -216,7 +223,11 @@ async function confirmPayment(txRef: string, userId?: string) {
     },
   );
   if (error) throw new Error('Payment was verified but category activation failed.');
-  return { verified: true, status: data?.status ?? 'confirmed' };
+  return {
+    verified: true,
+    status: data?.status ?? 'confirmed',
+    ...(allowSimulation ? { simulated: true } : {}),
+  };
 }
 
 async function initializeCheckout(
@@ -276,9 +287,8 @@ Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return jsonResponse({ error: 'Method not allowed.' }, 405);
 
   try {
-    requiredEnvironment();
-
     if (req.headers.has('verif-hash')) {
+      requiredEnvironment(true);
       const signature = req.headers.get('verif-hash') ?? '';
       if (!constantTimeEquals(signature, flutterwaveSecretHash)) {
         return jsonResponse({ error: 'Invalid webhook signature.' }, 401);
@@ -290,6 +300,7 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ received: true, ...result });
     }
 
+    requiredEnvironment(!allowPaymentSimulation);
     const user = await getAuthenticatedUser(req);
     const body = await req.json();
     if (body?.product !== 'category_activation') {
@@ -299,10 +310,13 @@ Deno.serve(async (req: Request) => {
     if (!txRef) return jsonResponse({ error: 'Missing payment reference.' }, 400);
 
     if (body.action === 'initialize') {
+      requiredEnvironment(true);
       return jsonResponse(await initializeCheckout(txRef, user.id, user.email));
     }
     if (body.action === 'verify') {
-      return jsonResponse(await confirmPayment(txRef, user.id));
+      return jsonResponse(
+        await confirmPayment(txRef, user.id, allowPaymentSimulation),
+      );
     }
     return jsonResponse({ error: 'Invalid action.' }, 400);
   } catch (error) {

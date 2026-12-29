@@ -497,6 +497,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
       _error = null;
     });
 
+    String? createdTxRef;
     final paid = await FlutterwaveCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.provider,
@@ -514,17 +515,23 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
           identityType: widget.providerType.name,
         );
         final status = payment['status']?.toString();
-        if (status == 'already_activated' || status == 'payment_confirmed') {
-          return payment['provider_tx_ref']?.toString() ?? 'ACTIVATED';
+        final txRef = payment['provider_tx_ref']?.toString();
+        if (txRef != null && txRef.isNotEmpty) {
+          createdTxRef = txRef;
         }
-        return payment['provider_tx_ref']?.toString();
+        if (status == 'already_activated' || status == 'payment_confirmed') {
+          return txRef ?? 'ACTIVATED';
+        }
+        return txRef;
       },
     );
 
     if (!mounted) return;
     if (paid == true) {
-      final reference = _registration?.paymentReference;
-      if (reference != null && reference.isNotEmpty) {
+      final reference = createdTxRef ?? _registration?.paymentReference;
+      if (reference != null &&
+          reference.isNotEmpty &&
+          reference != 'ACTIVATED') {
         try {
           await widget.providerRepository.verifyCategoryActivationPayment(
             paymentReference: reference,
