@@ -505,6 +505,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
       return;
     }
 
+    final categoryLabel = _displayCategoryName();
+    final formattedAmount = _formatAmount(amountMinor, currencyCode);
+
     final country = EastAfricaCountries.findByCode(
       registration.countryCode ??
           widget.countryCode ??
@@ -514,12 +517,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
               ?.code,
     );
     final l10n = AppLocalizations.of(context)!;
-    final categoryLabel = _displayCategoryName();
 
     final launchedCheckout = await FlutterwaveCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.provider,
-      priceFormatted: _formatAmount(amountMinor, currencyCode),
+      priceFormatted: formattedAmount,
       priceMinorUnits: amountMinor,
       country: country,
       orderTitle: l10n.providerStep4OneTimeSeparate,
@@ -551,7 +553,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
             return reference;
           }
           if (status != 'pending' || reference == null || reference.isEmpty) {
-            throw StateError('Could not create the category activation payment.');
+            throw StateError(
+                'Could not create the category activation payment.');
           }
 
           final checkout = await widget.providerRepository
@@ -704,8 +707,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
                 onRefreshStatus: _loadRegistration,
                 onVerifyPendingPayment:
                     widget.previewMode ? null : _verifyPendingPayment,
-                onResumePendingPayment:
-                    widget.previewMode ? null : _startCategoryActivationCheckout,
+                onResumePendingPayment: widget.previewMode
+                    ? null
+                    : _startCategoryActivationCheckout,
               ),
             ],
           ),

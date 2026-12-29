@@ -1313,7 +1313,13 @@ class ProviderRepository implements IProviderRepository {
       }
       return data.cast<String, dynamic>();
     } catch (e) {
-      throw parseSupabaseError(e);
+      final parsed = parseSupabaseError(e);
+      if (parsed is NetworkException) {
+        throw const DatabaseException(
+          'Payment service is unreachable. Start the local Edge Function server (supabase functions serve flutterwave-checkout) and try again.',
+        );
+      }
+      throw parsed;
     }
   }
 
@@ -1346,7 +1352,13 @@ class ProviderRepository implements IProviderRepository {
       }
       return data.cast<String, dynamic>();
     } catch (e) {
-      throw parseSupabaseError(e);
+      final parsed = parseSupabaseError(e);
+      if (parsed is NetworkException) {
+        throw const DatabaseException(
+          'Payment verification service is unreachable. Start the local Edge Function server (supabase functions serve flutterwave-checkout) and try again.',
+        );
+      }
+      throw parsed;
     }
   }
 

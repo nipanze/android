@@ -197,7 +197,8 @@ void main() {
     expect(find.text('Payment pending confirmation'), findsOneWidget);
   });
 
-  testWidgets('Step 4 pending payment can reopen Flutterwave checkout via Retry',
+  testWidgets(
+      'Step 4 pending payment can reopen Flutterwave checkout via Retry',
       (tester) async {
     Uri? launchedUri;
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
@@ -227,7 +228,8 @@ void main() {
     ).thenAnswer(
       (_) async => {
         'status': 'success',
-        'payment_link': 'https://checkout.flutterwave.com/v3/hosted/pay/test123',
+        'payment_link':
+            'https://checkout.flutterwave.com/v3/hosted/pay/test123',
       },
     );
 
@@ -249,7 +251,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Payment pending confirmation'), findsOneWidget);
-    await tester.tap(find.widgetWithText(TextButton, 'Retry'));
+    await tester.tap(find.widgetWithText(TextButton, 'Retry').last);
     await tester.pumpAndSettle();
 
     // Opens the Flutterwave checkout drawer first.

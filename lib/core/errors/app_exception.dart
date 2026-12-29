@@ -105,6 +105,17 @@ AppException parseSupabaseError(Object error) {
   }
   if (error is FunctionException) {
     final details = error.details;
+    if (error.status >= 500) {
+      final raw = details?.toString().toLowerCase() ?? '';
+      if (raw.contains('name resolution failed') ||
+          error.status == 502 ||
+          error.status == 503 ||
+          error.status == 504) {
+        return const DatabaseException(
+          'Payment service is unavailable right now. Start the local Edge Function server and try again.',
+        );
+      }
+    }
     if (details is Map && details['error'] != null) {
       final msg = details['error'].toString().trim();
       if (msg.isNotEmpty) {
