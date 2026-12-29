@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:nipanze/core/theme/app_theme.dart';
+import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_registration.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_category_type.dart';
 import 'package:nipanze/features/provider/domain/repositories/provider_repository_interface.dart';
@@ -56,6 +57,8 @@ void main() {
 
   setUp(() {
     mockRepo = _MockProviderRepository();
+    when(() => mockRepo.getProviderCapabilities())
+        .thenAnswer((_) async => const []);
   });
 
   testWidgets('Individual Step 4 approved matches mockup semantics',
@@ -178,8 +181,7 @@ void main() {
     expect(payButton.onPressed, isNotNull);
   });
 
-  testWidgets(
-      'Step 4 does not invent a price when the registration omits it',
+  testWidgets('Step 4 does not invent a price when the registration omits it',
       (tester) async {
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
@@ -348,6 +350,78 @@ void main() {
       find.widgetWithText(OutlinedButton, 'Back to Provider Services'),
       findsOneWidget,
     );
+    expect(find.text('Pay to Activate'), findsNothing);
+  });
+
+  testWidgets('Step 4 shows actual required proof review states',
+      (tester) async {
+    when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
+      (_) async => [_reg(verificationStatus: 'approved')],
+    );
+    when(() => mockRepo.getProviderCapabilities()).thenAnswer(
+      (_) async => [
+        ProviderCapability(
+          id: 'proof-pending',
+          userId: 'user-1',
+          capabilitySlug: 'plumbing',
+          capabilityName: 'Plumbing License',
+          categorySlug: 'construction_building',
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          verificationPolicy: ProviderVerificationPolicy.requiredProof,
+          status: ProviderCapabilityStatus.pendingReview,
+          pendingEvidenceCount: 1,
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+        ProviderCapability(
+          id: 'proof-approved',
+          userId: 'user-1',
+          capabilitySlug: 'electrical',
+          capabilityName: 'Electrical Certificate',
+          categorySlug: 'construction_building',
+          verificationLevel: ProviderVerificationLevel.providerVerified,
+          verificationPolicy: ProviderVerificationPolicy.requiredProof,
+          status: ProviderCapabilityStatus.providerVerified,
+          approvedEvidenceCount: 1,
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+        ProviderCapability(
+          id: 'proof-rejected',
+          userId: 'user-1',
+          capabilitySlug: 'welding',
+          capabilityName: 'Welding Certificate',
+          categorySlug: 'construction_building',
+          verificationLevel: ProviderVerificationLevel.selfDeclared,
+          verificationPolicy: ProviderVerificationPolicy.requiredProof,
+          status: ProviderCapabilityStatus.rejected,
+          rejectedEvidenceCount: 1,
+          latestRejectReason: 'Certificate is unreadable',
+          createdAt: DateTime.utc(2026, 12, 12),
+        ),
+      ],
+    );
+
+    await tester.pumpWidget(
+      _wrap(
+        CategoryActivationStep(
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          providerType: ProviderCategoryType.individual,
+          providerRepository: mockRepo,
+          allowActivationWithoutRoleApproval: true,
+          pollInterval: const Duration(hours: 1),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('We are reviewing your documents'), findsOneWidget);
+    expect(find.text('Plumbing License'), findsOneWidget);
+    expect(find.text('Electrical Certificate'), findsOneWidget);
+    expect(find.text('Welding Certificate'), findsOneWidget);
+    expect(find.text('Under review'), findsOneWidget);
+    expect(find.text('Approved'), findsWidgets);
+    expect(find.text('Rejected'), findsWidgets);
+    expect(find.text('Certificate is unreadable'), findsOneWidget);
     expect(find.text('Pay to Activate'), findsNothing);
   });
 

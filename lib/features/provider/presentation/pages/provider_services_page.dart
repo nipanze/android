@@ -372,10 +372,6 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                 capability: cap,
                 l10n: l10n,
               ),
-              onEditCompanyDetails: (cap) => _showAddSheet(
-                context,
-                preselectedCategorySlug: cap.categorySlug,
-              ),
               onRemoveCapability: (cap) =>
                   unawaited(_confirmRemove(context, cap, l10n)),
               onRestoreCategory: (cap) =>
@@ -829,17 +825,11 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
       return;
     }
     final cubit = context.read<CapabilitiesCubit>();
-    final categorySlug = cap.categorySlug;
-    if (categorySlug == null) return;
-    final loaded = cubit.state;
-    final identityType = loaded is CapabilitiesLoaded
-        ? _providerIdentityForDisplay(cap, loaded.categoryTypes)?.name
-        : cap.identityType;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.providerHideCategoryTitle),
-        content: Text(l10n.providerHideCategoryMessage),
+        title: Text(l10n.removeService),
+        content: Text(l10n.removeServiceCountdownConfirm),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext, false),
@@ -849,24 +839,14 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
             onPressed: () async {
               Navigator.pop(dialogContext, true);
             },
-            child: Text(l10n.providerHideCategoryConfirm),
+            child: Text(l10n.removeService),
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
     try {
-      await cubit.hideProviderCategory(
-        categorySlug: categorySlug,
-        identityType: identityType ?? 'individual',
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(l10n.providerCategoryHiddenSuccess)),
-          );
-      }
+      await cubit.removeCapability(cap.id);
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1469,7 +1449,6 @@ class _ScreenASummaryView extends StatefulWidget {
     this.onExplorePlans,
     this.onRemoveCapability,
     required this.onRestoreCategory,
-    this.onEditCompanyDetails,
   });
 
   final List<ProviderCapability> capabilities;
@@ -1494,7 +1473,6 @@ class _ScreenASummaryView extends StatefulWidget {
   ) onOpenCategoryWizard;
   final ValueChanged<ProviderCapability>? onRemoveCapability;
   final ValueChanged<ProviderCapability> onRestoreCategory;
-  final ValueChanged<ProviderCapability>? onEditCompanyDetails;
 
   @override
   State<_ScreenASummaryView> createState() => _ScreenASummaryViewState();
@@ -1674,9 +1652,9 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       return true;
     }).toList();
 
-    // Display only ONE card per category. A draft is already excluded above,
-    // so it never suppresses a completed registration. If both identities are
-    // completed, use the currently selected wizard identity for that category.
+    // Display one service card per category and keep work cards separate. A
+    // draft never suppresses a completed registration; otherwise prefer the
+    // currently selected identity for that category.
     final byCategory = <String, List<ProviderCapability>>{};
     final uncategorized = <ProviderCapability>[];
     for (final capability in eligible) {
@@ -1690,10 +1668,18 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
       }
     }
 
-    final result = <ProviderCapability>[...uncategorized];
+    final result = <ProviderCapability>[
+      ...uncategorized,
+      ...eligible.where((capability) =>
+          capability.isWork &&
+          capability.categorySlug != null &&
+          capability.categorySlug!.isNotEmpty),
+    ];
     for (final entry in byCategory.entries) {
       final slug = entry.key;
-      final items = entry.value;
+      final items =
+          entry.value.where((capability) => !capability.isWork).toList();
+      if (items.isEmpty) continue;
       final identities = items.map(identityFor).toSet();
       final preferredIdentity = widget.categoryTypes[slug]?.name;
       final activeIdentityRegistration = preferredIdentity == null
@@ -1727,13 +1713,12 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
         .toList();
   }
 
-  String identityFor(ProviderCapability capability) =>
-      (capability.isWork
-              ? ProviderCategoryType.individual
-              : ProviderCategoryType.fromValue(capability.identityType) ??
-                  widget.categoryTypes[capability.categorySlug] ??
-                  ProviderCategoryType.individual)
-          .name;
+  String identityFor(ProviderCapability capability) => (capability.isWork
+          ? ProviderCategoryType.individual
+          : ProviderCategoryType.fromValue(capability.identityType) ??
+              widget.categoryTypes[capability.categorySlug] ??
+              ProviderCategoryType.individual)
+      .name;
 
   bool _isCategoryActivated(String? categorySlug, String identityType) {
     if (categorySlug == null) return false;
@@ -1766,29 +1751,68 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
     }
   }
 
-  bool _isOperationalGroup(List<ProviderCapability> group) => group.any((cap) {
-        if (cap.isPaused) return false;
-        if (cap.activationStatus != null) {
-          return cap.activationStatus == 'active';
-        }
-        if (_pendingCompanyCategories.contains(cap.categorySlug)) return false;
-        final requiresProof = cap.verificationPolicy ==
-                ProviderVerificationPolicy.requiredProof ||
-            (cap.isWork &&
-                cap.roleQualificationClaims
-                    .any((claim) => claim['is_required_proof'] == true));
-        final hasApprovedProof = cap.isWork
-            ? cap.roleQualificationClaims.any((claim) =>
-                claim['status'] == 'verified' && claim['has_evidence'] == true)
-            : cap.verificationLevel ==
-                ProviderVerificationLevel.providerVerified;
-        final displayStatus = !hasApprovedProof &&
-                requiresProof &&
-                cap.status == ProviderCapabilityStatus.active
-            ? ProviderCapabilityStatus.inactive
-            : cap.status;
-        return cap.isActive && displayStatus == ProviderCapabilityStatus.active;
-      });
+  bool _isOperationalGroup(List<ProviderCapability> group) {
+    final first = group.first;
+    final identityType = identityFor(first);
+    if (first.categorySlug != null &&
+        !_isCategoryActivated(first.categorySlug, identityType)) {
+      return false;
+    }
+    final registration = _registrations
+        .where((item) =>
+            item.categorySlug == first.categorySlug &&
+            item.identityType == identityType)
+        .firstOrNull;
+    if (_pendingCompanyCategories.contains(first.categorySlug) ||
+        _rejectedCompanyCategories.contains(first.categorySlug) ||
+        registration?.verificationStatus == 'pending' ||
+        registration?.verificationStatus == 'under_review' ||
+        registration?.verificationStatus == 'in_review' ||
+        registration?.verificationStatus == 'rejected' ||
+        registration?.verificationStatus == 'changes_required') {
+      return false;
+    }
+    return group.any((cap) {
+      final hasRequiredProof =
+          cap.verificationPolicy == ProviderVerificationPolicy.requiredProof ||
+              (cap.isWork &&
+                  cap.roleQualificationClaims
+                      .any((claim) => claim['is_required_proof'] == true));
+      final requiredProofPending = hasRequiredProof &&
+          (cap.pendingEvidenceCount > 0 ||
+              cap.status == ProviderCapabilityStatus.pendingReview ||
+              cap.roleQualificationClaims.any((claim) =>
+                  claim['is_required_proof'] == true &&
+                  claim['status'] == 'pending_review'));
+      final requiredProofRejected = hasRequiredProof &&
+          (cap.rejectedEvidenceCount > 0 ||
+              cap.status == ProviderCapabilityStatus.rejected ||
+              cap.roleQualificationClaims.any((claim) =>
+                  claim['is_required_proof'] == true &&
+                  claim['status'] == 'rejected'));
+      if (requiredProofPending || requiredProofRejected) return false;
+      if (cap.isPaused) return false;
+      if (cap.activationStatus != null) {
+        return cap.activationStatus == 'active';
+      }
+      if (_pendingCompanyCategories.contains(cap.categorySlug)) return false;
+      final requiresProof =
+          cap.verificationPolicy == ProviderVerificationPolicy.requiredProof ||
+              (cap.isWork &&
+                  cap.roleQualificationClaims
+                      .any((claim) => claim['is_required_proof'] == true));
+      final hasApprovedProof = cap.isWork
+          ? cap.roleQualificationClaims.any((claim) =>
+              claim['status'] == 'verified' && claim['has_evidence'] == true)
+          : cap.verificationLevel == ProviderVerificationLevel.providerVerified;
+      final displayStatus = !hasApprovedProof &&
+              requiresProof &&
+              cap.status == ProviderCapabilityStatus.active
+          ? ProviderCapabilityStatus.inactive
+          : cap.status;
+      return cap.isActive && displayStatus == ProviderCapabilityStatus.active;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1960,14 +1984,11 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     .firstOrNull;
                 final isCompany = providerType == ProviderCategoryType.company;
                 final regStatus = registration?.verificationStatus;
-                final isRegApproved = regStatus == 'approved';
                 final isRegPending = regStatus == 'pending' ||
                     regStatus == 'under_review' ||
                     regStatus == 'in_review';
-                final isRegRejected = regStatus == 'rejected' ||
-                    regStatus == 'changes_required';
-                final hasCompanyDocsVerified =
-                    _verifiedCompanyCategories.contains(cap.categorySlug);
+                final isRegRejected =
+                    regStatus == 'rejected' || regStatus == 'changes_required';
                 final hasCompanyDocsPending =
                     _pendingCompanyCategories.contains(cap.categorySlug);
                 final hasCompanyDocsRejected =
@@ -1978,10 +1999,19 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                         hasCompanyDocsRejected &&
                         !hasCompanyDocsPending) ||
                     isRegRejected;
-                final companyVerified = !isCompany ||
-                    (!hasCompanyDocsPending &&
-                        !hasCompanyDocsRejected &&
-                        (hasCompanyDocsVerified || isRegApproved));
+                final documentRejectionReason = _companyVerificationRows
+                    .where((row) =>
+                        row['category_slug'] == cap.categorySlug &&
+                        row['status'] == 'rejected')
+                    .map((row) => row['reject_reason']?.toString())
+                    .whereType<String>()
+                    .map((reason) => reason.trim())
+                    .where((reason) => reason.isNotEmpty)
+                    .firstOrNull;
+                final rejectionReason =
+                    registration?.verificationReason?.trim().isNotEmpty == true
+                        ? registration!.verificationReason!.trim()
+                        : documentRejectionReason;
                 if (_filter == _CapFilter.hidden) {
                   final isSuspended =
                       registration?.activationStatus == 'suspended' ||
@@ -2020,6 +2050,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     providerEntitySubtype: _entitySubtypes[cap.categorySlug],
                     pendingReviewOverride: pendingReviewOverride,
                     rejectedReviewOverride: rejectedReviewOverride,
+                    rejectionReason: rejectionReason,
                     showFinancialParents:
                         cap.categorySlug == 'financial_services',
                     opportunityCount: oppCount,
@@ -2032,16 +2063,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                     onTap: (item) => widget.onTapCapability(item),
                     onEdit: (item) => widget.onEditCapability(item),
                     onAddProof: (item) => widget.onAddProof(item),
-                    onActivate: companyVerified
-                        ? (item) => _handleActivateCapability(
-                              context,
-                              item,
-                              identityType: idKey,
-                              jobsMode: _filter == _CapFilter.jobs ||
-                                  (_filter != _CapFilter.services &&
-                                      item.isWork),
-                            )
-                        : null,
+                    onActivate: (item) => _handleActivateCapability(
+                      context,
+                      item,
+                      identityType: idKey,
+                      jobsMode: _filter == _CapFilter.jobs ||
+                          (_filter != _CapFilter.services && item.isWork),
+                    ),
                     onViewPendingStatus: (item) => _openCategoryActivationStep(
                       item,
                       identityType: idKey,
@@ -2068,6 +2096,7 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   capability: cap,
                   pendingReviewOverride: pendingReviewOverride,
                   rejectedReviewOverride: rejectedReviewOverride,
+                  rejectionReason: rejectionReason,
                   hiddenForCompanyOnly: !cap.isWork &&
                       cap.identityType == null &&
                       widget.categoryTypes[cap.categorySlug] ==
@@ -2084,14 +2113,6 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   categorySuspended: categorySuspended,
                   subscriptionValid: subValid,
                   hasExpiredSubscription: hasExpiredSubscription,
-                  onEditCompanyDetails: (_providerIdentityForDisplay(
-                                cap,
-                                widget.categoryTypes,
-                              )) ==
-                              ProviderCategoryType.company &&
-                          !cap.isWork
-                      ? () => widget.onEditCompanyDetails?.call(cap)
-                      : null,
                   opportunityCount: oppCount,
                   onTap: () => widget.onTapCapability(cap),
                   onAddProof: () => widget.onAddProof(cap),
@@ -2109,15 +2130,13 @@ class _ScreenASummaryViewState extends State<_ScreenASummaryView> {
                   onCancelRemoval: () => context
                       .read<CapabilitiesCubit>()
                       .cancelCapabilityRemoval(cap.id),
-                  onActivate: companyVerified
-                      ? () => _handleActivateCapability(
-                            context,
-                            cap,
-                            identityType: idKey,
-                            jobsMode: _filter == _CapFilter.jobs ||
-                                (_filter != _CapFilter.services && cap.isWork),
-                          )
-                      : null,
+                  onActivate: () => _handleActivateCapability(
+                    context,
+                    cap,
+                    identityType: idKey,
+                    jobsMode: _filter == _CapFilter.jobs ||
+                        (_filter != _CapFilter.services && cap.isWork),
+                  ),
                   onViewPendingStatus: () => _openCategoryActivationStep(
                     cap,
                     identityType: idKey,
@@ -2507,8 +2526,9 @@ class _CompanyVerificationSummary extends StatelessWidget {
               for (final slug in submittedCategories) ...[
                 const SizedBox(height: 4),
                 Builder(builder: (context) {
-                  final docs =
-                      rows.where((row) => row['category_slug'] == slug).toList();
+                  final docs = rows
+                      .where((row) => row['category_slug'] == slug)
+                      .toList();
                   final statuses = docs.map((row) => row['status']).toSet();
                   final hasApprovedRegistration = docs.any((row) =>
                       row['document_type'] == 'business_registration' &&

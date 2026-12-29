@@ -233,8 +233,8 @@ void main() {
       tester.element(find.byType(AddServiceSheet)),
     )!;
     expect(find.text(l10n.providerTypeChooseOne), findsOneWidget);
-    expect(find.text(l10n.providerIdentitySwitchingCategoryBadge),
-        findsNothing);
+    expect(
+        find.text(l10n.providerIdentitySwitchingCategoryBadge), findsNothing);
     verifyNever(() => mockRepo.switchProviderIdentity(
           categorySlug: any(named: 'categorySlug'),
           type: ProviderCategoryType.company,
@@ -2966,8 +2966,7 @@ void main() {
       );
     });
 
-    testWidgets(
-        'CapabilityBadge renders three-dot menu with Edit, Pause, and Remove actions',
+    testWidgets('Unpurchased service menu offers Edit and Remove only',
         (tester) async {
       final cap = ProviderCapability(
         id: 'cap-service-1',
@@ -2977,7 +2976,9 @@ void main() {
         categorySlug: 'machinery_equipment',
         categoryName: 'Machinery & Equipment',
         verificationLevel: ProviderVerificationLevel.selfDeclared,
-        status: ProviderCapabilityStatus.inactive,
+        status: ProviderCapabilityStatus.active,
+        isActive: true,
+        activationStatus: 'active',
         createdAt: DateTime.now(),
       );
 
@@ -2988,9 +2989,11 @@ void main() {
           home: Scaffold(
             body: CapabilityBadge(
               capability: cap,
+              requiresCategoryActivation: true,
               onEdit: () {},
               onTogglePause: (_) {},
               onRemove: () {},
+              onActivate: () {},
             ),
           ),
         ),
@@ -3004,7 +3007,70 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Pause'), findsNothing);
+      expect(find.text('Remove Service'), findsOneWidget);
+      expect(find.text('Activate Category'), findsOneWidget);
+    });
+
+    testWidgets('Service menu actions follow activation and pause state',
+        (tester) async {
+      ProviderCapability capability({
+        required bool isActive,
+        required String activationStatus,
+        Map<String, dynamic> metadata = const {},
+      }) =>
+          ProviderCapability(
+            id: 'cap-status',
+            userId: 'u-1',
+            capabilitySlug: 'accounting_tax',
+            capabilityName: 'Accounting & Tax',
+            categorySlug: 'business_professional_services',
+            categoryName: 'Business & Professional Services',
+            verificationLevel: ProviderVerificationLevel.selfDeclared,
+            status: ProviderCapabilityStatus.pendingReview,
+            isActive: isActive,
+            activationStatus: activationStatus,
+            metadata: metadata,
+            createdAt: DateTime.now(),
+          );
+
+      Future<void> openMenu(ProviderCapability capability) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: CapabilityBadge(
+                capability: capability,
+                categoryActivated: true,
+                onEdit: () {},
+                onTogglePause: (_) {},
+                onRemove: () {},
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byIcon(Icons.more_vert_rounded));
+        await tester.pumpAndSettle();
+      }
+
+      await openMenu(capability(isActive: true, activationStatus: 'active'));
+      expect(find.text('Edit'), findsOneWidget);
       expect(find.text('Pause'), findsOneWidget);
+      expect(find.text('Resume'), findsNothing);
+      expect(find.text('Remove Service'), findsOneWidget);
+
+      await tester.tapAt(const Offset(0, 0));
+      await tester.pumpAndSettle();
+      await openMenu(capability(
+        isActive: false,
+        activationStatus: 'active',
+        metadata: const {'is_paused': true},
+      ));
+      expect(find.text('Edit'), findsOneWidget);
+      expect(find.text('Pause'), findsNothing);
+      expect(find.text('Resume'), findsOneWidget);
       expect(find.text('Remove Service'), findsOneWidget);
     });
   });

@@ -10,6 +10,7 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -96,6 +97,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
   bool _companyDocsPending = false;
   bool _companyDocsRejected = false;
   String? _companyRejectReason;
+  List<Map<String, dynamic>> _companyProofRows = const [];
+  List<ProviderCapability> _proofCapabilities = const [];
   bool _loading = true;
   bool _checkingPayment = false;
   bool _paymentAttemptFailed = false;
@@ -154,6 +157,17 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
             ),
             callback: (_) => unawaited(_loadRegistration(silent: true)),
           )
+          .onPostgresChanges(
+            event: supabase.PostgresChangeEvent.all,
+            schema: 'public',
+            table: TableNames.providerCapabilities,
+            filter: supabase.PostgresChangeFilter(
+              type: supabase.PostgresChangeFilterType.eq,
+              column: 'user_id',
+              value: userId,
+            ),
+            callback: (_) => unawaited(_loadRegistration(silent: true)),
+          )
           .subscribe();
     } catch (_) {
       // Ignore when Supabase is not initialized (e.g. unit/widget tests).
@@ -203,11 +217,29 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
               .firstOrNull ??
           categoryRegistrations.firstOrNull;
 
+      var proofLoadError = '';
+      var proofCapabilities = <ProviderCapability>[];
+      try {
+        final capabilities =
+            await widget.providerRepository.getProviderCapabilities();
+        proofCapabilities = capabilities.where((capability) {
+          if (capability.categorySlug != widget.categorySlug) return false;
+          if (capability.isWork) {
+            return widget.providerType == ProviderCategoryType.individual;
+          }
+          return capability.identityType == null ||
+              capability.identityType == widget.providerType.name;
+        }).toList();
+      } catch (error) {
+        proofLoadError = userFacingErrorMessage(error);
+      }
+
       var companyVerificationChecked = false;
       var companyDocsVerified = false;
       var companyDocsPending = false;
       var companyDocsRejected = false;
       String? companyRejectReason;
+      var companyProofRows = <Map<String, dynamic>>[];
       if (widget.providerType == ProviderCategoryType.company &&
           !widget.previewMode) {
         try {
@@ -220,6 +252,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                 .eq('user_id', userId)
                 .eq('category_slug', widget.categorySlug);
             final docs = (rows as List).whereType<Map>().toList();
+            companyProofRows = docs.map(Map<String, dynamic>.from).toList();
             final statuses = docs.map((row) => row['status']).toSet();
             final hasApprovedRegistration = docs.any((row) =>
                 row['document_type'] == 'business_registration' &&
@@ -240,8 +273,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                 .whereType<String>()
                 .firstOrNull;
           }
-        } catch (_) {
-          // Ignore when Supabase is unavailable (e.g. widget tests).
+        } catch (error) {
+          final message = userFacingErrorMessage(error);
+          proofLoadError =
+              proofLoadError.isEmpty ? message : '$proofLoadError\n$message';
         }
       }
 
@@ -254,8 +289,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         _companyDocsPending = companyDocsPending;
         _companyDocsRejected = companyDocsRejected;
         _companyRejectReason = companyRejectReason;
+        _companyProofRows = companyProofRows;
+        _proofCapabilities = proofCapabilities;
         _loading = false;
-        _error = null;
+        _error = proofLoadError.isEmpty ? null : proofLoadError;
         if (activatedOnAccount) {
           _paymentAttemptFailed = false;
         }
@@ -297,6 +334,12 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     if (_accountAlreadyActivated) {
       return _LifecycleState.activated;
     }
+    if (_hasRequiredProofPending) {
+      return _LifecycleState.underReview;
+    }
+    if (_hasRequiredProofRejected) {
+      return _LifecycleState.rejected;
+    }
     if (widget.providerType == ProviderCategoryType.company &&
         _companyVerificationChecked) {
       if (_companyDocsRejected) {
@@ -325,7 +368,48 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     };
   }
 
-  String _formatAmount(int amountMinorUnits, String currencyCode) {
+  bool get _hasRequiredProofPending => _proofCapabilities.any((capability) =>
+      (capability.verificationPolicy ==
+              ProviderVerificationPolicy.requiredProof &&
+          (capability.pendingEvidenceCount > 0 ||
+              capability.status == ProviderCapabilityStatus.pendingReview)) ||
+      capability.roleQualificationClaims.any((claim) =>
+          claim['is_required_proof'] == true &&
+          claim['status'] == 'pending_review'));
+
+  bool get _hasRequiredProofRejected => _proofCapabilities.any((capability) =>
+      (capability.verificationPolicy ==
+              ProviderVerificationPolicy.requiredProof &&
+          (capability.rejectedEvidenceCount > 0 ||
+              capability.status == ProviderCapabilityStatus.rejected)) ||
+      capability.roleQualificationClaims.any((claim) =>
+          claim['is_required_proof'] == true && claim['status'] == 'rejected'));
+
+  String? get _proofRejectionReason {
+    for (final capability in _proofCapabilities) {
+      if (capability.verificationPolicy ==
+              ProviderVerificationPolicy.requiredProof &&
+          capability.rejectedEvidenceCount > 0) {
+        final reason = capability.latestRejectReason?.trim();
+        if (reason != null && reason.isNotEmpty) return reason;
+      }
+      for (final claim in capability.roleQualificationClaims) {
+        if (claim['is_required_proof'] != true ||
+            claim['status'] != 'rejected') {
+          continue;
+        }
+        final reason = claim['reject_reason']?.toString().trim();
+        if (reason != null && reason.isNotEmpty) return reason;
+      }
+    }
+    return null;
+  }
+
+  String _formatAmount(
+    int amountMinorUnits,
+    String currencyCode, [
+    String? currencySymbol,
+  ]) {
     final code = currencyCode.toUpperCase();
     final exponent = const {
       'BIF',
@@ -356,7 +440,11 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
           RegExp(r'\B(?=(\d{3})+(?!\d))'),
           (_) => ',',
         );
-    return '$code $value$fraction';
+    final symbol = currencySymbol?.trim();
+    final formattedAmount = '$code $value$fraction';
+    return symbol == null || symbol.isEmpty || symbol == code
+        ? formattedAmount
+        : '$formattedAmount ($symbol)';
   }
 
   CountryInfo _resolveCountryForCurrency(String? currencyCode) {
@@ -405,6 +493,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
     final priceFormatted = _formatAmount(
       amountMinor,
       currencyCode,
+      registration.currencySymbol,
     );
     final categoryLabel = _displayCategoryName();
     final country = _resolveCountryForCurrency(currencyCode);
@@ -512,6 +601,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
         ? _formatAmount(
             amountMinor,
             currencyCode,
+            registration?.currencySymbol,
           )
         : null;
     final hasPendingPayment = !isActivated &&
@@ -533,12 +623,18 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                 ? AppColors.danger
                 : AppColors.warning;
 
-    final rejectionReason = _companyDocsRejected &&
+    final registrationRejectionReason =
+        registration?.verificationReason?.trim();
+    final companyRejectionReason = _companyDocsRejected &&
             (_companyRejectReason?.trim().isNotEmpty ?? false)
         ? _companyRejectReason!.trim()
-        : (registration?.verificationReason?.trim().isNotEmpty ?? false)
-            ? registration!.verificationReason!.trim()
-            : l10n.kycGateRejectedBody;
+        : null;
+    final rejectionReason = companyRejectionReason ??
+        _proofRejectionReason ??
+        (registrationRejectionReason?.isNotEmpty == true
+            ? registrationRejectionReason
+            : null) ??
+        l10n.kycGateRejectedBody;
 
     return Column(
       children: [
@@ -564,6 +660,8 @@ class _CategoryActivationStepState extends State<CategoryActivationStep> {
                 formattedPrice: formattedPrice,
                 categoryLabel: categoryLabel,
                 rejectionReason: rejectionReason,
+                proofCapabilities: _proofCapabilities,
+                companyProofRows: _companyProofRows,
                 errorMessage: _error,
                 onRefreshStatus: _loadRegistration,
                 onVerifyPendingPayment:
@@ -679,6 +777,8 @@ class _Step4TimelineBody extends StatelessWidget {
     required this.formattedPrice,
     required this.categoryLabel,
     required this.rejectionReason,
+    required this.proofCapabilities,
+    required this.companyProofRows,
     required this.onRefreshStatus,
     this.errorMessage,
     this.onVerifyPendingPayment,
@@ -693,6 +793,8 @@ class _Step4TimelineBody extends StatelessWidget {
   final String? formattedPrice;
   final String categoryLabel;
   final String rejectionReason;
+  final List<ProviderCapability> proofCapabilities;
+  final List<Map<String, dynamic>> companyProofRows;
   final String? errorMessage;
   final VoidCallback onRefreshStatus;
   final VoidCallback? onVerifyPendingPayment;
@@ -809,6 +911,12 @@ class _Step4TimelineBody extends StatelessWidget {
               ? _CategoryActivationColors.approved.withValues(alpha: 0.55)
               : lineMuted,
           isLast: false,
+          extra: proofCapabilities.isEmpty && companyProofRows.isEmpty
+              ? null
+              : _ProofReviewDetails(
+                  capabilities: proofCapabilities,
+                  companyRows: companyProofRows,
+                ),
         ),
         // Node 2: Payment
         _TimelineStepRow(
@@ -853,12 +961,9 @@ class _Step4TimelineBody extends StatelessWidget {
         ),
         // Node 3: Activation
         _TimelineStepRow(
-          icon: isActivated
-              ? Icons.check_rounded
-              : Icons.lock_outline_rounded,
-          iconColor: isActivated
-              ? _CategoryActivationColors.activated
-              : mutedColor,
+          icon: isActivated ? Icons.check_rounded : Icons.lock_outline_rounded,
+          iconColor:
+              isActivated ? _CategoryActivationColors.activated : mutedColor,
           title: l10n.providerStep4ActivationLabel,
           description: isActivated
               ? l10n.providerStep4Activated
@@ -869,6 +974,236 @@ class _Step4TimelineBody extends StatelessWidget {
           isLast: true,
           dimmed: !isActivated,
         ),
+      ],
+    );
+  }
+}
+
+class _ProofReviewDetails extends StatelessWidget {
+  const _ProofReviewDetails({
+    required this.capabilities,
+    required this.companyRows,
+  });
+
+  final List<ProviderCapability> capabilities;
+  final List<Map<String, dynamic>> companyRows;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final items = <_ProofReviewItem>[];
+
+    for (final row in companyRows) {
+      final documentType = row['document_type']?.toString();
+      if (documentType == null || documentType.isEmpty) continue;
+      items.add(
+        _ProofReviewItem(
+          title: _humanizeProofName(documentType),
+          status: _proofStatus(row['status']?.toString(), submitted: true),
+          reason: row['reject_reason']?.toString(),
+        ),
+      );
+    }
+
+    for (final capability in capabilities) {
+      if (capability.isWork) {
+        final proofClaims = capability.roleQualificationClaims.where(
+          (claim) =>
+              claim['is_required_proof'] == true ||
+              claim['is_evidence'] == true,
+        );
+        for (final claim in proofClaims) {
+          final qualificationName = claim['qualification_name']?.toString() ??
+              claim['qualification_slug']?.toString() ??
+              l10n.providerPolicyProofRequired;
+          final hasEvidence = claim['has_evidence'] == true ||
+              claim['evidence_url']?.toString().isNotEmpty == true;
+          items.add(
+            _ProofReviewItem(
+              title:
+                  '${capability.capabilityName ?? capability.capabilitySlug} · '
+                  '$qualificationName',
+              status: _proofStatus(
+                claim['status']?.toString(),
+                submitted: hasEvidence,
+              ),
+              reason: claim['reject_reason']?.toString(),
+            ),
+          );
+        }
+        continue;
+      }
+
+      final hasRequiredProof = capability.verificationPolicy ==
+          ProviderVerificationPolicy.requiredProof;
+      final evidenceCount = capability.pendingEvidenceCount +
+          capability.approvedEvidenceCount +
+          capability.rejectedEvidenceCount +
+          capability.expiredEvidenceCount;
+      if (!hasRequiredProof &&
+          evidenceCount == 0 &&
+          (capability.evidenceUrl?.isNotEmpty ?? false) == false) {
+        continue;
+      }
+      final submitted = evidenceCount > 0 ||
+          (capability.evidenceUrl?.isNotEmpty ?? false) ||
+          capability.status == ProviderCapabilityStatus.pendingReview ||
+          capability.status == ProviderCapabilityStatus.rejected ||
+          capability.isVerified;
+      final status = capability.pendingEvidenceCount > 0 ||
+              capability.status == ProviderCapabilityStatus.pendingReview
+          ? _ProofReviewStatus.pending
+          : capability.rejectedEvidenceCount > 0 ||
+                  capability.status == ProviderCapabilityStatus.rejected
+              ? _ProofReviewStatus.rejected
+              : capability.approvedEvidenceCount > 0 || capability.isVerified
+                  ? _ProofReviewStatus.approved
+                  : capability.expiredEvidenceCount > 0
+                      ? _ProofReviewStatus.expired
+                      : submitted
+                          ? _ProofReviewStatus.uploaded
+                          : _ProofReviewStatus.notSubmitted;
+      items.add(
+        _ProofReviewItem(
+          title: capability.capabilityName ?? capability.capabilitySlug,
+          status: status,
+          reason: capability.latestRejectReason,
+        ),
+      );
+    }
+
+    if (items.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final border = theme.colorScheme.outlineVariant;
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface.withValues(alpha: 0.55),
+        border: Border.all(color: border),
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < items.length; index++) ...[
+            if (index > 0) const SizedBox(height: 10),
+            _ProofReviewRow(item: items[index], l10n: l10n),
+          ],
+        ],
+      ),
+    );
+  }
+
+  _ProofReviewStatus _proofStatus(
+    String? status, {
+    required bool submitted,
+  }) =>
+      switch (status) {
+        'pending' ||
+        'pending_review' ||
+        'under_review' ||
+        'in_review' =>
+          _ProofReviewStatus.pending,
+        'approved' || 'verified' => _ProofReviewStatus.approved,
+        'rejected' || 'changes_required' => _ProofReviewStatus.rejected,
+        'expired' => _ProofReviewStatus.expired,
+        _ => submitted
+            ? _ProofReviewStatus.uploaded
+            : _ProofReviewStatus.notSubmitted,
+      };
+
+  String _humanizeProofName(String value) => value
+      .split('_')
+      .where((part) => part.isNotEmpty)
+      .map((part) => '${part[0].toUpperCase()}${part.substring(1)}')
+      .join(' ');
+}
+
+enum _ProofReviewStatus {
+  notSubmitted,
+  uploaded,
+  pending,
+  approved,
+  rejected,
+  expired,
+}
+
+class _ProofReviewItem {
+  const _ProofReviewItem({
+    required this.title,
+    required this.status,
+    this.reason,
+  });
+
+  final String title;
+  final _ProofReviewStatus status;
+  final String? reason;
+}
+
+class _ProofReviewRow extends StatelessWidget {
+  const _ProofReviewRow({
+    required this.item,
+    required this.l10n,
+  });
+
+  final _ProofReviewItem item;
+  final AppLocalizations l10n;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final statusLabel = switch (item.status) {
+      _ProofReviewStatus.notSubmitted => l10n.companyEvidenceNotAdded,
+      _ProofReviewStatus.uploaded => l10n.companyEvidenceUploaded,
+      _ProofReviewStatus.pending => l10n.companyEvidenceUnderReview,
+      _ProofReviewStatus.approved => l10n.companyEvidenceApproved,
+      _ProofReviewStatus.rejected => l10n.companyEvidenceRejected,
+      _ProofReviewStatus.expired => l10n.companyEvidenceExpired,
+    };
+    final statusColor = switch (item.status) {
+      _ProofReviewStatus.pending => AppColors.warning,
+      _ProofReviewStatus.approved => AppColors.success,
+      _ProofReviewStatus.rejected => AppColors.danger,
+      _ => theme.colorScheme.onSurfaceVariant,
+    };
+    final reason = item.reason?.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Text(
+                item.title,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              statusLabel,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: statusColor,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
+        ),
+        if (reason != null && reason.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          Text(
+            reason,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: AppColors.danger,
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -899,8 +1234,9 @@ class _TimelineStepRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final titleColor =
-        dimmed ? colorScheme.onSurface.withValues(alpha: 0.55) : colorScheme.onSurface;
+    final titleColor = dimmed
+        ? colorScheme.onSurface.withValues(alpha: 0.55)
+        : colorScheme.onSurface;
     final descColor = dimmed
         ? colorScheme.onSurfaceVariant.withValues(alpha: 0.65)
         : colorScheme.onSurfaceVariant;

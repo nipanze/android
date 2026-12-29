@@ -21,12 +21,57 @@ enum ProviderCapabilityActionState {
   subscriptionExpired,
 }
 
+bool _hasRequiredProof(ProviderCapability capability) =>
+    capability.verificationPolicy == ProviderVerificationPolicy.requiredProof ||
+    (capability.isWork &&
+        capability.roleQualificationClaims
+            .any((claim) => claim['is_required_proof'] == true));
+
+bool _hasRequiredProofPending(ProviderCapability capability) =>
+    _hasRequiredProof(capability) &&
+    (capability.pendingEvidenceCount > 0 ||
+        capability.status == ProviderCapabilityStatus.pendingReview ||
+        capability.roleQualificationClaims.any((claim) =>
+            claim['is_required_proof'] == true &&
+            claim['status'] == 'pending_review'));
+
+bool _hasRequiredProofRejected(ProviderCapability capability) =>
+    _hasRequiredProof(capability) &&
+    (capability.rejectedEvidenceCount > 0 ||
+        capability.status == ProviderCapabilityStatus.rejected ||
+        capability.roleQualificationClaims.any((claim) =>
+            claim['is_required_proof'] == true &&
+            claim['status'] == 'rejected'));
+
+ProviderCapabilityStatus _cardDisplayStatus(
+  ProviderCapability capability, {
+  bool pendingReviewOverride = false,
+  bool rejectedReviewOverride = false,
+}) {
+  if (pendingReviewOverride || _hasRequiredProofPending(capability)) {
+    return ProviderCapabilityStatus.pendingReview;
+  }
+  if (rejectedReviewOverride || _hasRequiredProofRejected(capability)) {
+    return ProviderCapabilityStatus.rejected;
+  }
+  return capability.status;
+}
+
 ProviderCapabilityActionState resolveCapabilityActionState({
   required ProviderCapability capability,
   required ProviderCapabilityStatus displayStatus,
   bool pendingReviewOverride = false,
   bool subscriptionValid = true,
 }) {
+  if (pendingReviewOverride ||
+      displayStatus == ProviderCapabilityStatus.pendingReview ||
+      _hasRequiredProofPending(capability)) {
+    return ProviderCapabilityActionState.verificationPending;
+  }
+  if (displayStatus == ProviderCapabilityStatus.rejected ||
+      _hasRequiredProofRejected(capability)) {
+    return ProviderCapabilityActionState.evidenceRejected;
+  }
   if (capability.activationStatus == 'active' ||
       displayStatus == ProviderCapabilityStatus.active) {
     return ProviderCapabilityActionState.active;
@@ -36,15 +81,6 @@ ProviderCapabilityActionState resolveCapabilityActionState({
   if (capability.activationStatus == 'expired' &&
       capability.activatedAt != null) {
     return ProviderCapabilityActionState.active;
-  }
-  if (displayStatus == ProviderCapabilityStatus.rejected ||
-      capability.rejectedEvidenceCount > 0) {
-    return ProviderCapabilityActionState.evidenceRejected;
-  }
-  if (pendingReviewOverride ||
-      displayStatus == ProviderCapabilityStatus.pendingReview ||
-      capability.pendingEvidenceCount > 0) {
-    return ProviderCapabilityActionState.verificationPending;
   }
   if (capability.isWork &&
       (capability.activationStatus == 'expired' ||
@@ -61,17 +97,30 @@ ProviderCapabilityActionState resolveCapabilityActionState({
   return ProviderCapabilityActionState.notActivated;
 }
 
-bool _canToggleCapabilityPause(ProviderCapability capability) =>
-    capability.isPaused ||
-    capability.activatedAt != null ||
-    (capability.isActive &&
-        (capability.activationStatus == null ||
-            capability.activationStatus == 'active'));
+bool _canToggleCapabilityPause(
+  ProviderCapability capability, {
+  required bool categoryActivated,
+  required bool categorySuspended,
+}) {
+  if (!categoryActivated || categorySuspended) return false;
+  if (_isServicePausedForActions(capability)) return true;
+  final activationStatus = capability.activationStatus;
+  return activationStatus == null
+      ? capability.isActive
+      : activationStatus == 'active';
+}
+
+bool _isServicePausedForActions(ProviderCapability capability) =>
+    capability.isPaused || capability.activationStatus == 'paused';
 
 bool _isCapabilityOperational(
   ProviderCapability capability,
   ProviderCapabilityStatus displayStatus,
 ) {
+  if (displayStatus == ProviderCapabilityStatus.pendingReview ||
+      displayStatus == ProviderCapabilityStatus.rejected) {
+    return false;
+  }
   if (capability.isPaused) return false;
   final activationStatus = capability.activationStatus;
   if (activationStatus != null) {
@@ -99,9 +148,9 @@ class CapabilityBadge extends StatelessWidget {
     this.hiddenForCompanyOnly = false,
     this.providerType,
     this.providerEntitySubtype,
-    this.onEditCompanyDetails,
     this.pendingReviewOverride = false,
     this.rejectedReviewOverride = false,
+    this.rejectionReason,
     this.categoryCapabilityCount = 1,
     this.subscriptionValid = true,
     this.hasExpiredSubscription = false,
@@ -125,9 +174,9 @@ class CapabilityBadge extends StatelessWidget {
   final bool hiddenForCompanyOnly;
   final ProviderCategoryType? providerType;
   final ProviderEntitySubtype? providerEntitySubtype;
-  final VoidCallback? onEditCompanyDetails;
   final bool pendingReviewOverride;
   final bool rejectedReviewOverride;
+  final String? rejectionReason;
   final int categoryCapabilityCount;
   final bool subscriptionValid;
   final bool hasExpiredSubscription;
@@ -144,15 +193,14 @@ class CapabilityBadge extends StatelessWidget {
     final border = isDark ? AppColors.borderDark : AppColors.borderLight;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
     final localeCode = Localizations.localeOf(context).languageCode;
-    final displayStatus = pendingReviewOverride
-        ? ProviderCapabilityStatus.pendingReview
-        : capability.status;
+    final displayStatus = _cardDisplayStatus(
+      capability,
+      pendingReviewOverride: pendingReviewOverride,
+      rejectedReviewOverride: rejectedReviewOverride,
+    );
     final isOperational = _isCapabilityOperational(capability, displayStatus);
 
     final isJob = capability.isWork;
-    final hasApprovedRoleProof = capability.roleQualificationClaims.any(
-      (claim) => claim['status'] == 'verified' && claim['has_evidence'] == true,
-    );
     final hasRoleProofToAdd = !isJob ||
         capability.roleQualificationClaims.any((claim) {
           if (claim['is_evidence'] != true) return false;
@@ -220,8 +268,11 @@ class CapabilityBadge extends StatelessWidget {
     } else if (displayStatus == ProviderCapabilityStatus.pendingReview) {
       statusNote = l10n.providerCapabilityPendingReview;
     } else if (displayStatus == ProviderCapabilityStatus.rejected) {
-      statusNote =
-          capability.latestRejectReason ?? l10n.providerCapabilityRejected;
+      statusNote = rejectionReason?.trim().isNotEmpty == true
+          ? rejectionReason!.trim()
+          : capability.latestRejectReason?.trim().isNotEmpty == true
+              ? capability.latestRejectReason!.trim()
+              : l10n.providerCapabilityRejected;
     } else if (displayStatus == ProviderCapabilityStatus.expired) {
       statusNote = l10n.expired;
     } else if (noProofIndividualLoan) {
@@ -399,14 +450,16 @@ class CapabilityBadge extends StatelessWidget {
                       else if (!categorySuspended &&
                           capability.activationStatus != 'suspended')
                         _CapabilityContextualAction(
-                          actionState: categoryActivated
-                              ? ProviderCapabilityActionState.active
-                              : rejectedReviewOverride
+                          actionState: displayStatus ==
+                                  ProviderCapabilityStatus.pendingReview
+                              ? ProviderCapabilityActionState
+                                  .verificationPending
+                              : displayStatus ==
+                                      ProviderCapabilityStatus.rejected
                                   ? ProviderCapabilityActionState
                                       .evidenceRejected
-                                  : pendingReviewOverride
-                                      ? ProviderCapabilityActionState
-                                          .verificationPending
+                                  : categoryActivated
+                                      ? ProviderCapabilityActionState.active
                                       : requiresCategoryActivation
                                           ? ProviderCapabilityActionState
                                               .notActivated
@@ -427,13 +480,8 @@ class CapabilityBadge extends StatelessWidget {
                               requiresCategoryActivation,
                           onActivate: onActivate,
                           onViewStatus: onViewPendingStatus ?? onTap,
-                          onResubmitEvidence: rejectedReviewOverride
-                              ? (onViewPendingStatus ??
-                                  onAddProof ??
-                                  onEdit ??
-                                  onTap)
-                              : (onAddProof ?? onEdit ?? onTap),
-                          onManageServices: onEdit ?? onTap,
+                          onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
+                          onManageServices: onTap ?? onEdit,
                           onRenewSubscription: onRenewSubscription,
                         ),
                       if (capability.capabilitySlug ==
@@ -454,13 +502,16 @@ class CapabilityBadge extends StatelessWidget {
                   ),
                 ),
                 // Three-dot menu or remove button
-                if (displayStatus != ProviderCapabilityStatus.pendingReview &&
-                    (onEdit != null ||
-                        onEditCompanyDetails != null ||
-                        (onTogglePause != null &&
-                            _canToggleCapabilityPause(capability) &&
-                            (!hasApprovedRoleProof || capability.isPaused)) ||
-                        onRemove != null))
+                if (capability.isScheduledForRemoval &&
+                        onCancelRemoval != null ||
+                    onEdit != null ||
+                    onRemove != null ||
+                    (onTogglePause != null &&
+                        _canToggleCapabilityPause(
+                          capability,
+                          categoryActivated: categoryActivated,
+                          categorySuspended: categorySuspended,
+                        )))
                   PopupMenuButton<String>(
                     icon: Icon(Icons.more_vert_rounded, color: text2, size: 20),
                     padding: EdgeInsets.zero,
@@ -474,12 +525,10 @@ class CapabilityBadge extends StatelessWidget {
                       if (val == 'restore' && onCancelRemoval != null) {
                         onCancelRemoval!();
                       }
-                      if (val == 'company_details' &&
-                          onEditCompanyDetails != null) {
-                        onEditCompanyDetails!();
-                      }
                       if (val == 'pause' && onTogglePause != null) {
-                        onTogglePause!(!capability.isPaused);
+                        onTogglePause!(
+                          !_isServicePausedForActions(capability),
+                        );
                       }
                       if (val == 'remove' && onRemove != null) onRemove!();
                     },
@@ -504,15 +553,7 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (!capability.isScheduledForRemoval &&
-                          onEdit != null &&
-                          resolveCapabilityActionState(
-                                capability: capability,
-                                displayStatus: displayStatus,
-                                pendingReviewOverride: pendingReviewOverride,
-                                subscriptionValid: subscriptionValid,
-                              ) !=
-                              ProviderCapabilityActionState.active)
+                      if (!capability.isScheduledForRemoval && onEdit != null)
                         const PopupMenuItem(
                           value: 'edit',
                           height: 40,
@@ -531,29 +572,13 @@ class CapabilityBadge extends StatelessWidget {
                             ],
                           ),
                         ),
-                      if (onEditCompanyDetails != null)
-                        PopupMenuItem(
-                          value: 'company_details',
-                          height: 40,
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.business_outlined, size: 18),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  l10n.providerTypeEditCompanyDetails,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                       if (!capability.isScheduledForRemoval &&
                           onTogglePause != null &&
-                          _canToggleCapabilityPause(capability) &&
-                          (!hasApprovedRoleProof || capability.isPaused))
+                          _canToggleCapabilityPause(
+                            capability,
+                            categoryActivated: categoryActivated,
+                            categorySuspended: categorySuspended,
+                          ))
                         PopupMenuItem(
                           value: 'pause',
                           height: 40,
@@ -561,7 +586,7 @@ class CapabilityBadge extends StatelessWidget {
                           child: Row(
                             children: [
                               Icon(
-                                capability.isPaused
+                                _isServicePausedForActions(capability)
                                     ? Icons.play_arrow_outlined
                                     : Icons.pause_circle_outline,
                                 size: 18,
@@ -569,7 +594,7 @@ class CapabilityBadge extends StatelessWidget {
                               const SizedBox(width: 8),
                               Flexible(
                                 child: Text(
-                                  capability.isPaused
+                                  _isServicePausedForActions(capability)
                                       ? 'Resume'
                                       : (isJob ? 'Pause jobs' : 'Pause'),
                                   maxLines: 1,
@@ -630,6 +655,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
     this.providerEntitySubtype,
     this.pendingReviewOverride = false,
     this.rejectedReviewOverride = false,
+    this.rejectionReason,
     this.showFinancialParents = false,
     required this.opportunityCount,
     required this.onTap,
@@ -654,6 +680,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   final ProviderEntitySubtype? providerEntitySubtype;
   final bool pendingReviewOverride;
   final bool rejectedReviewOverride;
+  final String? rejectionReason;
   final bool showFinancialParents;
   final int opportunityCount;
   final ValueChanged<ProviderCapability> onTap;
@@ -693,26 +720,43 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
   }
 
   ProviderCapabilityStatus _displayStatusFor(ProviderCapability capability) {
-    if (pendingReviewOverride) {
-      return ProviderCapabilityStatus.pendingReview;
-    }
+    final reviewStatus = _cardDisplayStatus(
+      capability,
+      pendingReviewOverride: pendingReviewOverride,
+      rejectedReviewOverride: rejectedReviewOverride,
+    );
     final requiresProof = capability.verificationPolicy ==
             ProviderVerificationPolicy.requiredProof ||
         (capability.isWork &&
             capability.roleQualificationClaims
                 .any((claim) => claim['is_required_proof'] == true));
+    if (reviewStatus == ProviderCapabilityStatus.pendingReview ||
+        reviewStatus == ProviderCapabilityStatus.rejected) {
+      return reviewStatus;
+    }
     if (!_hasApprovedProof(capability) &&
         requiresProof &&
         capability.status == ProviderCapabilityStatus.active) {
       return ProviderCapabilityStatus.inactive;
     }
-    return capability.status;
+    return reviewStatus;
   }
 
   @override
   Widget build(BuildContext context) {
     final first = capabilities.first;
-    final cardStatusCapability = capabilities
+    final proofReviewCapability = capabilities
+            .where((capability) =>
+                _displayStatusFor(capability) ==
+                ProviderCapabilityStatus.pendingReview)
+            .firstOrNull ??
+        capabilities
+            .where((capability) =>
+                _displayStatusFor(capability) ==
+                ProviderCapabilityStatus.rejected)
+            .firstOrNull;
+    final cardStatusCapability = proofReviewCapability ??
+        capabilities
             .where((capability) => _isCapabilityOperational(
                   capability,
                   _displayStatusFor(capability),
@@ -729,24 +773,49 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             .firstOrNull ??
         first;
     final cardDisplayStatus = _displayStatusFor(cardStatusCapability);
+    final roleRejectionReason = cardStatusCapability.roleQualificationClaims
+        .where((claim) =>
+            claim['is_required_proof'] == true && claim['status'] == 'rejected')
+        .map((claim) => claim['reject_reason']?.toString())
+        .whereType<String>()
+        .firstOrNull;
+    final cardRejectionReason = rejectionReason?.trim().isNotEmpty == true
+        ? rejectionReason!.trim()
+        : cardStatusCapability.latestRejectReason?.trim().isNotEmpty == true
+            ? cardStatusCapability.latestRejectReason!.trim()
+            : roleRejectionReason?.trim().isNotEmpty == true
+                ? roleRejectionReason!.trim()
+                : null;
     final isOperational =
         _isCapabilityOperational(cardStatusCapability, cardDisplayStatus);
-    final isCardPendingReview = pendingReviewOverride ||
-        capabilities.every((capability) =>
-            capability.status == ProviderCapabilityStatus.pendingReview);
     final isWork = first.isWork;
+    bool canToggleCategoryPause(ProviderCapability capability) =>
+        _canToggleCapabilityPause(
+          capability,
+          categoryActivated: categoryActivated,
+          categorySuspended: categorySuspended,
+        );
+    final serviceActionCapability = capabilities.firstWhere(
+      (capability) =>
+          canToggleCategoryPause(capability) &&
+          _isServicePausedForActions(capability),
+      orElse: () => capabilities.firstWhere(
+        canToggleCategoryPause,
+        orElse: () => cardStatusCapability,
+      ),
+    );
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final text2 = isDark ? AppColors.text2Dark : AppColors.text2Light;
-    final category = first.categorySlug ==
-            LoanFinancingServiceGroups.categorySlug
-        ? 'Loans and Financing'
-        : first.categorySlug == null
-            ? first.categoryName ?? ''
-            : NeedCategory(
-                slug: first.categorySlug!,
-                name: first.categoryName ?? first.categorySlug!,
-                icon: first.categoryIcon ?? '🔧',
-              ).localizedName(Localizations.localeOf(context).languageCode);
+    final category =
+        first.categorySlug == LoanFinancingServiceGroups.categorySlug
+            ? 'Loans and Financing'
+            : first.categorySlug == null
+                ? first.categoryName ?? ''
+                : NeedCategory(
+                    slug: first.categorySlug!,
+                    name: first.categoryName ?? first.categorySlug!,
+                    icon: first.categoryIcon ?? '🔧',
+                  ).localizedName(Localizations.localeOf(context).languageCode);
     final providerLabel =
         !isWork && providerType == ProviderCategoryType.company
             ? providerEntitySubtype == ProviderEntitySubtype.organization
@@ -898,6 +967,17 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                 l10n: AppLocalizations.of(context)!,
               ),
           ]),
+          if (cardDisplayStatus == ProviderCapabilityStatus.rejected &&
+              cardRejectionReason != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 5),
+              child: Text(
+                cardRejectionReason,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: AppColors.danger,
+                    ),
+              ),
+            ),
           if (capabilities.any((c) => c.isScheduledForRemoval) &&
               onCancelRemoval != null)
             _CancelRemovalAction(
@@ -909,12 +989,13 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
           else if (!categorySuspended &&
               cardStatusCapability.activationStatus != 'suspended')
             _CapabilityContextualAction(
-              actionState: categoryActivated
-                  ? ProviderCapabilityActionState.active
-                  : rejectedReviewOverride
+              actionState: cardDisplayStatus ==
+                      ProviderCapabilityStatus.pendingReview
+                  ? ProviderCapabilityActionState.verificationPending
+                  : cardDisplayStatus == ProviderCapabilityStatus.rejected
                       ? ProviderCapabilityActionState.evidenceRejected
-                      : pendingReviewOverride
-                          ? ProviderCapabilityActionState.verificationPending
+                      : categoryActivated
+                          ? ProviderCapabilityActionState.active
                           : requiresCategoryActivation
                               ? ProviderCapabilityActionState.notActivated
                               : resolveCapabilityActionState(
@@ -935,103 +1016,93 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onViewStatus: onViewPendingStatus != null
                   ? () => onViewPendingStatus!(cardStatusCapability)
                   : () => onTap(cardStatusCapability),
-              onResubmitEvidence: rejectedReviewOverride &&
-                      onViewPendingStatus != null
-                  ? () => onViewPendingStatus!(cardStatusCapability)
-                  : onAddProof != null
-                      ? () => onAddProof!(cardStatusCapability)
-                      : () => onEdit(cardStatusCapability),
-              onManageServices: () => onEdit(cardStatusCapability),
+              onResubmitEvidence: onAddProof != null
+                  ? () => onAddProof!(cardStatusCapability)
+                  : () => onEdit(cardStatusCapability),
+              onManageServices: () => onTap(cardStatusCapability),
               onRenewSubscription: onRenewSubscription,
             ),
         ])),
-        if (!isCardPendingReview)
-          PopupMenuButton<String>(
-              menuPadding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
-              onSelected: (action) {
-                if (action == 'edit') onEdit(first);
-                if (action == 'restore' && onCancelRemoval != null) {
-                  onCancelRemoval!(
-                    capabilities.firstWhere((c) => c.isScheduledForRemoval),
-                  );
-                }
-                if (action == 'remove') onRemove(first);
-                if (action == 'pause') {
-                  onTogglePause(
-                    cardStatusCapability,
-                    !cardStatusCapability.isPaused,
-                  );
-                }
-              },
-              itemBuilder: (_) => [
-                    if (capabilities.any((c) => c.isScheduledForRemoval) &&
-                        onCancelRemoval != null)
-                      PopupMenuItem(
-                        value: 'restore',
+        PopupMenuButton<String>(
+            menuPadding: EdgeInsets.zero,
+            constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
+            onSelected: (action) {
+              if (action == 'edit') onEdit(first);
+              if (action == 'restore' && onCancelRemoval != null) {
+                onCancelRemoval!(
+                  capabilities.firstWhere((c) => c.isScheduledForRemoval),
+                );
+              }
+              if (action == 'remove') onRemove(serviceActionCapability);
+              if (action == 'pause') {
+                onTogglePause(
+                  serviceActionCapability,
+                  !_isServicePausedForActions(serviceActionCapability),
+                );
+              }
+            },
+            itemBuilder: (_) => [
+                  if (capabilities.any((c) => c.isScheduledForRemoval) &&
+                      onCancelRemoval != null)
+                    PopupMenuItem(
+                      value: 'restore',
+                      height: 40,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(children: [
+                        const Icon(Icons.undo_rounded, size: 18),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(context)!
+                                .providerActionCancelRemoval,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ]),
+                    ),
+                  if (!capabilities.any((c) => c.isScheduledForRemoval))
+                    const PopupMenuItem(
+                        value: 'edit',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Icon(Icons.edit_outlined, size: 18),
+                          SizedBox(width: 8),
+                          Text('Edit'),
+                        ])),
+                  if (!capabilities.any((c) => c.isScheduledForRemoval) &&
+                      canToggleCategoryPause(serviceActionCapability))
+                    PopupMenuItem(
+                        value: 'pause',
                         height: 40,
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: Row(children: [
-                          const Icon(Icons.undo_rounded, size: 18),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              AppLocalizations.of(context)!
-                                  .providerActionCancelRemoval,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
+                          Icon(
+                            _isServicePausedForActions(serviceActionCapability)
+                                ? Icons.play_arrow_outlined
+                                : Icons.pause_circle_outline,
+                            size: 18,
                           ),
-                        ]),
-                      ),
-                    if (!capabilities.any((c) => c.isScheduledForRemoval) &&
-                        resolveCapabilityActionState(
-                              capability: cardStatusCapability,
-                              displayStatus: cardDisplayStatus,
-                              pendingReviewOverride: pendingReviewOverride,
-                              subscriptionValid: subscriptionValid,
-                            ) !=
-                            ProviderCapabilityActionState.active)
-                      PopupMenuItem(
-                          value: 'edit',
-                          height: 40,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(children: [
-                            Icon(Icons.edit_outlined, size: 18),
-                            SizedBox(width: 8),
-                            Text('Edit'),
-                          ])),
-                    if (!capabilities.any((c) => c.isScheduledForRemoval) &&
-                        capabilities.any(_canToggleCapabilityPause))
-                      PopupMenuItem(
-                          value: 'pause',
-                          height: 40,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(children: [
-                            Icon(
-                              cardStatusCapability.isPaused
-                                  ? Icons.play_arrow_outlined
-                                  : Icons.pause_circle_outline,
-                              size: 18,
-                            ),
-                            SizedBox(width: 8),
-                            Text(cardStatusCapability.isPaused
-                                ? 'Resume'
-                                : 'Pause'),
-                          ])),
-                    if (!capabilities.any((c) => c.isScheduledForRemoval))
-                      PopupMenuItem(
-                          value: 'remove',
-                          height: 40,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(children: [
-                            Icon(Icons.delete_outline,
-                                size: 18, color: Colors.redAccent),
-                            SizedBox(width: 8),
-                            Text('Remove',
-                                style: TextStyle(color: Colors.redAccent)),
-                          ])),
-                  ]),
+                          const SizedBox(width: 8),
+                          Text(_isServicePausedForActions(
+                                  serviceActionCapability)
+                              ? 'Resume'
+                              : 'Pause'),
+                        ])),
+                  if (!capabilities.any((c) => c.isScheduledForRemoval))
+                    const PopupMenuItem(
+                        value: 'remove',
+                        height: 40,
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Row(children: [
+                          Icon(Icons.delete_outline,
+                              size: 18, color: Colors.redAccent),
+                          SizedBox(width: 8),
+                          Text('Remove',
+                              style: TextStyle(color: Colors.redAccent)),
+                        ])),
+                ]),
       ]),
     );
   }
@@ -1446,7 +1517,7 @@ class _CapabilityContextualAction extends StatelessWidget {
         ),
     };
 
-    if (callback == null) return const SizedBox.shrink();
+    if (callback == null) return const SizedBox(width: 160, height: 40);
 
     final scheme = Theme.of(context).colorScheme;
     final isWarningAction =
@@ -1456,8 +1527,9 @@ class _CapabilityContextualAction extends StatelessWidget {
 
     final actionColor = isOperational ? AppColors.success : scheme.primary;
     final buttonStyle = OutlinedButton.styleFrom(
-      minimumSize: const Size(0, 36),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      minimumSize: const Size(160, 40),
+      fixedSize: const Size(160, 40),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       foregroundColor: isWarningAction ? AppColors.warning : actionColor,
       side: BorderSide(
@@ -1474,7 +1546,7 @@ class _CapabilityContextualAction extends StatelessWidget {
         onPressed: callback,
         style: buttonStyle,
         icon: Icon(icon, size: 15),
-        label: Text(label),
+        label: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
     );
   }

@@ -42,6 +42,7 @@ ProviderCapability _cap({
   int rejectedEvidenceCount = 0,
   bool isWork = false,
   bool isUserHidden = false,
+  Map<String, dynamic> metadata = const {},
 }) =>
     ProviderCapability(
       id: id,
@@ -54,6 +55,7 @@ ProviderCapability _cap({
       createdAt: DateTime.utc(2026, 12, 12),
       isActive: isActive,
       activationStatus: activationStatus,
+      metadata: metadata,
       activatedAt: activatedAt,
       status: status,
       pendingEvidenceCount: pendingEvidenceCount,
@@ -165,7 +167,10 @@ void main() {
         pendingEvidenceCount: 1,
       ),
     );
-    expect(find.text('View Status'), findsOneWidget);
+    expect(
+      find.widgetWithText(OutlinedButton, 'Pending review'),
+      findsOneWidget,
+    );
     expect(find.text('Activate Category'), findsNothing);
 
     // 3. Evidence rejected
@@ -259,7 +264,7 @@ void main() {
             categoryActivated: categoryActivated,
             requiresCategoryActivation: !categoryActivated,
             onActivate: () => activationCalls++,
-            onTap: () {},
+            onTap: () => manageCalls++,
             onEdit: () => manageCalls++,
           )),
         );
@@ -299,6 +304,60 @@ void main() {
     expect(find.text('Activated'), findsNothing);
     await tester.tap(find.text('Manage Services'));
     expect(manageCalls, 1);
+  });
+
+  testWidgets('card primary actions share a fixed size and open their flow',
+      (tester) async {
+    var pendingCalls = 0;
+    var manageCalls = 0;
+
+    Future<Size> measureAction({
+      required ProviderCapabilityStatus status,
+      required String label,
+      bool categoryActivated = false,
+      bool pendingReviewOverride = false,
+      VoidCallback? onViewPendingStatus,
+      VoidCallback? onTap,
+    }) async {
+      await tester.pumpWidget(_wrap(CapabilityBadge(
+        capability: _cap(status: status),
+        categoryActivated: categoryActivated,
+        requiresCategoryActivation: !categoryActivated,
+        pendingReviewOverride: pendingReviewOverride,
+        onActivate: () {},
+        onViewPendingStatus: onViewPendingStatus,
+        onTap: onTap ?? () {},
+        onEdit: () {},
+      )));
+      final action = find.widgetWithText(OutlinedButton, label);
+      expect(action, findsOneWidget);
+      return tester.getSize(action);
+    }
+
+    final inactiveSize = await measureAction(
+      status: ProviderCapabilityStatus.inactive,
+      label: 'Activate Category',
+    );
+    final pendingSize = await measureAction(
+      status: ProviderCapabilityStatus.pendingReview,
+      label: 'Pending review',
+      pendingReviewOverride: true,
+      onViewPendingStatus: () => pendingCalls++,
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Pending review'));
+    expect(pendingCalls, 1);
+
+    final activeSize = await measureAction(
+      status: ProviderCapabilityStatus.active,
+      label: 'Manage Services',
+      categoryActivated: true,
+      onTap: () => manageCalls++,
+    );
+    await tester.tap(find.widgetWithText(OutlinedButton, 'Manage Services'));
+    expect(manageCalls, 1);
+    expect(inactiveSize, const Size(160, 40));
+    expect(pendingSize, inactiveSize);
+    expect(activeSize, inactiveSize);
   });
 
   test(
@@ -481,6 +540,13 @@ void main() {
           'home_services': ProviderCategoryType.individual,
           'legal_compliance': ProviderCategoryType.individual,
         });
+    when(() => mockRepo.getCategoryActivations()).thenAnswer((_) async => [
+          ProviderCategoryActivation(
+            categorySlug: 'home_services',
+            identityType: 'individual',
+            activatedAt: DateTime.utc(2026, 12, 12),
+          ),
+        ]);
 
     await tester.pumpWidget(
       const MaterialApp(
@@ -604,7 +670,7 @@ void main() {
   });
 
   testWidgets(
-      'ProviderServicesPage hides category cards while registration verification is pending',
+      'Pending verification keeps service actions separate from activation state',
       (tester) async {
     when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
           _cap(
@@ -643,8 +709,13 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Accounting & Tax'), findsNothing);
+    expect(find.text('Accounting & Tax'), findsOneWidget);
     expect(find.text('Activate Category'), findsNothing);
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    expect(find.text('Remove'), findsOneWidget);
   });
 
   testWidgets(
@@ -900,25 +971,20 @@ void main() {
     verify(() => mockRepo.cancelCapabilityRemoval('cap-del-1')).called(1);
   });
 
-  testWidgets('category removal confirms before hiding and preserves it', (
+  testWidgets('service removal confirms before scheduling deletion', (
     tester,
   ) async {
-    var hidden = false;
     when(() => mockRepo.getProviderCapabilities()).thenAnswer((_) async => [
           _cap(
+            id: 'service-to-remove',
             categorySlug: 'home_services',
             categoryName: 'Home Services',
-            isActive: !hidden,
+            isActive: true,
             activationStatus: 'active',
-            isUserHidden: hidden,
           ),
         ]);
-    when(() => mockRepo.hideProviderCategory(
-          categorySlug: 'home_services',
-          identityType: 'individual',
-        )).thenAnswer((_) async {
-      hidden = true;
-    });
+    when(() => mockRepo.removeCapability('service-to-remove'))
+        .thenAnswer((_) async {});
 
     await tester.pumpWidget(
       const MaterialApp(
@@ -934,34 +1000,19 @@ void main() {
     await tester.tap(find.text('Remove').last);
     await tester.pumpAndSettle();
 
-    expect(find.text('Hide this category?'), findsOneWidget);
-    expect(
-      find.text(
-        'Are you sure you want to remove this category from your active Provider Services? It will be hidden from your active services, but your registration information and verified documents will be safely retained. You can restore it whenever you want.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('7-day countdown'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    verifyNever(() => mockRepo.hideProviderCategory(
-          categorySlug: any(named: 'categorySlug'),
-          identityType: any(named: 'identityType'),
-        ));
+    verifyNever(() => mockRepo.removeCapability(any()));
 
     await tester.tap(find.byType(PopupMenuButton<String>).first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Remove').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Hide Category'));
+    await tester.tap(find.text('Remove Service').last);
     await tester.pumpAndSettle();
 
-    verify(() => mockRepo.hideProviderCategory(
-          categorySlug: 'home_services',
-          identityType: 'individual',
-        )).called(1);
-    expect(find.text('Category hidden successfully.'), findsOneWidget);
-    expect(find.text('Hidden 1'), findsOneWidget);
-    expect(find.text('Home Services'), findsNothing);
+    verify(() => mockRepo.removeCapability('service-to-remove')).called(1);
   });
 
   testWidgets('hidden categories can be restored from the Hidden filter', (
@@ -1012,10 +1063,8 @@ void main() {
     expect(find.textContaining('Home Services'), findsOneWidget);
   });
 
-  testWidgets(
-      'Activated service on expired subscription stays Active and exposes Pause/Resume and Manage Services',
+  testWidgets('Expired service exposes Edit and Remove but not Pause',
       (tester) async {
-    var paused = false;
     await tester.pumpWidget(_wrap(GroupedWorkCapabilityCard(
       capabilities: [
         _cap(
@@ -1037,7 +1086,7 @@ void main() {
       opportunityCount: 0,
       onTap: (_) {},
       onEdit: (_) {},
-      onTogglePause: (_, value) => paused = value,
+      onTogglePause: (_, __) {},
       onRemove: (_) {},
     )));
     await tester.pumpAndSettle();
@@ -1049,11 +1098,118 @@ void main() {
     await tester.tap(find.byIcon(Icons.more_vert));
     await tester.pumpAndSettle();
 
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    expect(find.text('Remove'), findsOneWidget);
+  });
+
+  testWidgets(
+      'Active service menu uses activation status during verification review',
+      (tester) async {
+    await tester.pumpWidget(_wrap(GroupedWorkCapabilityCard(
+      capabilities: [
+        _cap(
+          id: 'cap-pending-active',
+          slug: 'plumbing',
+          capabilityName: 'Plumbing',
+          categorySlug: 'construction_building',
+          categoryName: 'Construction & Building',
+          isActive: true,
+          activationStatus: 'active',
+          status: ProviderCapabilityStatus.pendingReview,
+        ),
+      ],
+      providerType: ProviderCategoryType.company,
+      pendingReviewOverride: true,
+      categoryActivated: true,
+      opportunityCount: 0,
+      onTap: (_) {},
+      onEdit: (_) {},
+      onTogglePause: (_, __) {},
+      onRemove: (_) {},
+    )));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.more_vert));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Pause'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
+  });
+
+  testWidgets('Work menu actions follow confirmed category activation',
+      (tester) async {
+    Future<void> openMenu({
+      required bool categoryActivated,
+      required String activationStatus,
+      ProviderCapabilityStatus status = ProviderCapabilityStatus.active,
+      Map<String, dynamic> metadata = const {},
+      bool pendingReviewOverride = false,
+    }) async {
+      await tester.pumpWidget(_wrap(GroupedWorkCapabilityCard(
+        capabilities: [
+          _cap(
+            id: 'cap-job',
+            slug: 'work_security_specialist',
+            capabilityName: 'Security Specialist',
+            categorySlug: 'technology_digital',
+            categoryName: 'Technology & Digital',
+            isActive: true,
+            activationStatus: activationStatus,
+            status: status,
+            isWork: true,
+            metadata: metadata,
+          ),
+        ],
+        providerType: ProviderCategoryType.individual,
+        pendingReviewOverride: pendingReviewOverride,
+        categoryActivated: categoryActivated,
+        requiresCategoryActivation: !categoryActivated,
+        opportunityCount: 0,
+        onTap: (_) {},
+        onEdit: (_) {},
+        onActivate: (_) {},
+        onTogglePause: (_, __) {},
+        onRemove: (_) {},
+      )));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.more_vert));
+      await tester.pumpAndSettle();
+    }
+
+    await openMenu(
+      categoryActivated: false,
+      activationStatus: 'active',
+    );
+    expect(find.text('Activate Category'), findsOneWidget);
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    expect(find.text('Resume'), findsNothing);
+    expect(find.text('Remove'), findsOneWidget);
+
+    await tester.tapAt(const Offset(0, 0));
+    await tester.pumpAndSettle();
+    await openMenu(
+      categoryActivated: true,
+      activationStatus: 'active',
+      status: ProviderCapabilityStatus.pendingReview,
+      pendingReviewOverride: true,
+    );
+    expect(find.text('Edit'), findsOneWidget);
     expect(find.text('Pause'), findsOneWidget);
     expect(find.text('Remove'), findsOneWidget);
 
-    await tester.tap(find.text('Pause'));
+    await tester.tapAt(const Offset(0, 0));
     await tester.pumpAndSettle();
-    expect(paused, isTrue);
+    await openMenu(
+      categoryActivated: true,
+      activationStatus: 'active',
+      metadata: const {'is_paused': true},
+    );
+    expect(find.text('Edit'), findsOneWidget);
+    expect(find.text('Pause'), findsNothing);
+    expect(find.text('Resume'), findsOneWidget);
+    expect(find.text('Remove'), findsOneWidget);
   });
 }

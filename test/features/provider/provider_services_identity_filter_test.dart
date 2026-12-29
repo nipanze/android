@@ -379,11 +379,11 @@ void main() {
     await tester.pumpWidget(_wrap());
     await tester.pumpAndSettle();
 
-    expect(find.text('All 1'), findsOneWidget);
+    expect(find.text('All 2'), findsOneWidget);
     expect(find.text('Services 1'), findsOneWidget);
-    expect(find.text('Jobs 0'), findsOneWidget);
+    expect(find.text('Jobs 1'), findsOneWidget);
     expect(find.text('Cloud Services'), findsOneWidget);
-    expect(find.text('IT Technician'), findsNothing);
+    expect(find.text('IT Technician'), findsOneWidget);
   });
 
   testWidgets(
