@@ -105,6 +105,11 @@ AppException parseSupabaseError(Object error) {
   }
   if (error is FunctionException) {
     final details = error.details;
+    if (error.status == 404) {
+      return const DatabaseException(
+        'Payment service is not deployed on the server.',
+      );
+    }
     if (error.status >= 500) {
       final raw = details?.toString().toLowerCase() ?? '';
       if (raw.contains('name resolution failed') ||
@@ -112,7 +117,7 @@ AppException parseSupabaseError(Object error) {
           error.status == 503 ||
           error.status == 504) {
         return const DatabaseException(
-          'Payment service is unavailable right now. Start the local Edge Function server and try again.',
+          'Payment service is temporarily unavailable. Please try again later.',
         );
       }
     }
