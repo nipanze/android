@@ -140,3 +140,15 @@ Never claim a task is complete if required verification has not actually been pe
 * Keep Flutter, Supabase and Admin consistent. When a change affects data, statuses, categories, pricing or verification that administrators manage, inspect the admin repository too and report any admin changes it needs.
 * The rules in section 6 also apply to the admin repository: inspect first, make the smallest safe change, and never commit secrets.
 * Verify admin changes with `npm run build`. The Flutter checks in this file do not cover the admin portal.
+
+---
+
+## 8. Payment Simulation (Temporary / Pre-Launch)
+
+* Category activation payments currently support a temporary server-side simulation mode in `supabase/functions/flutterwave-checkout/index.ts` controlled by the Supabase Edge Function secret `ALLOW_PAYMENT_SIMULATION` (`true` to enable; off by default).
+* When `ALLOW_PAYMENT_SIMULATION=true`:
+  * Authenticated `action: 'verify'` still checks payment ownership and eligible registration, then calls `confirm_category_activation_payment` with `service_role` using `provider_tx_id = 'SIM-' || tx_ref`.
+  * Webhook verification (`verif-hash`) and `action: 'initialize'` still require live Flutterwave secrets (`FLW_SECRET_KEY`, `FLW_SECRET_HASH`, `FLW_REDIRECT_URL`).
+* **Do NOT** grant `authenticated` execute access on `confirm_category_activation_payment`.
+* **Before launch / bringing in real staff**: unset `ALLOW_PAYMENT_SIMULATION` (or set it to `false`), configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL`, and redeploy `flutterwave-checkout`.
+* Simulated transactions are identifiable in `category_activation_payments` and `transactions` by the `SIM-` prefix on `provider_tx_id`.
