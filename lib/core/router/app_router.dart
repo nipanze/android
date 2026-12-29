@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import 'app_route_observers.dart';
-import '../di/injection.dart';
 import '../../features/account/presentation/pages/account_page.dart';
 import '../../features/account/presentation/pages/blocked_users_page.dart';
 import '../../features/account/presentation/pages/profile_page.dart';
@@ -34,12 +32,14 @@ import '../../features/needs/presentation/pages/posting_system_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/positions/presentation/pages/positions_page.dart';
 import '../../features/pricing/presentation/pages/pricing_page.dart';
-import '../../features/provider/presentation/pages/provider_services_page.dart';
-import '../../features/provider/presentation/pages/provider_activation_payment_return_page.dart';
 import '../../features/provider/domain/repositories/provider_repository_interface.dart';
+import '../../features/provider/presentation/pages/provider_activation_payment_return_page.dart';
+import '../../features/provider/presentation/pages/provider_services_page.dart';
 import '../../features/referrals/presentation/pages/referrals_page.dart';
 import '../../features/watchlist/presentation/pages/watchlist_page.dart';
 import '../../shared/widgets/main_scaffold.dart';
+import '../di/injection.dart';
+import 'app_route_observers.dart';
 
 // Deleted: import '../../features/contracts/presentation/pages/contract_detail_page.dart';
 

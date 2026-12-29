@@ -1,12 +1,12 @@
 // lib/features/provider/data/repositories/provider_repository.dart
 
 import 'dart:developer' as dev;
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
-import 'package:uuid/uuid.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
@@ -1355,7 +1355,14 @@ class ProviderRepository implements IProviderRepository {
     required String categorySlug,
     required String identityType,
   }) async {
-    final txRef = 'NIPA-CAT-${const Uuid().v4()}';
+    final nonce = List.generate(
+      2,
+      (_) => Random.secure().nextInt(0x100000000).toRadixString(16).padLeft(
+            8,
+            '0',
+          ),
+    ).join();
+    final txRef = 'NIPA-CAT-${DateTime.now().microsecondsSinceEpoch}-$nonce';
     try {
       final result = await _client.rpc(
         'create_category_activation_payment',

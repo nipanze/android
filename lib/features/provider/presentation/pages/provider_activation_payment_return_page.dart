@@ -28,6 +28,7 @@ class _ProviderActivationPaymentReturnPageState
   bool _checking = true;
   bool _verified = false;
   bool _pending = false;
+  bool _closed = false;
   String? _error;
 
   @override
@@ -43,6 +44,7 @@ class _ProviderActivationPaymentReturnPageState
     if (reference == null || reference.trim().isEmpty) {
       setState(() {
         _checking = false;
+        _closed = true;
         _error = AppLocalizations.of(context)!.providerFinalPaymentFailed;
       });
       return;
@@ -59,6 +61,8 @@ class _ProviderActivationPaymentReturnPageState
       setState(() {
         _verified = result['verified'] == true;
         _pending = result['status'] == 'pending';
+        _closed =
+            result['status'] == 'failed' || result['status'] == 'cancelled';
         _checking = false;
         if (!_verified && !_pending) {
           _error = AppLocalizations.of(context)!.providerFinalPaymentFailed;
@@ -84,11 +88,11 @@ class _ProviderActivationPaymentReturnPageState
         ? l10n.providerFinalActivatedTitle
         : _pending
             ? l10n.providerFinalPaymentPending
-            : _error ?? l10n.categoryActivationProcessingStep;
+            : l10n.providerFinalPaymentFailed;
     final message = _verified
         ? l10n.providerFinalActivatedMessage
-        : _pending
-            ? l10n.providerFinalPaymentPending
+        : _pending || _error == l10n.providerFinalPaymentFailed
+            ? ''
             : _error ?? '';
 
     return Scaffold(
@@ -134,7 +138,7 @@ class _ProviderActivationPaymentReturnPageState
                     textAlign: TextAlign.center,
                   )
                 else ...[
-                  if (_pending || _error != null)
+                  if (_pending || (_error != null && !_closed))
                     OutlinedButton.icon(
                       onPressed: _verifyPayment,
                       icon: const Icon(Icons.refresh_rounded),

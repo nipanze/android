@@ -70,4 +70,31 @@ void main() {
     expect(find.text('Category Successfully Activated!'), findsNothing);
     expect(find.text('Check payment status'), findsOneWidget);
   });
+
+  testWidgets('failed payment return never shows activation success',
+      (tester) async {
+    final repository = _PaymentReturnRepository({
+      'verified': false,
+      'status': 'cancelled',
+    });
+    await tester.pumpWidget(
+      _wrap(
+        ProviderActivationPaymentReturnPage(
+          paymentReference: 'NIPA-CAT-TEST-0003',
+          providerRepository: repository,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Category Successfully Activated!'), findsNothing);
+    expect(
+      find.text(
+        'Payment failed or cancelled. Your verification remains approved — you can retry payment anytime.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Check payment status'), findsNothing);
+    expect(find.text('Return to Provider Services'), findsOneWidget);
+  });
 }

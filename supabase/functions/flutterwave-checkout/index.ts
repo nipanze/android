@@ -241,13 +241,14 @@ async function verifyFlutterwavePayment(
   if (result?.status !== 'success' || !data) {
     throw new Error('Flutterwave has not confirmed this payment.');
   }
+  const verifiedAmount = Number(data.amount);
   if (
     data.tx_ref !== payment.provider_tx_ref ||
     data.currency !== payment.currency_code ||
-    Math.abs(
-      Number(data.amount) -
-        toMajorAmount(payment.amount_minor_units, payment.currency_code),
-    ) > 1e-8
+    !Number.isFinite(verifiedAmount) ||
+    Math.abs(verifiedAmount -
+        toMajorAmount(payment.amount_minor_units, payment.currency_code)) >
+      1e-8
   ) {
     throw new Error('The verified payment does not match the registration amount.');
   }

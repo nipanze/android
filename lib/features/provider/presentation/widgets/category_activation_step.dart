@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/errors/app_exception.dart';
+import '../../../../core/platform/hosted_checkout_launcher.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/domain/models/nipanze_user.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
@@ -543,7 +542,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
       }
       final launched = widget.launchCheckout != null
           ? await widget.launchCheckout!(uri)
-          : await launchUrl(uri, mode: LaunchMode.externalApplication);
+          : await launchHostedCheckout(uri);
       if (!launched) {
         throw StateError('Could not open Flutterwave checkout.');
       }
