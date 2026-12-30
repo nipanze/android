@@ -303,7 +303,12 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                               reference: reference,
                               provider: provider,
                               phoneNumber: phoneNumber,
+                              expectedAmountMinorUnits:
+                                  selected.amount.round(),
+                              expectedCurrencyCode: country.currency,
                             ),
+                            onVerifyPayment:
+                                paymentRepository.verifyPayment,
                           );
                           if (paid == true && rootContext.mounted) {
                             rootContext

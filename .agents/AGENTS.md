@@ -143,10 +143,11 @@ Never claim a task is complete if required verification has not actually been pe
 
 ---
 
-## 8. Flutterwave Test and Live Modes
+## 8. PesaJet Sandbox and Production Separation
 
-* Provider category activation uses Flutterwave's hosted checkout, with server-only API keys and server-side transaction verification. Do not report a redirect or client-supplied success flag as payment confirmation.
-* Development/staging must use `NIPANZE_ENV=development|staging`, `FLW_MODE=test`, `FLW_TEST_SECRET_KEY`, `FLW_TEST_SECRET_HASH`, `FLW_TEST_REDIRECT_URL`, and an exact `FLW_TEST_ALLOWED_SUPABASE_URL` allowlist.
-* Production must use a separate Supabase project, `NIPANZE_ENV=production`, `FLW_MODE=live`, and only the `FLW_LIVE_*` credentials/redirect URL. The Edge Function rejects test credentials in production and rejects test mode when the current Supabase URL does not match the allowlisted non-production project.
+* Provider Plan and category activation payments use the `pesajet-checkout` Edge Function. Never treat a client response, redirect, or payment prompt as confirmation; verify the transaction with PesaJet before granting entitlements.
+* PesaJet API keys and webhook secrets are server-side Supabase Edge Function secrets only. Sandbox uses `PESAJET_MODE=sandbox`, `PESAJET_SANDBOX_API_KEY`, `PESAJET_SANDBOX_WEBHOOK_SECRET`, and `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL`.
+* Develop and test against the `nipanze-staging` Supabase project only. Do not run payment migrations, deploy functions, or configure sandbox credentials on production.
+* Production uses `PESAJET_MODE=live` and separate live credentials only after staging validation and explicit production-rollout approval.
 * `ALLOW_PAYMENT_SIMULATION` must not be enabled or used for category activation.
 * **Do NOT** grant `authenticated` execute access on `confirm_category_activation_payment`.

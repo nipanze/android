@@ -2,13 +2,11 @@ import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../shared/widgets/shared_widgets.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
@@ -24,6 +22,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
     required this.country,
     required this.product,
     required this.onInitializePayment,
+    required this.onVerifyPayment,
     this.priceMinorUnits = 0,
     this.providerDurationType,
     this.orderTitle,
@@ -41,6 +40,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
     required String provider,
     required String phoneNumber,
   }) onInitializePayment;
+  final Future<Map<String, dynamic>> Function(String reference) onVerifyPayment;
 
   /// The exact integer minor-unit amount from `subscription_prices.price_minor_units`.
   /// Written to `subscriptions.amount_minor_units` on checkout completion.
@@ -62,6 +62,8 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
       required String provider,
       required String phoneNumber,
     }) onInitializePayment,
+    required Future<Map<String, dynamic>> Function(String reference)
+        onVerifyPayment,
     int priceMinorUnits = 0,
     String? providerDurationType,
     String? orderTitle,
@@ -87,6 +89,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
           country: country,
           product: product,
           onInitializePayment: onInitializePayment,
+          onVerifyPayment: onVerifyPayment,
           priceMinorUnits: priceMinorUnits,
           providerDurationType: providerDurationType,
           orderTitle: orderTitle,
@@ -119,6 +122,8 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   bool _isPhoneLocked = false;
   bool _isPrefilledFromAccount = false;
   bool _verificationInProgress = false;
+  Timer? _pollTimer;
+  Completer<void>? _pollWaiter;
 
   String? _errorMessage;
   String _txRef = '';
@@ -169,6 +174,8 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
 
   @override
   void dispose() {
+    _pollTimer?.cancel();
+    _pollWaiter?.complete();
     WidgetsBinding.instance.removeObserver(this);
     _phoneController.dispose();
     _successAnim.dispose();
@@ -233,32 +240,13 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
     if (_verificationInProgress || _txRef.isEmpty) return false;
     _verificationInProgress = true;
     try {
-      final response = await Supabase.instance.client.functions.invoke(
-        'pesajet-checkout',
-        body: {
-          'action': 'verify',
-          'product': widget.product,
-          'reference': _txRef,
-        },
-      );
-      final data = response.data;
-      if (response.status < 200 ||
-          response.status >= 300 ||
-          data is! Map) {
-        throw StateError(
-          data is Map
-              ? data['error']?.toString() ?? 'Could not verify payment status.'
-              : 'Could not verify payment status.',
-        );
-      }
+      final data = await widget.onVerifyPayment(_txRef);
       final status = data['status']?.toString();
       if (data['verified'] == true) {
         await _showSuccess();
         return true;
       }
-      if (status == 'failed' ||
-          status == 'cancelled' ||
-          status == 'expired') {
+      if (status == 'failed' || status == 'cancelled' || status == 'expired') {
         _txRef = '';
         if (!mounted) return true;
         setState(() {
@@ -294,7 +282,14 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
       if (!mounted || _step == _PayStep.error || _step == _PayStep.success) {
         return;
       }
-      await Future.delayed(const Duration(seconds: 3));
+      final waiter = Completer<void>();
+      _pollWaiter = waiter;
+      _pollTimer = Timer(const Duration(seconds: 3), () {
+        _pollTimer = null;
+        _pollWaiter = null;
+        waiter.complete();
+      });
+      await waiter.future;
       if (!mounted) return;
       if (await _checkPaymentStatus()) return;
     }
@@ -306,7 +301,6 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   // ─── Payment logic ──────────────────────────────────────────────────────────
 
   Future<void> _processPayment() async {
-    if (!await ensureOnlineForAction(context) || !mounted) return;
     final providerName = _providerName;
     if (widget.country.code != 'UG') {
       setState(() => _errorMessage =
@@ -331,8 +325,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         provider: _selectedProvider,
         phoneNumber: _normalizePhoneNumber(),
       );
-      final returnedReference =
-          initialized['reference']?.toString() ??
+      final returnedReference = initialized['reference']?.toString() ??
           initialized['provider_tx_ref']?.toString();
       if (returnedReference != null && returnedReference.isNotEmpty) {
         _txRef = returnedReference;
@@ -378,106 +371,107 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-          // Handle bar
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              margin: const EdgeInsets.only(bottom: 16),
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.outlineVariant,
-                borderRadius: BorderRadius.circular(2),
+            // Handle bar
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 16),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
 
-          // Header
-          Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8480C),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: const Center(
-                  child: Icon(
-                    Icons.shopping_bag_outlined,
-                    color: Colors.white,
-                    size: 22,
+            // Header
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE8480C),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      Icons.shopping_bag_outlined,
+                      color: Colors.white,
+                      size: 22,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n?.mobileMoneyCheckoutTitle ?? 'Complete your payment',
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                    ),
-                    Text(
-                      '${widget.country.name} \u00B7 ${widget.country.currency}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .onSurface
-                                .withValues(alpha: 0.55),
-                          ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_step != _PayStep.processing &&
-                  _step != _PayStep.success)
-                IconButton(
-                  icon: Icon(
-                    Icons.close,
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.5),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n?.mobileMoneyCheckoutTitle ??
+                            'Complete your payment',
+                        style:
+                            Theme.of(context).textTheme.titleMedium?.copyWith(
+                                  fontWeight: FontWeight.bold,
+                                ),
+                      ),
+                      Text(
+                        '${widget.country.name} \u00B7 ${widget.country.currency}',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.55),
+                            ),
+                      ),
+                    ],
                   ),
-                  onPressed: () => Navigator.of(context).pop(),
                 ),
-            ],
-          ),
-
-          const SizedBox(height: 16),
-
-          // Step indicator (only on details / processing)
-          if (_step == _PayStep.details || _step == _PayStep.processing)
-            _StepIndicator(
-              currentStep: _step == _PayStep.details ? 0 : 1,
-              labels: [
-                l10n?.paymentStep1 ?? 'Details',
-                l10n?.paymentStep2 ?? 'Processing',
-                l10n?.paymentStep3 ?? 'Done',
+                if (_step != _PayStep.processing && _step != _PayStep.success)
+                  IconButton(
+                    icon: Icon(
+                      Icons.close,
+                      color: Theme.of(context)
+                          .colorScheme
+                          .onSurface
+                          .withValues(alpha: 0.5),
+                    ),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
               ],
             ),
 
-          if (_step == _PayStep.details || _step == _PayStep.processing)
-            Divider(
-              height: 24,
-              color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
-            ),
+            const SizedBox(height: 16),
 
-          // Body
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: switch (_step) {
-              _PayStep.details => _buildDetailsBody(context, l10n),
-              _PayStep.processing => _buildProcessingBody(context, l10n),
-              _PayStep.pending => _buildPendingBody(context),
-              _PayStep.success => _buildSuccessBody(context, l10n),
-              _PayStep.error => _buildErrorBody(context, l10n),
-            },
-          ),
-        ],
+            // Step indicator (only on details / processing)
+            if (_step == _PayStep.details || _step == _PayStep.processing)
+              _StepIndicator(
+                currentStep: _step == _PayStep.details ? 0 : 1,
+                labels: [
+                  l10n?.paymentStep1 ?? 'Details',
+                  l10n?.paymentStep2 ?? 'Processing',
+                  l10n?.paymentStep3 ?? 'Done',
+                ],
+              ),
+
+            if (_step == _PayStep.details || _step == _PayStep.processing)
+              Divider(
+                height: 24,
+                color: Theme.of(context).dividerColor.withValues(alpha: 0.4),
+              ),
+
+            // Body
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: switch (_step) {
+                _PayStep.details => _buildDetailsBody(context, l10n),
+                _PayStep.processing => _buildProcessingBody(context, l10n),
+                _PayStep.pending => _buildPendingBody(context),
+                _PayStep.success => _buildSuccessBody(context, l10n),
+                _PayStep.error => _buildErrorBody(context, l10n),
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -486,10 +480,9 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   // ─── Details body ────────────────────────────────────────────────────────────
 
   Widget _buildDetailsBody(BuildContext context, AppLocalizations? l10n) {
-    final providerName = _providerName;
     final parsedPrice = _parsedPrice;
-    final payLabel = l10n?.payAmount(parsedPrice.amount) ??
-        'Pay ${parsedPrice.amount}';
+    final payLabel =
+        l10n?.payAmount(parsedPrice.amount) ?? 'Pay ${parsedPrice.amount}';
 
     return Column(
       key: const ValueKey('details'),

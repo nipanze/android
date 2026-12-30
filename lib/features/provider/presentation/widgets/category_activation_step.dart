@@ -546,22 +546,24 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
             paymentReference: reference,
           );
           final status = payment['status']?.toString();
-          final reference = payment['provider_tx_ref']?.toString();
+          final paymentReference = payment['provider_tx_ref']?.toString();
 
           if (status == 'already_activated' || status == 'payment_confirmed') {
             return {
               'verified': true,
               'status': 'already_confirmed',
-              'reference': reference,
+              'reference': paymentReference,
             };
           }
-          if (status != 'pending' || reference == null || reference.isEmpty) {
+          if (status != 'pending' ||
+              paymentReference == null ||
+              paymentReference.isEmpty) {
             throw StateError('Could not create the category activation payment.');
           }
 
           final checkout = await widget.providerRepository
               .initializeCategoryActivationCheckout(
-            paymentReference: reference,
+            paymentReference: paymentReference,
             phoneNumber: phoneNumber,
             provider: provider,
           );
@@ -570,6 +572,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
           if (mounted) setState(() => _checkingPayment = false);
         }
       },
+      onVerifyPayment: (reference) =>
+          widget.providerRepository.verifyCategoryActivationPayment(
+        paymentReference: reference,
+      ),
     );
 
     if (!mounted) return;

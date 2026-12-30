@@ -44,33 +44,6 @@ class PaymentError extends Error {
   }
 }
 
-const table = purpose === 'category_activation'
-  ? 'category_activation_payments'
-  : 'provider_plan_payments';
-const now = new Date().toISOString();
-const { error: paymentError } = await serviceClient()
-  .from(table)
-  .update({ provider_status: 'INITIATING', updated_at: now })
-  .eq('provider_tx_ref', payment.provider_tx_ref)
-  .eq('status', 'pending');
-if (paymentError) {
-  throw new Error('Could not prepare the Nipanze payment record.');
-}
-const { data: transaction, error: transactionError } = await serviceClient()
-  .from('transactions')
-  .update({
-    provider: 'pesajet',
-    provider_status: 'INITIATING',
-    updated_at: now,
-  })
-  .eq('provider_tx_ref', payment.provider_tx_ref)
-  .eq('status', 'pending')
-  .select('provider_tx_ref')
-  .maybeSingle();
-if (transactionError || !transaction) {
-  throw new Error('Could not prepare the Nipanze transaction record.');
-}
-
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -227,20 +200,22 @@ async function getPayment(
   reference: string,
   userId?: string,
 ): Promise<Payment> {
-  const table = purpose === 'category_activation'
-    ? 'category_activation_payments'
-    : 'provider_plan_payments';
-  let query = serviceClient()
-    .from(table)
-    .select(
-      purpose === 'category_activation'
-        ? 'user_id, category_slug, identity_type, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, registration_id'
-        : 'user_id, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, duration_type',
-    )
-    .eq('provider_tx_ref', reference);
-  if (userId) query = query.eq('user_id', userId);
-
-  const { data, error } = await query.maybeSingle();
+  const query = purpose === 'category_activation'
+    ? serviceClient()
+      .from('category_activation_payments')
+      .select(
+        'user_id, category_slug, identity_type, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, registration_id',
+      )
+      .eq('provider_tx_ref', reference)
+    : serviceClient()
+      .from('provider_plan_payments')
+      .select(
+        'user_id, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, duration_type',
+      )
+      .eq('provider_tx_ref', reference);
+  const { data, error } = userId
+    ? await query.eq('user_id', userId).maybeSingle()
+    : await query.maybeSingle();
   if (error) throw new Error('Could not load the Nipanze payment record.');
   if (!data) throw new PaymentError('Payment reference was not found.', 404);
   return data as Payment;
@@ -457,8 +432,7 @@ async function recordProviderStatus(
     .from(table)
     .update({ provider_status: status, updated_at: now })
     .eq('provider_tx_ref', payment.provider_tx_ref)
-    .eq('status', 'pending')
-    .eq('provider_tx_id', payment.provider_tx_id);
+    .eq('status', 'pending');
 
   if (paymentError) {
     throw new Error('Could not update PesaJet payment status.');
@@ -611,6 +585,33 @@ async function initializePayment(
       reference: payment.provider_tx_ref,
       transactionId: payment.provider_tx_id,
     };
+  }
+
+  const table = purpose === 'category_activation'
+    ? 'category_activation_payments'
+    : 'provider_plan_payments';
+  const now = new Date().toISOString();
+  const { error: paymentError } = await serviceClient()
+    .from(table)
+    .update({ provider_status: 'INITIATING', updated_at: now })
+    .eq('provider_tx_ref', payment.provider_tx_ref)
+    .eq('status', 'pending');
+  if (paymentError) {
+    throw new Error('Could not prepare the Nipanze payment record.');
+  }
+  const { data: transaction, error: transactionError } = await serviceClient()
+    .from('transactions')
+    .update({
+      provider: 'pesajet',
+      provider_status: 'INITIATING',
+      updated_at: now,
+    })
+    .eq('provider_tx_ref', payment.provider_tx_ref)
+    .eq('status', 'pending')
+    .select('provider_tx_ref')
+    .maybeSingle();
+  if (transactionError || !transaction) {
+    throw new Error('Could not prepare the Nipanze transaction record.');
   }
 
   const response = await fetch(`${pesajetApiBaseUrl}/payments`, {

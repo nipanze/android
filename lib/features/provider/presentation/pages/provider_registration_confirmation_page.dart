@@ -127,16 +127,16 @@ class _ProviderRegistrationConfirmationPageState
               await widget.repository.createCategoryActivationPayment(
             categorySlug: registration.categorySlug,
             identityType: registration.identityType,
-              paymentReference: reference,
+            paymentReference: reference,
           );
           final status = payment['status']?.toString();
           if (status == 'already_activated' || status == 'payment_confirmed') {
             await _loadRegistration();
-              return {
-                'verified': true,
-                'status': 'already_confirmed',
-                'reference': payment['provider_tx_ref']?.toString() ?? reference,
-              };
+            return {
+              'verified': true,
+              'status': 'already_confirmed',
+              'reference': payment['provider_tx_ref']?.toString() ?? reference,
+            };
           }
           final paymentReference = payment['provider_tx_ref']?.toString();
           if (paymentReference == null || paymentReference.isEmpty) {
@@ -144,13 +144,17 @@ class _ProviderRegistrationConfirmationPageState
           }
           return await widget.repository.initializeCategoryActivationCheckout(
             paymentReference: paymentReference,
-              phoneNumber: phoneNumber,
-              provider: provider,
+            phoneNumber: phoneNumber,
+            provider: provider,
           );
         } finally {
           if (mounted) setState(() => _working = false);
         }
       },
+      onVerifyPayment: (reference) =>
+          widget.repository.verifyCategoryActivationPayment(
+        paymentReference: reference,
+      ),
     );
     if (paid == true) await _loadRegistration();
   }
@@ -256,6 +260,15 @@ class _ProviderRegistrationConfirmationPageState
           (_) => ',',
         );
     return '$currency $value$fraction';
+  }
+
+  String _formatActivationPrice(ProviderCategoryRegistration registration) {
+    final amount = _formatAmount(
+      registration.activationPriceMinorUnits!,
+      registration.currencyCode!,
+    );
+    final symbol = registration.currencySymbol?.trim();
+    return symbol == null || symbol.isEmpty ? amount : '$amount ($symbol)';
   }
 
   @override
@@ -483,10 +496,7 @@ class _ProviderRegistrationConfirmationPageState
                             const SizedBox(height: 16),
                             _ActivationPriceCard(
                               categoryName: _categoryLabel(registration),
-                              price: _formatAmount(
-                                registration.activationPriceMinorUnits!,
-                                registration.currencyCode!,
-                              ),
+                              price: _formatActivationPrice(registration),
                               verificationStatus:
                                   registration.verificationStatus,
                               activationStatus: registration.activationStatus,

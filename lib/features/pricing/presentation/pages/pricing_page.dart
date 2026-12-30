@@ -68,6 +68,15 @@ class _PricingPageBody extends StatefulWidget {
   final SubscriptionPlan current;
   final PlatformLimits limits;
 
+  static bool _isUpgrade(SubscriptionPlan from, SubscriptionPlan to) =>
+      to.index > from.index;
+
+  static String _label(SubscriptionPlan plan) => switch (plan) {
+        SubscriptionPlan.free => 'Free',
+        SubscriptionPlan.provider => 'Provider',
+        SubscriptionPlan.pro => 'Pro',
+      };
+
   @override
   State<_PricingPageBody> createState() => _PricingPageBodyState();
 }
@@ -291,8 +300,8 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       final l10n = AppLocalizations.of(context);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(
-          l10n?.planSelectedMessage(_label(plan)) ??
-              'Selected: ${_label(plan)}',
+          l10n?.planSelectedMessage(_PricingPageBody._label(plan)) ??
+              'Selected: ${_PricingPageBody._label(plan)}',
         ),
       ));
       return;
@@ -370,21 +379,16 @@ class _PricingPageBodyState extends State<_PricingPageBody>
         reference: reference,
         provider: provider,
         phoneNumber: phoneNumber,
+        expectedAmountMinorUnits: priceMinorUnits,
+        expectedCurrencyCode: country.currency,
       ),
+      onVerifyPayment: repository.verifyPayment,
     );
     if (paid == true && context.mounted) {
       context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
     }
   }
 
-  static bool _isUpgrade(SubscriptionPlan from, SubscriptionPlan to) =>
-      to.index > from.index;
-
-  static String _label(SubscriptionPlan plan) => switch (plan) {
-        SubscriptionPlan.free => 'Free',
-        SubscriptionPlan.provider => 'Provider',
-        SubscriptionPlan.pro => 'Pro',
-      };
 }
 
 class _ProviderPlanOption {

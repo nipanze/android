@@ -94,7 +94,7 @@ The app expects a single Supabase project and shared schema with:
 - `lib/features/marketplace/presentation/pages/loan_detail_page.dart` layout updated to embed the proposed repayment plan into the upper listing details card and separate the offers list into its own dedicated card container
 - `lib/core/router/app_router.dart` shows the actual current route surface, including forex create/detail pages
 - `pubspec.yaml` lists actual packages used by the app
-- `supabase/functions/` contains only two functions: `flutterwave-checkout` and `send-notification`
+- `supabase/functions/` contains the PesaJet checkout and notification Edge Functions
 
 ### 4.2 Current documentation mismatch
 
@@ -144,7 +144,7 @@ The app expects a single Supabase project and shared schema with:
 - `2026-08-10`: Confirmed actual route surface in `lib/core/router/app_router.dart`; `AppRouter` includes `/forex/create` and `/marketplace/:requestId`.
 - `2026-08-10`: Confirmed `login_page.dart` uses locale-based default and country constants. Carrier/infrastructure-based country detection is not implemented.
 - `2026-08-10`: Confirmed `loan_detail_page.dart` fix addresses row overflow and amount/chevron alignment.
-- `2026-08-10`: Confirmed README package list and edge function list are stale; the repo currently has only `supabase/functions/flutterwave-checkout` and `supabase/functions/send-notification`.
+- `2026-08-10`: Confirmed README package list and edge function list are stale; the repository's current checkout function is `supabase/functions/pesajet-checkout`.
 - `2026-08-12`: Implemented shared `KycGateScreen` for upfront KYC checking on both Loan (`/listings/create`) and Forex (`/forex/create`) request creation flows before form rendering. Refactored KYC document upload (`kyc_repository.dart`, `kyc_cubit.dart`, `kyc_page.dart`) to use cross-platform byte streaming (`XFile.readAsBytes()` + `uploadBinary`), resolving Web/Chrome `dart:io` file path runtime crashes. Added complete 5-language localization (EN, FR, AR, RW, SW) across all KYC components with full green checkmark / tick UI feedback, and enforced strict button disabling when required inputs/documents are missing.
 - `2026-08-16`: Added plan-based active loan request limits: Free = 2, Provider = 5, Pro = 15. This historical entry uses then-configured limits; the `lender` database enum is the legacy Provider identifier. Fresh installs read this from `sql/schema.sql`; existing databases apply it through the combined `sql/patch.sql`.
 - `2026-08-16`: Updated Pro positioning: Pro is sold primarily as priority visibility, improved matching, preferred loan terms/Forex rate, verified badge, and advanced trust insights. Active-listing capacity is documented as a supporting benefit.

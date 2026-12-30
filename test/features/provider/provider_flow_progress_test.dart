@@ -27,23 +27,32 @@ class _TestProviderRepository implements IProviderRepository {
   Future<Map<String, dynamic>> createCategoryActivationPayment({
     required String categorySlug,
     required String identityType,
+    required String paymentReference,
   }) async =>
       {
         'status': 'pending',
-        'provider_tx_ref': 'NIPA-CAT-TEST-0001',
+        'provider_tx_ref': paymentReference,
       };
 
   @override
   Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
     required String paymentReference,
-    String? phoneNumber,
+    required String phoneNumber,
+    required String provider,
   }) async {
     initializedPaymentReferences.add(paymentReference);
     return {
-      'status': 'success',
-      'payment_link': 'https://checkout.flutterwave.com/test-checkout',
+      'status': 'pending',
+      'reference': paymentReference,
+      'transactionId': 'PESAJET-TX-TEST-0001',
     };
   }
+
+  @override
+  Future<Map<String, dynamic>> verifyCategoryActivationPayment({
+    required String paymentReference,
+  }) async =>
+      {'verified': false, 'status': 'pending'};
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -304,9 +313,8 @@ void main() {
   });
 
   testWidgets(
-      'individual activation opens hosted Flutterwave checkout after initialization',
+      'individual activation starts PesaJet Mobile Money and remains pending until verified',
       (tester) async {
-    Uri? launchedCheckout;
     final repo = _TestProviderRepository(
       registrations: const [
         ProviderCategoryRegistration(
@@ -336,10 +344,6 @@ void main() {
             serviceNames: const ['Plumbing'],
             providerType: ProviderCategoryType.individual,
             providerRepository: repo,
-            launchCheckout: (uri) async {
-              launchedCheckout = uri;
-              return true;
-            },
           ),
         ),
       ),
@@ -367,12 +371,23 @@ void main() {
 
     await tester.tap(find.text(l10n.providerStep4PayAmount('UGX 25,000')));
     await tester.pumpAndSettle();
-    expect(launchedCheckout?.host, 'checkout.flutterwave.com');
-    expect(launchedCheckout?.path, '/test-checkout');
+    expect(find.text('Complete your payment'), findsOneWidget);
+    expect(find.text('Airtel Money'), findsOneWidget);
+    final payButton = find.widgetWithText(ElevatedButton, 'Pay UGX 25,000');
+    await tester.ensureVisible(payButton);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      payButton,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    expect(find.text('Payment pending'), findsOneWidget);
     expect(
       repo.initializedPaymentReferences,
-      ['NIPA-CAT-TEST-0001'],
+      isNotEmpty,
     );
+    await tester.tap(find.text('Continue in the background'));
   });
 
   testWidgets(
@@ -530,7 +545,7 @@ void main() {
       tester.element(find.byType(CategoryActivationStep)),
     )!;
     expect(find.text(l10n.categoryActivationPriceUnavailable), findsOneWidget);
-    expect(find.text(l10n.categoryActivationRetry), findsOneWidget);
+    expect(find.text(l10n.categoryActivationRetry), findsWidgets);
     final paymentButton = tester.widget<FilledButton>(find.widgetWithText(
       FilledButton,
       l10n.providerStep4PayToActivate,

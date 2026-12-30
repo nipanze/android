@@ -53,9 +53,10 @@ database RPCs for the existing external/admin tooling.
 
 ## Payment setup
 
-Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and `FLW_REDIRECT_URL` in the
-Supabase Edge Function environment before enabling category checkout, and set
-the Flutterwave webhook to `flutterwave-checkout`. The function reads the
-amount from the database, verifies payment with Flutterwave, and invokes the
-service-role-only confirmation RPC. Provider Plan subscription checkout
-remains independent from category purchases.
+Configure PesaJet only on `nipanze-staging` while developing this integration.
+The `pesajet-checkout` Edge Function reads the amount from the existing payment
+record, validates PesaJet transaction status, reference, amount, and currency,
+then invokes the service-role-only confirmation RPC. Provider Plan subscription
+and category activation remain separate payment purposes. Production keys,
+migrations, and function deployment are blocked until staging passes its
+lifecycle tests and production rollout is explicitly approved.

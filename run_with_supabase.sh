@@ -25,7 +25,13 @@ echo "Waiting for device..."
 flutter devices --machine
 
 echo "Running app on emulator with Supabase values..."
+APP_ENV="${APP_ENV:-staging}"
+if [[ "$APP_ENV" == "staging" &&
+      "$SUPABASE_URL" != "https://gxzzeceszdvinzicfsuh.supabase.co" ]]; then
+  echo "ERROR: Staging runs must use the nipanze-staging Supabase URL." >&2
+  exit 1
+fi
 flutter run -d emulator-5554 \
-  --dart-define=APP_ENV="${APP_ENV:-development}" \
+  --dart-define=APP_ENV="$APP_ENV" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"

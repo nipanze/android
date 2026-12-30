@@ -155,7 +155,7 @@ void main() {
         _reg(
           identityType: 'individual',
           paymentStatus: 'pending',
-          paymentReference: 'FLW-TX-TEST-123',
+          paymentReference: 'NIPA-TX-TEST-123',
         ),
       ],
     );
@@ -179,7 +179,7 @@ void main() {
 
     when(
       () => mockRepo.verifyCategoryActivationPayment(
-        paymentReference: 'FLW-TX-TEST-123',
+        paymentReference: 'NIPA-TX-TEST-123',
       ),
     ).thenAnswer((_) async => {'verified': false, 'status': 'pending'});
 
@@ -191,21 +191,20 @@ void main() {
     await tester.pumpAndSettle();
     verify(
       () => mockRepo.verifyCategoryActivationPayment(
-        paymentReference: 'FLW-TX-TEST-123',
+        paymentReference: 'NIPA-TX-TEST-123',
       ),
     ).called(1);
     expect(find.text('Payment pending confirmation'), findsOneWidget);
   });
 
-  testWidgets('Step 4 pending payment can reopen Flutterwave checkout via Retry',
+  testWidgets('Step 4 pending payment can reopen Mobile Money checkout',
       (tester) async {
-    Uri? launchedUri;
     when(() => mockRepo.getMyCategoryRegistrations()).thenAnswer(
       (_) async => [
         _reg(
           identityType: 'individual',
           paymentStatus: 'pending',
-          paymentReference: 'FLW-TX-PENDING-456',
+          paymentReference: 'NIPA-TX-PENDING-456',
         ),
       ],
     );
@@ -213,22 +212,33 @@ void main() {
       () => mockRepo.createCategoryActivationPayment(
         categorySlug: 'construction_building',
         identityType: 'individual',
+        paymentReference: any(named: 'paymentReference'),
       ),
     ).thenAnswer(
       (_) async => {
         'status': 'pending',
-        'provider_tx_ref': 'FLW-TX-PENDING-456',
+        'provider_tx_ref': 'NIPA-TX-PENDING-456',
       },
     );
     when(
       () => mockRepo.initializeCategoryActivationCheckout(
-        paymentReference: 'FLW-TX-PENDING-456',
+        paymentReference: 'NIPA-TX-PENDING-456',
+        phoneNumber: any(named: 'phoneNumber'),
+        provider: 'mtn',
       ),
     ).thenAnswer(
       (_) async => {
-        'status': 'success',
-        'payment_link': 'https://checkout.flutterwave.com/v3/hosted/pay/test123',
+        'status': 'pending',
+        'reference': 'NIPA-TX-PENDING-456',
+        'transactionId': 'PESAJET-TX-456',
       },
+    );
+    when(
+      () => mockRepo.verifyCategoryActivationPayment(
+        paymentReference: 'NIPA-TX-PENDING-456',
+      ),
+    ).thenAnswer(
+      (_) async => {'verified': false, 'status': 'pending'},
     );
 
     await tester.pumpWidget(
@@ -239,10 +249,6 @@ void main() {
           providerType: ProviderCategoryType.individual,
           providerRepository: mockRepo,
           pollInterval: const Duration(hours: 1),
-          launchCheckout: (uri) async {
-            launchedUri = uri;
-            return true;
-          },
         ),
       ),
     );
@@ -254,20 +260,24 @@ void main() {
 
     // Opens the Nipanze checkout drawer first.
     expect(find.text('Complete your payment'), findsOneWidget);
-    expect(find.textContaining('Flutterwave'), findsNothing);
-    expect(find.text('Credit / Debit Card'), findsNothing);
-    await tester.tap(find.text('Pay UGX 15,000'));
+    expect(find.text('MTN MoMo'), findsOneWidget);
+    expect(find.text('Airtel Money'), findsOneWidget);
+    await tester.tap(
+      find.widgetWithText(ElevatedButton, 'Pay UGX 15,000'),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 3));
     await tester.pumpAndSettle();
 
     verify(
       () => mockRepo.initializeCategoryActivationCheckout(
-        paymentReference: 'FLW-TX-PENDING-456',
+        paymentReference: 'NIPA-TX-PENDING-456',
+        phoneNumber: '+256',
+        provider: 'mtn',
       ),
     ).called(1);
-    expect(
-      launchedUri.toString(),
-      'https://checkout.flutterwave.com/v3/hosted/pay/test123',
-    );
+    expect(find.text('Payment pending'), findsOneWidget);
+    await tester.tap(find.text('Continue in the background'));
   });
 
   testWidgets(

@@ -138,7 +138,7 @@ status from the server after submission. It shows the approval state and
 category activation fee, and disables payment when verification is not
 approved or pricing is unavailable. Eligible no-proof individual registrations
 are approved server-side when submitted; all other checkout is enabled only
-after admin approval. The category remains inactive until Flutterwave is
+after admin approval. The category remains inactive until PesaJet is
 verified server-side. Unit coverage for registration and payment states is in
 `test/features/provider/provider_registration_confirmation_test.dart`.
 
@@ -148,44 +148,53 @@ The final migration adds a first-running `need_offers` trigger that validates th
 
 Subscription rows can be read by their owner, while insert/update/delete requires an administrator or trusted service path. A pre-update per-user lock serializes subscription changes with offers and activations. Owners can still submit KYC documents, but review status, approval flags, reviewer, expiry, and review notes are trigger-protected. Profile admin status, account status, and phone verification are protected as well. Provider activation, identity, and suspension fields are trigger-protected; new declarations are forced inactive and bound to the saved category identity. The identity-switch RPC requires `p_confirm=true` and restores previously activated services through the category-activation RPC; switching identity does not require a separate subscription tier.
 
-Category activation checkout uses Flutterwave's hosted checkout through the
-`flutterwave-checkout` Edge Function. The client creates a server-priced
-payment record, asks the function to initialize Flutterwave checkout, opens
-the returned HTTPS payment link, and verifies the transaction on return. The
-return route treats Flutterwave query parameters as untrusted and asks the
-function to verify the transaction by reference before showing success. The
-function also verifies webhook signatures, transaction reference, amount, and
-currency before invoking the service-role confirmation RPC. Provider Plan
-subscription checkout remains separate and is not used to confirm category
-activation.
+### PesaJet Mobile Money payments
 
-### Local Flutterwave test checkout
+Provider Plan and individual category activation purchases use the
+`pesajet-checkout` Supabase Edge Function. Flutter sends the payment purpose,
+Nipanze payment reference, mobile-money provider, and phone number. The
+function prices from the existing database payment record, starts a PesaJet
+collection, stores the PesaJet transaction ID/status, and checks PesaJet's
+transaction-status endpoint. Only a verified `COMPLETED` transaction can
+invoke the service-role entitlement RPC. Signed webhooks are checked using the
+raw request-body HMAC-SHA256 signature and confirmed against PesaJet's status
+API; webhook payload status is not trusted.
 
-Use a separate development Supabase project (or local Supabase) and Flutterwave
-test API credentials. Copy `supabase/functions/.env.example` to the ignored
-`supabase/functions/.env.local`, fill in the Flutterwave test secret key and
-webhook secret hash, and set `FLW_TEST_ALLOWED_SUPABASE_URL` to exactly the
-Supabase URL used by the local Edge Function. Run
-`supabase functions serve flutterwave-checkout --env-file supabase/functions/.env.local`
-alongside local Supabase and `./run_local.sh`. The web server uses port 7357 so
-the configured local callback URL remains stable. Configure the Flutterwave
-test webhook to the local function tunnel when testing delayed webhook
-delivery; redirect verification works without a public webhook.
+PesaJet REST API base URL: `https://payments.pesajet.com/api/v1`. Requests use
+the `X-API-Key` header. Documented collection providers are `mtn` and `airtel`.
+The sandbox collection flow is Uganda/UGX and requires at least UGX 500. It may
+prompt a real mobile carrier, so test only with a phone you control. Payment
+secrets are never stored in Flutter.
 
-For a hosted development/staging project, set `NIPANZE_ENV=staging`,
-`FLW_MODE=test`, `FLW_TEST_SECRET_KEY`, `FLW_TEST_SECRET_HASH`,
-`FLW_TEST_REDIRECT_URL`, and `FLW_TEST_ALLOWED_SUPABASE_URL` as Edge Function
-secrets. Set the test redirect URL to the deployed app's
-`/provider-activation-payment-return` route.
+### Staging-only setup
 
-Production must use a separate Supabase project and only
-`NIPANZE_ENV=production`, `FLW_MODE=live`, `FLW_LIVE_SECRET_KEY`,
-`FLW_LIVE_SECRET_HASH`, and `FLW_LIVE_REDIRECT_URL`. The function rejects
-test mode in production and rejects test credentials unless the current
-Supabase URL exactly matches the explicitly allowed test project. Never copy
-test secrets or the test-project allowlist into production. No Flutterwave
-secret is stored in Flutter code. `ALLOW_PAYMENT_SIMULATION` is not used for
-category activation.
+Do not modify or deploy migrations/functions to the production Supabase
+project. Import the approved baseline schema into `nipanze-staging`, then
+apply `supabase/migrations/20261230100000_pesajet_payment_provider.sql` there.
+Configure the staging Edge Function with:
+
+- `NIPANZE_ENV=staging`
+- `PESAJET_MODE=sandbox`
+- `PESAJET_SANDBOX_API_KEY`
+- `PESAJET_SANDBOX_WEBHOOK_SECRET`
+- `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL=https://gxzzeceszdvinzicfsuh.supabase.co`
+
+Configure PesaJet's sandbox webhook to
+`https://gxzzeceszdvinzicfsuh.supabase.co/functions/v1/pesajet-checkout`.
+The function verifies `X-Webhook-Signature`, then fetches and validates the
+transaction ID, reference, amount, currency, and final status.
+`supabase/config.toml` disables platform JWT verification for this function
+because it receives webhooks; user actions still require a verified Supabase
+bearer token.
+
+Put the staging Supabase URL and publishable/anon key in ignored `.env.local`
+as `STAGING_SUPABASE_URL` and `STAGING_SUPABASE_ANON_KEY`, then run
+`./run_staging.sh`. The app displays a staging/sandbox badge and rejects URLs
+outside `nipanze-staging`. Use sandbox API and webhook secrets only as staging
+Edge Function secrets. Do not run `db push`, `migration up`, `db reset`, or
+deploy payment functions to production. Live PesaJet setup remains out of
+scope until staging validation and explicit production-rollout approval.
+`ALLOW_PAYMENT_SIMULATION` is not used for PesaJet activation.
 
 ## Request offer precheck
 
