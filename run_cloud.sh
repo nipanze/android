@@ -58,6 +58,7 @@ if [[ "$TARGET" == "chrome" || "$TARGET" == "web" ]]; then
 fi
 
 flutter run -d "$TARGET" "${WEB_RESOURCE_ARGS[@]}" \
+  --dart-define=APP_ENV=production \
   --dart-define=SUPABASE_URL="$URL" \
   --dart-define=SUPABASE_ANON_KEY="$KEY" \
   "${EXTRA_ARGS[@]}"

@@ -6,11 +6,10 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/errors/app_exception.dart';
-import '../../../../core/platform/hosted_checkout_launcher.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../../pricing/presentation/widgets/mobile_money_checkout_sheet.dart';
 import '../../domain/entities/provider_capability.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/entities/provider_category_type.dart';
@@ -48,7 +47,6 @@ class CategoryActivationStep extends StatefulWidget {
     this.allowActivationWithoutRoleApproval = false,
     this.previewMode = false,
     this.pollInterval = const Duration(seconds: 30),
-    this.launchCheckout,
   });
 
   final String categorySlug;
@@ -66,7 +64,6 @@ class CategoryActivationStep extends StatefulWidget {
   final bool allowActivationWithoutRoleApproval;
   final bool previewMode;
   final Duration pollInterval;
-  final Future<bool> Function(Uri uri)? launchCheckout;
 
   @override
   State<CategoryActivationStep> createState() => _CategoryActivationStepState();
@@ -352,7 +349,9 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
       );
       final paymentStatus = result['status']?.toString();
       if (result['verified'] != true &&
-          (paymentStatus == 'failed' || paymentStatus == 'cancelled')) {
+          (paymentStatus == 'failed' ||
+              paymentStatus == 'cancelled' ||
+              paymentStatus == 'expired')) {
         _paymentAttemptFailed = true;
       }
       await _loadRegistration(silent: true);
@@ -516,18 +515,24 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
     final l10n = AppLocalizations.of(context)!;
     final categoryLabel = _displayCategoryName();
 
-    final launchedCheckout = await FlutterwaveCheckoutSheet.show(
+    await MobileMoneyCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.provider,
+      product: 'category_activation',
       priceFormatted: _formatAmount(amountMinor, currencyCode),
       priceMinorUnits: amountMinor,
       country: country,
       orderTitle: l10n.providerStep4OneTimeSeparate,
       orderSubtitle: categoryLabel,
       processingFinalStepLabel: l10n.categoryActivationProcessingStep,
-      redirectMode: true,
-      onExecutePayment: () async {
-        if (!mounted) return null;
+      onInitializePayment: ({
+        required reference,
+        required provider,
+        required phoneNumber,
+      }) async {
+        if (!mounted) {
+          throw StateError('The payment screen is no longer active.');
+        }
         setState(() {
           _checkingPayment = true;
           _paymentAttemptFailed = false;
@@ -538,17 +543,17 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
               await widget.providerRepository.createCategoryActivationPayment(
             categorySlug: widget.categorySlug,
             identityType: widget.providerType.name,
+            paymentReference: reference,
           );
           final status = payment['status']?.toString();
           final reference = payment['provider_tx_ref']?.toString();
 
           if (status == 'already_activated' || status == 'payment_confirmed') {
-            if (reference != null && reference.isNotEmpty) {
-              await widget.providerRepository.verifyCategoryActivationPayment(
-                paymentReference: reference,
-              );
-            }
-            return reference;
+            return {
+              'verified': true,
+              'status': 'already_confirmed',
+              'reference': reference,
+            };
           }
           if (status != 'pending' || reference == null || reference.isEmpty) {
             throw StateError('Could not create the category activation payment.');
@@ -557,26 +562,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
           final checkout = await widget.providerRepository
               .initializeCategoryActivationCheckout(
             paymentReference: reference,
+            phoneNumber: phoneNumber,
+            provider: provider,
           );
-          final checkoutUrl = checkout['payment_link']?.toString();
-          if (checkoutUrl != null && checkoutUrl.isNotEmpty) {
-            final uri = Uri.tryParse(checkoutUrl);
-            if (uri == null ||
-                uri.scheme != 'https' ||
-                !(uri.host == 'pesajet.com' ||
-                    uri.host.endsWith('.pesajet.com') ||
-                    uri.host == 'flutterwave.com' ||
-                    uri.host.endsWith('.flutterwave.com'))) {
-              throw StateError('Payment gateway returned an invalid checkout link.');
-            }
-            final launched = widget.launchCheckout != null
-                ? await widget.launchCheckout!(uri)
-                : await launchHostedCheckout(uri);
-            if (!launched) {
-              throw StateError('Could not open payment checkout.');
-            }
-          }
-          return reference;
+          return checkout;
         } finally {
           if (mounted) setState(() => _checkingPayment = false);
         }
@@ -584,9 +573,7 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
     );
 
     if (!mounted) return;
-    if (launchedCheckout == true) {
-      await _loadRegistration(silent: true);
-    }
+    await _loadRegistration(silent: true);
   }
 
   void _handleReturnToServices() {

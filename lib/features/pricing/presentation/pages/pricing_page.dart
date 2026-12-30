@@ -1,6 +1,7 @@
 // lib/features/pricing/presentation/pages/pricing_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/di/injection.dart';
@@ -10,9 +11,10 @@ import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
+import '../../data/provider_plan_payment_repository.dart';
 import '../../data/subscription_price_repository.dart';
 import '../cubit/subscription_price_cubit.dart';
-import '../widgets/flutterwave_checkout_sheet.dart';
+import '../widgets/mobile_money_checkout_sheet.dart';
 
 /// The single place where marketplace capability and subscription prices are explained.
 class PricingPage extends StatefulWidget {
@@ -55,7 +57,7 @@ class _PricingPageState extends State<PricingPage> {
   }
 }
 
-class _PricingPageBody extends StatelessWidget {
+class _PricingPageBody extends StatefulWidget {
   const _PricingPageBody({
     required this.country,
     required this.current,
@@ -65,6 +67,56 @@ class _PricingPageBody extends StatelessWidget {
   final EastAfricaCountry country;
   final SubscriptionPlan current;
   final PlatformLimits limits;
+
+  @override
+  State<_PricingPageBody> createState() => _PricingPageBodyState();
+}
+
+class _PricingPageBodyState extends State<_PricingPageBody>
+    with WidgetsBindingObserver {
+  EastAfricaCountry get country => widget.country;
+  SubscriptionPlan get current => widget.current;
+  PlatformLimits get limits => widget.limits;
+  bool _reconcilingPayment = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _reconcilePendingPayment();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _reconcilePendingPayment();
+    }
+  }
+
+  Future<void> _reconcilePendingPayment() async {
+    if (_reconcilingPayment || !mounted) return;
+    _reconcilingPayment = true;
+    try {
+      final result = await ProviderPlanPaymentRepository(
+        Supabase.instance.client,
+      ).verifyLatestPendingPayment();
+      if (result['verified'] == true && mounted) {
+        context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+      }
+    } catch (error) {
+      debugPrint('Provider Plan payment reconciliation failed: $error');
+    } finally {
+      _reconcilingPayment = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -265,12 +317,12 @@ class _PricingPageBody extends StatelessWidget {
         ? prices.providerMinorUnits
         : prices.proMinorUnits;
 
-    FlutterwaveCheckoutSheet.show(
+    _showProviderPlanCheckout(
       context,
-      plan: plan,
       priceFormatted: priceFormatted,
       country: country,
       priceMinorUnits: priceMinorUnits,
+      durationType: 'monthly',
     );
   }
 
@@ -281,14 +333,48 @@ class _PricingPageBody extends StatelessWidget {
     SubscriptionPriceData prices,
     EastAfricaCountry country,
   ) {
-    FlutterwaveCheckoutSheet.show(
+    _showProviderPlanCheckout(
       context,
-      plan: SubscriptionPlan.provider,
       priceFormatted: '${prices.formatProviderAmount(amount)} / $duration',
       country: country,
       priceMinorUnits: amount.round(),
-      providerDurationType: duration,
+      durationType: duration,
     );
+  }
+
+  Future<void> _showProviderPlanCheckout(
+    BuildContext context, {
+    required String priceFormatted,
+    required EastAfricaCountry country,
+    required int priceMinorUnits,
+    required String durationType,
+  }) async {
+    final repository = ProviderPlanPaymentRepository(
+      Supabase.instance.client,
+    );
+    final paid = await MobileMoneyCheckoutSheet.show(
+      context,
+      plan: SubscriptionPlan.provider,
+      product: 'provider_plan',
+      priceFormatted: priceFormatted,
+      country: country,
+      priceMinorUnits: priceMinorUnits,
+      providerDurationType: durationType,
+      onInitializePayment: ({
+        required reference,
+        required provider,
+        required phoneNumber,
+      }) =>
+          repository.initializePayment(
+        durationType: durationType,
+        reference: reference,
+        provider: provider,
+        phoneNumber: phoneNumber,
+      ),
+    );
+    if (paid == true && context.mounted) {
+      context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
+    }
   }
 
   static bool _isUpgrade(SubscriptionPlan from, SubscriptionPlan to) =>

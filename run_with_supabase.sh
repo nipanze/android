@@ -26,5 +26,6 @@ flutter devices --machine
 
 echo "Running app on emulator with Supabase values..."
 flutter run -d emulator-5554 \
+  --dart-define=APP_ENV="${APP_ENV:-development}" \
   --dart-define=SUPABASE_URL="$SUPABASE_URL" \
   --dart-define=SUPABASE_ANON_KEY="$SUPABASE_ANON_KEY"

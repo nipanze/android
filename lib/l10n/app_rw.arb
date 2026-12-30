@@ -923,14 +923,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Soza kwishyura kwawe",
+  "mobileMoneyCheckoutTitle": "Soza kwishyura kwawe",
   "orderSummary": "Inshamake y'igiciro",
   "paymentMethod": "Uburyo bwo kwishyura",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Ikarita ya banki",
   "phoneOrAccount": "Numero ya terefone / Konti",
   "enterMobileNumber": "Shyiramo numero ya Mobile Money",
-  "payWithFlutterwave": "Ishyura ubu",
   "payAmount": "Ishyura {amount}",
   "@payAmount": {
     "placeholders": {
@@ -957,7 +956,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "Birinzwe na Nipanze",
   "prefilledFromAccount": "Yatanzwe na konti yawe",
   "editPhoneNumber": "Hindura",
   "lockPhoneNumber": "Funga",

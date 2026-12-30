@@ -910,14 +910,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "ክፍያዎን ያጠናቅቁ",
+  "mobileMoneyCheckoutTitle": "ክፍያዎን ያጠናቅቁ",
   "orderSummary": "Order Summary",
   "paymentMethod": "Payment Method",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Credit / Debit Card",
   "phoneOrAccount": "Phone / Account Number",
   "enterMobileNumber": "Enter Mobile Money phone number",
-  "payWithFlutterwave": "አሁን ይክፈሉ",
   "payAmount": "{amount} ይክፈሉ",
   "@payAmount": {
     "placeholders": {
@@ -944,7 +943,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "በNipanze የተጠበቀ",
   "enterMobileNumberForProvider": "{provider} phone number",
   "@enterMobileNumberForProvider": {
     "placeholders": {

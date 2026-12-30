@@ -1722,7 +1722,7 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'Soza kwishyura kwawe';
+  String get mobileMoneyCheckoutTitle => 'Soza kwishyura kwawe';
 
   @override
   String get orderSummary => 'Inshamake y\'igiciro';
@@ -1741,9 +1741,6 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get enterMobileNumber => 'Shyiramo numero ya Mobile Money';
-
-  @override
-  String get payWithFlutterwave => 'Ishyura ubu';
 
   @override
   String payAmount(String amount) {
@@ -1786,9 +1783,6 @@ class AppLocalizationsRw extends AppLocalizations {
   String transactionRef(String ref) {
     return 'Inomero: $ref';
   }
-
-  @override
-  String get poweredByFlutterwave => 'Birinzwe na Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {

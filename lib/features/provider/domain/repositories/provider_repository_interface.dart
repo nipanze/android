@@ -162,7 +162,8 @@ abstract class IProviderRepository {
   Future<List<ProviderCategoryRegistration>> getMyCategoryRegistrations();
   Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
     required String paymentReference,
-    String? phoneNumber,
+    required String phoneNumber,
+    required String provider,
   });
   Future<Map<String, dynamic>> verifyCategoryActivationPayment({
     required String paymentReference,
@@ -170,6 +171,7 @@ abstract class IProviderRepository {
   Future<Map<String, dynamic>> createCategoryActivationPayment({
     required String categorySlug,
     required String identityType,
+    required String paymentReference,
   });
   Future<Map<String, dynamic>> simulateCategoryActivationPayment({
     required String paymentReference,

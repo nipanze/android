@@ -9,37 +9,38 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../shared/widgets/shared_widgets.dart';
-import '../../../account/presentation/cubit/profile_cubit.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 // ─── Payment step enum ────────────────────────────────────────────────────────
 
-enum _PayStep { details, processing, success, error }
+enum _PayStep { details, processing, pending, success, error }
 
-enum PaymentMethod { mobileMoney }
-
-// ─── Public sheet ─────────────────────────────────────────────────────────────
-
-class FlutterwaveCheckoutSheet extends StatefulWidget {
-  const FlutterwaveCheckoutSheet({
+class MobileMoneyCheckoutSheet extends StatefulWidget {
+  const MobileMoneyCheckoutSheet({
     super.key,
     required this.plan,
     required this.priceFormatted,
     required this.country,
+    required this.product,
+    required this.onInitializePayment,
     this.priceMinorUnits = 0,
     this.providerDurationType,
     this.orderTitle,
     this.orderSubtitle,
     this.processingFinalStepLabel,
     this.successMessage,
-    this.onExecutePayment,
-    this.redirectMode = false,
   });
 
   final SubscriptionPlan plan;
   final String priceFormatted;
   final EastAfricaCountry country;
+  final String product;
+  final Future<Map<String, dynamic>> Function({
+    required String reference,
+    required String provider,
+    required String phoneNumber,
+  }) onInitializePayment;
 
   /// The exact integer minor-unit amount from `subscription_prices.price_minor_units`.
   /// Written to `subscriptions.amount_minor_units` on checkout completion.
@@ -49,26 +50,24 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
   final String? orderSubtitle;
   final String? processingFinalStepLabel;
   final String? successMessage;
-  final Future<String?> Function()? onExecutePayment;
-
-  /// When true, tapping Pay calls [onExecutePayment] immediately to launch an
-  /// external hosted checkout without waiting on a simulated timer or showing
-  /// a client-side "Payment Successful!" confirmation.
-  final bool redirectMode;
 
   static Future<bool?> show(
     BuildContext context, {
     required SubscriptionPlan plan,
     required String priceFormatted,
     required EastAfricaCountry country,
+    required String product,
+    required Future<Map<String, dynamic>> Function({
+      required String reference,
+      required String provider,
+      required String phoneNumber,
+    }) onInitializePayment,
     int priceMinorUnits = 0,
     String? providerDurationType,
     String? orderTitle,
     String? orderSubtitle,
     String? processingFinalStepLabel,
     String? successMessage,
-    Future<String?> Function()? onExecutePayment,
-    bool redirectMode = false,
   }) {
     AuthBloc? authBloc;
     try {
@@ -82,18 +81,18 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (_) {
-        final sheet = FlutterwaveCheckoutSheet(
+        final sheet = MobileMoneyCheckoutSheet(
           plan: plan,
           priceFormatted: priceFormatted,
           country: country,
+          product: product,
+          onInitializePayment: onInitializePayment,
           priceMinorUnits: priceMinorUnits,
           providerDurationType: providerDurationType,
           orderTitle: orderTitle,
           orderSubtitle: orderSubtitle,
           processingFinalStepLabel: processingFinalStepLabel,
           successMessage: successMessage,
-          onExecutePayment: onExecutePayment,
-          redirectMode: redirectMode,
         );
         if (authBloc != null) {
           return BlocProvider.value(value: authBloc, child: sheet);
@@ -104,25 +103,26 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
   }
 
   @override
-  State<FlutterwaveCheckoutSheet> createState() =>
-      _FlutterwaveCheckoutSheetState();
+  State<MobileMoneyCheckoutSheet> createState() =>
+      _MobileMoneyCheckoutSheetState();
 }
 
 // ─── State ────────────────────────────────────────────────────────────────────
 
-class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
-    with TickerProviderStateMixin {
+class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   _PayStep _step = _PayStep.details;
 
   late TextEditingController _phoneController;
 
+  String _selectedProvider = 'mtn';
   bool _isPhoneLocked = false;
   bool _isPrefilledFromAccount = false;
+  bool _verificationInProgress = false;
 
   String? _errorMessage;
   String _txRef = '';
   int _processingStep = 0;
-  Timer? _processingTimer;
 
   late final AnimationController _successAnim;
   late final Animation<double> _successScale;
@@ -130,6 +130,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     AuthState? authState;
     try {
       authState = context.read<AuthBloc>().state;
@@ -168,7 +169,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
 
   @override
   void dispose() {
-    _processingTimer?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _phoneController.dispose();
     _successAnim.dispose();
     super.dispose();
@@ -180,12 +181,8 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
         SubscriptionPlan.pro => 'Pro',
       };
 
-  String _getProviderName(AppLocalizations? l10n) {
-    if (widget.country.code == 'EG' &&
-        (l10n?.localeName.startsWith('ar') ?? false)) {
-      return 'فودافون كاش';
-    }
-    return widget.country.mobileMoneyProviderName;
+  String get _providerName {
+    return _selectedProvider == 'mtn' ? 'MTN Mobile Money' : 'Airtel Money';
   }
 
   ({String amount, String? period}) get _parsedPrice {
@@ -208,97 +205,146 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     return 'NIPA-$ts-$rand';
   }
 
+  String _normalizePhoneNumber() {
+    final clean = _phoneController.text.replaceAll(RegExp(r'[\s\-()]'), '');
+    if (clean.startsWith('+')) return clean;
+    if (clean.startsWith('00')) return '+${clean.substring(2)}';
+    final national = clean.startsWith('0') ? clean.substring(1) : clean;
+    return '${widget.country.dialCode}$national';
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        (_step == _PayStep.processing || _step == _PayStep.pending)) {
+      unawaited(_checkPaymentStatus());
+    }
+  }
+
+  Future<void> _showSuccess() async {
+    if (!mounted) return;
+    setState(() => _step = _PayStep.success);
+    unawaited(_successAnim.forward());
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
+  Future<bool> _checkPaymentStatus() async {
+    if (_verificationInProgress || _txRef.isEmpty) return false;
+    _verificationInProgress = true;
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'pesajet-checkout',
+        body: {
+          'action': 'verify',
+          'product': widget.product,
+          'reference': _txRef,
+        },
+      );
+      final data = response.data;
+      if (response.status < 200 ||
+          response.status >= 300 ||
+          data is! Map) {
+        throw StateError(
+          data is Map
+              ? data['error']?.toString() ?? 'Could not verify payment status.'
+              : 'Could not verify payment status.',
+        );
+      }
+      final status = data['status']?.toString();
+      if (data['verified'] == true) {
+        await _showSuccess();
+        return true;
+      }
+      if (status == 'failed' ||
+          status == 'cancelled' ||
+          status == 'expired') {
+        _txRef = '';
+        if (!mounted) return true;
+        setState(() {
+          _step = _PayStep.error;
+          _errorMessage = status == 'expired'
+              ? 'The payment request expired. Please try again.'
+              : 'The payment was not completed. Please try again.';
+        });
+        return true;
+      }
+      if (status != 'pending') {
+        throw StateError('The payment status could not be verified.');
+      }
+      if (mounted && _step == _PayStep.processing) {
+        setState(() => _step = _PayStep.pending);
+      }
+      return false;
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _errorMessage = userFacingErrorMessage(error);
+          if (_step == _PayStep.processing) _step = _PayStep.pending;
+        });
+      }
+      return false;
+    } finally {
+      _verificationInProgress = false;
+    }
+  }
+
+  Future<void> _waitForPaymentResult() async {
+    for (var attempt = 0; attempt < 40; attempt++) {
+      if (!mounted || _step == _PayStep.error || _step == _PayStep.success) {
+        return;
+      }
+      await Future.delayed(const Duration(seconds: 3));
+      if (!mounted) return;
+      if (await _checkPaymentStatus()) return;
+    }
+    if (mounted && _step == _PayStep.processing) {
+      setState(() => _step = _PayStep.pending);
+    }
+  }
+
   // ─── Payment logic ──────────────────────────────────────────────────────────
 
   Future<void> _processPayment() async {
-    if (!widget.redirectMode &&
-        (!await ensureOnlineForAction(context) || !mounted)) {
+    if (!await ensureOnlineForAction(context) || !mounted) return;
+    final providerName = _providerName;
+    if (widget.country.code != 'UG') {
+      setState(() => _errorMessage =
+          'PesaJet Mobile Money is currently enabled for Uganda payments.');
       return;
     }
-    final providerName = _getProviderName(AppLocalizations.of(context));
-    if (!widget.redirectMode && _phoneController.text.trim().isEmpty) {
+    if (_phoneController.text.trim().isEmpty) {
       setState(() =>
           _errorMessage = 'Please enter your $providerName phone number.');
       return;
     }
 
-    _txRef = _generateTxRef();
+    _txRef = _txRef.isEmpty ? _generateTxRef() : _txRef;
     setState(() {
       _step = _PayStep.processing;
       _processingStep = 0;
       _errorMessage = null;
     });
-
-    if (widget.redirectMode) {
-      try {
-        if (widget.onExecutePayment != null) {
-          final returnedRef = await widget.onExecutePayment!();
-          if (returnedRef != null && returnedRef.isNotEmpty) {
-            _txRef = returnedRef;
-          }
-        }
-        if (mounted) Navigator.of(context).pop(true);
-      } catch (e) {
-        if (!mounted) return;
-        setState(() {
-          _step = _PayStep.error;
-          _errorMessage = userFacingErrorMessage(e);
-        });
+    try {
+      final initialized = await widget.onInitializePayment(
+        reference: _txRef,
+        provider: _selectedProvider,
+        phoneNumber: _normalizePhoneNumber(),
+      );
+      final returnedReference =
+          initialized['reference']?.toString() ??
+          initialized['provider_tx_ref']?.toString();
+      if (returnedReference != null && returnedReference.isNotEmpty) {
+        _txRef = returnedReference;
       }
-      return;
-    }
-
-    // Animate 3 processing sub-steps, one per second
-    _processingTimer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (!mounted) {
-        t.cancel();
+      if (initialized['verified'] == true) {
+        await _showSuccess();
         return;
       }
-      setState(() => _processingStep = _processingStep + 1);
-      if (_processingStep >= 2) t.cancel();
-    });
-
-    await Future.delayed(const Duration(seconds: 3));
-    if (!mounted) return;
-
-    try {
-      if (widget.onExecutePayment != null) {
-        final returnedRef = await widget.onExecutePayment!();
-        if (returnedRef != null && returnedRef.isNotEmpty) {
-          _txRef = returnedRef;
-        }
-      } else {
-        AuthState? authState;
-        try {
-          authState = context.read<AuthBloc>().state;
-        } catch (_) {
-          authState = null;
-        }
-        if (authState is AuthAuthenticated) {
-          final client = Supabase.instance.client;
-          final durationType = widget.providerDurationType ?? 'monthly';
-
-          await client.rpc('create_provider_plan_payment', params: {
-            'p_duration_type': durationType,
-            'p_tx_ref': _txRef,
-          });
-
-          if (!mounted) return;
-          // Do not refresh entitlement state here. Entitlement is activated only
-          // by the signature-verified server payment callback.
-          context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
-          try {
-            unawaited(context.read<ProfileCubit>().refresh());
-          } catch (_) {}
-        }
+      if (initialized['status'] != 'pending' || _txRef.isEmpty) {
+        throw StateError('PesaJet did not start the Mobile Money payment.');
       }
-
-      if (!mounted) return;
-      setState(() => _step = _PayStep.success);
-      unawaited(_successAnim.forward());
-
-      await Future.delayed(const Duration(seconds: 3));
-      if (mounted) Navigator.of(context).pop(true);
+      await _waitForPaymentResult();
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -369,7 +415,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n?.flutterwaveCheckoutTitle ?? 'Complete your payment',
+                      l10n?.mobileMoneyCheckoutTitle ?? 'Complete your payment',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
@@ -386,7 +432,8 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
                   ],
                 ),
               ),
-              if (_step == _PayStep.details || _step == _PayStep.error)
+              if (_step != _PayStep.processing &&
+                  _step != _PayStep.success)
                 IconButton(
                   icon: Icon(
                     Icons.close,
@@ -425,6 +472,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
             child: switch (_step) {
               _PayStep.details => _buildDetailsBody(context, l10n),
               _PayStep.processing => _buildProcessingBody(context, l10n),
+              _PayStep.pending => _buildPendingBody(context),
               _PayStep.success => _buildSuccessBody(context, l10n),
               _PayStep.error => _buildErrorBody(context, l10n),
             },
@@ -438,7 +486,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   // ─── Details body ────────────────────────────────────────────────────────────
 
   Widget _buildDetailsBody(BuildContext context, AppLocalizations? l10n) {
-    final providerName = _getProviderName(l10n);
+    final providerName = _providerName;
     final parsedPrice = _parsedPrice;
     final payLabel = l10n?.payAmount(parsedPrice.amount) ??
         'Pay ${parsedPrice.amount}';
@@ -463,12 +511,40 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        _MethodChip(
-          icon: Icons.smartphone_rounded,
-          label: providerName,
-          selected: true,
-          onTap: () {},
+        Row(
+          children: [
+            Expanded(
+              child: _MethodChip(
+                icon: Icons.smartphone_rounded,
+                label: 'MTN MoMo',
+                selected: _selectedProvider == 'mtn',
+                onTap: () => setState(() {
+                  _selectedProvider = 'mtn';
+                  _errorMessage = null;
+                }),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _MethodChip(
+                icon: Icons.smartphone_rounded,
+                label: 'Airtel Money',
+                selected: _selectedProvider == 'airtel',
+                onTap: () => setState(() {
+                  _selectedProvider = 'airtel';
+                  _errorMessage = null;
+                }),
+              ),
+            ),
+          ],
         ),
+        if (widget.country.code != 'UG') ...[
+          const SizedBox(height: 10),
+          const Text(
+            'PesaJet Mobile Money is currently enabled for Uganda payments.',
+            style: TextStyle(color: AppColors.danger, fontSize: 12),
+          ),
+        ],
         const SizedBox(height: 14),
         _buildMobileFields(context, l10n),
         if (_errorMessage != null) ...[
@@ -508,7 +584,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
               ),
               elevation: 0,
             ),
-            onPressed: _processPayment,
+            onPressed: widget.country.code == 'UG' ? _processPayment : null,
             child: Text(
               payLabel,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
@@ -520,7 +596,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   }
 
   Widget _buildMobileFields(BuildContext context, AppLocalizations? l10n) {
-    final providerName = _getProviderName(l10n);
+    final providerName = _providerName;
     final fieldLabel = l10n?.enterMobileNumberForProvider(providerName) ??
         '$providerName phone number';
     final promptHint = l10n?.mobileMoneyPromptHint(providerName) ??
@@ -714,13 +790,65 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
           }),
           const SizedBox(height: 16),
           Text(
-            'Do not close this screen',
+            'Approve the payment request on your phone. We are checking its status securely.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
                       .onSurface
                       .withValues(alpha: 0.4),
                 ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPendingBody(BuildContext context) {
+    return Padding(
+      key: const ValueKey('pending'),
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.schedule_rounded,
+            color: Color(0xFFE8480C),
+            size: 52,
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Payment pending',
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _checkPaymentStatus,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Check payment status'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Continue in the background'),
           ),
         ],
       ),

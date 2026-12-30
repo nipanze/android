@@ -32,13 +32,10 @@ import '../../features/needs/presentation/pages/posting_system_page.dart';
 import '../../features/notifications/presentation/pages/notifications_page.dart';
 import '../../features/positions/presentation/pages/positions_page.dart';
 import '../../features/pricing/presentation/pages/pricing_page.dart';
-import '../../features/provider/domain/repositories/provider_repository_interface.dart';
-import '../../features/provider/presentation/pages/provider_activation_payment_return_page.dart';
 import '../../features/provider/presentation/pages/provider_services_page.dart';
 import '../../features/referrals/presentation/pages/referrals_page.dart';
 import '../../features/watchlist/presentation/pages/watchlist_page.dart';
 import '../../shared/widgets/main_scaffold.dart';
-import '../di/injection.dart';
 import 'app_route_observers.dart';
 
 // Deleted: import '../../features/contracts/presentation/pages/contract_detail_page.dart';
@@ -79,8 +76,6 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String account = '/account';
   static const String accountServices = '/account/services';
-  static const String providerActivationPaymentReturn =
-      '/provider-activation-payment-return';
   static const String accountPlans = '/account/plans';
   static const String blockedUsers = '/account/blocked-users';
   static const String pricing = '/pricing';
@@ -357,18 +352,6 @@ class AppRouter {
         path: AppRoutes.notifications,
         name: 'notifications',
         pageBuilder: (_, state) => _slide(state, const NotificationsPage()),
-      ),
-      GoRoute(
-        path: AppRoutes.providerActivationPaymentReturn,
-        name: 'providerActivationPaymentReturn',
-        pageBuilder: (_, state) => _fade(
-          state,
-          ProviderActivationPaymentReturnPage(
-            paymentReference: state.uri.queryParameters['tx_ref'] ??
-                Uri.base.queryParameters['tx_ref'],
-            providerRepository: getIt<IProviderRepository>(),
-          ),
-        ),
       ),
       GoRoute(
         path: AppRoutes.kyc,

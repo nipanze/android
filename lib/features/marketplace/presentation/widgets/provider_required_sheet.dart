@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/constants/country_constants.dart';
 import '../../../../core/di/injection.dart';
@@ -10,8 +11,9 @@ import '../../../../l10n/app_localizations.dart';
 
 import '../../../auth/domain/models/nipanze_user.dart';
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../pricing/data/provider_plan_payment_repository.dart';
 import '../../../pricing/data/subscription_price_repository.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../../pricing/presentation/widgets/mobile_money_checkout_sheet.dart';
 import '../../../settings/data/system_settings_repository.dart';
 
 /// Show the Provider plan required bottom sheet matching the Nipanze paywall design.
@@ -272,21 +274,42 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                         Colors.white.withValues(alpha: 0.7),
                   ),
                   onPressed: canSubmit
-                      ? () {
+                      ? () async {
                           final rootContext = Navigator.of(
                             context,
                             rootNavigator: true,
                           ).context;
                           Navigator.of(context).pop();
-                          FlutterwaveCheckoutSheet.show(
+                          final paymentRepository =
+                              ProviderPlanPaymentRepository(
+                            Supabase.instance.client,
+                          );
+                          final paid = await MobileMoneyCheckoutSheet.show(
                             rootContext,
                             plan: SubscriptionPlan.provider,
+                            product: 'provider_plan',
                             priceFormatted:
                                 '${prices.formatProviderAmount(selected.amount)} / ${selected.duration}',
                             country: country,
                             priceMinorUnits: selected.amount.round(),
                             providerDurationType: selected.duration,
+                            onInitializePayment: ({
+                              required reference,
+                              required provider,
+                              required phoneNumber,
+                            }) =>
+                                paymentRepository.initializePayment(
+                              durationType: selected.duration,
+                              reference: reference,
+                              provider: provider,
+                              phoneNumber: phoneNumber,
+                            ),
                           );
+                          if (paid == true && rootContext.mounted) {
+                            rootContext
+                                .read<AuthBloc>()
+                                .add(const AuthProfileRefreshRequested());
+                          }
                         }
                       : null,
                   child: isLoading

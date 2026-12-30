@@ -209,10 +209,12 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
   Future<Map<String, dynamic>> createCategoryActivationPayment({
     required String categorySlug,
     required String identityType,
+    required String paymentReference,
   }) {
     return _repo.createCategoryActivationPayment(
       categorySlug: categorySlug,
       identityType: identityType,
+      paymentReference: paymentReference,
     );
   }
 

@@ -33,6 +33,8 @@ void main() async {
 /// pumping [NipanzeApp] directly (calling `runApp` from a test conflicts
 /// with the live test binding).
 Future<void> initApp() async {
+  SupabaseConfig.validate();
+
   // Hive local cache init
   await Hive.initFlutter();
 
@@ -136,6 +138,38 @@ class _NipanzeAppState extends State<NipanzeApp> {
                       children: [
                         if (child != null) child,
                         if (locked) const AppLockScreen(),
+                        if (SupabaseConfig.isStaging)
+                          const Positioned(
+                            top: 0,
+                            right: 0,
+                            child: SafeArea(
+                              child: IgnorePointer(
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFFB45309),
+                                    borderRadius: BorderRadius.only(
+                                      bottomLeft: Radius.circular(8),
+                                    ),
+                                  ),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 5,
+                                    ),
+                                    child: Text(
+                                      'STAGING · SANDBOX',
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.6,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   );

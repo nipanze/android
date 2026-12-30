@@ -923,14 +923,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "أكمل عملية الدفع",
+  "mobileMoneyCheckoutTitle": "أكمل عملية الدفع",
   "orderSummary": "ملخص الطلب",
   "paymentMethod": "طريقة الدفع",
   "mobileMoney": "محفظة جوال (Mobile Money)",
   "creditOrDebitCard": "بطاقة ائتمان / مدى",
   "phoneOrAccount": "رقم الهاتف / الحساب",
   "enterMobileNumber": "أدخل رقم محفظة الجوال",
-  "payWithFlutterwave": "ادفع الآن",
   "payAmount": "ادفع {amount}",
   "@payAmount": {
     "placeholders": {
@@ -957,7 +956,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "مؤمّن بواسطة Nipanze",
   "prefilledFromAccount": "تم التعبئة تلقائيًا من حسابك",
   "editPhoneNumber": "تعديل",
   "lockPhoneNumber": "قفل",

@@ -923,14 +923,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Kamilisha malipo yako",
+  "mobileMoneyCheckoutTitle": "Kamilisha malipo yako",
   "orderSummary": "Muhtasari wa Agizo",
   "paymentMethod": "Njia ya Malipo",
   "mobileMoney": "Pesa za Simu (Mobile Money)",
   "creditOrDebitCard": "Kadi ya Benki",
   "phoneOrAccount": "Nambari ya Simu / Akaunti",
   "enterMobileNumber": "Weka nambari ya simu ya Mobile Money",
-  "payWithFlutterwave": "Lipa sasa",
   "payAmount": "Lipa {amount}",
   "@payAmount": {
     "placeholders": {
@@ -957,7 +956,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "Imelindwa na Nipanze",
   "prefilledFromAccount": "Imejazwa kutoka kwa akaunti yako",
   "editPhoneNumber": "Hariri",
   "lockPhoneNumber": "Funga",

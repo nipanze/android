@@ -910,14 +910,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Complete your payment",
+  "mobileMoneyCheckoutTitle": "Complete your payment",
   "orderSummary": "Order Summary",
   "paymentMethod": "Payment Method",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Credit / Debit Card",
   "phoneOrAccount": "Phone / Account Number",
   "enterMobileNumber": "Enter Mobile Money phone number",
-  "payWithFlutterwave": "Pay now",
   "payAmount": "Pay {amount}",
   "@payAmount": {
     "placeholders": {
@@ -944,7 +943,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "Secured by Nipanze",
   "enterMobileNumberForProvider": "{provider} phone number",
   "@enterMobileNumberForProvider": {
     "placeholders": {

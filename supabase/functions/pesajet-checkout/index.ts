@@ -12,24 +12,64 @@ const supabaseAnonKey = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
 const supabaseServiceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 const nipanzeEnvironment = Deno.env.get('NIPANZE_ENV') ?? '';
 const pesajetMode = Deno.env.get('PESAJET_MODE') ?? '';
+const pesajetApiBaseUrl = 'https://payments.pesajet.com/api/v1';
 
-type PeSajetConfig = {
-  mode: 'test' | 'live';
-  baseUrl: string;
-  apiKey: string;
-  webhookSecret: string;
-};
+type PaymentPurpose = 'category_activation' | 'provider_plan';
 
-type ActivationPayment = {
+type Payment = {
   user_id: string;
-  category_slug: string;
-  identity_type: string;
   amount_minor_units: number;
   currency_code: string;
   provider_tx_ref: string;
+  provider_tx_id: string | null;
+  provider_status: string | null;
   status: string;
-  registration_id: string;
+  category_slug?: string;
+  identity_type?: string;
+  registration_id?: string | null;
+  duration_type?: string;
 };
+
+type ProviderTransaction = {
+  transactionId: string;
+  reference: string;
+  amount: number;
+  currency: string;
+  status: string;
+};
+
+class PaymentError extends Error {
+  constructor(message: string, readonly statusCode = 400) {
+    super(message);
+  }
+}
+
+const table = purpose === 'category_activation'
+  ? 'category_activation_payments'
+  : 'provider_plan_payments';
+const now = new Date().toISOString();
+const { error: paymentError } = await serviceClient()
+  .from(table)
+  .update({ provider_status: 'INITIATING', updated_at: now })
+  .eq('provider_tx_ref', payment.provider_tx_ref)
+  .eq('status', 'pending');
+if (paymentError) {
+  throw new Error('Could not prepare the Nipanze payment record.');
+}
+const { data: transaction, error: transactionError } = await serviceClient()
+  .from('transactions')
+  .update({
+    provider: 'pesajet',
+    provider_status: 'INITIATING',
+    updated_at: now,
+  })
+  .eq('provider_tx_ref', payment.provider_tx_ref)
+  .eq('status', 'pending')
+  .select('provider_tx_ref')
+  .maybeSingle();
+if (transactionError || !transaction) {
+  throw new Error('Could not prepare the Nipanze transaction record.');
+}
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
@@ -38,9 +78,9 @@ function jsonResponse(body: unknown, status = 200): Response {
   });
 }
 
-function constantTimeEquals(a: string, b: string): boolean {
-  const left = new TextEncoder().encode(a);
-  const right = new TextEncoder().encode(b);
+function constantTimeEquals(leftValue: string, rightValue: string): boolean {
+  const left = new TextEncoder().encode(leftValue);
+  const right = new TextEncoder().encode(rightValue);
   if (left.length !== right.length) return false;
   let difference = 0;
   for (let index = 0; index < left.length; index++) {
@@ -49,25 +89,27 @@ function constantTimeEquals(a: string, b: string): boolean {
   return difference === 0;
 }
 
-async function verifyHmacSha256(
+async function verifyWebhookSignature(
   rawBody: string,
   signature: string,
   secret: string,
 ): Promise<boolean> {
-  const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     'raw',
-    encoder.encode(secret),
+    new TextEncoder().encode(secret),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
     ['sign'],
   );
-  const mac = await crypto.subtle.sign('HMAC', key, encoder.encode(rawBody));
-  const computedHex = Array.from(new Uint8Array(mac))
-    .map((b) => b.toString(16).padStart(2, '0'))
+  const digest = await crypto.subtle.sign(
+    'HMAC',
+    key,
+    new TextEncoder().encode(rawBody),
+  );
+  const expected = Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
-  const normalized = signature.replace(/^sha256=/i, '').trim().toLowerCase();
-  return constantTimeEquals(computedHex, normalized);
+  return constantTimeEquals(expected, signature.trim().toLowerCase());
 }
 
 function currencyExponent(currency: string): number {
@@ -97,88 +139,80 @@ function toMajorAmount(minorUnits: number, currency: string): number {
   return minorUnits / 10 ** currencyExponent(currency);
 }
 
-function getPeSajetConfig(): PeSajetConfig {
+function getPaymentConfiguration() {
   if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
-    throw new Error('Payment checkout is not configured on the server.');
+    throw new Error('Payment processing is not configured on the server.');
   }
   if (!['development', 'staging', 'production'].includes(nipanzeEnvironment)) {
     throw new Error('Set NIPANZE_ENV to development, staging, or production.');
   }
-  if (
-    (nipanzeEnvironment === 'production' && pesajetMode !== 'live') ||
-    (nipanzeEnvironment !== 'production' && pesajetMode !== 'test')
-  ) {
-    throw new Error('PeSajet mode does not match the Nipanze environment.');
+
+  const isLive = nipanzeEnvironment === 'production';
+  if ((isLive && pesajetMode !== 'live') ||
+      (!isLive && pesajetMode !== 'sandbox')) {
+    throw new Error('PesaJet mode does not match the Nipanze environment.');
   }
 
-  const isTest = pesajetMode === 'test';
-  if (isTest && nipanzeEnvironment === 'production') {
-    throw new Error('Test payments are not permitted in production.');
+  const apiKey = isLive
+    ? Deno.env.get('PESAJET_LIVE_API_KEY') ?? ''
+    : Deno.env.get('PESAJET_SANDBOX_API_KEY') ?? '';
+  const webhookSecret = isLive
+    ? Deno.env.get('PESAJET_LIVE_WEBHOOK_SECRET') ?? ''
+    : Deno.env.get('PESAJET_SANDBOX_WEBHOOK_SECRET') ?? '';
+  if (!apiKey || !webhookSecret) {
+    throw new Error(`PesaJet ${pesajetMode} credentials are not configured.`);
   }
 
-  const baseUrl = (
-    Deno.env.get('PESAJET_BASE_URL') ?? 'https://pay.pesajet.com'
-  ).replace(/\/+$/, '');
-  const config: PeSajetConfig = isTest
-    ? {
-        mode: 'test',
-        baseUrl,
-        apiKey: Deno.env.get('PESAJET_TEST_API_KEY') ?? '',
-        webhookSecret: Deno.env.get('PESAJET_TEST_WEBHOOK_SECRET') ?? '',
-      }
-    : {
-        mode: 'live',
-        baseUrl,
-        apiKey: Deno.env.get('PESAJET_LIVE_API_KEY') ?? '',
-        webhookSecret: Deno.env.get('PESAJET_LIVE_WEBHOOK_SECRET') ?? '',
-      };
-
-  if (!config.apiKey || !config.webhookSecret) {
-    throw new Error(`PeSajet ${config.mode} checkout is not fully configured.`);
-  }
-
-  const parsedBase = new URL(config.baseUrl);
-  if (
-    parsedBase.protocol !== 'https:' &&
-    !(
-      nipanzeEnvironment !== 'production' &&
-      parsedBase.protocol === 'http:' &&
-      ['localhost', '127.0.0.1'].includes(parsedBase.hostname)
-    )
-  ) {
-    throw new Error('PeSajet base URL must use HTTPS.');
-  }
-
-  if (isTest) {
-    const allowedSupabaseUrl =
-      Deno.env.get('PESAJET_TEST_ALLOWED_SUPABASE_URL') ?? '';
+  if (!isLive) {
+    const environmentHost = new URL(supabaseUrl).hostname.toLowerCase();
     if (
-      !allowedSupabaseUrl ||
-      new URL(allowedSupabaseUrl).origin !== new URL(supabaseUrl).origin
+      nipanzeEnvironment === 'development' &&
+      !['localhost', '127.0.0.1', '::1'].includes(environmentHost)
     ) {
       throw new Error(
-        'PeSajet test mode is not enabled for this Supabase project.',
+        'Development sandbox payments must use local Supabase.',
       );
+    }
+    const allowedUrl =
+      Deno.env.get('PESAJET_SANDBOX_ALLOWED_SUPABASE_URL') ?? '';
+    if (
+      !allowedUrl ||
+      new URL(allowedUrl).origin !== new URL(supabaseUrl).origin
+    ) {
+      throw new Error(
+        'PesaJet sandbox is not enabled for this Supabase project.',
+      );
+    }
+    if (nipanzeEnvironment === 'staging') {
+      const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
+      if (projectRef !== 'gxzzeceszdvinzicfsuh') {
+        throw new Error(
+          'PesaJet sandbox is restricted to the nipanze-staging project.',
+        );
+      }
     }
   }
 
-  return config;
+  return { apiKey, webhookSecret, isLive };
 }
 
 async function getAuthenticatedUser(req: Request) {
   const authorization = req.headers.get('authorization');
   if (!authorization?.startsWith('Bearer ')) {
-    throw new Error('Authentication is required.');
+    throw new PaymentError('Authentication is required.', 401);
   }
-  const userClient = createClient(supabaseUrl, supabaseAnonKey, {
+
+  const client = createClient(supabaseUrl, supabaseAnonKey, {
     global: { headers: { Authorization: authorization } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const {
     data: { user },
     error,
-  } = await userClient.auth.getUser();
-  if (error || !user) throw new Error('Authentication is invalid.');
+  } = await client.auth.getUser();
+  if (error || !user) {
+    throw new PaymentError('Authentication is invalid.', 401);
+  }
   return user;
 }
 
@@ -189,32 +223,69 @@ function serviceClient() {
 }
 
 async function getPayment(
-  txRef: string,
+  purpose: PaymentPurpose,
+  reference: string,
   userId?: string,
-): Promise<ActivationPayment> {
-  const client = serviceClient();
-  let query = client
-    .from('category_activation_payments')
+): Promise<Payment> {
+  const table = purpose === 'category_activation'
+    ? 'category_activation_payments'
+    : 'provider_plan_payments';
+  let query = serviceClient()
+    .from(table)
     .select(
-      'user_id, category_slug, identity_type, amount_minor_units, currency_code, provider_tx_ref, status, registration_id',
+      purpose === 'category_activation'
+        ? 'user_id, category_slug, identity_type, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, registration_id'
+        : 'user_id, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, duration_type',
     )
-    .eq('provider_tx_ref', txRef);
+    .eq('provider_tx_ref', reference);
   if (userId) query = query.eq('user_id', userId);
-  const { data: payment, error } = await query.single();
-  if (error || !payment) {
-    throw new Error('Category activation payment not found.');
-  }
-  if (!payment.registration_id) {
-    throw new Error('This payment is not linked to a submitted registration.');
-  }
-  return payment as ActivationPayment;
+
+  const { data, error } = await query.maybeSingle();
+  if (error) throw new Error('Could not load the Nipanze payment record.');
+  if (!data) throw new PaymentError('Payment reference was not found.', 404);
+  return data as Payment;
 }
 
-async function getEligibleRegistration(payment: ActivationPayment) {
+async function findPayment(reference: string) {
+  const category = await serviceClient()
+    .from('category_activation_payments')
+    .select(
+      'user_id, category_slug, identity_type, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, registration_id',
+    )
+    .eq('provider_tx_ref', reference)
+    .maybeSingle();
+  if (category.error) {
+    throw new Error('Could not load the category payment record.');
+  }
+  if (category.data) {
+    return {
+      purpose: 'category_activation' as const,
+      payment: category.data as Payment,
+    };
+  }
+
+  const plan = await serviceClient()
+    .from('provider_plan_payments')
+    .select(
+      'user_id, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, duration_type',
+    )
+    .eq('provider_tx_ref', reference)
+    .maybeSingle();
+  if (plan.error) throw new Error('Could not load the Provider Plan payment.');
+  if (!plan.data) throw new PaymentError('Payment reference was not found.', 404);
+  return { purpose: 'provider_plan' as const, payment: plan.data as Payment };
+}
+
+async function requireEligibleCategoryRegistration(payment: Payment) {
+  if (!payment.registration_id) {
+    throw new PaymentError(
+      'This payment is not linked to a submitted provider registration.',
+    );
+  }
   const { data, error } = await serviceClient()
     .from('provider_category_registrations')
     .select(
-      'id, status, verification_status, activation_status, category_slug, identity_type, user_id',
+      'id, status, verification_status, category_slug, identity_type, user_id',
     )
     .eq('id', payment.registration_id)
     .single();
@@ -222,117 +293,279 @@ async function getEligibleRegistration(payment: ActivationPayment) {
     error ||
     !data ||
     data.status === 'draft' ||
-    data.verification_status !== 'approved'
-  ) {
-    throw new Error('Submit or correct the registration before payment.');
-  }
-  if (
+    data.verification_status !== 'approved' ||
     data.user_id !== payment.user_id ||
     data.category_slug !== payment.category_slug ||
     data.identity_type !== payment.identity_type
   ) {
-    throw new Error('The payment does not match its provider registration.');
+    throw new PaymentError(
+      'The provider registration is not eligible for activation.',
+    );
   }
 }
 
-async function verifyPeSajetPayment(
-  txRef: string,
-  payment: ActivationPayment,
+async function requireSandboxMarket(
+  userId: string,
+  currencyCode: string,
+  isLive: boolean,
 ) {
-  const { baseUrl, apiKey } = getPeSajetConfig();
+  if (isLive) return;
+  const { data, error } = await serviceClient()
+    .from('profiles')
+    .select('country')
+    .eq('id', userId)
+    .single();
+  if (error || !data) throw new Error('Could not load the payment market.');
+  if (data.country !== 'UG' || currencyCode.toUpperCase() !== 'UGX') {
+    throw new PaymentError(
+      'PesaJet sandbox collection is currently verified for Uganda and UGX only.',
+      409,
+    );
+  }
+}
+
+async function saveProviderTransactionId(
+  purpose: PaymentPurpose,
+  payment: Payment,
+  transactionId: string,
+  providerStatus = 'PENDING',
+) {
+  if (
+    payment.provider_tx_id &&
+    payment.provider_tx_id !== transactionId
+  ) {
+    throw new PaymentError(
+      'A different PesaJet transaction is already linked to this payment.',
+      409,
+    );
+  }
+
+  const table = purpose === 'category_activation'
+    ? 'category_activation_payments'
+    : 'provider_plan_payments';
+  const now = new Date().toISOString();
+  if (!payment.provider_tx_id) {
+    const { data, error } = await serviceClient()
+      .from(table)
+      .update({
+        provider_tx_id: transactionId,
+        provider_status: providerStatus,
+        updated_at: now,
+      })
+      .eq('provider_tx_ref', payment.provider_tx_ref)
+      .eq('status', 'pending')
+      .is('provider_tx_id', null)
+      .select('provider_tx_id')
+      .maybeSingle();
+    if (error) {
+      throw new Error('Could not record the PesaJet transaction identifier.');
+    }
+    if (!data) {
+      const current = await getPayment(
+        purpose,
+        payment.provider_tx_ref,
+      );
+      if (current.provider_tx_id !== transactionId) {
+        throw new PaymentError(
+          'A different PesaJet transaction is already linked to this payment.',
+          409,
+        );
+      }
+    }
+  }
+  const { data: transaction, error: transactionError } = await serviceClient()
+    .from('transactions')
+    .update({
+      provider: 'pesajet',
+      provider_tx_id: transactionId,
+      provider_status: providerStatus,
+      updated_at: now,
+    })
+    .eq('provider_tx_ref', payment.provider_tx_ref)
+    .eq('status', 'pending')
+    .select('provider_tx_ref')
+    .maybeSingle();
+  if (transactionError || !transaction) {
+    throw new Error('Could not update the Nipanze transaction record.');
+  }
+}
+
+async function readProviderTransaction(
+  apiKey: string,
+  purpose: PaymentPurpose,
+  payment: Payment,
+  transactionId: string,
+): Promise<ProviderTransaction> {
   const response = await fetch(
-    `${baseUrl}/v1/collections/${encodeURIComponent(txRef)}`,
+    `${pesajetApiBaseUrl}/payments/${encodeURIComponent(transactionId)}`,
     {
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        'X-API-Key': apiKey,
         Accept: 'application/json',
       },
+      signal: AbortSignal.timeout(30_000),
     },
   );
   if (!response.ok) {
-    if (response.status === 404) {
-      return { successful: false, status: 'pending', providerTxId: null };
-    }
-    throw new Error('Could not verify this payment right now.');
+    throw new PaymentError(
+      'PesaJet could not verify this transaction. Please check again shortly.',
+      response.status === 404 ? 409 : 502,
+    );
   }
-  const result = await response.json();
-  const data = result?.data ?? result;
-  const reference = String(data?.reference ?? data?.tx_ref ?? '');
-  const currency = String(data?.currency ?? payment.currency_code).toUpperCase();
-  const verifiedAmount = Number(data?.amount);
-  const rawStatus = String(data?.status ?? '').toLowerCase();
-  const providerTxId = data?.id?.toString() ?? data?.transaction_id?.toString() ?? null;
+  const result: unknown = await response.json();
+  if (typeof result !== 'object' || result === null) {
+    throw new Error('PesaJet returned an invalid transaction response.');
+  }
 
+  const data = result as Record<string, unknown>;
+  const transaction: ProviderTransaction = {
+    transactionId: String(data.transactionId ?? ''),
+    reference: String(data.reference ?? ''),
+    amount: Number(data.amount),
+    currency: String(data.currency ?? '').toUpperCase(),
+    status: String(data.status ?? '').toUpperCase(),
+  };
   if (
-    reference !== payment.provider_tx_ref ||
-    currency !== payment.currency_code.toUpperCase() ||
-    !Number.isFinite(verifiedAmount) ||
+    transaction.transactionId !== transactionId ||
+    transaction.reference !== payment.provider_tx_ref ||
+    transaction.currency !== payment.currency_code.toUpperCase() ||
+    !Number.isFinite(transaction.amount) ||
     Math.abs(
-      verifiedAmount -
+      transaction.amount -
         toMajorAmount(payment.amount_minor_units, payment.currency_code),
     ) > 1e-8
   ) {
-    throw new Error('The verified payment does not match the expected amount.');
-  }
-
-  if (rawStatus === 'successful' || rawStatus === 'succeeded' || rawStatus === 'completed') {
-    if (!providerTxId) {
-      throw new Error('Payment provider did not return a transaction identifier.');
-    }
-    return {
-      successful: true,
-      status: 'successful',
-      providerTxId,
-    };
-  }
-
-  if (rawStatus === 'failed' || rawStatus === 'cancelled' || rawStatus === 'canceled') {
-    const normalizedStatus = rawStatus === 'failed' ? 'failed' : 'cancelled';
-    const { error } = await serviceClient().rpc(
-      'mark_category_activation_payment_closed',
-      {
-        p_tx_ref: payment.provider_tx_ref,
-        p_status: normalizedStatus,
-        p_provider_tx_id: providerTxId,
-      },
+    throw new PaymentError(
+      'The PesaJet transaction does not match the Nipanze payment.',
+      409,
     );
-    if (error) throw new Error('Could not update the failed payment status.');
-    return {
-      successful: false,
-      status: normalizedStatus,
-      providerTxId,
-    };
   }
-
-  return {
-    successful: false,
-    status: 'pending',
-    providerTxId,
-  };
+  await recordProviderStatus(purpose, payment, transaction.status);
+  return transaction;
 }
 
-async function confirmPayment(txRef: string, userId?: string) {
-  const payment = await getPayment(txRef, userId);
+async function recordProviderStatus(
+  purpose: PaymentPurpose,
+  payment: Payment,
+  status: string,
+) {
+  const now = new Date().toISOString();
+  const table = purpose === 'category_activation'
+    ? 'category_activation_payments'
+    : 'provider_plan_payments';
+  const { error: paymentError } = await serviceClient()
+    .from(table)
+    .update({ provider_status: status, updated_at: now })
+    .eq('provider_tx_ref', payment.provider_tx_ref)
+    .eq('status', 'pending')
+    .eq('provider_tx_id', payment.provider_tx_id);
+
+  if (paymentError) {
+    throw new Error('Could not update PesaJet payment status.');
+  }
+
+  const { data: transaction, error: transactionError } = await serviceClient()
+    .from('transactions')
+    .update({ provider_status: status, updated_at: now })
+    .eq('provider_tx_ref', payment.provider_tx_ref)
+    .eq('status', 'pending')
+    .select('provider_tx_ref')
+    .maybeSingle();
+  if (transactionError || !transaction) {
+    throw new Error('Could not update Nipanze transaction status.');
+  }
+}
+
+async function closePayment(
+  purpose: PaymentPurpose,
+  payment: Payment,
+  status: 'failed' | 'expired',
+  transactionId: string,
+) {
+  await recordProviderStatus(purpose, payment, status.toUpperCase());
+  const rpc = purpose === 'category_activation'
+    ? 'mark_category_activation_payment_closed'
+    : 'mark_provider_plan_payment_closed';
+  const { error } = await serviceClient().rpc(rpc, {
+    p_tx_ref: payment.provider_tx_ref,
+    p_status: 'failed',
+    p_provider_tx_id: transactionId,
+  });
+  if (error) throw new Error('Could not update the closed payment record.');
+  return { verified: false, status };
+}
+
+async function confirmPayment(
+  purpose: PaymentPurpose,
+  payment: Payment,
+  transactionId?: string,
+) {
   if (payment.status === 'successful') {
+    if (
+      transactionId &&
+      payment.provider_tx_id &&
+      payment.provider_tx_id !== transactionId
+    ) {
+      throw new PaymentError(
+        'A different PesaJet transaction is already linked to this payment.',
+        409,
+      );
+    }
     return { verified: true, status: 'already_confirmed' };
   }
   if (payment.status !== 'pending') {
-    throw new Error('This payment is no longer pending.');
+    return {
+      verified: false,
+      status: payment.provider_status === 'EXPIRED'
+        ? 'expired'
+        : payment.status,
+    };
   }
-  await getEligibleRegistration(payment);
-  const verification = await verifyPeSajetPayment(txRef, payment);
-  if (!verification.successful || !verification.providerTxId) {
-    return { verified: false, status: verification.status };
+  if (purpose === 'category_activation') {
+    await requireEligibleCategoryRegistration(payment);
   }
-  const { data, error } = await serviceClient().rpc(
-    'confirm_category_activation_payment',
-    {
-      p_tx_ref: payment.provider_tx_ref,
-      p_provider_tx_id: verification.providerTxId,
-    },
+
+  const config = getPaymentConfiguration();
+  const id = transactionId ?? payment.provider_tx_id;
+  if (!id) return { verified: false, status: 'pending' };
+  await saveProviderTransactionId(purpose, payment, id);
+
+  const transaction = await readProviderTransaction(
+    config.apiKey,
+    purpose,
+    payment,
+    id,
   );
+  if (
+    transaction.status === 'PENDING' ||
+    transaction.status === 'PROCESSING'
+  ) {
+    return { verified: false, status: 'pending' };
+  }
+  if (transaction.status === 'FAILED') {
+    return closePayment(purpose, payment, 'failed', id);
+  }
+  if (transaction.status === 'EXPIRED') {
+    return closePayment(purpose, payment, 'expired', id);
+  }
+  if (transaction.status !== 'COMPLETED') {
+    throw new PaymentError(
+      'PesaJet returned an unrecognized transaction status.',
+      502,
+    );
+  }
+
+  const rpc = purpose === 'category_activation'
+    ? 'confirm_category_activation_payment'
+    : 'confirm_provider_plan_payment';
+  const { data, error } = await serviceClient().rpc(rpc, {
+    p_tx_ref: payment.provider_tx_ref,
+    p_provider_tx_id: id,
+  });
   if (error) {
-    throw new Error('Payment was verified but category activation failed.');
+    throw new Error(
+      'PesaJet verified payment, but Nipanze could not grant the entitlement.',
+    );
   }
   return {
     verified: true,
@@ -340,68 +573,152 @@ async function confirmPayment(txRef: string, userId?: string) {
   };
 }
 
-async function initializeCheckout(
-  txRef: string,
+async function initializePayment(
+  purpose: PaymentPurpose,
+  payment: Payment,
   userId: string,
-  userEmail: string | undefined,
-  requestedPhone?: string,
+  phoneNumber: string,
+  provider: string,
 ) {
-  const { baseUrl, apiKey } = getPeSajetConfig();
-  const payment = await getPayment(txRef, userId);
-  await getEligibleRegistration(payment);
+  const config = getPaymentConfiguration();
   if (payment.status !== 'pending') {
-    throw new Error('This payment is no longer pending.');
+    throw new PaymentError('This payment is no longer pending.', 409);
   }
-  const { data: profile, error: profileError } = await serviceClient()
-    .from('profiles')
-    .select('full_name, phone')
-    .eq('id', userId)
-    .single();
-  if (profileError || !profile) {
-    throw new Error('Could not load your payment details.');
+  if (!['mtn', 'airtel'].includes(provider)) {
+    throw new PaymentError('Choose MTN MoMo or Airtel Money.');
   }
-  const phoneNumber = (requestedPhone?.trim() || profile.phone?.trim() || '');
-  if (!phoneNumber) {
-    throw new Error('Please provide a mobile money phone number.');
+  if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
+    throw new PaymentError('Enter a valid international mobile money number.');
+  }
+  await requireSandboxMarket(userId, payment.currency_code, config.isLive);
+  if (
+    !config.isLive &&
+    toMajorAmount(payment.amount_minor_units, payment.currency_code) < 500
+  ) {
+    throw new PaymentError(
+      'PesaJet sandbox collections must be at least UGX 500.',
+      409,
+    );
+  }
+  if (purpose === 'category_activation') {
+    await requireEligibleCategoryRegistration(payment);
   }
 
-  const checkout = await fetch(`${baseUrl}/v1/collections`, {
+  if (payment.provider_tx_id) {
+    return {
+      status: 'pending',
+      provider: 'pesajet',
+      reference: payment.provider_tx_ref,
+      transactionId: payment.provider_tx_id,
+    };
+  }
+
+  const response = await fetch(`${pesajetApiBaseUrl}/payments`, {
     method: 'POST',
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      'X-API-Key': config.apiKey,
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
     body: JSON.stringify({
-      reference: payment.provider_tx_ref,
+      type: 'COLLECTION',
       amount: toMajorAmount(payment.amount_minor_units, payment.currency_code),
       currency: payment.currency_code,
-      phone_number: phoneNumber,
-      customer_email: userEmail ?? undefined,
-      customer_name: profile.full_name ?? undefined,
-      description: `Nipanze category activation (${payment.category_slug})`,
-      metadata: {
-        product: 'category_activation',
-        category_slug: payment.category_slug,
-      },
+      phoneNumber,
+      provider,
+      reference: payment.provider_tx_ref,
+      idempotencyKey: payment.provider_tx_ref,
+      description: purpose === 'category_activation'
+        ? `Nipanze category activation (${payment.category_slug})`
+        : `Nipanze Provider Plan (${payment.duration_type})`,
     }),
+    signal: AbortSignal.timeout(30_000),
   });
-  const result = await checkout.json().catch(() => ({}));
-  if (!checkout.ok) {
-    throw new Error(
-      result?.error?.toString() ??
-        result?.message?.toString() ??
-        'Could not start the mobile money payment.',
+  if (!response.ok) {
+    throw new PaymentError(
+      'PesaJet could not start the mobile money collection. Check the number and try again.',
+      502,
     );
   }
-  const data = result?.data ?? result;
-  const paymentLink = data?.payment_link ?? data?.checkout_url ?? null;
+  const result: unknown = await response.json();
+  if (
+    typeof result !== 'object' ||
+    result === null ||
+    !('transactionId' in result) ||
+    typeof result.transactionId !== 'string' ||
+    result.transactionId.trim().length === 0
+  ) {
+    throw new Error('PesaJet returned an invalid collection response.');
+  }
+
+  const transactionId = result.transactionId.trim();
+  const providerStatus =
+    'status' in result && typeof result.status === 'string'
+      ? result.status.toUpperCase()
+      : 'PENDING';
+  await saveProviderTransactionId(
+    purpose,
+    payment,
+    transactionId,
+    providerStatus,
+  );
   return {
-    status: 'success',
+    status: 'pending',
     provider: 'pesajet',
     reference: payment.provider_tx_ref,
-    ...(paymentLink ? { payment_link: paymentLink } : {}),
+    transactionId,
   };
+}
+
+function parsePurpose(value: unknown): PaymentPurpose {
+  if (value === 'category_activation' || value === 'provider_plan') {
+    return value;
+  }
+  throw new PaymentError('Unsupported payment purpose.');
+}
+
+async function handleWebhook(req: Request, signature: string) {
+  const { webhookSecret } = getPaymentConfiguration();
+  const rawBody = await req.text();
+  if (!(await verifyWebhookSignature(rawBody, signature, webhookSecret))) {
+    throw new PaymentError('Invalid webhook signature.', 401);
+  }
+
+  let payload: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(rawBody);
+    if (typeof parsed !== 'object' || parsed === null) {
+      throw new Error('Invalid webhook payload.');
+    }
+    payload = parsed as Record<string, unknown>;
+  } catch {
+    throw new PaymentError('Invalid webhook payload.');
+  }
+
+  if (payload.event === 'webhook.test') {
+    return { received: true };
+  }
+  if (
+    !['payment.completed', 'payment.failed', 'payment.expired'].includes(
+      String(payload.event),
+    )
+  ) {
+    return { received: true, ignored: true };
+  }
+
+  const reference = typeof payload.reference === 'string'
+    ? payload.reference
+    : '';
+  const transactionId = typeof payload.transactionId === 'string'
+    ? payload.transactionId
+    : '';
+  if (!reference || !transactionId) {
+    throw new PaymentError('Webhook is missing the transaction reference.');
+  }
+
+  const { purpose, payment } = await findPayment(reference);
+  const result = await confirmPayment(purpose, payment, transactionId);
+  return { received: true, ...result };
 }
 
 Deno.serve(async (req: Request) => {
@@ -413,60 +730,75 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const signature =
-      req.headers.get('x-pesajet-signature') ??
-      req.headers.get('pesajet-signature');
+    const signature = req.headers.get('x-webhook-signature');
     if (signature !== null) {
-      const { webhookSecret } = getPeSajetConfig();
-      const rawBody = await req.text();
-      const valid = await verifyHmacSha256(rawBody, signature, webhookSecret);
-      if (!valid) {
-        return jsonResponse({ error: 'Invalid webhook signature.' }, 401);
-      }
-      const payload = JSON.parse(rawBody);
-      const txRef = (
-        payload?.data?.reference ??
-        payload?.data?.tx_ref ??
-        payload?.reference ??
-        payload?.tx_ref
-      )?.toString();
-      if (!txRef) {
-        return jsonResponse({ error: 'Missing payment reference.' }, 400);
-      }
-      const result = await confirmPayment(txRef);
-      return jsonResponse({ received: true, ...result });
+      return jsonResponse(await handleWebhook(req, signature));
     }
 
-    getPeSajetConfig();
+    getPaymentConfiguration();
     const user = await getAuthenticatedUser(req);
-    const body = await req.json();
-    if (body?.product !== 'category_activation') {
-      return jsonResponse({ error: 'Unsupported payment product.' }, 400);
+    const body: unknown = await req.json();
+    if (typeof body !== 'object' || body === null) {
+      throw new PaymentError('Invalid payment request.');
     }
-    const txRef = body?.tx_ref?.toString();
-    if (!txRef) {
-      return jsonResponse({ error: 'Missing payment reference.' }, 400);
+    const input = body as Record<string, unknown>;
+    const action = input.action;
+    const purpose = parsePurpose(input.product);
+    if (action === 'verify_latest' && purpose === 'provider_plan') {
+      const { data, error } = await serviceClient()
+        .from('provider_plan_payments')
+        .select(
+          'user_id, amount_minor_units, currency_code, provider_tx_ref, provider_tx_id, provider_status, status, duration_type',
+        )
+        .eq('user_id', user.id)
+        .eq('status', 'pending')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw new Error('Could not load the pending Provider Plan payment.');
+      if (!data) return jsonResponse({ verified: false, status: 'none' });
+      return jsonResponse(await confirmPayment(purpose, data as Payment));
     }
+    const reference =
+      typeof input.reference === 'string' ? input.reference.trim() : '';
+    if (!reference) {
+      throw new PaymentError('Missing payment reference.');
+    }
+    const payment = await getPayment(purpose, reference, user.id);
 
-    if (body.action === 'initialize') {
-      const phoneNumber = body?.phone_number?.toString();
+    if (action === 'initialize') {
+      const phoneNumber =
+        typeof input.phoneNumber === 'string' ? input.phoneNumber.trim() : '';
+      const provider =
+        typeof input.provider === 'string' ? input.provider.toLowerCase() : '';
       return jsonResponse(
-        await initializeCheckout(txRef, user.id, user.email, phoneNumber),
+        await initializePayment(
+          purpose,
+          payment,
+          user.id,
+          phoneNumber,
+          provider,
+        ),
       );
     }
-    if (body.action === 'verify') {
-      return jsonResponse(await confirmPayment(txRef, user.id));
+    if (action === 'verify') {
+      if (
+        purpose === 'category_activation' &&
+        payment.registration_id
+      ) {
+        await requireEligibleCategoryRegistration(payment);
+      }
+      return jsonResponse(await confirmPayment(purpose, payment));
     }
-    return jsonResponse({ error: 'Invalid action.' }, 400);
+    throw new PaymentError('Invalid payment action.');
   } catch (error) {
-    console.error('PeSajet checkout failure:', error);
-    const message =
-      error instanceof Error ? error.message : 'Payment request failed.';
-    const status =
-      message === 'Authentication is required.' ||
-      message === 'Authentication is invalid.'
-        ? 401
-        : 400;
-    return jsonResponse({ error: message }, status);
+    if (error instanceof PaymentError) {
+      return jsonResponse({ error: error.message }, error.statusCode);
+    }
+    console.error(
+      'PesaJet payment processing failed:',
+      error instanceof Error ? error.message : 'Unknown payment error.',
+    );
+    return jsonResponse({ error: 'Payment request could not be completed.' }, 500);
   }
 });

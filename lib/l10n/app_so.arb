@@ -910,14 +910,13 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Dhameystir lacag bixintaada",
+  "mobileMoneyCheckoutTitle": "Dhameystir lacag bixintaada",
   "orderSummary": "Order Summary",
   "paymentMethod": "Payment Method",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Credit / Debit Card",
   "phoneOrAccount": "Phone / Account Number",
   "enterMobileNumber": "Enter Mobile Money phone number",
-  "payWithFlutterwave": "Hadda bixi",
   "payAmount": "Bixi {amount}",
   "@payAmount": {
     "placeholders": {
@@ -944,7 +943,6 @@
       }
     }
   },
-  "poweredByFlutterwave": "Waxaa sugay Nipanze",
   "enterMobileNumberForProvider": "{provider} phone number",
   "@enterMobileNumberForProvider": {
     "placeholders": {

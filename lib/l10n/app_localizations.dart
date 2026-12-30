@@ -3162,11 +3162,11 @@ abstract class AppLocalizations {
   /// **'Borrowing cost: {amount}'**
   String borrowingCostLabel(String amount);
 
-  /// No description provided for @flutterwaveCheckoutTitle.
+  /// No description provided for @mobileMoneyCheckoutTitle.
   ///
   /// In en, this message translates to:
   /// **'Complete your payment'**
-  String get flutterwaveCheckoutTitle;
+  String get mobileMoneyCheckoutTitle;
 
   /// No description provided for @orderSummary.
   ///
@@ -3203,12 +3203,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter Mobile Money phone number'**
   String get enterMobileNumber;
-
-  /// No description provided for @payWithFlutterwave.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay now'**
-  String get payWithFlutterwave;
 
   /// No description provided for @payAmount.
   ///
@@ -3281,12 +3275,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ref: {ref}'**
   String transactionRef(String ref);
-
-  /// No description provided for @poweredByFlutterwave.
-  ///
-  /// In en, this message translates to:
-  /// **'Secured by Nipanze'**
-  String get poweredByFlutterwave;
 
   /// No description provided for @enterMobileNumberForProvider.
   ///

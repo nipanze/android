@@ -6,7 +6,7 @@ import '../../../../core/errors/app_exception.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/domain/models/nipanze_user.dart';
-import '../../../pricing/presentation/widgets/flutterwave_checkout_sheet.dart';
+import '../../../pricing/presentation/widgets/mobile_money_checkout_sheet.dart';
 import '../../domain/entities/provider_category_registration.dart';
 import '../../domain/loan_financing_service_groups.dart';
 import '../../domain/repositories/provider_repository_interface.dart';
@@ -95,9 +95,10 @@ class _ProviderRegistrationConfirmationPageState
               .firstOrNull
               ?.code,
     );
-    final paid = await FlutterwaveCheckoutSheet.show(
+    final paid = await MobileMoneyCheckoutSheet.show(
       context,
       plan: SubscriptionPlan.provider,
+      product: 'category_activation',
       priceFormatted: _formatAmount(
         amountMinor,
         currencyCode,
@@ -109,7 +110,14 @@ class _ProviderRegistrationConfirmationPageState
           '${_categoryLabel(registration)} · ${registration.identityType == 'company' ? 'Company' : 'Individual'}',
       processingFinalStepLabel: 'Confirming payment',
       successMessage: '${_categoryLabel(registration)} activated successfully.',
-      onExecutePayment: () async {
+      onInitializePayment: ({
+        required reference,
+        required provider,
+        required phoneNumber,
+      }) async {
+        if (!mounted) {
+          throw StateError('The payment screen is no longer active.');
+        }
         setState(() {
           _working = true;
           _actionError = null;
@@ -119,21 +127,26 @@ class _ProviderRegistrationConfirmationPageState
               await widget.repository.createCategoryActivationPayment(
             categorySlug: registration.categorySlug,
             identityType: registration.identityType,
+              paymentReference: reference,
           );
           final status = payment['status']?.toString();
           if (status == 'already_activated' || status == 'payment_confirmed') {
             await _loadRegistration();
-            return payment['provider_tx_ref']?.toString();
+              return {
+                'verified': true,
+                'status': 'already_confirmed',
+                'reference': payment['provider_tx_ref']?.toString() ?? reference,
+              };
           }
           final paymentReference = payment['provider_tx_ref']?.toString();
           if (paymentReference == null || paymentReference.isEmpty) {
             throw StateError('The payment reference was not returned.');
           }
-          await widget.repository.verifyCategoryActivationPayment(
+          return await widget.repository.initializeCategoryActivationCheckout(
             paymentReference: paymentReference,
+              phoneNumber: phoneNumber,
+              provider: provider,
           );
-          await _loadRegistration();
-          return paymentReference;
         } finally {
           if (mounted) setState(() => _working = false);
         }

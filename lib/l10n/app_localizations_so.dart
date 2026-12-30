@@ -1718,7 +1718,7 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'Dhameystir lacag bixintaada';
+  String get mobileMoneyCheckoutTitle => 'Dhameystir lacag bixintaada';
 
   @override
   String get orderSummary => 'Order Summary';
@@ -1737,9 +1737,6 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get enterMobileNumber => 'Enter Mobile Money phone number';
-
-  @override
-  String get payWithFlutterwave => 'Hadda bixi';
 
   @override
   String payAmount(String amount) {
@@ -1782,9 +1779,6 @@ class AppLocalizationsSo extends AppLocalizations {
   String transactionRef(String ref) {
     return 'Ref: $ref';
   }
-
-  @override
-  String get poweredByFlutterwave => 'Waxaa sugay Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {

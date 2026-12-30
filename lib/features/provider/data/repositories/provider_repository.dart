@@ -1,7 +1,6 @@
 // lib/features/provider/data/repositories/provider_repository.dart
 
 import 'dart:developer' as dev;
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -1288,7 +1287,8 @@ class ProviderRepository implements IProviderRepository {
   @override
   Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
     required String paymentReference,
-    String? phoneNumber,
+    required String phoneNumber,
+    required String provider,
   }) async {
     try {
       final response = await _client.functions.invoke(
@@ -1296,16 +1296,16 @@ class ProviderRepository implements IProviderRepository {
         body: {
           'action': 'initialize',
           'product': 'category_activation',
-          'tx_ref': paymentReference,
-          if (phoneNumber != null && phoneNumber.trim().isNotEmpty)
-            'phone_number': phoneNumber.trim(),
+          'reference': paymentReference,
+          'phoneNumber': phoneNumber,
+          'provider': provider,
         },
       );
       final data = response.data;
       if (response.status < 200 ||
           response.status >= 300 ||
           data is! Map ||
-          data['status'] != 'success') {
+          data['status'] != 'pending') {
         throw StateError(
           data is Map
               ? data['error']?.toString() ??
@@ -1329,7 +1329,7 @@ class ProviderRepository implements IProviderRepository {
         body: {
           'action': 'verify',
           'product': 'category_activation',
-          'tx_ref': paymentReference,
+          'reference': paymentReference,
         },
       );
       final data = response.data;
@@ -1337,7 +1337,7 @@ class ProviderRepository implements IProviderRepository {
           response.status >= 300 ||
           data is! Map ||
           (data['verified'] != true &&
-              !['pending', 'failed', 'cancelled']
+              !['pending', 'failed', 'cancelled', 'expired']
                   .contains(data['status']?.toString()))) {
         throw StateError(
           data is Map
@@ -1356,27 +1356,21 @@ class ProviderRepository implements IProviderRepository {
   Future<Map<String, dynamic>> createCategoryActivationPayment({
     required String categorySlug,
     required String identityType,
+    required String paymentReference,
   }) async {
-    final nonce = List.generate(
-      2,
-      (_) => Random.secure().nextInt(0x100000000).toRadixString(16).padLeft(
-            8,
-            '0',
-          ),
-    ).join();
-    final txRef = 'NIPA-CAT-${DateTime.now().microsecondsSinceEpoch}-$nonce';
     try {
       final result = await _client.rpc(
         'create_category_activation_payment',
         params: {
           'p_category_slug': categorySlug,
           'p_identity_type': identityType,
-          'p_tx_ref': txRef,
+          'p_tx_ref': paymentReference,
         },
       );
-      return result is Map
-          ? result.cast<String, dynamic>()
-          : <String, dynamic>{'provider_tx_ref': txRef};
+      if (result is! Map) {
+        throw StateError('Could not create the category activation payment.');
+      }
+      return result.cast<String, dynamic>();
     } catch (e) {
       throw parseSupabaseError(e);
     }

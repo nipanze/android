@@ -1706,7 +1706,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'أكمل عملية الدفع';
+  String get mobileMoneyCheckoutTitle => 'أكمل عملية الدفع';
 
   @override
   String get orderSummary => 'ملخص الطلب';
@@ -1725,9 +1725,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get enterMobileNumber => 'أدخل رقم محفظة الجوال';
-
-  @override
-  String get payWithFlutterwave => 'ادفع الآن';
 
   @override
   String payAmount(String amount) {
@@ -1770,9 +1767,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String transactionRef(String ref) {
     return 'المرجع: $ref';
   }
-
-  @override
-  String get poweredByFlutterwave => 'مؤمّن بواسطة Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {
