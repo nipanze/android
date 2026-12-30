@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthState;
 
@@ -18,7 +17,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 enum _PayStep { details, processing, success, error }
 
-enum PaymentMethod { mobileMoney, card }
+enum PaymentMethod { mobileMoney }
 
 // ─── Public sheet ─────────────────────────────────────────────────────────────
 
@@ -114,13 +113,8 @@ class FlutterwaveCheckoutSheet extends StatefulWidget {
 class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     with TickerProviderStateMixin {
   _PayStep _step = _PayStep.details;
-  PaymentMethod _selectedMethod = PaymentMethod.mobileMoney;
 
   late TextEditingController _phoneController;
-  late TextEditingController _cardController;
-  late TextEditingController _cardNameController;
-  late TextEditingController _cardExpiryController;
-  late TextEditingController _cardCvvController;
 
   bool _isPhoneLocked = false;
   bool _isPrefilledFromAccount = false;
@@ -156,11 +150,6 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
       _isPhoneLocked = false;
     }
 
-    _cardController = TextEditingController(text: '4111 2222 3333 4444');
-    _cardNameController = TextEditingController();
-    _cardExpiryController = TextEditingController(text: '12/27');
-    _cardCvvController = TextEditingController(text: '123');
-
     _successAnim = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -181,10 +170,6 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
   void dispose() {
     _processingTimer?.cancel();
     _phoneController.dispose();
-    _cardController.dispose();
-    _cardNameController.dispose();
-    _cardExpiryController.dispose();
-    _cardCvvController.dispose();
     _successAnim.dispose();
     super.dispose();
   }
@@ -203,6 +188,20 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     return widget.country.mobileMoneyProviderName;
   }
 
+  ({String amount, String? period}) get _parsedPrice {
+    final raw = widget.priceFormatted.trim();
+    final slashIndex = raw.indexOf('/');
+    if (slashIndex == -1) {
+      return (amount: raw, period: null);
+    }
+    final amount = raw.substring(0, slashIndex).trim();
+    final period = raw.substring(slashIndex + 1).trim();
+    return (
+      amount: amount.isNotEmpty ? amount : raw,
+      period: period.isNotEmpty ? period : null,
+    );
+  }
+
   String _generateTxRef() {
     final ts = DateTime.now().millisecondsSinceEpoch;
     final rand = Random().nextInt(9999).toString().padLeft(4, '0');
@@ -217,9 +216,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
       return;
     }
     final providerName = _getProviderName(AppLocalizations.of(context));
-    if (!widget.redirectMode &&
-        _selectedMethod == PaymentMethod.mobileMoney &&
-        _phoneController.text.trim().isEmpty) {
+    if (!widget.redirectMode && _phoneController.text.trim().isEmpty) {
       setState(() =>
           _errorMessage = 'Please enter your $providerName phone number.');
       return;
@@ -355,15 +352,15 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFF5A623), Color(0xFFE8480C)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
+                  color: const Color(0xFFE8480C),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Center(
-                  child: Text('\u26A1', style: TextStyle(fontSize: 22)),
+                  child: Icon(
+                    Icons.shopping_bag_outlined,
+                    color: Colors.white,
+                    size: 22,
+                  ),
                 ),
               ),
               const SizedBox(width: 12),
@@ -372,13 +369,13 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n?.flutterwaveCheckoutTitle ?? 'Flutterwave Checkout',
+                      l10n?.flutterwaveCheckoutTitle ?? 'Complete your payment',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                     ),
                     Text(
-                      '${widget.country.flag} ${widget.country.name}  \u00B7  ${widget.country.currency}',
+                      '${widget.country.name} \u00B7 ${widget.country.currency}',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                             color: Theme.of(context)
                                 .colorScheme
@@ -432,27 +429,6 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
               _PayStep.error => _buildErrorBody(context, l10n),
             },
           ),
-
-          // Footer
-          if (_step != _PayStep.success) ...[
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('\u26A1', style: TextStyle(fontSize: 12)),
-                const SizedBox(width: 4),
-                Text(
-                  l10n?.poweredByFlutterwave ?? 'Powered by Flutterwave',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .onSurface
-                            .withValues(alpha: 0.4),
-                      ),
-                ),
-              ],
-            ),
-          ],
         ],
         ),
       ),
@@ -463,6 +439,9 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
 
   Widget _buildDetailsBody(BuildContext context, AppLocalizations? l10n) {
     final providerName = _getProviderName(l10n);
+    final parsedPrice = _parsedPrice;
+    final payLabel = l10n?.payAmount(parsedPrice.amount) ??
+        'Pay ${parsedPrice.amount}';
 
     return Column(
       key: const ValueKey('details'),
@@ -471,7 +450,8 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
         _OrderSummaryCard(
           title: widget.orderTitle ?? '$_planName Subscription',
           subtitle: widget.orderSubtitle,
-          priceFormatted: widget.priceFormatted,
+          priceFormatted: parsedPrice.amount,
+          periodLabel: parsedPrice.period,
           l10n: l10n,
         ),
         const SizedBox(height: 16),
@@ -483,34 +463,14 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
               ?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: _MethodChip(
-                icon: Icons.phone_android_rounded,
-                label: providerName,
-                selected: _selectedMethod == PaymentMethod.mobileMoney,
-                onTap: () =>
-                    setState(() => _selectedMethod = PaymentMethod.mobileMoney),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _MethodChip(
-                icon: Icons.credit_card_rounded,
-                label: l10n?.creditOrDebitCard ?? 'Card',
-                selected: _selectedMethod == PaymentMethod.card,
-                onTap: () =>
-                    setState(() => _selectedMethod = PaymentMethod.card),
-              ),
-            ),
-          ],
+        _MethodChip(
+          icon: Icons.smartphone_rounded,
+          label: providerName,
+          selected: true,
+          onTap: () {},
         ),
         const SizedBox(height: 14),
-        if (_selectedMethod == PaymentMethod.mobileMoney)
-          _buildMobileFields(context, l10n)
-        else
-          _buildCardFields(context),
+        _buildMobileFields(context, l10n),
         if (_errorMessage != null) ...[
           const SizedBox(height: 8),
           Container(
@@ -546,19 +506,12 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
+              elevation: 0,
             ),
             onPressed: _processPayment,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Text('\u26A1', style: TextStyle(fontSize: 16)),
-                const SizedBox(width: 8),
-                Text(
-                  l10n?.payWithFlutterwave ?? 'Pay with Flutterwave',
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold),
-                ),
-              ],
+            child: Text(
+              payLabel,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -653,18 +606,21 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
         ],
         const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF5A623).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(10),
+            color: Theme.of(context)
+                .colorScheme
+                .surfaceContainerHighest
+                .withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: const Color(0xFFF5A623).withValues(alpha: 0.25),
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
             ),
           ),
           child: Row(
             children: [
               const Icon(
-                Icons.touch_app_rounded,
+                Icons.info_outline_rounded,
                 color: Color(0xFFE8480C),
                 size: 20,
               ),
@@ -675,7 +631,7 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.w500,
-                        height: 1.3,
+                        height: 1.35,
                       ),
                 ),
               ),
@@ -686,71 +642,11 @@ class _FlutterwaveCheckoutSheetState extends State<FlutterwaveCheckoutSheet>
     );
   }
 
-  Widget _buildCardFields(BuildContext context) {
-    return Column(
-      children: [
-        TextField(
-          controller: _cardController,
-          decoration: InputDecoration(
-            labelText: 'Card Number',
-            prefixIcon: const Icon(Icons.credit_card_rounded, size: 20),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          keyboardType: TextInputType.number,
-          inputFormatters: [
-            FilteringTextInputFormatter.digitsOnly,
-            LengthLimitingTextInputFormatter(16),
-          ],
-        ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _cardNameController,
-          decoration: InputDecoration(
-            labelText: 'Name on card',
-            prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-          ),
-          textCapitalization: TextCapitalization.words,
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
-                controller: _cardExpiryController,
-                decoration: InputDecoration(
-                  labelText: 'MM/YY',
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                keyboardType: TextInputType.number,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                controller: _cardCvvController,
-                decoration: InputDecoration(
-                  labelText: 'CVV',
-                  border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10)),
-                ),
-                keyboardType: TextInputType.number,
-                obscureText: true,
-                inputFormatters: [LengthLimitingTextInputFormatter(4)],
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
   // ─── Processing body ─────────────────────────────────────────────────────────
 
   Widget _buildProcessingBody(BuildContext context, AppLocalizations? l10n) {
     final steps = [
-      l10n?.paymentProcessingStep1 ?? 'Connecting to Flutterwave\u2026',
+      l10n?.paymentProcessingStep1 ?? 'Initiating payment\u2026',
       l10n?.paymentProcessingStep2 ?? 'Verifying payment\u2026',
       widget.processingFinalStepLabel ??
           l10n?.paymentProcessingStep3 ??
@@ -1076,11 +972,13 @@ class _OrderSummaryCard extends StatelessWidget {
     required this.title,
     this.subtitle,
     required this.priceFormatted,
+    this.periodLabel,
     required this.l10n,
   });
   final String title;
   final String? subtitle;
   final String priceFormatted;
+  final String? periodLabel;
   final AppLocalizations? l10n;
 
   @override
@@ -1100,11 +998,7 @@ class _OrderSummaryCard extends StatelessWidget {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFFF5A623), Color(0xFFE8480C)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+              color: const Color(0xFFE8480C),
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Center(
@@ -1149,12 +1043,28 @@ class _OrderSummaryCard extends StatelessWidget {
               ],
             ),
           ),
-          Text(
-            priceFormatted,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFFE8480C),
+          const SizedBox(width: 8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                priceFormatted,
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      color: const Color(0xFFE8480C),
+                    ),
+              ),
+              if (periodLabel != null && periodLabel!.isNotEmpty)
+                Text(
+                  periodLabel!,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context)
+                            .colorScheme
+                            .onSurface
+                            .withValues(alpha: 0.55),
+                      ),
                 ),
+            ],
           ),
         ],
       ),
@@ -1181,15 +1091,15 @@ class _MethodChip extends StatelessWidget {
     const orange = Color(0xFFE8480C);
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
         decoration: BoxDecoration(
           color: selected
               ? orange.withValues(alpha: 0.10)
               : Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: selected ? orange : Theme.of(context).dividerColor,
             width: selected ? 1.5 : 1,
@@ -1197,20 +1107,22 @@ class _MethodChip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon,
-                size: 18,
-                color: selected
-                    ? orange
-                    : Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.5)),
-            const SizedBox(width: 8),
-            Flexible(
+            Icon(
+              icon,
+              size: 18,
+              color: selected
+                  ? orange
+                  : Theme.of(context)
+                      .colorScheme
+                      .onSurface
+                      .withValues(alpha: 0.5),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
               child: Text(
                 label,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 13,
                   fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                   color: selected
                       ? orange
@@ -1222,6 +1134,12 @@ class _MethodChip extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
+            if (selected)
+              const Icon(
+                Icons.check_circle_rounded,
+                size: 18,
+                color: orange,
+              ),
           ],
         ),
       ),

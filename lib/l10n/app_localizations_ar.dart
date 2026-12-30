@@ -1706,7 +1706,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'الدفع عبر فلوترفيلف';
+  String get flutterwaveCheckoutTitle => 'أكمل عملية الدفع';
 
   @override
   String get orderSummary => 'ملخص الطلب';
@@ -1727,10 +1727,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enterMobileNumber => 'أدخل رقم محفظة الجوال';
 
   @override
-  String get payWithFlutterwave => 'ادفع بواسطة Flutterwave';
+  String get payWithFlutterwave => 'ادفع الآن';
 
   @override
-  String get processingPayment => 'جاري معالجة الدفع عبر Flutterwave…';
+  String payAmount(String amount) {
+    return 'ادفع $amount';
+  }
+
+  @override
+  String get processingPayment => 'جاري معالجة الدفع…';
 
   @override
   String get paymentSuccessful => 'تم الدفع بنجاح!';
@@ -1753,7 +1758,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paymentStep3 => 'تم';
 
   @override
-  String get paymentProcessingStep1 => 'الاتصال بـ Flutterwave…';
+  String get paymentProcessingStep1 => 'جاري بدء الدفع…';
 
   @override
   String get paymentProcessingStep2 => 'التحقق من الدفع…';
@@ -1767,7 +1772,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get poweredByFlutterwave => 'مدعوم من Flutterwave';
+  String get poweredByFlutterwave => 'مؤمّن بواسطة Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {

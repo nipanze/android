@@ -29,7 +29,7 @@ import 'provider_flow_progress.dart';
 ///   once backend confirms `activationActive == true`.
 /// - `rejected`: Rejection status with reason and resubmission action.
 ///
-/// Reuses existing configured pricing and Flutterwave checkout verification.
+/// Reuses existing configured pricing and payment checkout verification.
 class CategoryActivationStep extends StatefulWidget {
   const CategoryActivationStep({
     super.key,
@@ -559,18 +559,22 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
             paymentReference: reference,
           );
           final checkoutUrl = checkout['payment_link']?.toString();
-          final uri = checkoutUrl == null ? null : Uri.tryParse(checkoutUrl);
-          if (uri == null ||
-              uri.scheme != 'https' ||
-              !(uri.host == 'flutterwave.com' ||
-                  uri.host.endsWith('.flutterwave.com'))) {
-            throw StateError('Flutterwave returned an invalid checkout link.');
-          }
-          final launched = widget.launchCheckout != null
-              ? await widget.launchCheckout!(uri)
-              : await launchHostedCheckout(uri);
-          if (!launched) {
-            throw StateError('Could not open Flutterwave checkout.');
+          if (checkoutUrl != null && checkoutUrl.isNotEmpty) {
+            final uri = Uri.tryParse(checkoutUrl);
+            if (uri == null ||
+                uri.scheme != 'https' ||
+                !(uri.host == 'pesajet.com' ||
+                    uri.host.endsWith('.pesajet.com') ||
+                    uri.host == 'flutterwave.com' ||
+                    uri.host.endsWith('.flutterwave.com'))) {
+              throw StateError('Payment gateway returned an invalid checkout link.');
+            }
+            final launched = widget.launchCheckout != null
+                ? await widget.launchCheckout!(uri)
+                : await launchHostedCheckout(uri);
+            if (!launched) {
+              throw StateError('Could not open payment checkout.');
+            }
           }
           return reference;
         } finally {

@@ -252,9 +252,11 @@ void main() {
     await tester.tap(find.widgetWithText(TextButton, 'Retry'));
     await tester.pumpAndSettle();
 
-    // Opens the Flutterwave checkout drawer first.
-    expect(find.text('Flutterwave Checkout'), findsOneWidget);
-    await tester.tap(find.text('Pay with Flutterwave'));
+    // Opens the Nipanze checkout drawer first.
+    expect(find.text('Complete your payment'), findsOneWidget);
+    expect(find.textContaining('Flutterwave'), findsNothing);
+    expect(find.text('Credit / Debit Card'), findsNothing);
+    await tester.tap(find.text('Pay UGX 15,000'));
     await tester.pumpAndSettle();
 
     verify(

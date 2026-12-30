@@ -55,5 +55,8 @@ policy = "oneshot"
 [functions.flutterwave-checkout]
 verify_jwt = false
 
+[functions.pesajet-checkout]
+verify_jwt = false
+
 [analytics]
 enabled = false

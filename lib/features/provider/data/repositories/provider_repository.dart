@@ -1288,22 +1288,24 @@ class ProviderRepository implements IProviderRepository {
   @override
   Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
     required String paymentReference,
+    String? phoneNumber,
   }) async {
     try {
       final response = await _client.functions.invoke(
-        'flutterwave-checkout',
+        'pesajet-checkout',
         body: {
           'action': 'initialize',
           'product': 'category_activation',
           'tx_ref': paymentReference,
+          if (phoneNumber != null && phoneNumber.trim().isNotEmpty)
+            'phone_number': phoneNumber.trim(),
         },
       );
       final data = response.data;
       if (response.status < 200 ||
           response.status >= 300 ||
           data is! Map ||
-          data['status'] != 'success' ||
-          data['payment_link'] == null) {
+          data['status'] != 'success') {
         throw StateError(
           data is Map
               ? data['error']?.toString() ??
@@ -1323,7 +1325,7 @@ class ProviderRepository implements IProviderRepository {
   }) async {
     try {
       final response = await _client.functions.invoke(
-        'flutterwave-checkout',
+        'pesajet-checkout',
         body: {
           'action': 'verify',
           'product': 'category_activation',

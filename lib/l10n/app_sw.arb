@@ -923,22 +923,30 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Malipo ya Flutterwave",
+  "flutterwaveCheckoutTitle": "Kamilisha malipo yako",
   "orderSummary": "Muhtasari wa Agizo",
   "paymentMethod": "Njia ya Malipo",
   "mobileMoney": "Pesa za Simu (Mobile Money)",
   "creditOrDebitCard": "Kadi ya Benki",
   "phoneOrAccount": "Nambari ya Simu / Akaunti",
   "enterMobileNumber": "Weka nambari ya simu ya Mobile Money",
-  "payWithFlutterwave": "Lipa na Flutterwave",
-  "processingPayment": "Inashughulikia Malipo ya Flutterwave…",
+  "payWithFlutterwave": "Lipa sasa",
+  "payAmount": "Lipa {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processingPayment": "Inashughulikia malipo…",
   "paymentSuccessful": "Malipo Yamefanikiwa!",
   "subscriptionActivated": "Usajili wako wa {plan} sasa ni amilifu.",
   "paymentFailed": "Malipo yameshindikana. Tafadhali jaribu tena.",
   "paymentStep1": "Maelezo",
   "paymentStep2": "Inashughulikia",
   "paymentStep3": "Imekamilika",
-  "paymentProcessingStep1": "Kuunganisha na Flutterwave…",
+  "paymentProcessingStep1": "Inaanzisha malipo…",
   "paymentProcessingStep2": "Kuthibitisha malipo…",
   "paymentProcessingStep3": "Kuamilisha usajili…",
   "transactionRef": "Kumb: {ref}",
@@ -949,7 +957,7 @@
       }
     }
   },
-  "poweredByFlutterwave": "Inaendeshwa na Flutterwave",
+  "poweredByFlutterwave": "Imelindwa na Nipanze",
   "prefilledFromAccount": "Imejazwa kutoka kwa akaunti yako",
   "editPhoneNumber": "Hariri",
   "lockPhoneNumber": "Funga",

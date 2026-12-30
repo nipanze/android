@@ -1718,7 +1718,7 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'Flutterwave Checkout';
+  String get flutterwaveCheckoutTitle => 'Dhameystir lacag bixintaada';
 
   @override
   String get orderSummary => 'Order Summary';
@@ -1739,10 +1739,15 @@ class AppLocalizationsSo extends AppLocalizations {
   String get enterMobileNumber => 'Enter Mobile Money phone number';
 
   @override
-  String get payWithFlutterwave => 'Pay with Flutterwave';
+  String get payWithFlutterwave => 'Hadda bixi';
 
   @override
-  String get processingPayment => 'Processing Flutterwave Payment…';
+  String payAmount(String amount) {
+    return 'Bixi $amount';
+  }
+
+  @override
+  String get processingPayment => 'Lacag bixinta waa socotaa…';
 
   @override
   String get paymentSuccessful => 'Payment Successful!';
@@ -1765,7 +1770,7 @@ class AppLocalizationsSo extends AppLocalizations {
   String get paymentStep3 => 'Done';
 
   @override
-  String get paymentProcessingStep1 => 'Connecting to Flutterwave…';
+  String get paymentProcessingStep1 => 'Bilaabidda lacag bixinta…';
 
   @override
   String get paymentProcessingStep2 => 'Verifying payment…';
@@ -1779,7 +1784,7 @@ class AppLocalizationsSo extends AppLocalizations {
   }
 
   @override
-  String get poweredByFlutterwave => 'Powered by Flutterwave';
+  String get poweredByFlutterwave => 'Waxaa sugay Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {

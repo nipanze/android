@@ -923,15 +923,23 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Paiement Flutterwave",
+  "flutterwaveCheckoutTitle": "Finalisez votre paiement",
   "orderSummary": "Résumé de la commande",
   "paymentMethod": "Mode de paiement",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Carte bancaire",
   "phoneOrAccount": "N° de téléphone / compte",
   "enterMobileNumber": "Entrez le numéro Mobile Money",
-  "payWithFlutterwave": "Payer avec Flutterwave",
-  "processingPayment": "Traitement du paiement Flutterwave…",
+  "payWithFlutterwave": "Payer maintenant",
+  "payAmount": "Payer {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processingPayment": "Traitement du paiement…",
   "paymentSuccessful": "Paiement réussi !",
   "subscriptionActivated": "Votre abonnement {plan} est maintenant actif.",
   "@subscriptionActivated": {
@@ -945,7 +953,7 @@
   "paymentStep1": "Détails",
   "paymentStep2": "Traitement",
   "paymentStep3": "Terminé",
-  "paymentProcessingStep1": "Connexion à Flutterwave…",
+  "paymentProcessingStep1": "Initialisation du paiement…",
   "paymentProcessingStep2": "Vérification du paiement…",
   "paymentProcessingStep3": "Activation de l'abonnement…",
   "transactionRef": "Réf. : {ref}",
@@ -956,7 +964,7 @@
       }
     }
   },
-  "poweredByFlutterwave": "Propulsé par Flutterwave",
+  "poweredByFlutterwave": "Sécurisé par Nipanze",
   "prefilledFromAccount": "Pré-rempli depuis votre compte",
   "editPhoneNumber": "Modifier",
   "lockPhoneNumber": "Verrouiller",

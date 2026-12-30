@@ -910,22 +910,30 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Flutterwave Checkout",
+  "flutterwaveCheckoutTitle": "ክፍያዎን ያጠናቅቁ",
   "orderSummary": "Order Summary",
   "paymentMethod": "Payment Method",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Credit / Debit Card",
   "phoneOrAccount": "Phone / Account Number",
   "enterMobileNumber": "Enter Mobile Money phone number",
-  "payWithFlutterwave": "Pay with Flutterwave",
-  "processingPayment": "Processing Flutterwave Payment…",
+  "payWithFlutterwave": "አሁን ይክፈሉ",
+  "payAmount": "{amount} ይክፈሉ",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processingPayment": "ክፍያ በመካሄድ ላይ ነው…",
   "paymentSuccessful": "Payment Successful!",
   "subscriptionActivated": "Your {plan} subscription is now active.",
   "paymentFailed": "Payment failed. Please try again.",
   "paymentStep1": "Details",
   "paymentStep2": "Processing",
   "paymentStep3": "Done",
-  "paymentProcessingStep1": "Connecting to Flutterwave…",
+  "paymentProcessingStep1": "ክፍያ በመጀመር ላይ…",
   "paymentProcessingStep2": "Verifying payment…",
   "paymentProcessingStep3": "Activating subscription…",
   "transactionRef": "Ref: {ref}",
@@ -936,7 +944,7 @@
       }
     }
   },
-  "poweredByFlutterwave": "Powered by Flutterwave",
+  "poweredByFlutterwave": "በNipanze የተጠበቀ",
   "enterMobileNumberForProvider": "{provider} phone number",
   "@enterMobileNumberForProvider": {
     "placeholders": {

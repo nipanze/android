@@ -3165,7 +3165,7 @@ abstract class AppLocalizations {
   /// No description provided for @flutterwaveCheckoutTitle.
   ///
   /// In en, this message translates to:
-  /// **'Flutterwave Checkout'**
+  /// **'Complete your payment'**
   String get flutterwaveCheckoutTitle;
 
   /// No description provided for @orderSummary.
@@ -3207,13 +3207,19 @@ abstract class AppLocalizations {
   /// No description provided for @payWithFlutterwave.
   ///
   /// In en, this message translates to:
-  /// **'Pay with Flutterwave'**
+  /// **'Pay now'**
   String get payWithFlutterwave;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payAmount(String amount);
 
   /// No description provided for @processingPayment.
   ///
   /// In en, this message translates to:
-  /// **'Processing Flutterwave Payment…'**
+  /// **'Processing payment…'**
   String get processingPayment;
 
   /// No description provided for @paymentSuccessful.
@@ -3255,7 +3261,7 @@ abstract class AppLocalizations {
   /// No description provided for @paymentProcessingStep1.
   ///
   /// In en, this message translates to:
-  /// **'Connecting to Flutterwave…'**
+  /// **'Initiating payment…'**
   String get paymentProcessingStep1;
 
   /// No description provided for @paymentProcessingStep2.
@@ -3279,7 +3285,7 @@ abstract class AppLocalizations {
   /// No description provided for @poweredByFlutterwave.
   ///
   /// In en, this message translates to:
-  /// **'Powered by Flutterwave'**
+  /// **'Secured by Nipanze'**
   String get poweredByFlutterwave;
 
   /// No description provided for @enterMobileNumberForProvider.

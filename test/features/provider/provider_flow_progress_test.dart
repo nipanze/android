@@ -36,6 +36,7 @@ class _TestProviderRepository implements IProviderRepository {
   @override
   Future<Map<String, dynamic>> initializeCategoryActivationCheckout({
     required String paymentReference,
+    String? phoneNumber,
   }) async {
     initializedPaymentReferences.add(paymentReference);
     return {

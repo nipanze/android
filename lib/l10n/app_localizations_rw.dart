@@ -1722,7 +1722,7 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get flutterwaveCheckoutTitle => 'Kwishyura kuri Flutterwave';
+  String get flutterwaveCheckoutTitle => 'Soza kwishyura kwawe';
 
   @override
   String get orderSummary => 'Inshamake y\'igiciro';
@@ -1743,10 +1743,15 @@ class AppLocalizationsRw extends AppLocalizations {
   String get enterMobileNumber => 'Shyiramo numero ya Mobile Money';
 
   @override
-  String get payWithFlutterwave => 'Ishyura ukoresheje Flutterwave';
+  String get payWithFlutterwave => 'Ishyura ubu';
 
   @override
-  String get processingPayment => 'Kwishyura kuri Flutterwave birikugenda…';
+  String payAmount(String amount) {
+    return 'Ishyura $amount';
+  }
+
+  @override
+  String get processingPayment => 'Kwishyura birikugenda…';
 
   @override
   String get paymentSuccessful => 'Kwishyura byagenze neza!';
@@ -1769,7 +1774,7 @@ class AppLocalizationsRw extends AppLocalizations {
   String get paymentStep3 => 'Byarangiye';
 
   @override
-  String get paymentProcessingStep1 => 'Guhuza na Flutterwave…';
+  String get paymentProcessingStep1 => 'Gutangiza kwishyura…';
 
   @override
   String get paymentProcessingStep2 => 'Kwemeza kwishyura…';
@@ -1783,7 +1788,7 @@ class AppLocalizationsRw extends AppLocalizations {
   }
 
   @override
-  String get poweredByFlutterwave => 'Ishyirwa mu bikorwa na Flutterwave';
+  String get poweredByFlutterwave => 'Birinzwe na Nipanze';
 
   @override
   String enterMobileNumberForProvider(String provider) {

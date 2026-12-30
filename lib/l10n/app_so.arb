@@ -910,22 +910,30 @@
       }
     }
   },
-  "flutterwaveCheckoutTitle": "Flutterwave Checkout",
+  "flutterwaveCheckoutTitle": "Dhameystir lacag bixintaada",
   "orderSummary": "Order Summary",
   "paymentMethod": "Payment Method",
   "mobileMoney": "Mobile Money",
   "creditOrDebitCard": "Credit / Debit Card",
   "phoneOrAccount": "Phone / Account Number",
   "enterMobileNumber": "Enter Mobile Money phone number",
-  "payWithFlutterwave": "Pay with Flutterwave",
-  "processingPayment": "Processing Flutterwave Payment…",
+  "payWithFlutterwave": "Hadda bixi",
+  "payAmount": "Bixi {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processingPayment": "Lacag bixinta waa socotaa…",
   "paymentSuccessful": "Payment Successful!",
   "subscriptionActivated": "Your {plan} subscription is now active.",
   "paymentFailed": "Payment failed. Please try again.",
   "paymentStep1": "Details",
   "paymentStep2": "Processing",
   "paymentStep3": "Done",
-  "paymentProcessingStep1": "Connecting to Flutterwave…",
+  "paymentProcessingStep1": "Bilaabidda lacag bixinta…",
   "paymentProcessingStep2": "Verifying payment…",
   "paymentProcessingStep3": "Activating subscription…",
   "transactionRef": "Ref: {ref}",
@@ -936,7 +944,7 @@
       }
     }
   },
-  "poweredByFlutterwave": "Powered by Flutterwave",
+  "poweredByFlutterwave": "Waxaa sugay Nipanze",
   "enterMobileNumberForProvider": "{provider} phone number",
   "@enterMobileNumberForProvider": {
     "placeholders": {
