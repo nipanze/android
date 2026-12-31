@@ -851,9 +851,26 @@ class _PlanCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              price,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: price.split(' / ').first,
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                  ),
+                  if (price.contains(' / '))
+                    TextSpan(
+                      text: ' / ${price.split(' / ').skip(1).join(' / ')}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color:
+                                Theme.of(context).colorScheme.onSurfaceVariant,
+                            fontWeight: FontWeight.w500,
+                          ),
+                    ),
+                ],
+              ),
             ),
             const SizedBox(height: 5),
             Text(subtitle),

@@ -62,8 +62,11 @@ void main() {
 
     await openSheet(tester);
 
-    expect(find.text('123,456 UGX / month'), findsOneWidget);
-    expect(find.text('49,900 UGX / month'), findsNothing);
+    expect(
+      find.text('UGX 123,456 / month', findRichText: true),
+      findsOneWidget,
+    );
+    expect(find.textContaining('49,900'), findsNothing);
   });
 
   testWidgets('does not show a price when the backend disables Pro',

@@ -7,6 +7,31 @@ import 'package:nipanze/features/pricing/data/subscription_price_repository.dart
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 void main() {
+  test('formats subscription amounts with currency first for each currency',
+      () {
+    const prices = SubscriptionPriceData(
+      countryCode: 'KE',
+      currencyCode: 'kes',
+      providerAmount: 1990,
+      proAmount: 34900,
+      providerMinorUnits: 1990,
+      proMinorUnits: 34900,
+      providerEnabled: true,
+      proEnabled: true,
+      dailyProviderAmount: 1990,
+      weeklyProviderAmount: 5970,
+      monthlyProviderAmount: 19900,
+      dailyProviderEnabled: true,
+      weeklyProviderEnabled: true,
+      monthlyProviderEnabled: true,
+    );
+
+    expect(prices.formatProviderAmount(1990), 'KES 1,990');
+    expect(prices.formatProviderAmount(5970), 'KES 5,970');
+    expect(prices.providerAmountFormatted, 'KES 1,990');
+    expect(prices.proAmountFormatted, 'KES 34,900');
+  });
+
   test('loads Provider and Pro prices from admin-configured options', () async {
     final requestedTables = <String>[];
     final httpClient = MockClient((request) async {
@@ -69,6 +94,9 @@ void main() {
       expect(prices.proAmount, 34900);
       expect(prices.currencyCode, 'UGX');
       expect(prices.proEnabled, isTrue);
+      expect(prices.proAmountFormatted, 'UGX 34,900');
+      expect(prices.providerAmountFormatted, 'UGX 19,900');
+      expect(prices.formatProviderAmount(450), 'UGX 450');
     } finally {
       await client.dispose();
     }

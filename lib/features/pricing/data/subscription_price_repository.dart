@@ -35,11 +35,17 @@ class SubscriptionPriceData {
   final bool weeklyProviderEnabled;
   final bool monthlyProviderEnabled;
 
-  String formatProviderAmount(double amount) => '${_fmt(amount)} $currencyCode';
+  String formatProviderAmount(double amount) => _formatCurrencyAmount(amount);
 
-  String get providerAmountFormatted => '${_fmt(providerAmount)} $currencyCode';
+  String get providerAmountFormatted => _formatCurrencyAmount(providerAmount);
 
-  String get proAmountFormatted => '${_fmt(proAmount)} $currencyCode';
+  String get proAmountFormatted => _formatCurrencyAmount(proAmount);
+
+  String _formatCurrencyAmount(double amount) {
+    final formattedAmount = _fmt(amount);
+    final currency = currencyCode.trim().toUpperCase();
+    return currency.isEmpty ? formattedAmount : '$currency $formattedAmount';
+  }
 
   static String _fmt(double value) => value.round().toString().replaceAllMapped(
         RegExp(r'\B(?=(\d{3})+(?!\d))'),

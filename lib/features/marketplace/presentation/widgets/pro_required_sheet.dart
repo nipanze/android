@@ -164,19 +164,38 @@ class _ProRequiredSheetState extends State<_ProRequiredSheet> {
                         final isLoading = snapshot.connectionState ==
                                 ConnectionState.waiting &&
                             !snapshot.hasData;
-                        final priceText = isLoading
-                            ? l10n?.pricingLoading ?? 'Loading…'
-                            : prices?.proEnabled == true
-                                ? '${prices!.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}'
-                                : l10n?.pricingUnavailable ?? 'Unavailable';
-                        return Text(
-                          priceText,
-                          style: TextStyle(
-                            fontFamily: AppFonts.heading,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w800,
-                            color: textPrimary,
-                            letterSpacing: -0.5,
+                        final amountStyle = TextStyle(
+                          fontFamily: AppFonts.heading,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: textPrimary,
+                          letterSpacing: -0.5,
+                        );
+                        if (isLoading || prices?.proEnabled != true) {
+                          return Text(
+                            isLoading
+                                ? l10n?.pricingLoading ?? 'Loading…'
+                                : l10n?.pricingUnavailable ?? 'Unavailable',
+                            style: amountStyle,
+                          );
+                        }
+                        return Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: prices!.proAmountFormatted,
+                                style: amountStyle,
+                              ),
+                              TextSpan(
+                                text: ' / ${l10n?.perMonth ?? 'month'}',
+                                style: TextStyle(
+                                  fontFamily: AppFonts.body,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: textMuted,
+                                ),
+                              ),
+                            ],
                           ),
                         );
                       },
