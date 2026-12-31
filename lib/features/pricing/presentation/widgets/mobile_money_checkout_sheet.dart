@@ -20,6 +20,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
     required this.plan,
     required this.priceFormatted,
     required this.country,
+    this.currencyCode,
     required this.product,
     required this.onInitializePayment,
     required this.onVerifyPayment,
@@ -34,6 +35,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
   final SubscriptionPlan plan;
   final String priceFormatted;
   final EastAfricaCountry country;
+  final String? currencyCode;
   final String product;
   final Future<Map<String, dynamic>> Function({
     required String reference,
@@ -56,6 +58,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
     required SubscriptionPlan plan,
     required String priceFormatted,
     required EastAfricaCountry country,
+    String? currencyCode,
     required String product,
     required Future<Map<String, dynamic>> Function({
       required String reference,
@@ -87,6 +90,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
           plan: plan,
           priceFormatted: priceFormatted,
           country: country,
+          currencyCode: currencyCode,
           product: product,
           onInitializePayment: onInitializePayment,
           onVerifyPayment: onVerifyPayment,
@@ -416,7 +420,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
                                 ),
                       ),
                       Text(
-                        '${widget.country.name} \u00B7 ${widget.country.currency}',
+                        '${widget.country.name} \u00B7 ${widget.currencyCode ?? widget.country.currency}',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme

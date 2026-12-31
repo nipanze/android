@@ -137,11 +137,11 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       ),
       body: BlocBuilder<SubscriptionPriceCubit, SubscriptionPriceState>(
         builder: (context, priceState) {
-          // Resolve effective prices: DB > fallback
+          // Never render a locally configured price. Until the backend
+          // responds, every paid option remains unavailable.
           final SubscriptionPriceData prices = switch (priceState) {
             SubscriptionPriceLoaded(:final data) => data,
-            SubscriptionPriceError(:final fallback) => fallback,
-            _ => SubscriptionPriceData.fromCountryInfo(country),
+            _ => SubscriptionPriceData.unavailable(country.code),
           };
           final isLoading = priceState is SubscriptionPriceLoading ||
               priceState is SubscriptionPriceInitial;
@@ -191,7 +191,9 @@ class _PricingPageBodyState extends State<_PricingPageBody>
                               style: const TextStyle(fontSize: 16)),
                           const SizedBox(width: 6),
                           Text(
-                            country.currency,
+                            priceState is SubscriptionPriceLoaded
+                                ? prices.currencyCode
+                                : country.currency,
                             style: TextStyle(
                               fontSize: 12.5,
                               fontWeight: FontWeight.w600,
@@ -244,8 +246,10 @@ class _PricingPageBodyState extends State<_PricingPageBody>
               _PlanCard(
                 plan: SubscriptionPlan.pro,
                 price: isLoading
-                    ? '…'
-                    : '${prices.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}',
+                    ? (l10n?.pricingLoading ?? 'Loading…')
+                    : prices.proEnabled
+                        ? '${prices.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}'
+                        : (l10n?.pricingUnavailable ?? 'Unavailable'),
                 subtitle: l10n?.proTierDesc ??
                     'Priority visibility, improved matching and stronger marketplace performance.',
                 features: [
@@ -267,8 +271,10 @@ class _PricingPageBodyState extends State<_PricingPageBody>
                       'See offer detail where you participate',
                 ],
                 current: current,
-                onChoose: () =>
-                    _choosePlan(context, SubscriptionPlan.pro, country, prices),
+                onChoose: prices.proEnabled
+                    ? () => _choosePlan(
+                        context, SubscriptionPlan.pro, country, prices)
+                    : null,
                 highlighted: true,
               ),
               const SizedBox(height: 16),
@@ -330,6 +336,7 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       context,
       priceFormatted: priceFormatted,
       country: country,
+      currencyCode: prices.currencyCode,
       priceMinorUnits: priceMinorUnits,
       durationType: 'monthly',
     );
@@ -346,6 +353,7 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       context,
       priceFormatted: '${prices.formatProviderAmount(amount)} / $duration',
       country: country,
+      currencyCode: prices.currencyCode,
       priceMinorUnits: amount.round(),
       durationType: duration,
     );
@@ -355,6 +363,7 @@ class _PricingPageBodyState extends State<_PricingPageBody>
     BuildContext context, {
     required String priceFormatted,
     required EastAfricaCountry country,
+    required String currencyCode,
     required int priceMinorUnits,
     required String durationType,
   }) async {
@@ -367,6 +376,7 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       product: 'provider_plan',
       priceFormatted: priceFormatted,
       country: country,
+      currencyCode: currencyCode,
       priceMinorUnits: priceMinorUnits,
       providerDurationType: durationType,
       onInitializePayment: ({
@@ -380,7 +390,7 @@ class _PricingPageBodyState extends State<_PricingPageBody>
         provider: provider,
         phoneNumber: phoneNumber,
         expectedAmountMinorUnits: priceMinorUnits,
-        expectedCurrencyCode: country.currency,
+        expectedCurrencyCode: currencyCode,
       ),
       onVerifyPayment: repository.verifyPayment,
     );
@@ -388,7 +398,6 @@ class _PricingPageBodyState extends State<_PricingPageBody>
       context.read<AuthBloc>().add(const AuthProfileRefreshRequested());
     }
   }
-
 }
 
 class _ProviderPlanOption {

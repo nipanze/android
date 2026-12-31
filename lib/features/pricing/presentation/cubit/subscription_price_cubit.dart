@@ -26,30 +26,31 @@ class SubscriptionPriceLoaded extends SubscriptionPriceState {
   const SubscriptionPriceLoaded(this.data);
   final SubscriptionPriceData data;
   @override
-  List<Object?> get props =>
-      [data.countryCode, data.providerAmount, data.proAmount];
+  List<Object?> get props => [
+        data.countryCode,
+        data.providerAmount,
+        data.proAmount,
+        data.dailyProviderAmount,
+        data.weeklyProviderAmount,
+        data.monthlyProviderAmount,
+        data.currencyCode
+      ];
 }
 
 class SubscriptionPriceError extends SubscriptionPriceState {
-  const SubscriptionPriceError(this.fallback);
-  // Even on error we carry the fallback so UI can render without crashing.
-  final SubscriptionPriceData fallback;
-  @override
-  List<Object?> get props => [fallback.countryCode];
+  const SubscriptionPriceError();
 }
 
 // ─── Cubit ───────────────────────────────────────────────────────────────────
 
 @injectable
 class SubscriptionPriceCubit extends Cubit<SubscriptionPriceState> {
-  SubscriptionPriceCubit(this._repo)
-      : super(const SubscriptionPriceInitial());
+  SubscriptionPriceCubit(this._repo) : super(const SubscriptionPriceInitial());
 
   final SubscriptionPriceRepository _repo;
 
   /// Fetch prices for [countryCode] from the DB.
-  /// Always resolves — on failure emits [SubscriptionPriceError] with the
-  /// hardcoded fallback so the UI is never stuck.
+  /// Emits an error state when the backend price request fails.
   Future<void> load(String countryCode, {bool forceRefresh = false}) async {
     emit(const SubscriptionPriceLoading());
     try {
@@ -59,10 +60,7 @@ class SubscriptionPriceCubit extends Cubit<SubscriptionPriceState> {
       );
       emit(SubscriptionPriceLoaded(data));
     } catch (_) {
-      // Repository already swallows errors and returns fallback,
-      // so this catch is a last-resort safety net.
-      final fallback = await _repo.getPricesForCountry(countryCode);
-      emit(SubscriptionPriceError(fallback));
+      emit(const SubscriptionPriceError());
     }
   }
 }

@@ -38,7 +38,8 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
   String? _loadedCountryCode;
   String _selectedDuration = 'monthly';
 
-  Future<_ProviderPlanDetails> _loadPlanDetails(EastAfricaCountry country) async {
+  Future<_ProviderPlanDetails> _loadPlanDetails(
+      EastAfricaCountry country) async {
     final results = await Future.wait([
       getIt<SystemSettingsRepository>().getLimits(),
       getIt<SubscriptionPriceRepository>().getPricesForCountry(country.code),
@@ -120,7 +121,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
         final details = snapshot.data ??
             _ProviderPlanDetails(
               limits: PlatformLimits.defaults,
-              prices: SubscriptionPriceData.fromCountryInfo(country),
+              prices: SubscriptionPriceData.unavailable(country.code),
             );
         return _buildSheet(context, country, details, isLoading);
       },
@@ -303,12 +304,10 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
                               reference: reference,
                               provider: provider,
                               phoneNumber: phoneNumber,
-                              expectedAmountMinorUnits:
-                                  selected.amount.round(),
+                              expectedAmountMinorUnits: selected.amount.round(),
                               expectedCurrencyCode: country.currency,
                             ),
-                            onVerifyPayment:
-                                paymentRepository.verifyPayment,
+                            onVerifyPayment: paymentRepository.verifyPayment,
                           );
                           if (paid == true && rootContext.mounted) {
                             rootContext
@@ -494,8 +493,7 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
               top: -8,
               end: 12,
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                 decoration: BoxDecoration(
                   color: option.isBestValue
                       ? const Color(0xFF5EE08D)

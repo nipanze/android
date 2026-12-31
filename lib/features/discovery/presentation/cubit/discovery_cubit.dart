@@ -17,7 +17,13 @@ class DiscoveryCubit extends Cubit<DiscoveryState> {
   String? _country;
   Set<String> _excludedCategorySlugs = const {};
 
-  Future<void> loadCard({required String country, Set<String> excludedCategorySlugs = const {}}) async {
+  void _emitIfOpen(DiscoveryState nextState) {
+    if (!isClosed) emit(nextState);
+  }
+
+  Future<void> loadCard(
+      {required String country,
+      Set<String> excludedCategorySlugs = const {}}) async {
     _country = country;
     _excludedCategorySlugs = {...excludedCategorySlugs};
     await _loadNextCard();
@@ -26,22 +32,23 @@ class DiscoveryCubit extends Cubit<DiscoveryState> {
   Future<void> _loadNextCard() async {
     final country = _country;
     if (country == null) return;
-    emit(const DiscoveryLoading());
+    _emitIfOpen(const DiscoveryLoading());
     try {
-      final template = await _repository.getNextTemplate(country: country, excludedCategorySlugs: _excludedCategorySlugs);
-      emit(DiscoveryCardLoaded(template));
+      final template = await _repository.getNextTemplate(
+          country: country, excludedCategorySlugs: _excludedCategorySlugs);
+      _emitIfOpen(DiscoveryCardLoaded(template));
     } catch (e) {
-      emit(DiscoveryError(userFacingErrorMessage(e)));
+      _emitIfOpen(DiscoveryError(userFacingErrorMessage(e)));
     }
   }
 
   Future<void> loadPlans() async {
-    emit(const DiscoveryLoading());
+    _emitIfOpen(const DiscoveryLoading());
     try {
       final plans = await _repository.getPlans();
-      emit(DiscoveryPlansLoaded(plans));
+      _emitIfOpen(DiscoveryPlansLoaded(plans));
     } catch (e) {
-      emit(DiscoveryError(userFacingErrorMessage(e)));
+      _emitIfOpen(DiscoveryError(userFacingErrorMessage(e)));
     }
   }
 
@@ -88,9 +95,9 @@ class DiscoveryCubit extends Cubit<DiscoveryState> {
     try {
       await _repository.createPlan(draft);
       final plans = await _repository.getPlans();
-      emit(DiscoveryPlansLoaded(plans));
+      _emitIfOpen(DiscoveryPlansLoaded(plans));
     } catch (e) {
-      emit(DiscoveryError(userFacingErrorMessage(e)));
+      _emitIfOpen(DiscoveryError(userFacingErrorMessage(e)));
     }
   }
 
@@ -114,9 +121,9 @@ class DiscoveryCubit extends Cubit<DiscoveryState> {
         reminderPreference: reminderPreference,
       );
       final plans = await _repository.getPlans();
-      emit(DiscoveryPlansLoaded(plans));
+      _emitIfOpen(DiscoveryPlansLoaded(plans));
     } catch (e) {
-      emit(DiscoveryError(userFacingErrorMessage(e)));
+      _emitIfOpen(DiscoveryError(userFacingErrorMessage(e)));
     }
   }
 
@@ -124,9 +131,9 @@ class DiscoveryCubit extends Cubit<DiscoveryState> {
     try {
       await _repository.deletePlan(planId);
       final plans = await _repository.getPlans();
-      emit(DiscoveryPlansLoaded(plans));
+      _emitIfOpen(DiscoveryPlansLoaded(plans));
     } catch (e) {
-      emit(DiscoveryError(userFacingErrorMessage(e)));
+      _emitIfOpen(DiscoveryError(userFacingErrorMessage(e)));
     }
   }
 }
