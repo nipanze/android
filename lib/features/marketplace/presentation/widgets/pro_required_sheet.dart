@@ -49,7 +49,7 @@ class _ProRequiredSheetState extends State<_ProRequiredSheet> {
     if (_pricesFuture == null || _loadedCountryCode != country.code) {
       _loadedCountryCode = country.code;
       _pricesFuture = getIt<SubscriptionPriceRepository>()
-          .getPricesForCountry(country.code);
+          .getPricesForCountry(country.code, forceRefresh: true);
     }
 
     final proFeatures = <String>[

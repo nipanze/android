@@ -42,7 +42,8 @@ class _ProviderRequiredSheetState extends State<_ProviderRequiredSheet> {
       EastAfricaCountry country) async {
     final results = await Future.wait([
       getIt<SystemSettingsRepository>().getLimits(),
-      getIt<SubscriptionPriceRepository>().getPricesForCountry(country.code),
+      getIt<SubscriptionPriceRepository>()
+          .getPricesForCountry(country.code, forceRefresh: true),
     ]);
     return _ProviderPlanDetails(
       limits: results[0] as PlatformLimits,

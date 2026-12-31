@@ -57,7 +57,7 @@ void main() {
   }
 
   testWidgets('shows the Pro price returned by the backend', (tester) async {
-    when(() => pricesRepository.getPricesForCountry('UG'))
+    when(() => pricesRepository.getPricesForCountry('UG', forceRefresh: true))
         .thenAnswer((_) async => _prices);
 
     await openSheet(tester);
@@ -68,7 +68,8 @@ void main() {
 
   testWidgets('does not show a price when the backend disables Pro',
       (tester) async {
-    when(() => pricesRepository.getPricesForCountry('UG')).thenAnswer(
+    when(() => pricesRepository.getPricesForCountry('UG', forceRefresh: true))
+        .thenAnswer(
       (_) async => SubscriptionPriceData.unavailable('UG'),
     );
 

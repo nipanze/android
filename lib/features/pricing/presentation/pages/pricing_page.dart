@@ -46,7 +46,8 @@ class _PricingPageState extends State<PricingPage> {
     return FutureBuilder<PlatformLimits>(
       future: _limitsFuture,
       builder: (context, snapshot) => BlocProvider<SubscriptionPriceCubit>(
-        create: (_) => getIt<SubscriptionPriceCubit>()..load(country.code),
+        create: (_) => getIt<SubscriptionPriceCubit>()
+          ..load(country.code, forceRefresh: true),
         child: _PricingPageBody(
           country: country,
           current: current,
