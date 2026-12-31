@@ -5,11 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/country_constants.dart';
+import '../../../../core/di/injection.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../l10n/app_localizations.dart';
 
 import '../../../auth/presentation/bloc/auth_bloc.dart';
+import '../../../pricing/data/subscription_price_repository.dart';
 
 /// Show the Pro plan required bottom sheet matching the Nipanze paywall design.
 Future<void> showProRequiredSheet(BuildContext context) {
@@ -21,8 +23,16 @@ Future<void> showProRequiredSheet(BuildContext context) {
   );
 }
 
-class _ProRequiredSheet extends StatelessWidget {
+class _ProRequiredSheet extends StatefulWidget {
   const _ProRequiredSheet();
+
+  @override
+  State<_ProRequiredSheet> createState() => _ProRequiredSheetState();
+}
+
+class _ProRequiredSheetState extends State<_ProRequiredSheet> {
+  Future<SubscriptionPriceData>? _pricesFuture;
+  String? _loadedCountryCode;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +46,11 @@ class _ProRequiredSheet extends StatelessWidget {
       if (authState is AuthAuthenticated) countryCode = authState.user.country;
     } catch (_) {}
     final country = EastAfricaCountries.findByCode(countryCode);
+    if (_pricesFuture == null || _loadedCountryCode != country.code) {
+      _loadedCountryCode = country.code;
+      _pricesFuture = getIt<SubscriptionPriceRepository>()
+          .getPricesForCountry(country.code);
+    }
 
     final proFeatures = <String>[
       l10n?.everythingInLender ?? 'Everything in Provider',
@@ -142,13 +157,20 @@ class _ProRequiredSheet extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Pricing: [Country Currency Price] / month
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          country.proPriceFormatted,
+                    FutureBuilder<SubscriptionPriceData>(
+                      future: _pricesFuture,
+                      builder: (context, snapshot) {
+                        final prices = snapshot.data;
+                        final isLoading = snapshot.connectionState ==
+                                ConnectionState.waiting &&
+                            !snapshot.hasData;
+                        final priceText = isLoading
+                            ? l10n?.pricingLoading ?? 'Loading…'
+                            : prices?.proEnabled == true
+                                ? '${prices!.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}'
+                                : l10n?.pricingUnavailable ?? 'Unavailable';
+                        return Text(
+                          priceText,
                           style: TextStyle(
                             fontFamily: AppFonts.heading,
                             fontSize: 22,
@@ -156,16 +178,8 @@ class _ProRequiredSheet extends StatelessWidget {
                             color: textPrimary,
                             letterSpacing: -0.5,
                           ),
-                        ),
-                        Text(
-                          l10n?.perMonth ?? ' / month',
-                          style: TextStyle(
-                            fontSize: 13.5,
-                            color: textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                        );
+                      },
                     ),
 
                     const SizedBox(height: 6),
