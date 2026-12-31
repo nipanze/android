@@ -26,6 +26,10 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
   late final StreamSubscription<void> _connectionSubscription;
   final Map<String, DateTime> _confirmedActivations = {};
 
+  void _emitIfOpen(CapabilitiesState nextState) {
+    if (!isClosed) emit(nextState);
+  }
+
   List<ProviderCapability> _applyConfirmedActivations(
     List<ProviderCapability> capabilities,
   ) {
@@ -67,7 +71,9 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
   }
 
   Future<void> load() async {
-    if (state is! CapabilitiesLoaded) emit(const CapabilitiesLoading());
+    if (state is! CapabilitiesLoaded) {
+      _emitIfOpen(const CapabilitiesLoading());
+    }
     try {
       final results = await Future.wait<Object>([
         _repo.getProviderCapabilities(),
@@ -83,7 +89,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final categoryTypes = results[3] as Map<String, ProviderCategoryType>;
       final categoryActivations =
           results[4] as List<ProviderCategoryActivation>;
-      emit(CapabilitiesLoaded(
+      _emitIfOpen(CapabilitiesLoaded(
         capabilities: caps,
         capabilityProfilesEnabled: enabled,
         workProfilesEnabled: workEnabled,
@@ -93,13 +99,15 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
     }
   }
 
   Future<void> loadWithOpportunities({bool rethrowOnError = false}) async {
-    if (state is! CapabilitiesLoaded) emit(const CapabilitiesLoading());
+    if (state is! CapabilitiesLoaded) {
+      _emitIfOpen(const CapabilitiesLoading());
+    }
     try {
       final results = await Future.wait<Object>([
         _repo.getProviderCapabilities(),
@@ -117,7 +125,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       final categoryTypes = results[4] as Map<String, ProviderCategoryType>;
       final categoryActivations =
           results[5] as List<ProviderCategoryActivation>;
-      emit(CapabilitiesLoaded(
+      _emitIfOpen(CapabilitiesLoaded(
         capabilities: caps,
         opportunities: opps,
         capabilityProfilesEnabled: enabled,
@@ -128,7 +136,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       if (rethrowOnError) rethrow;
     }
@@ -160,7 +168,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       return true;
     } catch (e) {
       OfflineService().reportRequestFailure(e);
-      emit(CapabilitiesError(userFacingErrorMessage(e)));
+      _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       return false;
     }
   }
@@ -181,7 +189,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded ||
           parseSupabaseError(e) is! NetworkException) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
@@ -201,7 +209,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded ||
           parseSupabaseError(e) is! NetworkException) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
     }
   }
@@ -232,7 +240,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
           current is CapabilitiesLoaded &&
           current.capabilities
               .any((capability) => capability.id == providerCapabilityId)) {
-        emit(CapabilitiesLoaded(
+        _emitIfOpen(CapabilitiesLoaded(
           capabilities: current.capabilities
               .map((capability) => capability.id == providerCapabilityId
                   ? capability.markActivated(at: activatedAt)
@@ -249,7 +257,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
@@ -262,7 +270,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
@@ -281,7 +289,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
@@ -300,7 +308,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
@@ -313,7 +321,7 @@ class CapabilitiesCubit extends Cubit<CapabilitiesState> {
     } catch (e) {
       OfflineService().reportRequestFailure(e);
       if (state is! CapabilitiesLoaded) {
-        emit(CapabilitiesError(userFacingErrorMessage(e)));
+        _emitIfOpen(CapabilitiesError(userFacingErrorMessage(e)));
       }
       rethrow;
     }
