@@ -228,56 +228,58 @@ class _PricingPageBodyState extends State<_PricingPageBody>
               const SizedBox(height: 12),
 
               // ── Provider Plan: one permission, three durations ─────────────
-              _ProviderPlanCard(
-                prices: prices,
-                limits: limits,
-                current: current,
-                isLoading: isLoading,
-                onChooseDuration: (duration, amount) => _chooseProviderDuration(
-                  context,
-                  duration,
-                  amount,
-                  prices,
-                  country,
+              if (isLoading ||
+                  prices.dailyProviderEnabled ||
+                  prices.weeklyProviderEnabled ||
+                  prices.monthlyProviderEnabled)
+                _ProviderPlanCard(
+                  prices: prices,
+                  limits: limits,
+                  current: current,
+                  isLoading: isLoading,
+                  onChooseDuration: (duration, amount) =>
+                      _chooseProviderDuration(
+                    context,
+                    duration,
+                    amount,
+                    prices,
+                    country,
+                  ),
                 ),
-              ),
               const SizedBox(height: 12),
 
               // ── Pro plan ───────────────────────────────────────────────────
-              _PlanCard(
-                plan: SubscriptionPlan.pro,
-                price: isLoading
-                    ? (l10n?.pricingLoading ?? 'Loading…')
-                    : prices.proEnabled
-                        ? '${prices.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}'
-                        : (l10n?.pricingUnavailable ?? 'Unavailable'),
-                subtitle: l10n?.proTierDesc ??
-                    'Priority visibility, improved matching and stronger marketplace performance.',
-                features: [
-                  l10n?.everythingInLender ?? 'Everything in Provider',
-                  l10n?.pricingRequestLimit(limits.maxActiveRequestsPro) ??
-                      'Post up to ${limits.maxActiveRequestsPro} active requests',
-                  l10n?.pricingUnlimitedResponses ??
-                      'Unlimited active responses',
-                  l10n?.proFeature2 ??
-                      'Priority visibility and improved matching',
-                  l10n?.pricingAdvancedFilters ??
-                      'Full access to Advanced filters',
-                  l10n?.pricingResponseInsights ??
-                      'Response insights: seen, shortlisted, won',
-                  l10n?.pricingTrustInsights ?? 'Advanced trust insights',
-                  l10n?.pricingNeedAlerts ??
-                      'Alerts for new Needs in your categories',
-                  l10n?.lenderFeature2 ??
-                      'See offer detail where you participate',
-                ],
-                current: current,
-                onChoose: prices.proEnabled
-                    ? () => _choosePlan(
-                        context, SubscriptionPlan.pro, country, prices)
-                    : null,
-                highlighted: true,
-              ),
+              if (isLoading || prices.proEnabled)
+                _PlanCard(
+                  plan: SubscriptionPlan.pro,
+                  price: isLoading
+                      ? (l10n?.pricingLoading ?? 'Loading…')
+                      : '${prices.proAmountFormatted} / ${l10n?.perMonth ?? 'month'}',
+                  subtitle: l10n?.proTierDesc ??
+                      'Priority visibility, improved matching and stronger marketplace performance.',
+                  features: [
+                    l10n?.everythingInLender ?? 'Everything in Provider',
+                    l10n?.pricingRequestLimit(limits.maxActiveRequestsPro) ??
+                        'Post up to ${limits.maxActiveRequestsPro} active requests',
+                    l10n?.pricingUnlimitedResponses ??
+                        'Unlimited active responses',
+                    l10n?.proFeature2 ??
+                        'Priority visibility and improved matching',
+                    l10n?.pricingAdvancedFilters ??
+                        'Full access to Advanced filters',
+                    l10n?.pricingResponseInsights ??
+                        'Response insights: seen, shortlisted, won',
+                    l10n?.pricingTrustInsights ?? 'Advanced trust insights',
+                    l10n?.pricingNeedAlerts ??
+                        'Alerts for new Needs in your categories',
+                    l10n?.lenderFeature2 ??
+                        'See offer detail where you participate',
+                  ],
+                  current: current,
+                  onChoose: () => _choosePlan(
+                      context, SubscriptionPlan.pro, country, prices),
+                  highlighted: true,
+                ),
               const SizedBox(height: 16),
 
               Text(
@@ -493,7 +495,9 @@ class _ProviderPlanCardState extends State<_ProviderPlanCard> {
     final mutedText = isDark ? AppColors.text3Dark : AppColors.text2Light;
     final saveColor = isDark ? const Color(0xFF4ADE80) : AppColors.success;
 
-    final options = _buildOptions(l10n);
+    final options = _buildOptions(l10n)
+        .where((option) => widget.isLoading || option.enabled)
+        .toList(growable: false);
     final selected = _effectiveSelection(options);
     final dailyAmount = widget.prices.dailyProviderAmount;
     final hasDailyBaseline =
