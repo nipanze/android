@@ -44,7 +44,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
   }) onInitializePayment;
   final Future<Map<String, dynamic>> Function(String reference) onVerifyPayment;
 
-  /// The exact integer minor-unit amount from `subscription_prices.price_minor_units`.
+  /// The exact integer amount from the configured Provider Plan option.
   /// Written to `subscriptions.amount_minor_units` on checkout completion.
   final int priceMinorUnits;
   final String? providerDurationType;

@@ -1,8 +1,6 @@
 import 'package:injectable/injectable.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../core/constants/app_constants.dart';
-
 /// Prices and availability returned by the backend for one country.
 class SubscriptionPriceData {
   const SubscriptionPriceData({
@@ -67,7 +65,7 @@ class SubscriptionPriceData {
       );
 }
 
-/// Fetches subscription and Provider duration prices from backend tables.
+/// Fetches admin-configured Provider and Pro prices from backend tables.
 @lazySingleton
 class SubscriptionPriceRepository {
   SubscriptionPriceRepository(this._client);
@@ -88,38 +86,7 @@ class SubscriptionPriceRepository {
       return cached.data;
     }
 
-    final rows = await _client
-        .from(TableNames.subscriptionPrices)
-        .select('plan, price_amount, price_minor_units, currency_code')
-        .eq('country_code', upper);
-
     var currency = '';
-    var provider = 0.0;
-    var pro = 0.0;
-    var providerMinor = 0;
-    var proMinor = 0;
-    var providerEnabled = false;
-    var proEnabled = false;
-    for (final row in (rows as List<dynamic>)) {
-      final plan = row['plan'] as String?;
-      final amount = (row['price_amount'] as num?)?.toDouble();
-      final minor = (row['price_minor_units'] as num?)?.toInt();
-      final rowCurrency = row['currency_code'] as String?;
-      if (rowCurrency != null && rowCurrency.isNotEmpty) currency = rowCurrency;
-      if (amount == null || minor == null || amount <= 0 || minor <= 0) {
-        continue;
-      }
-      if (plan == 'provider' || plan == 'lender') {
-        provider = amount;
-        providerMinor = minor;
-        providerEnabled = true;
-      } else if (plan == 'pro') {
-        pro = amount;
-        proMinor = minor;
-        proEnabled = true;
-      }
-    }
-
     final options = await _client
         .from('provider_plan_options')
         .select('duration_type, price_minor_units, currency_code, enabled')
@@ -150,14 +117,33 @@ class SubscriptionPriceRepository {
       }
     }
 
+    final proOptions = await _client
+        .from('pro_membership_options')
+        .select('price_minor_units, currency_code, enabled')
+        .eq('country_code', upper)
+        .eq('enabled', true);
+
+    var pro = 0.0;
+    var proMinor = 0;
+    var proEnabled = false;
+    for (final row in (proOptions as List<dynamic>)) {
+      final minor = (row['price_minor_units'] as num?)?.toInt();
+      final rowCurrency = row['currency_code'] as String?;
+      if (rowCurrency != null && rowCurrency.isNotEmpty) currency = rowCurrency;
+      if (minor == null || minor <= 0) continue;
+      pro = minor.toDouble();
+      proMinor = minor;
+      proEnabled = row['enabled'] == true;
+    }
+
     final data = SubscriptionPriceData(
       countryCode: upper,
       currencyCode: currency,
-      providerAmount: provider,
+      providerAmount: monthly,
       proAmount: pro,
-      providerMinorUnits: providerMinor,
+      providerMinorUnits: monthly.round(),
       proMinorUnits: proMinor,
-      providerEnabled: providerEnabled,
+      providerEnabled: monthlyEnabled,
       proEnabled: proEnabled,
       dailyProviderAmount: daily,
       weeklyProviderAmount: weekly,
