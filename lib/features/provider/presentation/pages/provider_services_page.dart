@@ -31,7 +31,6 @@ import '../cubit/capabilities_cubit.dart';
 import '../cubit/capabilities_state.dart';
 import '../widgets/capability_badge.dart';
 import 'add_service_sheet.dart';
-import 'capability_detail_sheet.dart';
 
 ProviderCategoryType? _providerIdentityForDisplay(
   ProviderCapability capability,
@@ -353,11 +352,13 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
                   : () => Navigator.of(context).pop(),
               onExplorePlans: () => context.push(AppRoutes.pricing),
               onAddService: () => _showAddSheet(context),
-              onTapCapability: (cap) => _showCapabilityDetail(
+              onTapCapability: (cap) => _showAddSheet(
                 context,
-                capability: cap,
-                opps: opps,
-                l10n: l10n,
+                preselectedCategorySlug: cap.categorySlug,
+                initialProofRoleSlug: cap.isWork
+                    ? cap.metadata['role_id']?.toString() ??
+                        cap.capabilitySlug.replaceFirst('work_', '')
+                    : null,
               ),
               onEditCapability: (cap) => _showAddSheet(
                 context,
@@ -1070,189 +1071,6 @@ class _ProviderServicesViewState extends State<_ProviderServicesView> {
           ],
         ),
       );
-
-  Future<void> _showCapabilityDetail(
-    BuildContext context, {
-    required ProviderCapability capability,
-    required List<ProviderOpportunity> opps,
-    required AppLocalizations l10n,
-  }) async {
-    final cubit = context.read<CapabilitiesCubit>();
-    final oppCount = opps
-        .where((o) => o.capabilitySlug == capability.capabilitySlug)
-        .fold<int>(0, (sum, o) => sum + o.opportunityCount);
-    await CapabilityDetailSheet.show(
-      context,
-      capability: capability,
-      opportunityCount: oppCount,
-      hiddenForCompanyOnly: !capability.isWork &&
-          capability.identityType == null &&
-          (cubit.state is CapabilitiesLoaded) &&
-          (cubit.state as CapabilitiesLoaded)
-                  .categoryTypes[capability.categorySlug] ==
-              ProviderCategoryType.individual,
-      providerType: (cubit.state is CapabilitiesLoaded)
-          ? _providerIdentityForDisplay(
-              capability,
-              (cubit.state as CapabilitiesLoaded).categoryTypes,
-            )
-          : _providerIdentityForDisplay(capability, const {}),
-      onEdit: () => _showAddSheet(
-        context,
-        preselectedCategorySlug: capability.categorySlug,
-      ),
-      onTogglePause: (paused) => cubit.setCapabilityPaused(
-        providerCapabilityId: capability.id,
-        paused: paused,
-      ),
-      onRemove: () => _confirmRemove(context, capability, l10n),
-      onAddProof: () async {
-        Navigator.of(context).pop();
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-        if (!context.mounted) return;
-        await _openCapabilityProofDestination(
-          context,
-          capability: capability,
-          l10n: l10n,
-        );
-      },
-      onAddRoleProof: (roleSlug, qualificationSlug) async {
-        Navigator.of(context).pop();
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-        if (!context.mounted) return;
-        if (roleSlug == null || qualificationSlug == null) {
-          await _openCapabilityProofDestination(
-            context,
-            capability: capability,
-            l10n: l10n,
-          );
-        } else {
-          await _uploadRoleQualificationEvidence(
-            context,
-            capability: capability,
-            roleSlug: roleSlug,
-            qualificationSlug: qualificationSlug,
-            l10n: l10n,
-          );
-        }
-      },
-      onRemoveRoleProof: (roleSlug, qualificationSlug) async {
-        if (roleSlug == null || qualificationSlug == null) return;
-        Navigator.of(context).pop();
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-        if (!context.mounted) return;
-        await _removeRoleQualificationEvidence(
-          context,
-          capability: capability,
-          roleSlug: roleSlug,
-          qualificationSlug: qualificationSlug,
-          l10n: l10n,
-        );
-      },
-    );
-  }
-
-  Future<void> _uploadRoleQualificationEvidence(
-    BuildContext context, {
-    required ProviderCapability capability,
-    required String roleSlug,
-    required String qualificationSlug,
-    required AppLocalizations l10n,
-  }) async {
-    final cubit = context.read<CapabilitiesCubit>();
-    try {
-      const evidenceTypes = XTypeGroup(
-        label: 'Qualification document',
-        extensions: ['jpg', 'jpeg', 'png', 'pdf'],
-      );
-      final file = await openFile(acceptedTypeGroups: [evidenceTypes]);
-      if (file == null) return;
-      if (await file.length() > 5 * 1024 * 1024) {
-        throw StateError(l10n.companyEvidenceTooLarge);
-      }
-      final bytes = await file.readAsBytes();
-      if (bytes.isEmpty || bytes.lengthInBytes > 5 * 1024 * 1024) {
-        throw StateError(l10n.companyEvidenceTooLarge);
-      }
-      final extension = file.name.split('.').last.toLowerCase();
-      final mimeType = switch (extension) {
-        'jpg' || 'jpeg' => 'image/jpeg',
-        'png' => 'image/png',
-        'pdf' => 'application/pdf',
-        _ => '',
-      };
-      if (mimeType.isEmpty) {
-        throw StateError(l10n.companyEvidenceUnsupported);
-      }
-      final repository = getIt<IProviderRepository>();
-      final path = await repository.uploadRoleQualificationEvidence(
-        capabilitySlug: capability.capabilitySlug,
-        roleSlug: roleSlug,
-        qualificationSlug: qualificationSlug,
-        fileName: file.name,
-        mimeType: mimeType,
-        bytes: bytes,
-      );
-      await repository.submitRoleQualificationEvidence(
-        providerCapabilityId: capability.id,
-        roleSlug: roleSlug,
-        qualificationSlug: qualificationSlug,
-        evidenceObjectPath: path,
-      );
-      await cubit.loadWithOpportunities();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.providerEvidenceSubmitted)),
-        );
-      }
-    } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(userFacingErrorMessage(error))),
-      );
-    }
-  }
-
-  Future<void> _removeRoleQualificationEvidence(
-    BuildContext context, {
-    required ProviderCapability capability,
-    required String roleSlug,
-    required String qualificationSlug,
-    required AppLocalizations l10n,
-  }) async {
-    final cubit = context.read<CapabilitiesCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.companyDocumentRemove),
-        content: Text(l10n.providerEvidenceRemoveConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: Text(l10n.companyDocumentRemove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !context.mounted) return;
-    try {
-      await getIt<IProviderRepository>().removeRoleQualificationEvidence(
-        providerCapabilityId: capability.id,
-        roleSlug: roleSlug,
-        qualificationSlug: qualificationSlug,
-      );
-      await cubit.loadWithOpportunities();
-    } catch (error) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(userFacingErrorMessage(error))),
-      );
-    }
-  }
 
   Future<void> _openCapabilityProofDestination(
     BuildContext context, {

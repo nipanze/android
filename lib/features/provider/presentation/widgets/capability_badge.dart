@@ -481,7 +481,7 @@ class CapabilityBadge extends StatelessWidget {
                           onActivate: onActivate,
                           onViewStatus: onViewPendingStatus ?? onTap,
                           onResubmitEvidence: onAddProof ?? onEdit ?? onTap,
-                          onManageServices: onTap ?? onEdit,
+                          onManageServices: onEdit ?? onTap,
                           onRenewSubscription: onRenewSubscription,
                         ),
                       if (capability.capabilitySlug ==
@@ -521,7 +521,6 @@ class CapabilityBadge extends StatelessWidget {
                       maxWidth: 156,
                     ),
                     onSelected: (val) {
-                      if (val == 'edit' && onEdit != null) onEdit!();
                       if (val == 'restore' && onCancelRemoval != null) {
                         onCancelRemoval!();
                       }
@@ -546,25 +545,6 @@ class CapabilityBadge extends StatelessWidget {
                               Flexible(
                                 child: Text(
                                   l10n.providerActionCancelRemoval,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      if (!capability.isScheduledForRemoval && onEdit != null)
-                        const PopupMenuItem(
-                          value: 'edit',
-                          height: 40,
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(
-                            children: [
-                              Icon(Icons.edit_outlined, size: 18),
-                              SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  'Edit',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -1028,7 +1008,7 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
               onResubmitEvidence: onAddProof != null
                   ? () => onAddProof!(cardStatusCapability)
                   : () => onEdit(cardStatusCapability),
-              onManageServices: () => onTap(cardStatusCapability),
+              onManageServices: () => onEdit(cardStatusCapability),
               onRenewSubscription: onRenewSubscription,
             ),
         ])),
@@ -1036,7 +1016,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
             menuPadding: EdgeInsets.zero,
             constraints: const BoxConstraints(minWidth: 132, maxWidth: 156),
             onSelected: (action) {
-              if (action == 'edit') onEdit(first);
               if (action == 'restore' && onCancelRemoval != null) {
                 onCancelRemoval!(
                   capabilities.firstWhere((c) => c.isScheduledForRemoval),
@@ -1070,16 +1049,6 @@ class GroupedWorkCapabilityCard extends StatelessWidget {
                         ),
                       ]),
                     ),
-                  if (!capabilities.any((c) => c.isScheduledForRemoval))
-                    const PopupMenuItem(
-                        value: 'edit',
-                        height: 40,
-                        padding: EdgeInsets.symmetric(horizontal: 12),
-                        child: Row(children: [
-                          Icon(Icons.edit_outlined, size: 18),
-                          SizedBox(width: 8),
-                          Text('Edit'),
-                        ])),
                   if (!capabilities.any((c) => c.isScheduledForRemoval) &&
                       canToggleCategoryPause(serviceActionCapability))
                     PopupMenuItem(

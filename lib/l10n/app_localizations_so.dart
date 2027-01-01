@@ -5014,14 +5014,14 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String providerStep4PaidAmount(String amount) {
-    return 'LA BIXIYAY · $amount';
+    return 'La bixiyay · $amount';
   }
 
   @override
-  String get providerStep4Paid => 'LA BIXIYAY';
+  String get providerStep4Paid => 'La bixiyay';
 
   @override
-  String get providerStep4Activated => 'LA HAWLGELIYAY';
+  String get providerStep4Activated => 'La hawlgeliyay';
 
   @override
   String get providerStep4PayToActivate => 'Bixi si aad u Hawlgeliso';

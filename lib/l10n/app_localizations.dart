@@ -8855,19 +8855,19 @@ abstract class AppLocalizations {
   /// No description provided for @providerStep4PaidAmount.
   ///
   /// In en, this message translates to:
-  /// **'PAID · {amount}'**
+  /// **'Paid · {amount}'**
   String providerStep4PaidAmount(String amount);
 
   /// No description provided for @providerStep4Paid.
   ///
   /// In en, this message translates to:
-  /// **'PAID'**
+  /// **'Paid'**
   String get providerStep4Paid;
 
   /// No description provided for @providerStep4Activated.
   ///
   /// In en, this message translates to:
-  /// **'ACTIVATED'**
+  /// **'Activated'**
   String get providerStep4Activated;
 
   /// No description provided for @providerStep4PayToActivate.

@@ -5010,14 +5010,14 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String providerStep4PaidAmount(String amount) {
-    return 'IMELIPWA · $amount';
+    return 'Imelipwa · $amount';
   }
 
   @override
-  String get providerStep4Paid => 'IMELIPWA';
+  String get providerStep4Paid => 'Imelipwa';
 
   @override
-  String get providerStep4Activated => 'IMEWEZESHWA';
+  String get providerStep4Activated => 'Imewezeshwa';
 
   @override
   String get providerStep4PayToActivate => 'Lipa ili Kuwezesha';

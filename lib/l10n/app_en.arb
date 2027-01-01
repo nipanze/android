@@ -2325,7 +2325,7 @@
   "providerStep4AvailableAfterApproval": "Available after approval",
   "providerStep4StartsAfterPayment": "Starts after payment",
   "providerStep4OneTimeSeparate": "One-time payment, separate from Provider Plan and Pro subscriptions.",
-  "providerStep4PaidAmount": "PAID · {amount}",
+  "providerStep4PaidAmount": "Paid · {amount}",
   "@providerStep4PaidAmount": {
     "placeholders": {
       "amount": {
@@ -2333,8 +2333,8 @@
       }
     }
   },
-  "providerStep4Paid": "PAID",
-  "providerStep4Activated": "ACTIVATED",
+  "providerStep4Paid": "Paid",
+  "providerStep4Activated": "Activated",
   "providerStep4PayToActivate": "Pay to Activate",
   "providerStep4PayAmount": "Pay {amount}",
   "@providerStep4PayAmount": {

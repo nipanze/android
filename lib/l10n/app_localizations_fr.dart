@@ -5053,14 +5053,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String providerStep4PaidAmount(String amount) {
-    return 'PAYÉ · $amount';
+    return 'Payé · $amount';
   }
 
   @override
-  String get providerStep4Paid => 'PAYÉ';
+  String get providerStep4Paid => 'Payé';
 
   @override
-  String get providerStep4Activated => 'ACTIVÉ';
+  String get providerStep4Activated => 'Activé';
 
   @override
   String get providerStep4PayToActivate => 'Payer pour activer';
