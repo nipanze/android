@@ -12,7 +12,7 @@ import '../../../auth/presentation/bloc/auth_bloc.dart';
 
 // ─── Payment step enum ────────────────────────────────────────────────────────
 
-enum _PayStep { details, processing, pending, success, error }
+enum _PayStep { details, processing, pending, unconfirmed, success, error }
 
 class MobileMoneyCheckoutSheet extends StatefulWidget {
   const MobileMoneyCheckoutSheet({
@@ -119,6 +119,7 @@ class MobileMoneyCheckoutSheet extends StatefulWidget {
 class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   _PayStep _step = _PayStep.details;
+  String? _terminalStatus;
 
   late TextEditingController _phoneController;
 
@@ -260,16 +261,21 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         return true;
       }
       if (status == 'failed' || status == 'cancelled' || status == 'expired') {
-        final l10n = mounted ? AppLocalizations.of(context) : null;
+        final serverReason = data['failureReason']?.toString().trim();
         _txRef = '';
         if (!mounted) return true;
         setState(() {
+          _terminalStatus = status;
           _step = _PayStep.error;
-          _errorMessage = status == 'expired'
-              ? (l10n?.paymentExpiredRetry ??
-                  'The payment request expired. Please try again.')
-              : (l10n?.paymentNotCompletedRetry ??
-                  'The payment was not completed. Please try again.');
+          _errorMessage = switch (status) {
+            'expired' =>
+              'The payment prompt timed out before it was approved. Please try again.',
+            'cancelled' =>
+              'The payment was cancelled before it was approved. Please try again.',
+            _ => (serverReason != null && serverReason.isNotEmpty)
+                ? serverReason
+                : 'Your mobile money provider could not complete this payment.',
+          };
         });
         return true;
       }
@@ -280,9 +286,11 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
               'The payment status could not be verified.',
         );
       }
-      if (mounted && _step == _PayStep.processing) {
+      if (mounted &&
+          (_step == _PayStep.processing || _step == _PayStep.unconfirmed)) {
         setState(() {
           _processingStep = 1;
+          _errorMessage = null;
           _step = _PayStep.pending;
         });
       }
@@ -290,8 +298,11 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
     } catch (error) {
       if (mounted) {
         setState(() {
-          _errorMessage = userFacingErrorMessage(error);
-          if (_step == _PayStep.processing) _step = _PayStep.pending;
+          _errorMessage =
+              "We couldn't confirm your payment right now. Please check status before trying again.";
+          // Never show "Waiting for PIN" or offer a new payment when verification
+          // fails due to a server, network, or timeout error.
+          _step = _PayStep.unconfirmed;
         });
       }
       return false;
@@ -303,7 +314,10 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
 
   Future<void> _waitForPaymentResult() async {
     for (var attempt = 0; attempt < 40; attempt++) {
-      if (!mounted || _step == _PayStep.error || _step == _PayStep.success) {
+      if (!mounted ||
+          _step == _PayStep.error ||
+          _step == _PayStep.unconfirmed ||
+          _step == _PayStep.success) {
         return;
       }
       final waiter = Completer<void>();
@@ -327,6 +341,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   Future<void> _processPayment() async {
     if (_step == _PayStep.processing ||
         _step == _PayStep.pending ||
+        _step == _PayStep.unconfirmed ||
         _step == _PayStep.success) {
       return;
     }
@@ -509,6 +524,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
                 _PayStep.details => _buildDetailsBody(context, l10n),
                 _PayStep.processing => _buildProcessingBody(context, l10n),
                 _PayStep.pending => _buildPendingBody(context),
+                _PayStep.unconfirmed => _buildUnconfirmedBody(context),
                 _PayStep.success => _buildSuccessBody(context, l10n),
                 _PayStep.error => _buildErrorBody(context, l10n),
               },
@@ -854,7 +870,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 14),
           Text(
-            l10n?.paymentPendingTitle ?? 'Payment pending',
+            'Waiting for PIN',
             style: Theme.of(context)
                 .textTheme
                 .titleLarge
@@ -862,8 +878,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 8),
           Text(
-            l10n?.paymentPendingBody ??
-                'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.',
+            'Approve the mobile money prompt on your phone with your PIN. Your service will activate once confirmed.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -873,6 +888,66 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
               _errorMessage!,
               textAlign: TextAlign.center,
               style: const TextStyle(color: AppColors.danger, fontSize: 12),
+            ),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _checkingStatus ? null : _checkPaymentStatus,
+              icon: _checkingStatus
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.refresh_rounded),
+              label: Text(l10n?.paymentCheckStatus ?? 'Check payment status'),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(
+              l10n?.paymentContinueInBackground ??
+                  'Continue in the background',
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildUnconfirmedBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      key: const ValueKey('unconfirmed'),
+      padding: const EdgeInsets.symmetric(vertical: 20),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.help_outline_rounded,
+            color: Color(0xFFE8480C),
+            size: 52,
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'Unable to confirm',
+            textAlign: TextAlign.center,
+            style: Theme.of(context)
+                .textTheme
+                .titleLarge
+                ?.copyWith(fontWeight: FontWeight.bold),
+          ),
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 8),
+            Text(
+              _errorMessage!,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
           const SizedBox(height: 20),
@@ -931,7 +1006,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 16),
           Text(
-            l10n?.paymentSuccessful ?? 'Payment Successful!',
+            'Paid and activated',
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
                   fontWeight: FontWeight.bold,
                   color: AppColors.success,
@@ -973,7 +1048,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
                         size: 14, color: AppColors.success),
                     const SizedBox(width: 4),
                     Text(
-                      'Recorded in Supabase Cloud',
+                      'Payment confirmed',
                       style: Theme.of(context)
                           .textTheme
                           .labelSmall
@@ -1021,7 +1096,11 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 16),
           Text(
-            l10n?.paymentFailed ?? 'Payment failed. Please try again.',
+            switch (_terminalStatus) {
+              'cancelled' => 'Cancelled',
+              'expired' => 'Timed out',
+              _ => 'Failed',
+            },
             style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: AppColors.danger,
                   fontWeight: FontWeight.w600,

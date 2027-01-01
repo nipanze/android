@@ -36,7 +36,28 @@ type ProviderTransaction = {
   amount: number;
   currency: string;
   status: string;
+  failureReason?: string;
 };
+
+function plainFailureReason(raw?: string): string {
+  const text = (raw ?? '').toLowerCase();
+  if (text.includes('insufficient') || text.includes('funds') || text.includes('balance')) {
+    return 'Your mobile money wallet does not have enough funds.';
+  }
+  if (text.includes('limit')) {
+    return 'This payment exceeded your mobile money transaction limit.';
+  }
+  if (text.includes('pin')) {
+    return 'The mobile money PIN was wrong or not entered in time.';
+  }
+  if (text.includes('cancel') || text.includes('declin') || text.includes('reject')) {
+    return 'You cancelled or declined the payment prompt.';
+  }
+  if (text.includes('timeout') || text.includes('expir')) {
+    return 'The payment prompt timed out before it was approved.';
+  }
+  return 'Your mobile money provider could not complete this payment.';
+}
 
 type PaymentConfiguration = {
   apiKey: string;
@@ -446,6 +467,9 @@ async function readProviderTransaction(
     amount: Number(data.amount),
     currency: String(data.currency ?? '').toUpperCase(),
     status: String(data.status ?? '').toUpperCase(),
+    failureReason: typeof data.failureReason === 'string'
+      ? data.failureReason
+      : undefined,
   };
   if (
     transaction.transactionId !== transactionId ||
@@ -502,6 +526,7 @@ async function closePayment(
   payment: Payment,
   status: 'failed' | 'expired' | 'cancelled',
   transactionId: string,
+  failureReason?: string,
 ) {
   await recordProviderStatus(purpose, payment, status.toUpperCase());
   const rpc = purpose === 'category_activation'
@@ -513,8 +538,24 @@ async function closePayment(
     p_status: dbStatus,
     p_provider_tx_id: transactionId,
   });
-  if (error) throw new Error('Could not update the closed payment record.');
-  return { verified: false, status };
+  if (error) {
+    console.error('PesaJet closePayment RPC failed:', {
+      step: 'close_payment',
+      rpc,
+      reference: payment.provider_tx_ref,
+      targetStatus: dbStatus,
+      code: error.code ?? null,
+      message: error.message ?? null,
+    });
+    throw new Error('Could not update the closed payment record.');
+  }
+  return {
+    verified: false,
+    status,
+    ...(status === 'failed'
+      ? { failureReason: plainFailureReason(failureReason) }
+      : {}),
+  };
 }
 
 async function confirmPayment(
@@ -566,7 +607,13 @@ async function confirmPayment(
     return { verified: false, status: 'pending' };
   }
   if (transaction.status === 'FAILED') {
-    return closePayment(purpose, payment, 'failed', id);
+    return closePayment(
+      purpose,
+      payment,
+      'failed',
+      id,
+      transaction.failureReason,
+    );
   }
   if (transaction.status === 'CANCELLED') {
     return closePayment(purpose, payment, 'cancelled', id);
@@ -589,6 +636,13 @@ async function confirmPayment(
     p_provider_tx_id: id,
   });
   if (error) {
+    console.error('PesaJet confirmPayment RPC failed:', {
+      step: 'confirm_payment',
+      rpc,
+      reference: payment.provider_tx_ref,
+      code: error.code ?? null,
+      message: error.message ?? null,
+    });
     throw new Error(
       'PesaJet verified payment, but Nipanze could not grant the entitlement.',
     );

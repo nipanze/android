@@ -220,14 +220,23 @@ class _ProviderRegistrationConfirmationPageState
         _ => 'Not submitted',
       };
 
-  String _activationStatusLabel(ProviderCategoryRegistration registration) =>
-      switch (registration.activationStatus) {
-        'active' => 'Active',
-        'suspended' => 'Suspended',
-        'payment_pending' => 'Pending payment',
-        'payment_confirmed' => 'Payment confirmed',
-        _ => 'Not activated',
-      };
+  String _activationStatusLabel(ProviderCategoryRegistration registration) {
+    if (registration.activationStatus == 'active') return 'Active';
+    if (registration.activationStatus == 'suspended') return 'Suspended';
+    if (registration.activationStatus == 'payment_pending' ||
+        registration.paymentStatus == 'pending') {
+      return 'Pending';
+    }
+    if (registration.paymentStatus == 'failed' ||
+        registration.paymentStatus == 'cancelled' ||
+        registration.paymentStatus == 'expired') {
+      return 'Failed';
+    }
+    if (registration.activationStatus == 'payment_confirmed') {
+      return 'Paid and activated';
+    }
+    return 'Not activated';
+  }
 
   String _formatAmount(int amount, String currency) {
     final exponent = const {
@@ -641,13 +650,15 @@ class _ActivationPriceCard extends StatelessWidget {
           ] else if (activationStatus == 'payment_pending' ||
               paymentStatus == 'pending') ...[
             const SizedBox(height: 14),
-            const Text('Payment is pending confirmation.'),
+            const Text(
+              'Payment is pending confirmation. Check status before trying again.',
+            ),
             if (paymentReference != null && paymentReference!.isNotEmpty) ...[
               const SizedBox(height: 4),
               SelectableText('Payment reference: $paymentReference'),
             ],
             const SizedBox(height: 12),
-            OutlinedButton(
+            FilledButton(
               onPressed: working ? null : onCheckPayment,
               child: working
                   ? const SizedBox.square(
@@ -656,10 +667,27 @@ class _ActivationPriceCard extends StatelessWidget {
                     )
                   : const Text('Check payment status'),
             ),
-            const SizedBox(height: 8),
+          ] else if (paymentStatus == 'failed' ||
+              paymentStatus == 'cancelled' ||
+              paymentStatus == 'expired') ...[
+            const SizedBox(height: 14),
+            Text(
+              paymentStatus == 'expired'
+                  ? 'Your last payment timed out before it was approved.'
+                  : paymentStatus == 'cancelled'
+                      ? 'Your last payment was cancelled before it was approved.'
+                      : 'Your last payment failed. You can try again.',
+              style: const TextStyle(color: AppColors.danger),
+            ),
+            const SizedBox(height: 12),
             FilledButton(
               onPressed: working ? null : onPay,
-              child: const Text('Continue to Payment'),
+              child: working
+                  ? const SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Try Again'),
             ),
           ] else ...[
             const SizedBox(height: 14),
