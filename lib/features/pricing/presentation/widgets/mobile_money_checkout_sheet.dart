@@ -212,8 +212,12 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
 
   String _generateTxRef() {
     final ts = DateTime.now().millisecondsSinceEpoch;
-    final rand = Random().nextInt(9999).toString().padLeft(4, '0');
-    return 'NIPA-$ts-$rand';
+    final rng = Random.secure();
+    final token = List.generate(
+      8,
+      (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    return 'NIPA-$ts-$token';
   }
 
   String _normalizePhoneNumber() {
@@ -251,18 +255,25 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         return true;
       }
       if (status == 'failed' || status == 'cancelled' || status == 'expired') {
+        final l10n = mounted ? AppLocalizations.of(context) : null;
         _txRef = '';
         if (!mounted) return true;
         setState(() {
           _step = _PayStep.error;
           _errorMessage = status == 'expired'
-              ? 'The payment request expired. Please try again.'
-              : 'The payment was not completed. Please try again.';
+              ? (l10n?.paymentExpiredRetry ??
+                  'The payment request expired. Please try again.')
+              : (l10n?.paymentNotCompletedRetry ??
+                  'The payment was not completed. Please try again.');
         });
         return true;
       }
       if (status != 'pending') {
-        throw StateError('The payment status could not be verified.');
+        final l10n = mounted ? AppLocalizations.of(context) : null;
+        throw StateError(
+          l10n?.paymentStatusUnverified ??
+              'The payment status could not be verified.',
+        );
       }
       if (mounted && _step == _PayStep.processing) {
         setState(() => _step = _PayStep.pending);
@@ -305,9 +316,10 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   // ─── Payment logic ──────────────────────────────────────────────────────────
 
   Future<void> _processPayment() async {
+    final l10n = AppLocalizations.of(context);
     final providerName = _providerName;
     if (widget.country.code != 'UG') {
-      setState(() => _errorMessage =
+      setState(() => _errorMessage = l10n?.pesajetUgandaOnly ??
           'PesaJet Mobile Money is currently enabled for Uganda payments.');
       return;
     }
@@ -339,7 +351,11 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         return;
       }
       if (initialized['status'] != 'pending' || _txRef.isEmpty) {
-        throw StateError('PesaJet did not start the Mobile Money payment.');
+        final currentL10n = mounted ? AppLocalizations.of(context) : null;
+        throw StateError(
+          currentL10n?.pesajetStartFailed ??
+              'PesaJet did not start the Mobile Money payment.',
+        );
       }
       await _waitForPaymentResult();
     } catch (e) {
@@ -537,9 +553,10 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         ),
         if (widget.country.code != 'UG') ...[
           const SizedBox(height: 10),
-          const Text(
-            'PesaJet Mobile Money is currently enabled for Uganda payments.',
-            style: TextStyle(color: AppColors.danger, fontSize: 12),
+          Text(
+            l10n?.pesajetUgandaOnly ??
+                'PesaJet Mobile Money is currently enabled for Uganda payments.',
+            style: const TextStyle(color: AppColors.danger, fontSize: 12),
           ),
         ],
         const SizedBox(height: 14),
@@ -787,7 +804,8 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           }),
           const SizedBox(height: 16),
           Text(
-            'Approve the payment request on your phone. We are checking its status securely.',
+            l10n?.paymentApproveOnPhoneProcessing ??
+                'Approve the payment request on your phone. We are checking its status securely.',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context)
                       .colorScheme
@@ -801,6 +819,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   }
 
   Widget _buildPendingBody(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       key: const ValueKey('pending'),
       padding: const EdgeInsets.symmetric(vertical: 20),
@@ -813,7 +832,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 14),
           Text(
-            'Payment pending',
+            l10n?.paymentPendingTitle ?? 'Payment pending',
             style: Theme.of(context)
                 .textTheme
                 .titleLarge
@@ -821,7 +840,8 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           ),
           const SizedBox(height: 8),
           Text(
-            'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.',
+            l10n?.paymentPendingBody ??
+                'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
@@ -839,13 +859,16 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
             child: FilledButton.icon(
               onPressed: _checkPaymentStatus,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Check payment status'),
+              label: Text(l10n?.paymentCheckStatus ?? 'Check payment status'),
             ),
           ),
           const SizedBox(height: 8),
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Continue in the background'),
+            child: Text(
+              l10n?.paymentContinueInBackground ??
+                  'Continue in the background',
+            ),
           ),
         ],
       ),
@@ -993,7 +1016,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancel'),
+                  child: Text(l10n?.paymentCancel ?? 'Cancel'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1004,7 +1027,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
                     foregroundColor: Colors.white,
                   ),
                   onPressed: () => setState(() => _step = _PayStep.details),
-                  child: const Text('Try Again'),
+                  child: Text(l10n?.paymentTryAgain ?? 'Try Again'),
                 ),
               ),
             ],

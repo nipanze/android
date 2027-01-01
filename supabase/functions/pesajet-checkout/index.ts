@@ -697,7 +697,7 @@ async function handleWebhook(req: Request, signature: string) {
   }
 
   if (payload.event === 'webhook.test') {
-    return { received: true };
+    return { received: true, verified: true };
   }
   if (
     !['payment.completed', 'payment.failed', 'payment.expired'].includes(

@@ -2112,5 +2112,17 @@
   "providerStep4Activated": "BYEMEJWE",
   "providerStep4PayToActivate": "Ishyura wemeze",
   "providerStep4PayAmount": "Ishyura {amount}",
-  "providerStep4UpdateDocuments": "Vugurura inyandiko"
+  "providerStep4UpdateDocuments": "Vugurura inyandiko",
+  "pesajetUgandaOnly": "PesaJet Mobile Money ubu ikoreshwa gusa ku bwishyu bwo muri Uganda.",
+  "pesajetStartFailed": "PesaJet ntiyashoboye gutangiza ubwishyu bwa Mobile Money.",
+  "paymentExpiredRetry": "Ubusabe bwo kwishyura bwarangiye. Ongera ugerageze.",
+  "paymentNotCompletedRetry": "Ubwishyu ntibwarangiye. Ongera ugerageze.",
+  "paymentStatusUnverified": "Imimerere y'ubwishyu ntiyashoboye kugenzurwa.",
+  "paymentApproveOnPhoneProcessing": "Emeza ubusabe bwo kwishyura kuri telefoni yawe. Turimo kugenzura imimerere yabwo mu mutekano.",
+  "paymentPendingTitle": "Ubwishyu butegereje",
+  "paymentPendingBody": "Emeza ubutumwa bwa Mobile Money kuri telefoni yawe. Nipanze ntizafungura serivisi yawe kugeza PesaJet yemeje ubwishyu.",
+  "paymentCheckStatus": "Reba imimerere y'ubwishyu",
+  "paymentContinueInBackground": "Komeza mu mutekano",
+  "paymentCancel": "Hagarika",
+  "paymentTryAgain": "Ongera ugerageze"
 }

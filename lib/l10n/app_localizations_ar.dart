@@ -4989,4 +4989,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'تحديث المستندات';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'خدمة PesaJet Mobile Money متاحة حاليًا للمدفوعات في أوغندا فقط.';
+
+  @override
+  String get pesajetStartFailed => 'تعذر على PesaJet بدء دفع Mobile Money.';
+
+  @override
+  String get paymentExpiredRetry =>
+      'انتهت صلاحية طلب الدفع. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get paymentNotCompletedRetry =>
+      'لم يكتمل الدفع. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get paymentStatusUnverified => 'تعذر التحقق من حالة الدفع.';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'وافق على طلب الدفع على هاتفك. نحن نتحقق من حالته بأمان.';
+
+  @override
+  String get paymentPendingTitle => 'الدفع قيد الانتظار';
+
+  @override
+  String get paymentPendingBody =>
+      'وافق على إشعار Mobile Money على هاتفك. لن تقوم Nipanze بتفعيل خدمتك حتى تؤكد PesaJet الدفع.';
+
+  @override
+  String get paymentCheckStatus => 'التحقق من حالة الدفع';
+
+  @override
+  String get paymentContinueInBackground => 'المتابعة في الخلفية';
+
+  @override
+  String get paymentCancel => 'إلغاء';
+
+  @override
+  String get paymentTryAgain => 'حاول مرة أخرى';
 }

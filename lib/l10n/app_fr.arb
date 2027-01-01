@@ -2119,5 +2119,17 @@
   "providerStep4Activated": "ACTIVÉ",
   "providerStep4PayToActivate": "Payer pour activer",
   "providerStep4PayAmount": "Payer {amount}",
-  "providerStep4UpdateDocuments": "Mettre à jour les documents"
+  "providerStep4UpdateDocuments": "Mettre à jour les documents",
+  "pesajetUgandaOnly": "PesaJet Mobile Money est actuellement disponible uniquement pour les paiements en Ouganda.",
+  "pesajetStartFailed": "PesaJet n'a pas pu démarrer le paiement Mobile Money.",
+  "paymentExpiredRetry": "La demande de paiement a expiré. Veuillez réessayer.",
+  "paymentNotCompletedRetry": "Le paiement n'a pas été effectué. Veuillez réessayer.",
+  "paymentStatusUnverified": "Le statut du paiement n'a pas pu être vérifié.",
+  "paymentApproveOnPhoneProcessing": "Approuvez la demande de paiement sur votre téléphone. Nous vérifions son statut en toute sécurité.",
+  "paymentPendingTitle": "Paiement en attente",
+  "paymentPendingBody": "Approuvez l'invite Mobile Money sur votre téléphone. Nipanze n'activera pas votre service tant que PesaJet n'aura pas confirmé le paiement.",
+  "paymentCheckStatus": "Vérifier le statut du paiement",
+  "paymentContinueInBackground": "Continuer en arrière-plan",
+  "paymentCancel": "Annuler",
+  "paymentTryAgain": "Réessayer"
 }

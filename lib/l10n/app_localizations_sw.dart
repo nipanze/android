@@ -5029,4 +5029,47 @@ class AppLocalizationsSw extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'Sasisha Nyaraka';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'PesaJet Mobile Money kwa sasa inapatikana kwa malipo ya Uganda pekee.';
+
+  @override
+  String get pesajetStartFailed =>
+      'PesaJet haikuanzisha malipo ya Mobile Money.';
+
+  @override
+  String get paymentExpiredRetry =>
+      'Ombi la malipo limeisha muda wake. Tafadhali jaribu tena.';
+
+  @override
+  String get paymentNotCompletedRetry =>
+      'Malipo hayakukamilika. Tafadhali jaribu tena.';
+
+  @override
+  String get paymentStatusUnverified =>
+      'Hali ya malipo haikuweza kuthibitishwa.';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'Idhinisha ombi la malipo kwenye simu yako. Tunakagua hali yake kwa usalama.';
+
+  @override
+  String get paymentPendingTitle => 'Malipo yanasubiri';
+
+  @override
+  String get paymentPendingBody =>
+      'Idhinisha ombi la Mobile Money kwenye simu yako. Nipanze haitawezesha huduma yako hadi PesaJet ithibitishe malipo.';
+
+  @override
+  String get paymentCheckStatus => 'Kagua hali ya malipo';
+
+  @override
+  String get paymentContinueInBackground => 'Endelea chinichini';
+
+  @override
+  String get paymentCancel => 'Ghairi';
+
+  @override
+  String get paymentTryAgain => 'Jaribu tena';
 }

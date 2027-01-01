@@ -2345,5 +2345,53 @@
       }
     }
   },
-  "providerStep4UpdateDocuments": "Update Documents"
+  "providerStep4UpdateDocuments": "Update Documents",
+  "pesajetUgandaOnly": "PesaJet Mobile Money is currently enabled for Uganda payments.",
+  "@pesajetUgandaOnly": {
+    "description": "Notice shown when PesaJet Mobile Money is unavailable outside Uganda."
+  },
+  "pesajetStartFailed": "PesaJet did not start the Mobile Money payment.",
+  "@pesajetStartFailed": {
+    "description": "Error when the backend fails to initiate a PesaJet Mobile Money request."
+  },
+  "paymentExpiredRetry": "The payment request expired. Please try again.",
+  "@paymentExpiredRetry": {
+    "description": "Error shown when a mobile money payment request expires."
+  },
+  "paymentNotCompletedRetry": "The payment was not completed. Please try again.",
+  "@paymentNotCompletedRetry": {
+    "description": "Error shown when a mobile money payment fails or is cancelled."
+  },
+  "paymentStatusUnverified": "The payment status could not be verified.",
+  "@paymentStatusUnverified": {
+    "description": "Error shown when payment verification returns an unknown status."
+  },
+  "paymentApproveOnPhoneProcessing": "Approve the payment request on your phone. We are checking its status securely.",
+  "@paymentApproveOnPhoneProcessing": {
+    "description": "Helper text shown while waiting for mobile money approval."
+  },
+  "paymentPendingTitle": "Payment pending",
+  "@paymentPendingTitle": {
+    "description": "Title shown when a payment is still waiting for confirmation."
+  },
+  "paymentPendingBody": "Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.",
+  "@paymentPendingBody": {
+    "description": "Body text explaining that activation waits for confirmed payment."
+  },
+  "paymentCheckStatus": "Check payment status",
+  "@paymentCheckStatus": {
+    "description": "Button to re-check payment status with the server."
+  },
+  "paymentContinueInBackground": "Continue in the background",
+  "@paymentContinueInBackground": {
+    "description": "Button to close the checkout sheet while payment stays pending."
+  },
+  "paymentCancel": "Cancel",
+  "@paymentCancel": {
+    "description": "Cancel button on the payment error screen."
+  },
+  "paymentTryAgain": "Try Again",
+  "@paymentTryAgain": {
+    "description": "Retry button on the payment error screen."
+  }
 }

@@ -5033,4 +5033,47 @@ class AppLocalizationsSo extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'Cusboonaysii Dukumentiyada';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'PesaJet Mobile Money hadda waxay ka shaqaysaa lacag-bixinta Uganda oo keliya.';
+
+  @override
+  String get pesajetStartFailed =>
+      'PesaJet ma bilaabin lacag-bixinta Mobile Money.';
+
+  @override
+  String get paymentExpiredRetry =>
+      'Codsiga lacag-bixinta wuu dhacay. Fadlan mar kale isku day.';
+
+  @override
+  String get paymentNotCompletedRetry =>
+      'Lacag-bixinta ma dhammaystirmin. Fadlan mar kale isku day.';
+
+  @override
+  String get paymentStatusUnverified =>
+      'Xaaladda lacag-bixinta lama xaqiijin karin.';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'Ku ansixi codsiga lacag-bixinta taleefankaaga. Waxaan si ammaan ah u hubinaynaa xaaladdiisa.';
+
+  @override
+  String get paymentPendingTitle => 'Lacag-bixinta way sugaysaa';
+
+  @override
+  String get paymentPendingBody =>
+      'Ku ansixi ogeysiiska Mobile Money taleefankaaga. Nipanze ma hawlgelin doonto adeeggaaga ilaa PesaJet ay xaqiijiso lacag-bixinta.';
+
+  @override
+  String get paymentCheckStatus => 'Hubi xaaladda lacag-bixinta';
+
+  @override
+  String get paymentContinueInBackground => 'Sii wad gadaal';
+
+  @override
+  String get paymentCancel => 'Jooji';
+
+  @override
+  String get paymentTryAgain => 'Mar kale isku day';
 }

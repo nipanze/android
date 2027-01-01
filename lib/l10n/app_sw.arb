@@ -2112,5 +2112,17 @@
   "providerStep4Activated": "IMEWEZESHWA",
   "providerStep4PayToActivate": "Lipa ili Kuwezesha",
   "providerStep4PayAmount": "Lipa {amount}",
-  "providerStep4UpdateDocuments": "Sasisha Nyaraka"
+  "providerStep4UpdateDocuments": "Sasisha Nyaraka",
+  "pesajetUgandaOnly": "PesaJet Mobile Money kwa sasa inapatikana kwa malipo ya Uganda pekee.",
+  "pesajetStartFailed": "PesaJet haikuanzisha malipo ya Mobile Money.",
+  "paymentExpiredRetry": "Ombi la malipo limeisha muda wake. Tafadhali jaribu tena.",
+  "paymentNotCompletedRetry": "Malipo hayakukamilika. Tafadhali jaribu tena.",
+  "paymentStatusUnverified": "Hali ya malipo haikuweza kuthibitishwa.",
+  "paymentApproveOnPhoneProcessing": "Idhinisha ombi la malipo kwenye simu yako. Tunakagua hali yake kwa usalama.",
+  "paymentPendingTitle": "Malipo yanasubiri",
+  "paymentPendingBody": "Idhinisha ombi la Mobile Money kwenye simu yako. Nipanze haitawezesha huduma yako hadi PesaJet ithibitishe malipo.",
+  "paymentCheckStatus": "Kagua hali ya malipo",
+  "paymentContinueInBackground": "Endelea chinichini",
+  "paymentCancel": "Ghairi",
+  "paymentTryAgain": "Jaribu tena"
 }

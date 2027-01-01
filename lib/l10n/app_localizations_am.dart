@@ -4920,4 +4920,43 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'ሰነዶችን ያዘምኑ';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'PesaJet Mobile Money በአሁኑ ጊዜ ለዩጋንዳ ክፍያዎች ብቻ ይሰራል።';
+
+  @override
+  String get pesajetStartFailed => 'PesaJet የMobile Money ክፍያውን መጀመር አልቻለም።';
+
+  @override
+  String get paymentExpiredRetry => 'የክፍያ ጥያቄው ጊዜው አልፏል። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get paymentNotCompletedRetry => 'ክፍያው አልተጠናቀቀም። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get paymentStatusUnverified => 'የክፍያው ሁኔታ ሊረጋገጥ አልቻለም።';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'የክፍያ ጥያቄውን በስልክዎ ላይ ያጽድቁ። ሁኔታውን በደህንነት እያረጋገጥን ነው።';
+
+  @override
+  String get paymentPendingTitle => 'ክፍያ በመጠባበቅ ላይ';
+
+  @override
+  String get paymentPendingBody =>
+      'በስልክዎ ላይ የMobile Money ጥያቄውን ያጽድቁ። PesaJet ክፍያውን እስካላረጋገጠ ድረስ Nipanze አገልግሎትዎን አያስጀምርም።';
+
+  @override
+  String get paymentCheckStatus => 'የክፍያ ሁኔታን ያረጋግጡ';
+
+  @override
+  String get paymentContinueInBackground => 'ከበስተጀርባ ይቀጥሉ';
+
+  @override
+  String get paymentCancel => 'ሰርዝ';
+
+  @override
+  String get paymentTryAgain => 'እንደገና ይሞክሩ';
 }

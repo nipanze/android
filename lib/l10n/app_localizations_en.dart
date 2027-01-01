@@ -4991,4 +4991,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'Update Documents';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'PesaJet Mobile Money is currently enabled for Uganda payments.';
+
+  @override
+  String get pesajetStartFailed =>
+      'PesaJet did not start the Mobile Money payment.';
+
+  @override
+  String get paymentExpiredRetry =>
+      'The payment request expired. Please try again.';
+
+  @override
+  String get paymentNotCompletedRetry =>
+      'The payment was not completed. Please try again.';
+
+  @override
+  String get paymentStatusUnverified =>
+      'The payment status could not be verified.';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'Approve the payment request on your phone. We are checking its status securely.';
+
+  @override
+  String get paymentPendingTitle => 'Payment pending';
+
+  @override
+  String get paymentPendingBody =>
+      'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.';
+
+  @override
+  String get paymentCheckStatus => 'Check payment status';
+
+  @override
+  String get paymentContinueInBackground => 'Continue in the background';
+
+  @override
+  String get paymentCancel => 'Cancel';
+
+  @override
+  String get paymentTryAgain => 'Try Again';
 }

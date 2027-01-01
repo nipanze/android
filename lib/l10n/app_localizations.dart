@@ -8887,6 +8887,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update Documents'**
   String get providerStep4UpdateDocuments;
+
+  /// Notice shown when PesaJet Mobile Money is unavailable outside Uganda.
+  ///
+  /// In en, this message translates to:
+  /// **'PesaJet Mobile Money is currently enabled for Uganda payments.'**
+  String get pesajetUgandaOnly;
+
+  /// Error when the backend fails to initiate a PesaJet Mobile Money request.
+  ///
+  /// In en, this message translates to:
+  /// **'PesaJet did not start the Mobile Money payment.'**
+  String get pesajetStartFailed;
+
+  /// Error shown when a mobile money payment request expires.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment request expired. Please try again.'**
+  String get paymentExpiredRetry;
+
+  /// Error shown when a mobile money payment fails or is cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment was not completed. Please try again.'**
+  String get paymentNotCompletedRetry;
+
+  /// Error shown when payment verification returns an unknown status.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment status could not be verified.'**
+  String get paymentStatusUnverified;
+
+  /// Helper text shown while waiting for mobile money approval.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the payment request on your phone. We are checking its status securely.'**
+  String get paymentApproveOnPhoneProcessing;
+
+  /// Title shown when a payment is still waiting for confirmation.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment pending'**
+  String get paymentPendingTitle;
+
+  /// Body text explaining that activation waits for confirmed payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Approve the Mobile Money prompt on your phone. Nipanze will not activate your service until PesaJet confirms payment.'**
+  String get paymentPendingBody;
+
+  /// Button to re-check payment status with the server.
+  ///
+  /// In en, this message translates to:
+  /// **'Check payment status'**
+  String get paymentCheckStatus;
+
+  /// Button to close the checkout sheet while payment stays pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue in the background'**
+  String get paymentContinueInBackground;
+
+  /// Cancel button on the payment error screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get paymentCancel;
+
+  /// Retry button on the payment error screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get paymentTryAgain;
 }
 
 class _AppLocalizationsDelegate

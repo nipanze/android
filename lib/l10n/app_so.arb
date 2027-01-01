@@ -2205,5 +2205,17 @@
   "providerStep4Activated": "LA HAWLGELIYAY",
   "providerStep4PayToActivate": "Bixi si aad u Hawlgeliso",
   "providerStep4PayAmount": "Bixi {amount}",
-  "providerStep4UpdateDocuments": "Cusboonaysii Dukumentiyada"
+  "providerStep4UpdateDocuments": "Cusboonaysii Dukumentiyada",
+  "pesajetUgandaOnly": "PesaJet Mobile Money hadda waxay ka shaqaysaa lacag-bixinta Uganda oo keliya.",
+  "pesajetStartFailed": "PesaJet ma bilaabin lacag-bixinta Mobile Money.",
+  "paymentExpiredRetry": "Codsiga lacag-bixinta wuu dhacay. Fadlan mar kale isku day.",
+  "paymentNotCompletedRetry": "Lacag-bixinta ma dhammaystirmin. Fadlan mar kale isku day.",
+  "paymentStatusUnverified": "Xaaladda lacag-bixinta lama xaqiijin karin.",
+  "paymentApproveOnPhoneProcessing": "Ku ansixi codsiga lacag-bixinta taleefankaaga. Waxaan si ammaan ah u hubinaynaa xaaladdiisa.",
+  "paymentPendingTitle": "Lacag-bixinta way sugaysaa",
+  "paymentPendingBody": "Ku ansixi ogeysiiska Mobile Money taleefankaaga. Nipanze ma hawlgelin doonto adeeggaaga ilaa PesaJet ay xaqiijiso lacag-bixinta.",
+  "paymentCheckStatus": "Hubi xaaladda lacag-bixinta",
+  "paymentContinueInBackground": "Sii wad gadaal",
+  "paymentCancel": "Jooji",
+  "paymentTryAgain": "Mar kale isku day"
 }

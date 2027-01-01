@@ -2205,5 +2205,17 @@
   "providerStep4Activated": "ተጀምሯል",
   "providerStep4PayToActivate": "ለማስጀመር ይክፈሉ",
   "providerStep4PayAmount": "ይክፈሉ {amount}",
-  "providerStep4UpdateDocuments": "ሰነዶችን ያዘምኑ"
+  "providerStep4UpdateDocuments": "ሰነዶችን ያዘምኑ",
+  "pesajetUgandaOnly": "PesaJet Mobile Money በአሁኑ ጊዜ ለዩጋንዳ ክፍያዎች ብቻ ይሰራል።",
+  "pesajetStartFailed": "PesaJet የMobile Money ክፍያውን መጀመር አልቻለም።",
+  "paymentExpiredRetry": "የክፍያ ጥያቄው ጊዜው አልፏል። እባክዎ እንደገና ይሞክሩ።",
+  "paymentNotCompletedRetry": "ክፍያው አልተጠናቀቀም። እባክዎ እንደገና ይሞክሩ።",
+  "paymentStatusUnverified": "የክፍያው ሁኔታ ሊረጋገጥ አልቻለም።",
+  "paymentApproveOnPhoneProcessing": "የክፍያ ጥያቄውን በስልክዎ ላይ ያጽድቁ። ሁኔታውን በደህንነት እያረጋገጥን ነው።",
+  "paymentPendingTitle": "ክፍያ በመጠባበቅ ላይ",
+  "paymentPendingBody": "በስልክዎ ላይ የMobile Money ጥያቄውን ያጽድቁ። PesaJet ክፍያውን እስካላረጋገጠ ድረስ Nipanze አገልግሎትዎን አያስጀምርም።",
+  "paymentCheckStatus": "የክፍያ ሁኔታን ያረጋግጡ",
+  "paymentContinueInBackground": "ከበስተጀርባ ይቀጥሉ",
+  "paymentCancel": "ሰርዝ",
+  "paymentTryAgain": "እንደገና ይሞክሩ"
 }

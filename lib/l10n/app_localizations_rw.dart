@@ -5033,4 +5033,47 @@ class AppLocalizationsRw extends AppLocalizations {
 
   @override
   String get providerStep4UpdateDocuments => 'Vugurura inyandiko';
+
+  @override
+  String get pesajetUgandaOnly =>
+      'PesaJet Mobile Money ubu ikoreshwa gusa ku bwishyu bwo muri Uganda.';
+
+  @override
+  String get pesajetStartFailed =>
+      'PesaJet ntiyashoboye gutangiza ubwishyu bwa Mobile Money.';
+
+  @override
+  String get paymentExpiredRetry =>
+      'Ubusabe bwo kwishyura bwarangiye. Ongera ugerageze.';
+
+  @override
+  String get paymentNotCompletedRetry =>
+      'Ubwishyu ntibwarangiye. Ongera ugerageze.';
+
+  @override
+  String get paymentStatusUnverified =>
+      'Imimerere y\'ubwishyu ntiyashoboye kugenzurwa.';
+
+  @override
+  String get paymentApproveOnPhoneProcessing =>
+      'Emeza ubusabe bwo kwishyura kuri telefoni yawe. Turimo kugenzura imimerere yabwo mu mutekano.';
+
+  @override
+  String get paymentPendingTitle => 'Ubwishyu butegereje';
+
+  @override
+  String get paymentPendingBody =>
+      'Emeza ubutumwa bwa Mobile Money kuri telefoni yawe. Nipanze ntizafungura serivisi yawe kugeza PesaJet yemeje ubwishyu.';
+
+  @override
+  String get paymentCheckStatus => 'Reba imimerere y\'ubwishyu';
+
+  @override
+  String get paymentContinueInBackground => 'Komeza mu mutekano';
+
+  @override
+  String get paymentCancel => 'Hagarika';
+
+  @override
+  String get paymentTryAgain => 'Ongera ugerageze';
 }
