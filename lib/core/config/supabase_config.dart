@@ -15,16 +15,11 @@ class SupabaseConfig {
     'SUPABASE_ANON_KEY',
   );
 
-  static const String stagingProjectRef = 'gxzzeceszdvinzicfsuh';
   static const String productionProjectRef = 'lqfpeookpjtbiuhlhjut';
 
-  static bool get isStaging => environment == 'staging';
-
   static void validate() {
-    if (!const {'development', 'staging', 'production'}.contains(environment)) {
-      throw StateError(
-        'APP_ENV must be development, staging, or production.',
-      );
+    if (!const {'development', 'production'}.contains(environment)) {
+      throw StateError('APP_ENV must be development or production.');
     }
     if (supabaseUrl.isEmpty || supabaseAnonKey.isEmpty) {
       throw StateError(
@@ -38,17 +33,9 @@ class SupabaseConfig {
     }
     final isLoopback = const {'localhost', '127.0.0.1', '::1'}
         .contains(uri.host.toLowerCase());
-    if (environment == 'development' &&
-        (uri.scheme != 'http' || !isLoopback)) {
+    if (environment == 'development' && (uri.scheme != 'http' || !isLoopback)) {
       throw StateError(
         'Development builds must use a local Supabase URL.',
-      );
-    }
-    if (environment == 'staging' &&
-        (uri.scheme != 'https' ||
-            uri.host != '$stagingProjectRef.supabase.co')) {
-      throw StateError(
-        'Staging builds must use the nipanze-staging Supabase project.',
       );
     }
     if (environment == 'production' &&

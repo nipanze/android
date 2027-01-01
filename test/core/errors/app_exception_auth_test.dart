@@ -80,9 +80,11 @@ void main() {
       expect(e, isA<NetworkException>());
     });
 
-    test('ClientException maps to NetworkException', () {
+    test('ClientException is not misreported as confirmed offline status', () {
       final e = parseSupabaseError(Exception('ClientException'));
-      expect(e, isA<NetworkException>());
+      expect(e, isA<DatabaseException>());
+      expect(e, isNot(isA<NetworkException>()));
+      expect(e.message, contains('Could not reach the payment service'));
     });
   });
 

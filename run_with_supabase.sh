@@ -25,10 +25,14 @@ echo "Waiting for device..."
 flutter devices --machine
 
 echo "Running app on emulator with Supabase values..."
-APP_ENV="${APP_ENV:-staging}"
-if [[ "$APP_ENV" == "staging" &&
-      "$SUPABASE_URL" != "https://gxzzeceszdvinzicfsuh.supabase.co" ]]; then
-  echo "ERROR: Staging runs must use the nipanze-staging Supabase URL." >&2
+APP_ENV="${APP_ENV:-production}"
+if [[ "$APP_ENV" == "staging" ]]; then
+  echo "ERROR: The staging environment is disabled; use APP_ENV=production with PesaJet sandbox mode." >&2
+  exit 1
+fi
+if [[ "$APP_ENV" == "production" &&
+      "$SUPABASE_URL" != "https://lqfpeookpjtbiuhlhjut.supabase.co" ]]; then
+  echo "ERROR: Production/sandbox runs must use the original Nipanze Supabase URL." >&2
   exit 1
 fi
 flutter run -d emulator-5554 \

@@ -166,34 +166,34 @@ The sandbox collection flow is Uganda/UGX and requires at least UGX 500. It may
 prompt a real mobile carrier, so test only with a phone you control. Payment
 secrets are never stored in Flutter.
 
-### Staging-only setup
+### Sandbox setup
 
-Do not modify or deploy migrations/functions to the production Supabase
-project. Import the approved baseline schema into `nipanze-staging`, then
-apply `supabase/migrations/20261230100000_pesajet_payment_provider.sql` there.
-Configure the staging Edge Function with:
+Do not modify or deploy migrations/functions until sandbox deployment approval.
+Apply migrations only through explicit approval, using new timestamped
+`supabase/migrations` files. Configure the Edge Function on the original
+Nipanze project with:
 
-- `NIPANZE_ENV=staging`
+- `NIPANZE_ENV=production`
 - `PESAJET_MODE=sandbox`
 - `PESAJET_SANDBOX_API_KEY`
 - `PESAJET_SANDBOX_WEBHOOK_SECRET`
-- `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL=https://gxzzeceszdvinzicfsuh.supabase.co`
+- `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL=https://lqfpeookpjtbiuhlhjut.supabase.co`
+- `PESAJET_SANDBOX_TEST_USER_IDS=<comma-separated approved test user UUIDs>`
 
 Configure PesaJet's sandbox webhook to
-`https://gxzzeceszdvinzicfsuh.supabase.co/functions/v1/pesajet-checkout`.
+`https://lqfpeookpjtbiuhlhjut.supabase.co/functions/v1/pesajet-checkout`.
 The function verifies `X-Webhook-Signature`, then fetches and validates the
 transaction ID, reference, amount, currency, and final status.
 `supabase/config.toml` disables platform JWT verification for this function
 because it receives webhooks; user actions still require a verified Supabase
 bearer token.
 
-Put the staging Supabase URL and publishable/anon key in ignored `.env.local`
-as `STAGING_SUPABASE_URL` and `STAGING_SUPABASE_ANON_KEY`, then run
-`./run_staging.sh`. The app displays a staging/sandbox badge and rejects URLs
-outside `nipanze-staging`. Use sandbox API and webhook secrets only as staging
-Edge Function secrets. Do not run `db push`, `migration up`, `db reset`, or
-deploy payment functions to production. Live PesaJet setup remains out of
-scope until staging validation and explicit production-rollout approval.
+Put the original Supabase URL and publishable/anon key in ignored `.env.local`
+as `SUPABASE_URL` and `SUPABASE_ANON_KEY`, then run `./run_cloud.sh chrome`.
+The sandbox Edge Function rejects every user outside
+`PESAJET_SANDBOX_TEST_USER_IDS`. Use sandbox API and webhook secrets only as
+Edge Function secrets on the original project. Live PesaJet setup remains out
+of scope until explicit sandbox validation and production-rollout approval.
 `ALLOW_PAYMENT_SIMULATION` is not used for PesaJet activation.
 
 ## Request offer precheck

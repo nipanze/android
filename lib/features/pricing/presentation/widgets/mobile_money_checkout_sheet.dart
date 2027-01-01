@@ -126,6 +126,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   bool _isPhoneLocked = false;
   bool _isPrefilledFromAccount = false;
   bool _verificationInProgress = false;
+  bool _checkingStatus = false;
   Timer? _pollTimer;
   Completer<void>? _pollWaiter;
 
@@ -238,7 +239,10 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
 
   Future<void> _showSuccess() async {
     if (!mounted) return;
-    setState(() => _step = _PayStep.success);
+    setState(() {
+      _processingStep = 2;
+      _step = _PayStep.success;
+    });
     unawaited(_successAnim.forward());
     await Future.delayed(const Duration(seconds: 3));
     if (mounted) Navigator.of(context).pop(true);
@@ -247,6 +251,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   Future<bool> _checkPaymentStatus() async {
     if (_verificationInProgress || _txRef.isEmpty) return false;
     _verificationInProgress = true;
+    if (mounted) setState(() => _checkingStatus = true);
     try {
       final data = await widget.onVerifyPayment(_txRef);
       final status = data['status']?.toString();
@@ -276,7 +281,10 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
         );
       }
       if (mounted && _step == _PayStep.processing) {
-        setState(() => _step = _PayStep.pending);
+        setState(() {
+          _processingStep = 1;
+          _step = _PayStep.pending;
+        });
       }
       return false;
     } catch (error) {
@@ -289,6 +297,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
       return false;
     } finally {
       _verificationInProgress = false;
+      if (mounted) setState(() => _checkingStatus = false);
     }
   }
 
@@ -316,6 +325,11 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
   // ─── Payment logic ──────────────────────────────────────────────────────────
 
   Future<void> _processPayment() async {
+    if (_step == _PayStep.processing ||
+        _step == _PayStep.pending ||
+        _step == _PayStep.success) {
+      return;
+    }
     final l10n = AppLocalizations.of(context);
     final providerName = _providerName;
     if (widget.country.code != 'UG') {
@@ -329,6 +343,13 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
       return;
     }
 
+    final normalizedPhone = _normalizePhoneNumber();
+    if (!RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(normalizedPhone)) {
+      setState(() => _errorMessage =
+          'Enter a valid $providerName number (e.g. ${widget.country.dialCode}7XXXXXXXX).');
+      return;
+    }
+
     _txRef = _txRef.isEmpty ? _generateTxRef() : _txRef;
     setState(() {
       _step = _PayStep.processing;
@@ -339,7 +360,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
       final initialized = await widget.onInitializePayment(
         reference: _txRef,
         provider: _selectedProvider,
-        phoneNumber: _normalizePhoneNumber(),
+        phoneNumber: normalizedPhone,
       );
       final returnedReference = initialized['reference']?.toString() ??
           initialized['provider_tx_ref']?.toString();
@@ -357,6 +378,7 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
               'PesaJet did not start the Mobile Money payment.',
         );
       }
+      if (mounted) setState(() => _processingStep = 1);
       await _waitForPaymentResult();
     } catch (e) {
       if (!mounted) return;
@@ -857,8 +879,17 @@ class _MobileMoneyCheckoutSheetState extends State<MobileMoneyCheckoutSheet>
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
-              onPressed: _checkPaymentStatus,
-              icon: const Icon(Icons.refresh_rounded),
+              onPressed: _checkingStatus ? null : _checkPaymentStatus,
+              icon: _checkingStatus
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: Colors.white,
+                      ),
+                    )
+                  : const Icon(Icons.refresh_rounded),
               label: Text(l10n?.paymentCheckStatus ?? 'Check payment status'),
             ),
           ),

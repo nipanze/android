@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
@@ -72,43 +73,34 @@ bool isNetworkErrorMessage(String message) =>
 AppException parseSupabaseError(Object error) {
   if (error is AppException) return error;
 
-  // Treat low-level network/socket failures as NetworkException so UI shows a
-  // clear, actionable message when the app cannot reach the service.
-  try {
-    if (error is SocketException) {
-      return const NetworkException(
-        'You’re offline · Connect to continue.',
-      );
-    }
-    if (error is TimeoutException) {
-      return const NetworkException(
-        'You’re offline · Connect to continue.',
-      );
-    }
-    final errStr = error.toString().toLowerCase();
-    if (errStr.contains('connection refused') ||
-        errStr.contains('failed host lookup') ||
-        errStr.contains('connection timed out') ||
-        errStr.contains('connection closed') ||
-        errStr.contains('clientexception') ||
-        errStr.contains('xmlhttprequest error') ||
-        errStr.contains('socketexception')) {
-      return const NetworkException(
-        'You’re offline · Connect to continue.',
-      );
-    }
-  } catch (_) {
-    // ignore and fall through to other handlers
-  }
-  if (error is sb.AuthException) {
-    return _parseAuthError(error.message);
-  }
+  // Handle Edge Function HTTP errors before generic string matching so that
+  // real server errors (400/401/404/409/500/502) are never misclassified as
+  // "You're offline · Connect to continue." on Flutter Web.
   if (error is FunctionException) {
     final details = error.details;
     if (error.status == 404) {
       return const DatabaseException(
         'Payment service is not deployed on the server.',
       );
+    }
+    Map<dynamic, dynamic>? detailsMap;
+    if (details is Map) {
+      detailsMap = details;
+    } else if (details is String && details.trim().startsWith('{')) {
+      try {
+        final decoded = jsonDecode(details);
+        if (decoded is Map) detailsMap = decoded;
+      } catch (_) {
+        detailsMap = null;
+      }
+    }
+    if (detailsMap != null && detailsMap['error'] != null) {
+      final msg = detailsMap['error'].toString().trim();
+      if (msg.isNotEmpty) {
+        return error.status == 401
+            ? AuthException(msg)
+            : DatabaseException(msg);
+      }
     }
     if (error.status >= 500) {
       final raw = details?.toString().toLowerCase() ?? '';
@@ -121,18 +113,46 @@ AppException parseSupabaseError(Object error) {
         );
       }
     }
-    if (details is Map && details['error'] != null) {
-      final msg = details['error'].toString().trim();
-      if (msg.isNotEmpty) {
-        return error.status == 401
-            ? AuthException(msg)
-            : DatabaseException(msg);
-      }
-    }
     final reason = error.reasonPhrase?.trim();
     if (reason != null && reason.isNotEmpty) {
       return DatabaseException(reason);
     }
+  }
+
+  // Treat low-level network/socket failures as NetworkException so UI shows a
+  // clear, actionable message when the app cannot reach the service.
+  final errorText = error.toString().toLowerCase();
+  if (errorText.contains('clientexception') ||
+      errorText.contains('xmlhttprequest error')) {
+    return const DatabaseException(
+      'Could not reach the payment service. Check your connection or service configuration.',
+    );
+  }
+  try {
+    if (error is SocketException) {
+      return const NetworkException(
+        'You’re offline · Connect to continue.',
+      );
+    }
+    if (error is TimeoutException) {
+      return const NetworkException(
+        'You’re offline · Connect to continue.',
+      );
+    }
+    if (errorText.contains('connection refused') ||
+        errorText.contains('failed host lookup') ||
+        errorText.contains('connection timed out') ||
+        errorText.contains('connection closed') ||
+        errorText.contains('socketexception')) {
+      return const NetworkException(
+        'You’re offline · Connect to continue.',
+      );
+    }
+  } catch (_) {
+    // ignore and fall through to other handlers
+  }
+  if (error is sb.AuthException) {
+    return _parseAuthError(error.message);
   }
   if (error is PostgrestException) {
     return _parsePostgrestError(error.code ?? '', error.message);

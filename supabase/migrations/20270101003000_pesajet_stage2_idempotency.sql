@@ -2,7 +2,7 @@
 -- - Record 'pesajet' directly instead of 'flutterwave' in payment creation RPCs.
 -- - Enforce SQL-level idempotency and provider_tx_id conflict checks on confirm RPCs.
 -- - Add partial unique indexes on provider_tx_id only when existing data has no duplicates.
--- Safe to run on nipanze-staging (gxzzeceszdvinzicfsuh). Never run on production without approval.
+-- Applies to the original Nipanze project only after explicit migration approval.
 
 begin;
 

@@ -53,7 +53,8 @@ database RPCs for the existing external/admin tooling.
 
 ## Payment setup
 
-Configure PesaJet only on `nipanze-staging` while developing this integration.
+Configure PesaJet sandbox credentials only on the original Nipanze project
+when running an explicitly approved sandbox checkout test.
 The `pesajet-checkout` Edge Function reads the amount from the existing payment
 record, validates PesaJet transaction status, reference, amount, and currency,
 then invokes the service-role-only confirmation RPC. Provider Plan subscription

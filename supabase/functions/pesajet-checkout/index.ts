@@ -38,6 +38,13 @@ type ProviderTransaction = {
   status: string;
 };
 
+type PaymentConfiguration = {
+  apiKey: string;
+  webhookSecret: string;
+  isLive: boolean;
+  sandboxTestUserIds: ReadonlySet<string>;
+};
+
 class PaymentError extends Error {
   constructor(message: string, readonly statusCode = 400) {
     super(message);
@@ -112,7 +119,7 @@ function toMajorAmount(minorUnits: number, currency: string): number {
   return minorUnits / 10 ** currencyExponent(currency);
 }
 
-function getPaymentConfiguration() {
+function getPaymentConfiguration(): PaymentConfiguration {
   if (!supabaseUrl || !supabaseAnonKey || !supabaseServiceRoleKey) {
     throw new Error('Payment processing is not configured on the server.');
   }
@@ -120,9 +127,14 @@ function getPaymentConfiguration() {
     throw new Error('Set NIPANZE_ENV to development, staging, or production.');
   }
 
-  const isLive = nipanzeEnvironment === 'production';
-  if ((isLive && pesajetMode !== 'live') ||
-      (!isLive && pesajetMode !== 'sandbox')) {
+  const isLive = pesajetMode === 'live';
+  const isProductionSandbox =
+    nipanzeEnvironment === 'production' && pesajetMode === 'sandbox';
+  if (
+    nipanzeEnvironment === 'production'
+      ? !isLive && !isProductionSandbox
+      : isLive || pesajetMode !== 'sandbox'
+  ) {
     throw new Error('PesaJet mode does not match the Nipanze environment.');
   }
 
@@ -136,7 +148,29 @@ function getPaymentConfiguration() {
     throw new Error(`PesaJet ${pesajetMode} credentials are not configured.`);
   }
 
+  const sandboxTestUserIds = new Set<string>();
   if (!isLive) {
+    const configuredTestUserIds =
+      Deno.env.get('PESAJET_SANDBOX_TEST_USER_IDS') ?? '';
+    for (const value of configuredTestUserIds.split(',')) {
+      const userId = value.trim().toLowerCase();
+      if (!userId) continue;
+      if (
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+          .test(userId)
+      ) {
+        throw new Error(
+          'PESAJET_SANDBOX_TEST_USER_IDS must contain valid user IDs.',
+        );
+      }
+      sandboxTestUserIds.add(userId);
+    }
+    if (sandboxTestUserIds.size === 0) {
+      throw new Error(
+        'PESAJET_SANDBOX_TEST_USER_IDS must list approved sandbox test accounts.',
+      );
+    }
+
     const environmentHost = new URL(supabaseUrl).hostname.toLowerCase();
     if (
       nipanzeEnvironment === 'development' &&
@@ -156,17 +190,30 @@ function getPaymentConfiguration() {
         'PesaJet sandbox is not enabled for this Supabase project.',
       );
     }
-    if (nipanzeEnvironment === 'staging') {
+    if (isProductionSandbox) {
       const projectRef = new URL(supabaseUrl).hostname.split('.')[0];
-      if (projectRef !== 'gxzzeceszdvinzicfsuh') {
+      if (projectRef !== 'lqfpeookpjtbiuhlhjut') {
         throw new Error(
-          'PesaJet sandbox is restricted to the nipanze-staging project.',
+          'Production-project sandbox testing is restricted to the original Nipanze project.',
         );
       }
     }
   }
 
-  return { apiKey, webhookSecret, isLive };
+  return { apiKey, webhookSecret, isLive, sandboxTestUserIds };
+}
+
+function requireSandboxTestUser(
+  userId: string,
+  configuration: PaymentConfiguration,
+) {
+  if (!configuration.isLive &&
+      !configuration.sandboxTestUserIds.has(userId.toLowerCase())) {
+    throw new PaymentError(
+      'Sandbox payments are restricted to approved test accounts.',
+      403,
+    );
+  }
 }
 
 async function getAuthenticatedUser(req: Request) {
@@ -453,16 +500,17 @@ async function recordProviderStatus(
 async function closePayment(
   purpose: PaymentPurpose,
   payment: Payment,
-  status: 'failed' | 'expired',
+  status: 'failed' | 'expired' | 'cancelled',
   transactionId: string,
 ) {
   await recordProviderStatus(purpose, payment, status.toUpperCase());
   const rpc = purpose === 'category_activation'
     ? 'mark_category_activation_payment_closed'
     : 'mark_provider_plan_payment_closed';
+  const dbStatus = status === 'cancelled' ? 'cancelled' : 'failed';
   const { error } = await serviceClient().rpc(rpc, {
     p_tx_ref: payment.provider_tx_ref,
-    p_status: 'failed',
+    p_status: dbStatus,
     p_provider_tx_id: transactionId,
   });
   if (error) throw new Error('Could not update the closed payment record.');
@@ -500,6 +548,7 @@ async function confirmPayment(
   }
 
   const config = getPaymentConfiguration();
+  requireSandboxTestUser(payment.user_id, config);
   const id = transactionId ?? payment.provider_tx_id;
   if (!id) return { verified: false, status: 'pending' };
   await saveProviderTransactionId(purpose, payment, id);
@@ -518,6 +567,9 @@ async function confirmPayment(
   }
   if (transaction.status === 'FAILED') {
     return closePayment(purpose, payment, 'failed', id);
+  }
+  if (transaction.status === 'CANCELLED') {
+    return closePayment(purpose, payment, 'cancelled', id);
   }
   if (transaction.status === 'EXPIRED') {
     return closePayment(purpose, payment, 'expired', id);
@@ -555,6 +607,7 @@ async function initializePayment(
   provider: string,
 ) {
   const config = getPaymentConfiguration();
+  requireSandboxTestUser(userId, config);
   if (payment.status !== 'pending') {
     throw new PaymentError('This payment is no longer pending.', 409);
   }
@@ -591,13 +644,49 @@ async function initializePayment(
     ? 'category_activation_payments'
     : 'provider_plan_payments';
   const now = new Date().toISOString();
-  const { error: paymentError } = await serviceClient()
+  // Atomic claim prevents concurrent double-taps or retries after a lost
+  // response from sending a second collection request to PesaJet.
+  const { data: claimed, error: paymentError } = await serviceClient()
     .from(table)
     .update({ provider_status: 'INITIATING', updated_at: now })
     .eq('provider_tx_ref', payment.provider_tx_ref)
-    .eq('status', 'pending');
+    .eq('status', 'pending')
+    .is('provider_tx_id', null)
+    .or('provider_status.is.null,and(provider_status.neq.INITIATING,provider_status.neq.INITIATION_UNKNOWN)')
+    .select('provider_tx_ref')
+    .maybeSingle();
   if (paymentError) {
     throw new Error('Could not prepare the Nipanze payment record.');
+  }
+  if (!claimed) {
+    const current = await getPayment(purpose, payment.provider_tx_ref, userId);
+    if (current.status === 'successful') {
+      return {
+        verified: true,
+        status: 'already_confirmed',
+        provider: 'pesajet',
+        reference: current.provider_tx_ref,
+        transactionId: current.provider_tx_id,
+      };
+    }
+    if (current.provider_tx_id) {
+      return {
+        status: 'pending',
+        provider: 'pesajet',
+        reference: current.provider_tx_ref,
+        transactionId: current.provider_tx_id,
+      };
+    }
+    if (
+      current.provider_status === 'INITIATING' ||
+      current.provider_status === 'INITIATION_UNKNOWN'
+    ) {
+      throw new PaymentError(
+        'A Mobile Money request for this payment is already in progress. Check payment status before retrying to avoid a duplicate charge.',
+        409,
+      );
+    }
+    throw new PaymentError('This payment is no longer pending.', 409);
   }
   const { data: transaction, error: transactionError } = await serviceClient()
     .from('transactions')
@@ -614,30 +703,63 @@ async function initializePayment(
     throw new Error('Could not prepare the Nipanze transaction record.');
   }
 
-  const response = await fetch(`${pesajetApiBaseUrl}/payments`, {
-    method: 'POST',
-    headers: {
-      'X-API-Key': config.apiKey,
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-    },
-    body: JSON.stringify({
-      type: 'COLLECTION',
-      amount: toMajorAmount(payment.amount_minor_units, payment.currency_code),
-      currency: payment.currency_code,
-      phoneNumber,
-      provider,
+  let response: Response;
+  try {
+    response = await fetch(`${pesajetApiBaseUrl}/payments`, {
+      method: 'POST',
+      headers: {
+        'X-API-Key': config.apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({
+        type: 'COLLECTION',
+        amount: toMajorAmount(payment.amount_minor_units, payment.currency_code),
+        currency: payment.currency_code,
+        phoneNumber,
+        provider,
+        reference: payment.provider_tx_ref,
+        idempotencyKey: payment.provider_tx_ref,
+        description: purpose === 'category_activation'
+          ? `Nipanze category activation (${payment.category_slug})`
+          : `Nipanze Provider Plan (${payment.duration_type})`,
+      }),
+      signal: AbortSignal.timeout(30_000),
+    });
+  } catch (error) {
+    console.error('PesaJet initiation network error:', {
       reference: payment.provider_tx_ref,
-      idempotencyKey: payment.provider_tx_ref,
-      description: purpose === 'category_activation'
-        ? `Nipanze category activation (${payment.category_slug})`
-        : `Nipanze Provider Plan (${payment.duration_type})`,
-    }),
-    signal: AbortSignal.timeout(30_000),
-  });
-  if (!response.ok) {
+      purpose,
+      message: error instanceof Error ? error.message : 'Unknown error',
+    });
+    // Outcome is unknown (request may have reached PesaJet before timeout/drop).
+    // Do not allow an immediate blind retry that could trigger a duplicate charge.
+    await recordProviderStatus(purpose, payment, 'INITIATION_UNKNOWN').catch(
+      () => undefined,
+    );
     throw new PaymentError(
-      'PesaJet could not start the mobile money collection. Check the number and try again.',
+      'Could not confirm whether PesaJet received your request. Please check payment status before retrying.',
+      502,
+    );
+  }
+  if (!response.ok) {
+    const bodyText = await response.text().catch(() => '');
+    console.error('PesaJet initiation HTTP error:', {
+      reference: payment.provider_tx_ref,
+      purpose,
+      status: response.status,
+      body: bodyText.slice(0, 300),
+    });
+    const nextStatus = response.status >= 400 && response.status < 500
+      ? 'INITIATION_FAILED'
+      : 'INITIATION_UNKNOWN';
+    await recordProviderStatus(purpose, payment, nextStatus).catch(
+      () => undefined,
+    );
+    throw new PaymentError(
+      nextStatus === 'INITIATION_FAILED'
+        ? 'PesaJet could not start the mobile money collection. Check the number and try again.'
+        : 'PesaJet returned an unexpected error. Please check payment status before retrying.',
       502,
     );
   }
@@ -649,6 +771,9 @@ async function initializePayment(
     typeof result.transactionId !== 'string' ||
     result.transactionId.trim().length === 0
   ) {
+    await recordProviderStatus(purpose, payment, 'INITIATION_UNKNOWN').catch(
+      () => undefined,
+    );
     throw new Error('PesaJet returned an invalid collection response.');
   }
 

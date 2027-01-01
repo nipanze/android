@@ -147,7 +147,7 @@ Never claim a task is complete if required verification has not actually been pe
 
 * Provider Plan and category activation payments use the `pesajet-checkout` Edge Function. Never treat a client response, redirect, or payment prompt as confirmation; verify the transaction with PesaJet before granting entitlements.
 * PesaJet API keys and webhook secrets are server-side Supabase Edge Function secrets only. Sandbox uses `PESAJET_MODE=sandbox`, `PESAJET_SANDBOX_API_KEY`, `PESAJET_SANDBOX_WEBHOOK_SECRET`, and `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL`.
-* Develop and test against the `nipanze-staging` Supabase project only. Do not run payment migrations, deploy functions, or configure sandbox credentials on production.
+* Use Nipanze's original Supabase project for normal and sandbox PesaJet testing. Sandbox checkout is allowed only with `NIPANZE_ENV=production`, `PESAJET_MODE=sandbox`, sandbox-only key and webhook-secret variables, an exact `PESAJET_SANDBOX_ALLOWED_SUPABASE_URL`, and a non-empty `PESAJET_SANDBOX_TEST_USER_IDS` allowlist. The Edge Function must reject all other user IDs before initiation and before payment confirmation. Never grant a sandbox entitlement to an account outside that allowlist.
 * Production uses `PESAJET_MODE=live` and separate live credentials only after staging validation and explicit production-rollout approval.
 * `ALLOW_PAYMENT_SIMULATION` must not be enabled or used for category activation.
 * **Do NOT** grant `authenticated` execute access on `confirm_category_activation_payment`.

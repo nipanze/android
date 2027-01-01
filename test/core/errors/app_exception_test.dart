@@ -20,6 +20,34 @@ void main() {
   });
 
   group('parseSupabaseError', () {
+    test('keeps Edge Function not-found errors distinct from offline errors',
+        () {
+      final result = parseSupabaseError(const FunctionException(
+        status: 404,
+        details: {'error': 'Function not found'},
+      ));
+      expect(result, isA<DatabaseException>());
+      expect(result, isNot(isA<NetworkException>()));
+      expect(result.message, 'Payment service is not deployed on the server.');
+    });
+
+    test('keeps Edge Function gateway errors distinct from offline errors', () {
+      final result = parseSupabaseError(const FunctionException(
+        status: 502,
+        details: {'error': 'Gateway unavailable'},
+      ));
+      expect(result, isA<DatabaseException>());
+      expect(result, isNot(isA<NetworkException>()));
+      expect(result.message, 'Gateway unavailable');
+    });
+
+    test('does not report browser XHR errors as confirmed offline status', () {
+      final result = parseSupabaseError(Exception('XMLHttpRequest error'));
+      expect(result, isA<DatabaseException>());
+      expect(result, isNot(isA<NetworkException>()));
+      expect(result.message, contains('Could not reach the payment service'));
+    });
+
     test('maps network failures to NetworkException', () {
       final result = parseSupabaseError(const SocketException('no route'));
       expect(result, isA<NetworkException>());
