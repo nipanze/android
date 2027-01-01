@@ -487,6 +487,10 @@ class _CategoryActivationStepState extends State<CategoryActivationStep>
 
   Future<void> _startCategoryActivationCheckout() async {
     if (widget.previewMode) return;
+    // Always refresh from the database so the checkout sheet shows the latest
+    // server-resolved price (or blocks payment if pricing was disabled).
+    await _loadRegistration(silent: true);
+    if (!mounted) return;
     final registration = _registration;
     final amountMinor = registration?.activationPriceMinorUnits;
     if (registration == null ||
