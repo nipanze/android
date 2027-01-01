@@ -652,7 +652,7 @@ async function initializePayment(
     .eq('provider_tx_ref', payment.provider_tx_ref)
     .eq('status', 'pending')
     .is('provider_tx_id', null)
-    .or('provider_status.is.null,and(provider_status.neq.INITIATING,provider_status.neq.INITIATION_UNKNOWN)')
+    .or('provider_status.is.null,and(provider_status.neq.INITIATING,provider_status.neq.INITIATION_UNKNOWN,provider_status.neq.PENDING,provider_status.neq.PROCESSING)')
     .select('provider_tx_ref')
     .maybeSingle();
   if (paymentError) {
@@ -750,7 +750,9 @@ async function initializePayment(
       status: response.status,
       body: bodyText.slice(0, 300),
     });
-    const nextStatus = response.status >= 400 && response.status < 500
+    const nextStatus = response.status >= 400 &&
+        response.status < 500 &&
+        response.status !== 408
       ? 'INITIATION_FAILED'
       : 'INITIATION_UNKNOWN';
     await recordProviderStatus(purpose, payment, nextStatus).catch(

@@ -1305,7 +1305,9 @@ class ProviderRepository implements IProviderRepository {
       if (response.status < 200 ||
           response.status >= 300 ||
           data is! Map ||
-          data['status'] != 'pending') {
+          (data['status'] != 'pending' &&
+              !(data['verified'] == true &&
+                  data['status'] == 'already_confirmed'))) {
         throw StateError(
           data is Map
               ? data['error']?.toString() ??
