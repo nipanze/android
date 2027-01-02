@@ -539,6 +539,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(Image), findsOneWidget);
+    expect(find.byIcon(Icons.photo_camera_outlined), findsOneWidget);
+    expect(find.text('Your saved logo · tap to change'), findsOneWidget);
     expect(find.text('Add logo'), findsNothing);
     expect(find.text('Remove'), findsOneWidget);
   });

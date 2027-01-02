@@ -275,6 +275,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     String path, {
     bool setLoadingState = true,
   }) async {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      if (mounted && _logoPath == path && !_logoRemoved) {
+        setState(() {
+          _companyLogoUrl = path;
+          _loadingLogo = false;
+        });
+      }
+      return;
+    }
     if (setLoadingState &&
         mounted &&
         _companyLogoBytes == null &&
@@ -1334,54 +1343,90 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                             onTap: widget.previewMode || _uploadingLogo
                                 ? null
                                 : _pickCompanyLogo,
-                            borderRadius: BorderRadius.circular(10),
-                            child: CustomPaint(
-                              foregroundPainter: _hasCompanyLogo
-                                  ? null
-                                  : const _DashedRoundedRectPainter(
-                                      color: accent),
-                              child: Container(
-                                width: 52,
-                                height: 52,
-                                clipBehavior: Clip.antiAlias,
-                                decoration: BoxDecoration(
-                                  color: nestedSurface,
-                                  border: _hasCompanyLogo
-                                      ? Border.all(color: accent)
-                                      : null,
-                                  borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
+                            child: Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                CustomPaint(
+                                  foregroundPainter: _hasCompanyLogo
+                                      ? null
+                                      : const _DashedRoundedRectPainter(
+                                          color: accent),
+                                  child: Container(
+                                    width: 58,
+                                    height: 58,
+                                    clipBehavior: Clip.antiAlias,
+                                    decoration: BoxDecoration(
+                                      color: nestedSurface,
+                                      border: _hasCompanyLogo
+                                          ? Border.all(
+                                              color: cardBorder,
+                                            )
+                                          : null,
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    child: _uploadingLogo ||
+                                            (_loadingLogo &&
+                                                _companyLogoBytes == null &&
+                                                (_companyLogoUrl == null ||
+                                                    _companyLogoUrl!.isEmpty))
+                                        ? const Center(
+                                            child: SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                  strokeWidth: 2),
+                                            ),
+                                          )
+                                        : _buildCompanyLogoImage(
+                                            _hasCompanyLogo
+                                                ? Icon(
+                                                    Icons.image_outlined,
+                                                    color: cardMuted,
+                                                    size: 24,
+                                                  )
+                                                : const Column(
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment
+                                                            .center,
+                                                    children: [
+                                                      Icon(
+                                                          Icons
+                                                              .add_photo_alternate_outlined,
+                                                          color: accent,
+                                                          size: 18),
+                                                      Text('Add logo',
+                                                          style: TextStyle(
+                                                              color: accent,
+                                                              fontSize: 8)),
+                                                    ],
+                                                  ),
+                                          ),
+                                  ),
                                 ),
-                                child: _uploadingLogo ||
-                                        (_loadingLogo &&
-                                            _companyLogoBytes == null &&
-                                            (_companyLogoUrl == null ||
-                                                _companyLogoUrl!.isEmpty))
-                                    ? const Center(
-                                        child: SizedBox(
-                                          width: 18,
-                                          height: 18,
-                                          child: CircularProgressIndicator(
-                                              strokeWidth: 2),
-                                        ),
-                                      )
-                                    : _buildCompanyLogoImage(
-                                        const Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Icon(
-                                                Icons
-                                                    .add_photo_alternate_outlined,
-                                                color: accent,
-                                                size: 17),
-                                            Text('Add logo',
-                                                style: TextStyle(
-                                                    color: accent,
-                                                    fontSize: 7)),
-                                          ],
+                                if (_hasCompanyLogo && !_readOnly)
+                                  Positioned(
+                                    right: -4,
+                                    bottom: -4,
+                                    child: Container(
+                                      width: 22,
+                                      height: 22,
+                                      decoration: BoxDecoration(
+                                        color: theme.colorScheme.primary,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: cardColor,
+                                          width: 2,
                                         ),
                                       ),
-                              ),
+                                      child: Icon(
+                                        Icons.photo_camera_outlined,
+                                        size: 12,
+                                        color: theme.colorScheme.onPrimary,
+                                      ),
+                                    ),
+                                  ),
+                              ],
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -1444,39 +1489,55 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 0, 12, 9),
-                      child: Row(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Text(
-                              _companyIdentityLocked
-                                  ? l10n.providerCompanyNameLocked
-                                  : 'Logo optional · JPG or PNG, up to 2 MB',
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  _hasCompanyLogo
+                                      ? 'Your saved logo · tap to change'
+                                      : _companyIdentityLocked
+                                          ? l10n.providerCompanyNameLocked
+                                          : 'Logo optional · JPG or PNG, up to 2 MB',
+                                  style: theme.textTheme.bodySmall?.copyWith(
+                                      color: cardMuted, fontSize: 10),
+                                ),
+                              ),
+                              if (_hasCompanyLogo && !_readOnly)
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _logoPath = null;
+                                      _logoRemoved = true;
+                                      _loadingLogo = false;
+                                      _companyLogoBytes = null;
+                                      _companyLogoUrl = null;
+                                    });
+                                    _notifyDraftChanged();
+                                  },
+                                  style: TextButton.styleFrom(
+                                    foregroundColor: theme.colorScheme.error,
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 4, vertical: 0),
+                                    minimumSize: const Size(0, 24),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text('Remove',
+                                      style: TextStyle(fontSize: 10)),
+                                ),
+                            ],
+                          ),
+                          if (_hasCompanyLogo && _companyIdentityLocked) ...[
+                            const SizedBox(height: 2),
+                            Text(
+                              l10n.providerCompanyNameLocked,
                               style: theme.textTheme.bodySmall
                                   ?.copyWith(color: cardMuted, fontSize: 9),
                             ),
-                          ),
-                          if (_hasCompanyLogo && !_readOnly)
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _logoPath = null;
-                                  _logoRemoved = true;
-                                  _loadingLogo = false;
-                                  _companyLogoBytes = null;
-                                  _companyLogoUrl = null;
-                                });
-                                _notifyDraftChanged();
-                              },
-                              style: TextButton.styleFrom(
-                                foregroundColor: theme.colorScheme.error,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 4, vertical: 0),
-                                minimumSize: const Size(0, 24),
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: const Text('Remove',
-                                  style: TextStyle(fontSize: 9)),
-                            ),
+                          ],
                         ],
                       ),
                     ),
