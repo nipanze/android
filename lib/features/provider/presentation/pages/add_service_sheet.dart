@@ -2068,8 +2068,29 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
           _companyProfile?.categorySlug == categorySlug
               ? _companyProfile
               : null;
-      profile ??=
+      final savedProfile =
           await widget.providerRepository.getCompanyProfile(categorySlug);
+      if (profile == null) {
+        profile = savedProfile;
+      } else if ((profile.logoPath == null || profile.logoPath!.isEmpty) &&
+          savedProfile?.logoPath != null &&
+          savedProfile!.logoPath!.isNotEmpty) {
+        profile = ProviderCompanyProfile(
+          categorySlug: profile.categorySlug,
+          entitySubtype: profile.entitySubtype,
+          companyName: profile.companyName,
+          logoPath: savedProfile.logoPath,
+          registrationNumber: profile.registrationNumber,
+          organizationType: profile.organizationType,
+          description: profile.description,
+          contactEmail: profile.contactEmail,
+          contactPhone: profile.contactPhone,
+          representativePosition: profile.representativePosition,
+          teamSize: profile.teamSize,
+          yearsInBusiness: profile.yearsInBusiness,
+          serviceAreas: profile.serviceAreas,
+        );
+      }
       if (profile == null) {
         final legacy = widget.existingCapabilities
             .where((capability) => capability.categorySlug == categorySlug)
@@ -2089,11 +2110,17 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
         }
       }
       if (!mounted) return;
+      final resolvedLogoPath = profile?.logoPath;
       setState(() {
         _companyVerificationSubmissions = submissions;
         _companyProfile = profile;
         _loadingCompanyDetails = false;
       });
+      if (resolvedLogoPath != null &&
+          resolvedLogoPath.isNotEmpty &&
+          _companyLogoPreviewBytes == null) {
+        unawaited(_loadCompanyLogoPreview(resolvedLogoPath));
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _loadingCompanyDetails = false);
@@ -2933,9 +2960,17 @@ class _AddServiceSheetState extends State<AddServiceSheet> {
     if (!mounted) return;
     final companyProfile = draft.companyProfile;
     if (companyProfile == null) return;
+    final existingLogoPath = _companyProfile?.categorySlug == draft.categorySlug
+        ? _companyProfile?.logoPath
+        : null;
+    final draftLogoPath = companyProfile['logo_path']?.toString();
     setState(() {
       _companyProfile = ProviderCompanyProfile.fromMap({
         ...companyProfile,
+        if ((draftLogoPath == null || draftLogoPath.isEmpty) &&
+            existingLogoPath != null &&
+            existingLogoPath.isNotEmpty)
+          'logo_path': existingLogoPath,
         'category_slug': draft.categorySlug,
         'entity_subtype': draft.entitySubtype,
       });

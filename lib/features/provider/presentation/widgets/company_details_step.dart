@@ -98,6 +98,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   bool _logoRemoved = false;
   Uint8List? _companyLogoBytes;
   bool _uploadingLogo = false;
+  bool _loadingLogo = false;
   int _companySubstep = 0;
 
   bool get _hasActivationStep =>
@@ -177,7 +178,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     final logoPath = profile?.logoPath;
     if (logoPath != null && logoPath.isNotEmpty) {
       _logoPath = logoPath;
-      _loadCompanyLogo(logoPath);
+      _loadingLogo = _companyLogoBytes == null;
+      _loadCompanyLogo(logoPath, setLoadingState: false);
+    } else if (_companyLogoBytes == null && widget.categorySlug.isNotEmpty) {
+      _loadExistingCompanyLogoFromProfile();
     }
   }
 
@@ -247,7 +251,36 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
     return fallback ?? '';
   }
 
-  Future<void> _loadCompanyLogo(String path) async {
+  Future<void> _loadExistingCompanyLogoFromProfile() async {
+    try {
+      final savedProfile = await widget.providerRepository
+          .getCompanyProfile(widget.categorySlug);
+      final logoPath = savedProfile?.logoPath;
+      if (!mounted ||
+          _logoRemoved ||
+          (_logoPath != null && _logoPath!.isNotEmpty) ||
+          _companyLogoBytes != null ||
+          logoPath == null ||
+          logoPath.isEmpty) {
+        return;
+      }
+      setState(() => _logoPath = logoPath);
+      await _loadCompanyLogo(logoPath);
+    } catch (_) {
+      // Keep the upload affordance available if the profile lookup fails.
+    }
+  }
+
+  Future<void> _loadCompanyLogo(
+    String path, {
+    bool setLoadingState = true,
+  }) async {
+    if (setLoadingState &&
+        mounted &&
+        _companyLogoBytes == null &&
+        (_companyLogoUrl == null || _companyLogoUrl!.isEmpty)) {
+      setState(() => _loadingLogo = true);
+    }
     try {
       final bytes = await widget.providerRepository.downloadCompanyLogo(path);
       if (mounted && _logoPath == path && !_logoRemoved) {
@@ -261,6 +294,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
         }
       } catch (_) {
         // Keep the upload affordance available if an old logo cannot be loaded.
+      }
+    } finally {
+      if (mounted && _logoPath == path) {
+        setState(() => _loadingLogo = false);
       }
     }
   }
@@ -751,7 +788,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                               border: Border.all(color: accent),
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            child: _uploadingLogo
+                            child: _uploadingLogo ||
+                                    (_loadingLogo &&
+                                        _companyLogoBytes == null &&
+                                        (_companyLogoUrl == null ||
+                                            _companyLogoUrl!.isEmpty))
                                 ? const Center(
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
@@ -1310,7 +1351,11 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                                       : null,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child: _uploadingLogo
+                                child: _uploadingLogo ||
+                                        (_loadingLogo &&
+                                            _companyLogoBytes == null &&
+                                            (_companyLogoUrl == null ||
+                                                _companyLogoUrl!.isEmpty))
                                     ? const Center(
                                         child: SizedBox(
                                           width: 18,
@@ -1416,6 +1461,7 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
                                 setState(() {
                                   _logoPath = null;
                                   _logoRemoved = true;
+                                  _loadingLogo = false;
                                   _companyLogoBytes = null;
                                   _companyLogoUrl = null;
                                 });

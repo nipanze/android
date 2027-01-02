@@ -605,8 +605,8 @@ class ProviderRepository implements IProviderRepository {
           'p_profile': profile,
         },
       );
-      _clearCache();
       final existingLogoPath = _companyProfileCache[categorySlug]?.logoPath;
+      _clearCache();
       _companyProfileCache[categorySlug] = ProviderCompanyProfile.fromMap({
         ...profile,
         if (profile['logo_path'] == null && existingLogoPath != null)

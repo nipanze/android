@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nipanze/features/provider/domain/entities/provider_capability.dart';
@@ -17,6 +19,26 @@ Widget _localizedApp(Widget child) => MaterialApp(
     );
 
 class _ProviderRepositoryStub implements IProviderRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _LogoRepositoryStub implements IProviderRepository {
+  _LogoRepositoryStub({
+    required this.savedProfile,
+    required this.logoBytes,
+  });
+
+  final ProviderCompanyProfile? savedProfile;
+  final Uint8List logoBytes;
+
+  @override
+  Future<ProviderCompanyProfile?> getCompanyProfile(String categorySlug) async =>
+      savedProfile;
+
+  @override
+  Future<Uint8List> downloadCompanyLogo(String filePath) async => logoBytes;
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -476,5 +498,48 @@ void main() {
         expect(find.text('فرد'), findsOneWidget);
       }
     }
+  });
+
+  testWidgets(
+      'company details loads and displays an already-uploaded database logo',
+      (tester) async {
+    final transparentPng = Uint8List.fromList(const [
+      0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A,
+      0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
+      0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+      0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4,
+      0x89, 0x00, 0x00, 0x00, 0x0A, 0x49, 0x44, 0x41,
+      0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
+      0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00,
+      0x00, 0x00, 0x00, 0x49, 0x45, 0x4E, 0x44, 0xAE,
+      0x42, 0x60, 0x82,
+    ]);
+    await tester.pumpWidget(_localizedApp(
+      CompanyDetailsStep(
+        categorySlug: 'transport_logistics',
+        serviceCount: 1,
+        roleCount: 0,
+        initialProfile: const ProviderCompanyProfile(
+          categorySlug: 'transport_logistics',
+          companyName: 'Acme Services',
+        ),
+        companyName: 'Acme Services',
+        providerRepository: _LogoRepositoryStub(
+          savedProfile: const ProviderCompanyProfile(
+            categorySlug: 'transport_logistics',
+            companyName: 'Acme Services',
+            logoPath: 'evidence/u1/transport_logistics/company/logo/logo.png',
+          ),
+          logoBytes: transparentPng,
+        ),
+        onDraftChanged: (_) {},
+        onSave: ({required profile}) async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('Add logo'), findsNothing);
+    expect(find.text('Remove'), findsOneWidget);
   });
 }
