@@ -114,8 +114,10 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
       );
 
   bool get _hasCompanyLogo =>
-      _companyLogoBytes != null ||
-      (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty);
+      !_logoRemoved &&
+      (_companyLogoBytes != null ||
+          (_companyLogoUrl != null && _companyLogoUrl!.isNotEmpty) ||
+          (_logoPath != null && _logoPath!.isNotEmpty));
 
   bool get _hasRequiredCompanyDocuments {
     if (_isTravelCompany) return true;
@@ -248,11 +250,15 @@ class _CompanyDetailsStepState extends State<CompanyDetailsStep> {
   Future<void> _loadCompanyLogo(String path) async {
     try {
       final bytes = await widget.providerRepository.downloadCompanyLogo(path);
-      if (mounted) setState(() => _companyLogoBytes = bytes);
+      if (mounted && _logoPath == path && !_logoRemoved) {
+        setState(() => _companyLogoBytes = bytes);
+      }
     } catch (_) {
       try {
         final url = await widget.providerRepository.getCompanyLogoUrl(path);
-        if (mounted) setState(() => _companyLogoUrl = url);
+        if (mounted && _logoPath == path && !_logoRemoved) {
+          setState(() => _companyLogoUrl = url);
+        }
       } catch (_) {
         // Keep the upload affordance available if an old logo cannot be loaded.
       }
